@@ -183,3 +183,10 @@ certs/
 ignore_me
 .agents
 DEPLOYMENT_CHECKLIST.md
+
+# self-contained demo: raw file source, mounts and generated configuration
+misc/demo/raw_files/
+misc/demo/mounts/
+misc/demo/.state/
+envs/demo.env
+envs/alphakraken.demo.yaml

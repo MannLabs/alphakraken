@@ -34,6 +34,9 @@ _INVALID_JSON_ERROR_TYPE = "json_invalid"
 
 REST_API_PORT = int(os.getenv("REST_API_PORT", "8090"))
 
+# path prefix the API is served under by a reverse proxy, needed to generate correct URLs
+REST_API_ROOT_PATH = os.getenv("REST_API_ROOT_PATH", "")
+
 
 @asynccontextmanager
 async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
@@ -50,6 +53,7 @@ app = FastAPI(
     ),
     version=__version__,
     lifespan=_lifespan,
+    root_path=REST_API_ROOT_PATH,
 )
 
 app.add_middleware(RejectWritesWithoutApiKey)

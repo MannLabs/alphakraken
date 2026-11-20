@@ -127,7 +127,16 @@ Before any change to `mcp_server/`, so that R2–R4 are checked against it.
 
 - Importing the module no longer starts the server; `MCP_TRANSPORT=disabled` stays a valid value.
 - The Dockerfile copies the package and runs `python -m mcp_server.server`.
-- Tools split into modules for reads and writes.
+- Layout; R4 creates `server.py` and `read_tools.py`, the later slices add the rest:
+
+| Module | Content | Slice |
+|---|---|---|
+| `mcp_server/server.py` | the `FastMCP` instance, `/health`, `main()` | R4 |
+| `mcp_server/read_tools.py` | the three existing tools; later `get_projects`, `get_settings`, `get_users`, `get_status` | R4, T2 |
+| `mcp_server/wrapper.py` | the one tool wrapper: error mapping, key check, audit line | T1, T3, T4 |
+| `mcp_server/write_tools.py` | the nine write tools, registered per D9 | T4 |
+
+- Two tool modules, not one per resource as the REST routers: about 600 lines of tools in all.
 
 ### T1. One error mapping
 

@@ -1,0 +1,241 @@
+# Spec: MCP server write parity with the REST API
+
+Written 2026-11-20 on `rest_api_writes_X` (commit `ce12690a`).
+
+## Objective
+
+The MCP server offers what the REST API offers: the reads of projects, settings, users and
+status, and the nine writes on projects, settings and their assignments. Both call `shared.db`,
+which holds the rules; route and tool stay thin adapters.
+
+Today: REST has 16 routes, MCP has 3 read tools (`get_available_instruments`,
+`get_raw_files_by_names`, `get_raw_files_for_instrument`).
+
+## Findings that shape the work
+
+Checked on mcp 1.13.0 unless stated.
+
+- F1. A tool with flat parameters silently drops an unknown argument (`descriptio="x"` is
+  ignored). A tool taking the input type (`new: NewProject`) rejects it (`extra_forbidden`) and
+  publishes the constraints (`maxLength`, `additionalProperties: false`) in its input schema.
+- F2. The MCP server has no access control. nginx proxies 8089 with TLS but without
+  `auth_basic` (`misc/nginx.conf:150`); the service also publishes 8089 directly, plain HTTP,
+  and `docs/deployment.md:531` tells clients to use that with `--allow-http`.
+  `docs/deployment.md:164` claims it has its own access controls. It runs as the read-only
+  Mongo user.
+- F3. Archive and delete are final. An LLM can call them on a hallucinated or injected
+  instruction; nothing records the caller.
+- F4. The read tools catch every exception and return `[{"error": ...}]` with `isError` false,
+  including the driver message that `rest_api/main.py` logs instead of returning. A raised
+  domain error arrives as `isError` true with `str(error)`.
+- F5. Compose polls `/health` on 8089; the server serves only `/mcp`.
+- F6. FastMCP reports an invalid argument in pydantic's raw multi-line form, not as
+  `<field>: <message>`. It is raised before the tool function runs, so the tool cannot reformat it.
+
+- F7. A list sent as a JSON string is accepted (`scopes='["*"]'` becomes `["*"]`). Harmless;
+  tests send real lists. (From `ignore/MCP_WRITES_LEARNINGS.md` 4.6, not re-run.)
+- F8. In stateless mode each request logged a `ClosedResourceError` traceback in a probe
+  (learnings 4.7, not re-run). Check the e2e logs in T0.
+- F9. Known `shared.db` gaps that MCP will surface, not fixed here: a malformed assignment id
+  gives `InvalidInputError` with an ObjectId message (`BOYSCOUT_2026-11-19.md`, 4);
+  `update_to_latest` gives `NotFoundError` for an assignment whose settings are gone.
+- F10. A retried `create_settings` creates another version.
+
+F2, F4, F5: `BOYSCOUT_2026-11-20.md`, 3–5.
+
+## Decisions
+
+- D1 (you, 2026-11-20). The write functions of `shared.db` take the built input type; this
+  refactoring comes first (R1).
+- D2. MCP calls `shared.db` directly, not the REST API over HTTP.
+- D3. A write tool takes the input type as one argument `new` (F1), never flat parameters.
+- D4. `allow_fallback=False` for every MCP write, as in REST.
+- D5 (you, 2026-11-20). The key is checked inside the write tools and `get_users`; the other
+  reads stay open, as in REST. Accepted: the check runs after FastMCP's argument validation, so
+  a caller without the key sees argument errors first (unlike REST since review 1.3).
+- D6 (you, 2026-11-20). The new tools return the REST response models. The three existing
+  tools keep their LLM shape (`_format`, whitelist).
+- D7 (you, 2026-11-20). The new list tools are paged like REST: `limit`, `offset`, result
+  `Page[T]`.
+- D8 (you, 2026-11-20). The three existing tools report errors as tool errors (T1), a
+  client-visible change.
+
+- D9 (you, 2026-11-20). All REST reads become tools. `create_project`, `create_settings`,
+  `create_assignment`, `update_assignment_to_latest` and `delete_assignment` are registered
+  when a key is configured; archive and delete of projects and settings only if an additional
+  env variable is set.
+- D10 (you, 2026-11-20). The MCP server gets its own Mongo user with `restApiRole`.
+- D11 (you, 2026-11-20). The docs point clients to the TLS port of nginx and warn against the
+  direct port for writes; the direct port stays published.
+- D12 (you, 2026-11-20). Whether the differential harness is kept, e.g. as integration tests
+  like `rest_api/tests/integration`, is evaluated after T4.
+- D13 (you, 2026-11-20). Audit trail: the tool wrapper of `mcp_server` logs one line per write
+  tool call with tool name, arguments and outcome (ok or the error), plus the client address
+  (`X-Real-IP`) if the T3 spike shows the request is readable inside a tool. `shared.db` is
+  unchanged. Not logged: a call that FastMCP's argument validation refuses (F6), as the
+  wrapper never runs.
+
+## Slices
+
+One commit per slice. R = refactoring without behaviour change, T = feature.
+
+### R1. Write functions take the input type
+
+As in `design_docs/WRITE_INPUT_TYPES_DESIGN.md`, sections 1–3, in its order of work:
+
+| Write | New signature |
+|---|---|
+| `alerts.add_suppression` | `add_suppression(new: NewSuppression)` |
+| `users.add` | `add(new: NewUser)` |
+| `users.update` | `update(email: str, changes: UserUpdate)` |
+| `projects.add` | `add(new: NewProject, *, allow_fallback: bool)` |
+| `settings.create` | `create(new: NewSettings, *, archive_previous: bool = False)` |
+| `project_settings.assign` | `assign(new: NewAssignment, *, allow_fallback: bool)` |
+
+- `InputModel.__init__` raises `InvalidInputError`; `parse` goes away.
+- The catches of the design doc apply: `UserUpdate.messenger_id` required again,
+  `NewUser.messenger_id` with a default; `raw_files.update` builds `RawFileUpdate` itself.
+- ❗ Deviation from the design doc: `NewAssignment` gets no defaults for its lists. REST requires
+  all four today; the webapp passes them explicitly.
+- REST routes pass the body: `project_store.add(new, allow_fallback=False)`.
+- `shared/tests/db/test_write_signatures.py` goes; rule 1 of the caller note in
+  `shared/db/__init__.py` goes, rule 2 states F1.
+
+Done when: CI set green, e2e REST suite green, no client-visible change in REST or webapp.
+
+### T0. Harness and health route
+
+Before any change to `mcp_server/`, so that R2–R4 are checked against it.
+
+- `/health` through `@mcp.custom_route` (F5).
+- `mcp-server` service in `e2e/compose.yaml`, and e2e tests of the three existing tools over
+  streamable-http, pinning their present results.
+- Protocol-level unit tests of the three tools (cf. Testing strategy).
+
+### R2. Composed reads move to `shared`
+
+- `rest_api/service.py` → `shared` (module name to be chosen, e.g. `shared/queries.py`).
+- `get_raw_files_with_metrics` takes `limit` and `offset`, not the FastAPI `Pagination`.
+
+### R3. Response models move to `shared/api_responses.py`
+
+- `DomainResponse`, the six responses and `Page` (D7); they need only pydantic.
+- `ErrorResponse`, `InvalidInputResponse` and the `responses=` dicts stay in `rest_api`.
+- The test tying the fields of each response to its domain type moves along.
+
+### R4. `mcp_server` becomes a package with `main()`
+
+- Importing the module no longer starts the server; `MCP_TRANSPORT=disabled` stays a valid value.
+- The Dockerfile copies the package and runs `python -m mcp_server.server`.
+- Tools split into modules for reads and writes.
+
+### T1. One error mapping
+
+- One wrapper for all tools: domain errors propagate; `DatabaseError` and
+  `DatabaseUnavailableError` are logged and replaced by the fixed texts of `rest_api/main.py`,
+  which move to `shared`.
+- The text of a domain error is `str(error)`, i.e. the `<field>: <message>` entries of
+  `shared.domain.inputs.message`; tested once at the wrapper, not per tool.
+- ❗ Client-visible (D8): the three existing tools report an error as `isError` true, no longer
+  as `[{"error": ...}]`. Into the upgrade guide in this slice.
+
+### T2. Read tools
+
+- `get_projects` (with assignments and their ids) and `get_settings`, paged (D7);
+  `get_users` and `get_status` on one page (`Page.of_all`), as in REST.
+- `_with_latest_metrics` uses the join of R2; only the gradient filter and `_format` remain.
+- `get_users` needs the key, as `GET /users/`.
+
+### T3. Key check and Mongo user
+
+- `_is_valid` moves from `rest_api/auth.py` to `shared`.
+- Spike first: is the request header readable inside a tool in stateless streamable-http mode
+  (`ctx.request_context.request`)?
+- If the spike fails: stop and ask, D5 cannot hold.
+- If the request is readable: the audit line of the write tools gains the client address (D13).
+- Second spike: which header `mcp-remote` and Claude Desktop can send; then ask (Q2).
+- stdio has no request: the Mongo user is the guard there.
+- One test over all tools, generated from `list_tools()`: exactly the keyed tools refuse a
+  missing, wrong or empty key and an unset key variable.
+- In this one slice: the env variables of the new Mongo user (D10) and the key,
+  `docker-compose.yaml`, `misc/init-mongo.sh`, `envs/`. Split, a fresh database gets a user
+  with an empty name (REST Q-T4.1).
+- Upgrade guide (`upgrade_from_v0.13.0.md`): an existing database needs the Mongo user by hand;
+  marked "required", as the server connects with it for the reads too.
+- `docs/deployment.md`: client config with the key; correct the sentence of F2.
+
+### T4. Write tools
+
+| Tool | `shared.db` call |
+|---|---|
+| `create_project(new: NewProject)` | `projects.add` |
+| `create_settings(new: NewSettings, archive_previous: bool = False)` | `settings.create` |
+| `create_assignment(new: NewAssignment)` | `project_settings.assign` |
+| `update_assignment_to_latest(assignment_id)` | `project_settings.update_to_latest` |
+| `delete_assignment(assignment_id)` | `project_settings.unassign` |
+| `archive_project(project_id)`, `delete_project(project_id)` | `projects.archive`, `.delete` |
+| `archive_settings(settings_id)`, `delete_settings(settings_id)` | `settings.archive`, `.delete` |
+
+- Creating tools return the response model, the others a confirmation.
+- Registration per D9; destructive tools carry the `destructiveHint` annotation (support in
+  1.13.0 not verified).
+- The docstring is what the LLM reads: each states its conditions (e.g. "active only"), that
+  archive and delete are final, what `archive_previous` does if it fails after the create, and
+  that repeating `create_settings` creates another version (F10).
+- The wrapper logs each write tool call and its outcome (D13).
+- One resource per commit: projects, settings, assignments.
+
+## Testing strategy
+
+### Temporary harness: differential e2e
+
+- `mcp-server` service in `e2e/compose.yaml` (streamable-http, own host port, key from `e2e.env`).
+- `e2e/mcp/`: tests using the `mcp` client, with the cases of `e2e/rest_api/test_e2e_*.py`.
+- Oracle: after each MCP write the result is read through REST. Each invalid payload is sent to
+  both: REST 404/409/422 ⇔ `isError`, naming the same field and message (substring, cf. F6).
+- Arguments are sent as real lists and objects, not JSON strings (F7).
+- Its fate is decided after T4 (D12).
+
+### Parity table
+
+One test: every non-GET REST route has a tool, and the `new` schema of each write tool equals
+the JSON schema of its input type.
+
+### Protocol tests (permanent, `mcp_server/tests/`)
+
+- Through `create_connected_server_and_client_session`, stores patched; the present tests call
+  the Python functions and so bypass FastMCP's argument handling (F1).
+- Per write tool: happy path, a misspelled key, each domain error, no or wrong key.
+- A database failure returns the fixed text, never the driver message.
+- A write tool call is logged with its outcome, also when it is refused (D13).
+
+## Commands
+
+```bash
+/Users/mschwoerer/miniconda3/envs/alphakraken/bin/python -m pytest shared webapp airflow_src rest_api mcp_server
+e2e/restart.sh
+/Users/mschwoerer/miniconda3/envs/alphakraken/bin/python -m pytest e2e
+```
+
+The e2e stack needs Docker, i.e. it runs outside the sandbox.
+
+## Boundaries
+
+- Always: tools pass the input type on unchanged; `allow_fallback=False`; a misspelled-key test
+  per write tool.
+- Ask first: any change of a rule in `shared.db`; new dependencies; a `mcp` version bump.
+- Never: flat parameters on a write tool; a driver message in a tool result; user management
+  (`users.add`, `users.update`) or pipeline writes as tools.
+
+## Success criteria
+
+- SC1. R1–R4 change no response of REST, webapp or the three existing tools.
+- SC2. Every non-GET REST route has a tool; the parity table test passes.
+- SC3. The differential e2e suite passes on a fresh stack.
+- SC4. Without a configured key no write tool is listed; with a wrong key a write is refused.
+- SC5. The `mcp-server` container reports healthy.
+
+## Open questions
+
+- Q2. How does a client send the key (`Authorization: Bearer` or `X-API-Key`)? Decided after a
+  spike at the start of T3 of what `mcp-remote` and Claude Desktop can send (you, 2026-11-20).

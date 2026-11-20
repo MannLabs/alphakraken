@@ -40,6 +40,14 @@ Checked on mcp 1.13.0 unless stated.
   gives `InvalidInputError` with an ObjectId message (`BOYSCOUT_2026-11-19.md`, 4);
   `update_to_latest` gives `NotFoundError` for an assignment whose settings are gone.
 - F10. A retried `create_settings` creates another version.
+- F11. Context cost (`ignore/MCP_WATCH_COST_NOTES.md`, 2026-11-11): a watch polling the raw
+  file tools cost about 110k tokens per check, as the finest filter is one day, each call
+  covers one instrument and nothing limits a result; one instrument's day exceeded the
+  tool-result limit. `shared.db.raw_files` already offers `created_after`, `instrument_ids`,
+  `limit`, `offset` and newest-first order.
+- F12. A tool returning a pydantic model sends the result twice: as indented JSON text and as
+  `structuredContent`, both with the null fields. Which of the two a client hands to its
+  model is not checked.
 
 F2, F4, F5: `BOYSCOUT_2026-11-20.md`, 3–5.
 
@@ -74,6 +82,14 @@ F2, F4, F5: `BOYSCOUT_2026-11-20.md`, 3–5.
   (`X-Real-IP`) if the T3 spike shows the request is readable inside a tool. `shared.db` is
   unchanged. Not logged: a call that FastMCP's argument validation refuses (F6), as the
   wrapper never runs.
+- D14 (you, 2026-11-20). A new paged tool `get_raw_files` mirrors `GET /raw_files/`; the two
+  existing raw file tools stay unchanged.
+- D15 (you, 2026-11-20). The list tools return the full REST models; `get_raw_files` returns
+  metrics only with `include_metrics=true` (default false, unlike REST).
+- D16 (you, 2026-11-20). Paging of the MCP list tools: default limit 20, maximum 100.
+- D17 (you, 2026-11-20). Token efficiency is not a goal of this spec; it is tuned later
+  against real data. D14–D16 are the only measures here. Deferred: F12, a compact result
+  mode, the length of docstrings and schemas.
 
 ## Slices
 
@@ -154,6 +170,12 @@ Before any change to `mcp_server/`, so that R2–R4 are checked against it.
   `get_users` and `get_status` on one page (`Page.of_all`), as in REST.
 - `_with_latest_metrics` uses the join of R2; only the gradient filter and `_format` remain.
 - `get_users` needs the key, as `GET /users/`.
+- `get_raw_files` (D14): `created_after`, `created_before`, `instrument_ids` (optional list),
+  `project_id`, `name_contains`, `limit`, `offset`, `include_metrics` (D15); newest first.
+  No `include_file_info`: `file_info` can be large.
+- Its docstring tells a polling caller to pass the newest `created_at` it has seen as the next
+  `created_after` (inclusive, so that file comes again). No server time in the result.
+- Limits as constants of `mcp_server` (D16), not those of `rest_api/dependencies.py`.
 
 ### T3. Key check and Mongo user
 
@@ -243,6 +265,7 @@ The e2e stack needs Docker, i.e. it runs outside the sandbox.
 - SC3. The differential e2e suite passes on a fresh stack.
 - SC4. Without a configured key no write tool is listed; with a wrong key a write is refused.
 - SC5. The `mcp-server` container reports healthy.
+- SC6. No list tool can return more than 100 records; a call without `limit` returns at most 20.
 
 ## Open questions
 

@@ -34,6 +34,14 @@ def test_user_update_drops_empty_messenger_id(messenger_id: str | None) -> None:
     )
 
 
+def test_user_update_needs_messenger_id() -> None:
+    """An update that leaves out the messenger id is rejected, so that it cannot clear the stored one."""
+    with pytest.raises(InvalidInputError) as e:
+        UserUpdate(initials="JD")  # ty: ignore[missing-argument]
+
+    assert e.value.errors == ["messenger_id: Field required"]
+
+
 def test_new_user_needs_no_messenger_id() -> None:
     """A new user has no messenger id unless one is given."""
     assert parse(NewUser, email="a@b.de", initials="AB").messenger_id is None

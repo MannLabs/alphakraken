@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 from shared.db import raw_files as raw_file_store
 from shared.db import status as status_store
 from shared.db import users as user_store
-from shared.domain.users import UserStatus
+from shared.domain.users import NewUser, UserStatus
 from shared.keys import FALLBACK_PROJECT_ID
 
 MAX_LIMIT = 1000
@@ -301,8 +301,10 @@ def test_users_lists_active_users_only(
     """Active users are returned with email and initials only; inactive ones are left out."""
     # initials are letters only
     letters = "".join(chr(ord("a") + int(c, 16)) for c in unique_id[-6:])
-    active = user_store.add(email=f"{letters}@example.org", initials=letters)
-    inactive = user_store.add(email=f"x{letters}@example.org", initials=f"x{letters}")
+    active = user_store.add(NewUser(email=f"{letters}@example.org", initials=letters))
+    inactive = user_store.add(
+        NewUser(email=f"x{letters}@example.org", initials=f"x{letters}")
+    )
     user_store.set_status(inactive.email, UserStatus.INACTIVE)
 
     response = client.get("/users/", headers=key_headers)

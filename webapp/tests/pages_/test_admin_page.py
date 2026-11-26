@@ -9,7 +9,7 @@ from service.session_state import SessionStateKeys
 from streamlit.testing.v1 import AppTest
 
 from shared.domain.alerts import NewSuppression
-from shared.domain.users import UserStatus
+from shared.domain.users import NewUser, UserStatus, UserUpdate
 from shared.tests.factories import alert_suppression
 
 PAGES_FOLDER = Path(__file__).parent / Path("../../pages_")
@@ -81,11 +81,11 @@ def test_admin_shows_users(mock_get_users: MagicMock) -> None:
 
 @patch("shared.db.users.add")
 @patch("shared.db.users.find", return_value=[])
-def test_admin_adds_user_with_inputs_as_entered(
+def test_admin_adds_user_as_input_type(
     mock_get_users: MagicMock,  # noqa: ARG001
     mock_add_user: MagicMock,
 ) -> None:
-    """Test that adding a user passes the inputs on unchanged, cleaning is not the page's job."""
+    """Test that adding a user passes the inputs on as the validated input type."""
     at = _admin_app().run()
 
     at.text_input[0].set_value(" A@B.de ")
@@ -95,8 +95,25 @@ def test_admin_adds_user_with_inputs_as_entered(
 
     assert not at.exception
     mock_add_user.assert_called_once_with(
-        email=" A@B.de ", initials=" Ab ", messenger_id=" U123 "
+        NewUser(email="a@b.de", initials="Ab", messenger_id="U123")
     )
+
+
+@patch("shared.db.users.add")
+@patch("shared.db.users.find", return_value=[])
+def test_admin_does_not_add_invalid_user(
+    mock_get_users: MagicMock,  # noqa: ARG001
+    mock_add_user: MagicMock,
+) -> None:
+    """Test that invalid inputs are rejected on the page and never reach the store."""
+    at = _admin_app().run()
+
+    at.text_input[0].set_value("a@b.de")
+    at.text_input[1].set_value("A1")
+    at.button[0].click().run()
+
+    assert not at.exception
+    mock_add_user.assert_not_called()
 
 
 @patch("shared.db.users.update")
@@ -114,7 +131,7 @@ def test_admin_updates_user(
 
     assert not at.exception
     mock_update_user.assert_called_once_with(
-        "ab@b.de", initials="xY", messenger_id="U123"
+        "ab@b.de", UserUpdate(initials="xY", messenger_id="U123")
     )
 
 
@@ -151,8 +168,8 @@ def test_admin_bulk_adds_users_and_reports_failures(
 
     assert not at.exception
     assert mock_add_user.call_args_list == [
-        call(email="a@b.de", initials="Ab", messenger_id="U123"),
-        call(email="C@D.de", initials="CD", messenger_id=None),
+        call(NewUser(email="a@b.de", initials="Ab", messenger_id="U123")),
+        call(NewUser(email="c@d.de", initials="CD")),
     ]
     assert at.success[0].value == "Added 1 users: Ab"
     assert at.error[0].value == (

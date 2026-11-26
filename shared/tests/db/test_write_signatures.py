@@ -6,11 +6,10 @@ from typing import Any
 
 import pytest
 
-from shared.db import project_settings, projects, settings, users
+from shared.db import project_settings, projects, settings
 from shared.domain.inputs import InputModel
 from shared.domain.projects import NewAssignment, NewProject
 from shared.domain.settings import NewSettings
-from shared.domain.users import NewUser, UserUpdate
 
 
 @pytest.mark.parametrize(
@@ -19,8 +18,6 @@ from shared.domain.users import NewUser, UserUpdate
         (project_settings.assign, NewAssignment, {"allow_fallback"}),
         (projects.add, NewProject, {"allow_fallback"}),
         (settings.create, NewSettings, {"archive_previous"}),
-        (users.add, NewUser, set()),
-        (users.update, UserUpdate, {"email"}),
     ],
 )
 def test_write_function_takes_every_field(

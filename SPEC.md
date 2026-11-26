@@ -31,6 +31,8 @@ Checked on mcp 1.13.0 unless stated.
 - F5. Compose polls `/health` on 8089; the server serves only `/mcp`.
 - F6. FastMCP reports an invalid argument in pydantic's raw multi-line form, not as
   `<field>: <message>`. It is raised before the tool function runs, so the tool cannot reformat it.
+  Since task 1 (D18) this holds only for a missing or non-object `new`; an invalid field inside
+  `new` reads `Error executing tool <name>: project_id: ...; name: is required.`
 
 - F7. A list sent as a JSON string is accepted (`scopes='["*"]'` becomes `["*"]`). Harmless;
   tests send real lists. (From `ignore/MCP_WRITES_LEARNINGS.md` 4.6, not re-run.)
@@ -90,6 +92,10 @@ F2, F4, F5: `BOYSCOUT_2026-11-20.md`, 3–5.
 - D17 (you, 2026-11-20). Token efficiency is not a goal of this spec; it is tuned later
   against real data. D14–D16 are the only measures here. Deferred: F12, a compact result
   mode, the length of docstrings and schemas.
+- D18 (you, 2026-11-26). `InputModel.__init__` is overridden plainly. pydantic then calls it on
+  every validation (the design doc assumed otherwise), so a REST body and a tool argument of
+  an input type fail with `InvalidInputError` too. Accepted, client-visible: a REST write with
+  an invalid body and an invalid query parameter reports only the errors of the body.
 
 ## Slices
 
@@ -108,7 +114,7 @@ As in `design_docs/WRITE_INPUT_TYPES_DESIGN.md`, sections 1–3, in its order of
 | `settings.create` | `create(new: NewSettings, *, archive_previous: bool = False)` |
 | `project_settings.assign` | `assign(new: NewAssignment, *, allow_fallback: bool)` |
 
-- `InputModel.__init__` raises `InvalidInputError`; `parse` goes away.
+- `InputModel.__init__` raises `InvalidInputError` (D18); `parse` goes away.
 - The catches of the design doc apply: `UserUpdate.messenger_id` required again,
   `NewUser.messenger_id` with a default; `raw_files.update` builds `RawFileUpdate` itself.
 - ❗ Deviation from the design doc: `NewAssignment` gets no defaults for its lists. REST requires
@@ -117,7 +123,8 @@ As in `design_docs/WRITE_INPUT_TYPES_DESIGN.md`, sections 1–3, in its order of
 - `shared/tests/db/test_write_signatures.py` goes; rule 1 of the caller note in
   `shared/db/__init__.py` goes, rule 2 states F1.
 
-Done when: CI set green, e2e REST suite green, no client-visible change in REST or webapp.
+Done when: CI set green, e2e REST suite green, no client-visible change in REST or webapp
+but the one of D18.
 
 ### T0. Harness and health route
 
@@ -223,7 +230,7 @@ Before any change to `mcp_server/`, so that R2–R4 are checked against it.
 - `mcp-server` service in `e2e/compose.yaml` (streamable-http, own host port, key from `e2e.env`).
 - `e2e/mcp/`: tests using the `mcp` client, with the cases of `e2e/rest_api/test_e2e_*.py`.
 - Oracle: after each MCP write the result is read through REST. Each invalid payload is sent to
-  both: REST 404/409/422 ⇔ `isError`, naming the same field and message (substring, cf. F6).
+  both: REST 404/409/422 ⇔ `isError`, with the same `<field>: <message>` entries (D18).
 - Arguments are sent as real lists and objects, not JSON strings (F7).
 - Its fate is decided after T4 (D12).
 
@@ -260,7 +267,7 @@ The e2e stack needs Docker, i.e. it runs outside the sandbox.
 
 ## Success criteria
 
-- SC1. R1–R4 change no response of REST, webapp or the three existing tools.
+- SC1. R1–R4 change no response of REST, webapp or the three existing tools, but for D18.
 - SC2. Every non-GET REST route has a tool; the parity table test passes.
 - SC3. The differential e2e suite passes on a fresh stack.
 - SC4. Without a configured key no write tool is listed; with a wrong key a write is refused.

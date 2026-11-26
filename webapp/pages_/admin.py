@@ -17,6 +17,7 @@ from service.utils import (
 
 from shared.db import alerts as alert_store
 from shared.db import users as user_store
+from shared.domain.alerts import NewSuppression
 from shared.domain.inputs import max_length
 from shared.domain.users import NewUser, UserStatus
 from shared.keys import ALERT_SUPPRESSION_WILDCARD
@@ -271,11 +272,13 @@ with st.form("add_suppression_form"):
 if form_submit:
     with toast_result("Added alert suppression."):
         alert_store.add_suppression(
-            alert=alert,
-            instrument_id=instrument_id,
-            identifier=identifier,
-            details=details,
-            comment=comment,
-            expires_at=end_of_day(expires_on) if expires_on else None,
-            created_by=created_by,
+            NewSuppression(
+                alert=alert,
+                instrument_id=instrument_id,
+                identifier=identifier,
+                details=details,
+                comment=comment,
+                expires_at=end_of_day(expires_on) if expires_on else None,
+                created_by=created_by,
+            )
         )

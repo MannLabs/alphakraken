@@ -6,8 +6,7 @@ from typing import Any
 
 import pytest
 
-from shared.db import alerts, project_settings, projects, settings, users
-from shared.domain.alerts import NewSuppression
+from shared.db import project_settings, projects, settings, users
 from shared.domain.inputs import InputModel
 from shared.domain.projects import NewAssignment, NewProject
 from shared.domain.settings import NewSettings
@@ -17,7 +16,6 @@ from shared.domain.users import NewUser, UserUpdate
 @pytest.mark.parametrize(
     ("write", "model", "not_fields"),
     [
-        (alerts.add_suppression, NewSuppression, set()),
         (project_settings.assign, NewAssignment, {"allow_fallback"}),
         (projects.add, NewProject, {"allow_fallback"}),
         (settings.create, NewSettings, {"archive_previous"}),

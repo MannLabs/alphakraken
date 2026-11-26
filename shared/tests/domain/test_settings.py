@@ -5,7 +5,6 @@ from typing import Any
 import pytest
 
 from shared.domain.errors import InvalidInputError
-from shared.domain.inputs import parse
 from shared.domain.settings import (
     SETTINGS_NAME_REGEX,
     SLURM_MEM_REGEX,
@@ -32,10 +31,14 @@ CUSTOM: dict[str, Any] = {
 }
 
 
+def _new(**fields: Any) -> NewSettings:
+    """Build the input type from fields that are not checked statically."""
+    return NewSettings(**fields)
+
+
 def test_new_settings_cleans_fields() -> None:
     """Strings are stripped, empty optional fields become None, missing resources are the defaults."""
-    new = parse(
-        NewSettings,
+    new = _new(
         **{**ALPHADIA, "name": " plasma_fast ", "description": " ", "slurm_mem": ""},
     )
 
@@ -55,8 +58,7 @@ def test_new_settings_cleans_fields() -> None:
 
 def test_new_settings_fills_resource_defaults_of_the_software_type() -> None:
     """Missing resources are the defaults of the software type, given ones are kept."""
-    new = parse(
-        NewSettings,
+    new = _new(
         **{**CUSTOM, "software_type": "msqc", "metrics_type": "msqc"},
         slurm_time="01:00:00",
     )
@@ -72,7 +74,7 @@ def test_new_settings_fills_resource_defaults_of_the_software_type() -> None:
 def test_new_settings_with_unknown_software_type_reports_only_that() -> None:
     """Filling the defaults does not fail on an unknown software type."""
     with pytest.raises(InvalidInputError) as e:
-        parse(NewSettings, **{**ALPHADIA, "software_type": "other"})
+        _new(**{**ALPHADIA, "software_type": "other"})
 
     assert [error.split(",")[0] for error in e.value.errors] == [
         "software_type: Unknown software type 'other'"
@@ -81,15 +83,14 @@ def test_new_settings_with_unknown_software_type_reports_only_that() -> None:
 
 def test_new_settings_lower_cases_owner_email() -> None:
     """Users are stored with a lower-cased email."""
-    new = parse(NewSettings, **ALPHADIA, owner_email=" Jane@B.de ")
+    new = _new(**ALPHADIA, owner_email=" Jane@B.de ")
 
     assert new.owner_email == "jane@b.de"
 
 
 def test_new_settings_accepts_custom_software_with_resources() -> None:
     """A custom software may use any metrics type, placeholders and resource parameters."""
-    new = parse(
-        NewSettings,
+    new = _new(
         **CUSTOM,
         slurm_cpus_per_task=8,
         slurm_mem="62G",
@@ -144,7 +145,7 @@ def test_new_settings_rejects_invalid_fields(
 ) -> None:
     """Each rule is reported once, with today's messages for the hand-written ones."""
     with pytest.raises(InvalidInputError, match=error) as e:
-        parse(NewSettings, **{**ALPHADIA, **overrides})
+        _new(**{**ALPHADIA, **overrides})
 
     assert len(e.value.errors) == 1
 
@@ -163,7 +164,7 @@ def test_new_settings_rejects_unsafe_config_params(
 ) -> None:
     """Unknown placeholders are reported first, then content that is unsafe after substitution."""
     with pytest.raises(InvalidInputError) as e:
-        parse(NewSettings, **{**CUSTOM, "config_params": config_params})
+        _new(**{**CUSTOM, "config_params": config_params})
 
     assert len(e.value.errors) == 1
     assert e.value.errors[0].startswith(error)
@@ -176,7 +177,7 @@ def test_new_settings_accepts_custom_metrics_for_any_software_type(
     """Metrics can be switched off for every software type."""
     fields = {**ALPHADIA, "software_type": software_type, "metrics_type": "custom"}
 
-    assert parse(NewSettings, **fields).metrics_type == "custom"
+    assert _new(**fields).metrics_type == "custom"
 
 
 @pytest.mark.parametrize(
@@ -194,7 +195,7 @@ def test_selectable_metrics_types(software_type: str, expected: list[str]) -> No
 def test_new_settings_reports_all_invalid_fields() -> None:
     """Several invalid fields are reported together."""
     with pytest.raises(InvalidInputError) as e:
-        parse(NewSettings, **{**ALPHADIA, "software": "/x", "slurm_time": "soon"})
+        _new(**{**ALPHADIA, "software": "/x", "slurm_time": "soon"})
 
     assert e.value.errors == [
         "software: Cannot be an absolute path",
@@ -206,7 +207,7 @@ def test_new_settings_alphadia_accepts_speclib_only() -> None:
     """A speclib alone satisfies the alphadia input rule."""
     fields = {**ALPHADIA, "fasta_file_name": None, "speclib_file_name": "lib.speclib"}
 
-    assert parse(NewSettings, **fields).speclib_file_name == "lib.speclib"
+    assert _new(**fields).speclib_file_name == "lib.speclib"
 
 
 @pytest.mark.parametrize(

@@ -5,7 +5,6 @@ from typing import Any
 import pytest
 
 from shared.domain.errors import InvalidInputError
-from shared.domain.inputs import parse
 from shared.domain.users import (
     USER_EMAIL_REGEX,
     USER_INITIALS_REGEX,
@@ -17,7 +16,7 @@ from shared.domain.users import (
 
 def test_new_user_cleans_fields() -> None:
     """Strings are stripped, the email is lower-cased, the initials keep their case."""
-    new = parse(NewUser, email=" Jane.Doe@B.de ", initials=" Jd ", messenger_id=" U1 ")
+    new = NewUser(email=" Jane.Doe@B.de ", initials=" Jd ", messenger_id=" U1 ")
 
     assert new.model_dump() == {
         "email": "jane.doe@b.de",
@@ -29,7 +28,7 @@ def test_new_user_cleans_fields() -> None:
 @pytest.mark.parametrize("messenger_id", ["", "  ", None])
 def test_user_update_drops_empty_messenger_id(messenger_id: str | None) -> None:
     """A blank messenger id becomes None."""
-    assert parse(UserUpdate, initials="JD", messenger_id=messenger_id) == UserUpdate(
+    assert UserUpdate(initials="JD", messenger_id=messenger_id) == UserUpdate(
         initials="JD", messenger_id=None
     )
 
@@ -44,7 +43,7 @@ def test_user_update_needs_messenger_id() -> None:
 
 def test_new_user_needs_no_messenger_id() -> None:
     """A new user has no messenger id unless one is given."""
-    assert parse(NewUser, email="a@b.de", initials="AB").messenger_id is None
+    assert NewUser(email="a@b.de", initials="AB").messenger_id is None
 
 
 @pytest.mark.parametrize(
@@ -70,7 +69,7 @@ def test_new_user_rejects_invalid_fields(overrides: dict[str, Any], error: str) 
     fields = {"email": "a@b.de", "initials": "AB", **overrides}
 
     with pytest.raises(InvalidInputError, match=error) as e:
-        parse(NewUser, **fields)
+        NewUser(**fields)
 
     assert len(e.value.errors) == 1
 

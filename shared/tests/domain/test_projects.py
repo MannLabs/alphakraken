@@ -5,16 +5,14 @@ from typing import Any
 import pytest
 
 from shared.domain.errors import InvalidInputError
-from shared.domain.inputs import max_length, parse
+from shared.domain.inputs import max_length
 from shared.domain.projects import NewAssignment, NewProject
 
 
 def test_new_project_cleans_fields() -> None:
     """Strings are stripped, a blank description and owner become None, the owner is lower-cased."""
-    new = parse(
-        NewProject, project_id=" P123 ", name=" n ", description=" ", owner_email=""
-    )
-    owned = parse(NewProject, project_id="P123", name="n", owner_email=" Jane@B.de ")
+    new = NewProject(project_id=" P123 ", name=" n ", description=" ", owner_email="")
+    owned = NewProject(project_id="P123", name="n", owner_email=" Jane@B.de ")
 
     assert new.model_dump() == {
         "project_id": "P123",
@@ -28,14 +26,14 @@ def test_new_project_cleans_fields() -> None:
 @pytest.mark.parametrize("project_id", ["A123", "ABCD", "1234A", "A" * 16, "_FALLBACK"])
 def test_new_project_accepts_project_id(project_id: str) -> None:
     """Upper-case letters and digits with at least one letter, 4 to 16 long, or a special id."""
-    assert parse(NewProject, project_id=project_id, name="n").project_id == project_id
+    assert NewProject(project_id=project_id, name="n").project_id == project_id
 
 
 @pytest.mark.parametrize("project_id", ["1234", "a123", "A-123", "A 123", "_OTHER"])
 def test_new_project_rejects_project_id(project_id: str) -> None:
     """All digits or other characters are rejected."""
     with pytest.raises(InvalidInputError) as e:
-        parse(NewProject, project_id=project_id, name="n")
+        NewProject(project_id=project_id, name="n")
 
     assert e.value.errors == [
         f"project_id: Invalid project id '{project_id}': only upper-case letters and digits, not only digits."
@@ -65,7 +63,7 @@ def test_new_project_rejects_invalid_fields(
 ) -> None:
     """The name is required, project id, name and description are limited in length."""
     with pytest.raises(InvalidInputError, match=error):
-        parse(NewProject, **{"project_id": "P123", "name": "n", **overrides})
+        NewProject(**{"project_id": "P123", "name": "n", **overrides})
 
 
 def test_new_project_declares_project_id_limit() -> None:
@@ -94,12 +92,12 @@ def test_new_assignment_normalizes_scopes(
     scopes: list[str], expected: list[str]
 ) -> None:
     """The default scope absorbs the scopes next to it."""
-    assert parse(NewAssignment, **{**ASSIGNMENT, "scopes": scopes}).scopes == expected
+    assert NewAssignment(**{**ASSIGNMENT, "scopes": scopes}).scopes == expected
 
 
 def test_new_assignment_strips_entries() -> None:
     """Entries are stripped."""
-    new = parse(NewAssignment, **{**ASSIGNMENT, "raw_file_id_filter": [" hela "]})
+    new = NewAssignment(**{**ASSIGNMENT, "raw_file_id_filter": [" hela "]})
 
     assert new.raw_file_id_filter == ["hela"]
 
@@ -135,6 +133,6 @@ def test_new_assignment_rejects_invalid_fields(
 ) -> None:
     """No scopes, entries that would never apply and empty or too long entries are rejected."""
     with pytest.raises(InvalidInputError) as e:
-        parse(NewAssignment, **{**ASSIGNMENT, **overrides})
+        NewAssignment(**{**ASSIGNMENT, **overrides})
 
     assert e.value.errors == [error]

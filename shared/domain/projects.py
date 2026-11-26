@@ -87,9 +87,13 @@ class NewAssignment(InputModel):
     project_id: RequiredStr
     # the unique name of the settings, e.g. `fallback_v7`
     settings_id: RequiredStr
+    # the lists have no defaults, so that leaving one out cannot mean "all" or "none"
     scopes: list[_Scope]
+    # empty for none
     excluded_scopes: list[_Scope]
+    # empty for all files
     raw_file_id_filter: list[_FileIdFilter]
+    # empty for none
     raw_file_id_exclude_filter: list[_FileIdFilter]
 
     @field_validator("scopes")

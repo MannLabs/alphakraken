@@ -122,7 +122,8 @@ def test_fallback_assignment_only_for_admins(  # noqa: PLR0913
         assert not at.exception
         mock_assign.assert_called_once()
         # the settings are identified by their unique name
-        assert mock_assign.call_args.args == (FALLBACK_PROJECT_ID, "fallback_v7")
+        new = mock_assign.call_args.args[0]
+        assert (new.project_id, new.settings_id) == (FALLBACK_PROJECT_ID, "fallback_v7")
         assert mock_assign.call_args.kwargs["allow_fallback"] is True
 
 

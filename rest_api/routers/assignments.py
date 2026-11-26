@@ -26,15 +26,7 @@ def create_assignment(new: NewAssignment) -> SettingsAssignmentResponse:
     All four lists are required: `scopes` needs at least one entry (`["*"]` for all
     instruments), the others may be empty.
     """
-    assignment = project_settings_store.assign(
-        project_id=new.project_id,
-        settings_id=new.settings_id,
-        allow_fallback=False,
-        scopes=new.scopes,
-        excluded_scopes=new.excluded_scopes,
-        raw_file_id_filter=new.raw_file_id_filter,
-        raw_file_id_exclude_filter=new.raw_file_id_exclude_filter,
-    )
+    assignment = project_settings_store.assign(new, allow_fallback=False)
     return SettingsAssignmentResponse.of(assignment)
 
 

@@ -1,6 +1,7 @@
 """Tests for the write routes of the settings."""
 
 from collections.abc import Iterator
+from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -10,13 +11,14 @@ from fastapi.testclient import TestClient
 from rest_api.auth import API_KEY_ENV_VAR, API_KEY_HEADER
 from rest_api.main import app
 from shared.domain.errors import AlreadyExistsError, InvalidInputError, NotFoundError
+from shared.domain.settings import NewSettings
 from shared.tests.factories import settings
 
 client = TestClient(app)
 
 API_KEY = "some-key"
 KEY_HEADERS = {API_KEY_HEADER: API_KEY}
-NEW_SETTINGS = {
+NEW_SETTINGS: dict[str, Any] = {
     "name": "fallback",
     "software_type": "alphadia",
     "software": "alphadia-1.0",
@@ -59,13 +61,15 @@ def mock_create() -> Iterator[MagicMock]:
 
 
 def test_create_settings(mock_create: MagicMock) -> None:
-    """Settings are created with every field passed by name and returned as they were stored."""
+    """Settings are created from the validated body and returned as they were stored."""
     response = client.post("/settings/", json=NEW_SETTINGS, headers=KEY_HEADERS)
 
     assert response.status_code == status.HTTP_201_CREATED
     assert response.json()["id"] == "fallback_v7"
     assert response.json()["description"] == "as stored"
-    mock_create.assert_called_once_with(**NEW_SETTINGS, archive_previous=False)
+    mock_create.assert_called_once_with(
+        NewSettings(**NEW_SETTINGS), archive_previous=False
+    )
 
 
 def test_create_settings_archiving_the_previous_version(mock_create: MagicMock) -> None:
@@ -86,10 +90,10 @@ def test_create_settings_fills_resource_defaults(mock_create: MagicMock) -> None
     response = client.post("/settings/", json=MINIMAL_SETTINGS, headers=KEY_HEADERS)
 
     assert response.status_code == status.HTTP_201_CREATED
-    passed = mock_create.call_args.kwargs
-    assert passed["slurm_cpus_per_task"] is not None
-    assert passed["slurm_mem"]
-    assert passed["description"] is None
+    passed = mock_create.call_args.args[0]
+    assert passed.slurm_cpus_per_task is not None
+    assert passed.slurm_mem
+    assert passed.description is None
 
 
 @pytest.mark.parametrize(

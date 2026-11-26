@@ -25,14 +25,14 @@ def _settings_df() -> pd.DataFrame:
     """Get two active settings entries as the page reads them from the DB."""
     return pd.DataFrame(
         {
-            "id": ["new settings_v1", "another settings_v1"],
+            "id": ["new_settings_v1", "another_settings_v1"],
             "created_at_": ["2021-01-01", "2021-01-02"],
             "created_at": [
                 datetime.fromtimestamp(0, tz=pytz.utc),
                 datetime.fromtimestamp(1, tz=pytz.utc),
             ],
             "project_id": ["P1234", "P5678"],
-            "name": ["new settings", "another settings"],
+            "name": ["new_settings", "another_settings"],
             "version": [1, 1],
             "fasta_file_name": ["fasta_file1", "fasta_file2"],
             "speclib_file_name": ["speclib_file1", "speclib_file2"],
@@ -66,7 +66,7 @@ def test_settings(
         },
         "created_at_": {0: "2021-01-01", 1: "2021-01-02"},
         "fasta_file_name": {0: "fasta_file1", 1: "fasta_file2"},
-        "name": {0: "new settings", 1: "another settings"},
+        "name": {0: "new_settings", 1: "another_settings"},
         "project_id": {0: "P1234", 1: "P5678"},
         "software": {0: "software1", 1: "software2"},
         "speclib_file_name": {0: "speclib_file1", 1: "speclib_file2"},
@@ -274,14 +274,14 @@ def test_settings_archive_checkbox_names_the_latest_active_version(
 ) -> None:
     """The checkbox names the version `settings.create` archives: the latest active one, not a newer archived one."""
     mock_df.return_value = _settings_df().assign(
-        id=["new settings_v1", "new settings_v2"],
-        name=["new settings", "new settings"],
+        id=["new_settings_v1", "new_settings_v2"],
+        name=["new_settings", "new_settings"],
         version=[1, 2],
         status=["active", "inactive"],
     )
     at = AppTest.from_file(f"{PAGES_FOLDER}/settings.py").run(timeout=10)
 
-    at.selectbox[0].set_value("new settings").run(timeout=10)
+    at.selectbox[0].set_value("new_settings").run(timeout=10)
 
     assert not at.exception
     assert [c.label for c in at.checkbox if c.label.startswith("Archive")] == [
@@ -316,7 +316,7 @@ def test_settings_owner_is_shown_and_prefilled_for_new_version(
     assert owner_select.options == ["(none)", "AB (a@b.de)"]
     assert owner_select.value is None
 
-    at.selectbox[0].set_value("new settings").run(timeout=10)
+    at.selectbox[0].set_value("new_settings").run(timeout=10)
 
     assert not at.exception
     owner_select = next(s for s in at.selectbox if s.label == OWNER_SELECT_LABEL)
@@ -341,7 +341,7 @@ def test_settings_unset_fields_are_prefilled_empty_for_new_version(
     )
 
     at = AppTest.from_file(f"{PAGES_FOLDER}/settings.py").run(timeout=10)
-    at.selectbox[0].set_value("new settings").run(timeout=10)
+    at.selectbox[0].set_value("new_settings").run(timeout=10)
 
     assert not at.exception
     prefilled = [w.value for w in [*at.text_input, *at.text_area]]
@@ -386,7 +386,7 @@ def test_create_settings_passes_selected_owner(  # noqa: PLR0913
     mock_df.return_value = _settings_df()
     mock_get_users.return_value = [MagicMock(initials="AB", email="a@b.de")]
     at = AppTest.from_file(f"{PAGES_FOLDER}/settings.py").run(timeout=30)
-    at.selectbox[0].set_value("new settings").run(timeout=10)
+    at.selectbox[0].set_value("new_settings").run(timeout=10)
 
     next(s for s in at.selectbox if s.label == OWNER_SELECT_LABEL).set_value("a@b.de")
     next(c for c in at.checkbox if c.label.startswith("I have uploaded")).check()
@@ -395,7 +395,7 @@ def test_create_settings_passes_selected_owner(  # noqa: PLR0913
     )
 
     assert not at.exception
-    assert mock_create_settings.call_args.kwargs["owner_email"] == "a@b.de"
+    assert mock_create_settings.call_args.args[0].owner_email == "a@b.de"
 
 
 @patch("shared.db.settings.create", side_effect=InvalidInputError(["archiving failed"]))
@@ -415,7 +415,7 @@ def test_create_settings_reloads_settings_after_error(  # noqa: PLR0913
     """Test that the settings are read anew after a failed create: they exist if only archiving the previous version failed."""
     mock_df.return_value = _settings_df()
     at = AppTest.from_file(f"{PAGES_FOLDER}/settings.py").run(timeout=30)
-    at.selectbox[0].set_value("new settings").run(timeout=10)
+    at.selectbox[0].set_value("new_settings").run(timeout=10)
     next(c for c in at.checkbox if c.label.startswith("I have uploaded")).check()
     reads_before = mock_find_settings.call_count
 

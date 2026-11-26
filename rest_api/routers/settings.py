@@ -65,24 +65,7 @@ def create_settings(
     `archive_previous` archives the latest *active* version of the name; a newer version that
     is already archived stays as it is.
     """
-    created = settings_store.create(
-        name=new.name,
-        software_type=new.software_type,
-        software=new.software,
-        runner_name=new.runner_name,
-        metrics_type=new.metrics_type,
-        description=new.description,
-        fasta_file_name=new.fasta_file_name,
-        speclib_file_name=new.speclib_file_name,
-        config_file_name=new.config_file_name,
-        config_params=new.config_params,
-        slurm_cpus_per_task=new.slurm_cpus_per_task,
-        slurm_mem=new.slurm_mem,
-        slurm_time=new.slurm_time,
-        num_threads=new.num_threads,
-        owner_email=new.owner_email,
-        archive_previous=archive_previous,
-    )
+    created = settings_store.create(new, archive_previous=archive_previous)
     return SettingsResponse.of(created)
 
 

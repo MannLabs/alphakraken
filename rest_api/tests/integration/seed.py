@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from shared.db import metrics, project_settings, projects, raw_files, settings
 from shared.domain.projects import NewProject
 from shared.domain.raw_files import FileInfoItem
+from shared.domain.settings import NewSettings
 from shared.keys import FALLBACK_PROJECT_ID
 
 ACTIVE_PROJECT_ID = "SEEDACTIVE"
@@ -24,12 +25,14 @@ def _create_settings(
 ) -> str:
     """Create the next version of the settings and return its id."""
     return settings.create(
-        name=name,
-        software_type=software_type,
-        software=f"{software_type}-1.0.0",
-        runner_name="slurm",
-        metrics_type=software_type,
-        speclib_file_name=speclib_file_name,
+        NewSettings(
+            name=name,
+            software_type=software_type,
+            software=f"{software_type}-1.0.0",
+            runner_name="slurm",
+            metrics_type=software_type,
+            speclib_file_name=speclib_file_name,
+        )
     ).id
 
 

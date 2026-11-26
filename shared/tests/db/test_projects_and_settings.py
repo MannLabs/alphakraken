@@ -416,7 +416,9 @@ def test_create_settings_as_next_version(creatable: dict[str, MagicMock]) -> Non
     ]
     creatable["count"].return_value = 41
 
-    result = settings.create(**CREATE_FIELDS, name=" fallback ", owner_email="a@b.de")
+    result = settings.create(
+        NewSettings(**CREATE_FIELDS, name="fallback", owner_email="a@b.de")
+    )
 
     creatable["find"].assert_called_once_with(name="fallback", include_deleted=True)
     creatable["count"].assert_called_once_with(include_deleted=True)
@@ -432,26 +434,11 @@ def test_create_settings_as_next_version(creatable: dict[str, MagicMock]) -> Non
 
 def test_create_settings_first_version(creatable: dict[str, MagicMock]) -> None:
     """Settings with a new name start at version 1, an owner is not needed."""
-    settings.create(**CREATE_FIELDS, name="fallback")
+    settings.create(NewSettings(**CREATE_FIELDS, name="fallback"))
 
     stored = creatable["backend_create"].call_args.kwargs
     assert (stored["version"], stored["number"]) == (1, 1)
     creatable["owner_errors"].assert_called_once_with(None)
-
-
-def test_create_settings_with_invalid_field_raises(
-    creatable: dict[str, MagicMock],
-) -> None:
-    """Invalid fields are a validation error before the database is asked."""
-    with pytest.raises(InvalidInputError) as e:
-        settings.create(**CREATE_FIELDS, name="fall back", slurm_mem="lots")
-
-    assert e.value.errors == [
-        "name: may only contain letters, digits and underscores.",
-        "slurm_mem: Memory must be a number followed by a unit (K, M, G, or T), e.g. '62G'.",
-    ]
-    creatable["find"].assert_not_called()
-    creatable["backend_create"].assert_not_called()
 
 
 def test_create_settings_on_unsuitable_runner_raises(
@@ -461,7 +448,7 @@ def test_create_settings_on_unsuitable_runner_raises(
     creatable["check_runner"].return_value = ["Unknown runner 'slurm'"]
 
     with pytest.raises(InvalidInputError, match="Unknown runner 'slurm'"):
-        settings.create(**CREATE_FIELDS, name="fallback")
+        settings.create(NewSettings(**CREATE_FIELDS, name="fallback"))
 
     creatable["backend_create"].assert_not_called()
 
@@ -476,7 +463,9 @@ def test_create_settings_reports_all_rule_errors(
     ]
 
     with pytest.raises(InvalidInputError) as e:
-        settings.create(**CREATE_FIELDS, name="fallback", owner_email="a@b.de")
+        settings.create(
+            NewSettings(**CREATE_FIELDS, name="fallback", owner_email="a@b.de")
+        )
 
     assert e.value.errors == [
         "Unknown runner 'slurm'",
@@ -495,7 +484,9 @@ def test_create_settings_archiving_previous(creatable: dict[str, MagicMock]) -> 
         "backend_set_status"
     ].assert_not_called()
 
-    settings.create(**CREATE_FIELDS, name="fallback", archive_previous=True)
+    settings.create(
+        NewSettings(**CREATE_FIELDS, name="fallback"), archive_previous=True
+    )
 
     creatable["backend_set_status"].assert_called_once_with(
         "fallback_v7", SettingsStatus.INACTIVE
@@ -514,7 +505,7 @@ def test_create_settings_concurrently_names_the_settings(
         AlreadyExistsError,
         match=r"^Settings 'fallback' were created concurrently\. Please retry\.$",
     ):
-        settings.create(**CREATE_FIELDS, name="fallback")
+        settings.create(NewSettings(**CREATE_FIELDS, name="fallback"))
 
 
 @pytest.mark.parametrize(
@@ -534,7 +525,9 @@ def test_create_settings_without_archiving(
     """Nothing is archived without an active previous version or without being asked to."""
     creatable["find"].return_value = existing
 
-    settings.create(**CREATE_FIELDS, name="fallback", archive_previous=archive_previous)
+    settings.create(
+        NewSettings(**CREATE_FIELDS, name="fallback"), archive_previous=archive_previous
+    )
 
     creatable["backend_set_status"].assert_not_called()
 

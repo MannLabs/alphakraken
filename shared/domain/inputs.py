@@ -16,6 +16,21 @@ class InputModel(pydantic.BaseModel):
         frozen=True, str_strip_whitespace=True, extra="forbid"
     )
 
+    # pydantic calls an overridden `__init__` on every validation, so a request body or tool
+    # argument of this type fails with the same error
+    def __init__(self, **data: Any) -> None:
+        """Validate the fields.
+
+        Raises:
+            InvalidInputError: if the fields are invalid, with one `<field>: <message>` entry per
+                field and the bare message for a rule spanning several fields.
+
+        """
+        try:
+            super().__init__(**data)
+        except pydantic.ValidationError as e:
+            raise InvalidInputError([message(error) for error in e.errors()]) from e
+
 
 T = TypeVar("T", bound=InputModel)
 
@@ -31,10 +46,7 @@ def parse(model: type[T], **fields: Any) -> T:
             field and the bare message for a rule spanning several fields.
 
     """
-    try:
-        return model(**fields)
-    except pydantic.ValidationError as e:
-        raise InvalidInputError([message(error) for error in e.errors()]) from e
+    return model(**fields)
 
 
 def message(error: Any) -> str:

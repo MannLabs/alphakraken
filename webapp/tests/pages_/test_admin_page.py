@@ -1,12 +1,14 @@
 """Test the admin.py file."""
 
 from pathlib import Path
+from typing import Any
 from unittest.mock import MagicMock, call, patch
 
 import pytest
 from service.session_state import SessionStateKeys
 from streamlit.testing.v1 import AppTest
 
+from shared.domain.alerts import NewSuppression
 from shared.domain.users import UserStatus
 from shared.tests.factories import alert_suppression
 
@@ -24,6 +26,10 @@ def _admin_app() -> AppTest:
     at = AppTest.from_file(f"{PAGES_FOLDER}/admin.py")
     at.session_state[SessionStateKeys.IS_ADMIN] = True
     return at
+
+
+def _alert_input(at: AppTest) -> Any:
+    return next(i for i in at.text_input if i.label == "Alert*")
 
 
 def _user(initials: str, status: str = UserStatus.ACTIVE) -> MagicMock:
@@ -220,13 +226,14 @@ def test_admin_page_should_show_suppressions(
 
 @patch("shared.db.users.find", return_value=[])
 @patch("shared.db.alerts.add_suppression")
-def test_admin_page_should_pass_suppression_form_as_entered(
+def test_admin_page_should_pass_suppression_form_as_input_type(
     mock_add_suppression: MagicMock,
     mock_get_users: MagicMock,  # noqa: ARG001
 ) -> None:
-    """The form values are passed on unchanged, validation and cleaning are not the page's job."""
+    """The form values are passed on as the validated input type."""
     # given
     at = _admin_app().run(timeout=30)
+    _alert_input(at).set_value(" PumpPressureAlert ")
     at.text_area[1].set_value(" why ")
 
     # when
@@ -237,11 +244,34 @@ def test_admin_page_should_pass_suppression_form_as_entered(
     # then
     assert not at.exception
     mock_add_suppression.assert_called_once_with(
-        alert="*",
-        instrument_id="*",
-        identifier="*",
-        details="*",
-        comment=" why ",
-        expires_at=None,
-        created_by="",
+        NewSuppression(
+            alert="PumpPressureAlert",
+            instrument_id="*",
+            identifier="*",
+            details="*",
+            comment="why",
+            expires_at=None,
+            created_by=None,
+        )
     )
+
+
+@patch("shared.db.users.find", return_value=[])
+@patch("shared.db.alerts.add_suppression")
+def test_admin_page_should_not_add_suppression_muting_all_alerts(
+    mock_add_suppression: MagicMock,
+    mock_get_users: MagicMock,  # noqa: ARG001
+) -> None:
+    """A suppression with only wildcards is rejected on the page and never reaches the store."""
+    # given
+    at = _admin_app().run(timeout=30)
+    at.text_area[1].set_value("why")
+
+    # when
+    at.button(key="FormSubmitter:add_suppression_form-Add suppression").click().run(
+        timeout=30
+    )
+
+    # then
+    assert not at.exception
+    mock_add_suppression.assert_not_called()

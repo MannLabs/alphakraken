@@ -6,6 +6,7 @@ import pytest
 from pydantic import (
     Field,
     StringConstraints,
+    ValidationError,
     field_validator,
     model_validator,
 )
@@ -37,6 +38,33 @@ class _Input(InputModel):
         if self.size > len(self.name):
             raise ValueError("Size exceeds the name.")
         return self
+
+
+def test_init_reports_every_invalid_field_as_domain_error() -> None:
+    """Building the input type directly raises the domain error, one entry per field."""
+    with pytest.raises(InvalidInputError) as e:
+        _Input(name="reserved", sise=2)  # ty: ignore[unknown-argument]
+
+    assert e.value.errors == [
+        "name: is reserved.",
+        "sise: Extra inputs are not permitted",
+    ]
+
+
+def test_validating_a_dict_raises_the_domain_error() -> None:
+    """The validation of a dict, as done for a request body or a tool argument, raises the same error."""
+    with pytest.raises(InvalidInputError) as e:
+        _Input.model_validate({"name": "reserved"})
+
+    assert e.value.errors == ["name: is reserved."]
+
+
+def test_input_type_is_immutable() -> None:
+    """A built input type cannot be changed."""
+    built = _Input(name="abc")
+
+    with pytest.raises(ValidationError):
+        built.name = "other"  # ty: ignore[invalid-assignment]
 
 
 def test_parse_returns_input_type() -> None:

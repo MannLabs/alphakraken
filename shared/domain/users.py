@@ -84,11 +84,14 @@ class UserUpdate(InputModel):
         max_length=USER_INITIALS_MAX_LENGTH,
         json_schema_extra={"pattern": USER_INITIALS_REGEX},
     )
-    messenger_id: OptionalStr = Field(default=None, max_length=512)
+    # required, so that leaving it out cannot clear the stored one; None clears it
+    messenger_id: OptionalStr = Field(max_length=512)
 
 
 class NewUser(UserUpdate):
     """A user to add, cf. `User`. The email is lower-cased."""
+
+    messenger_id: OptionalStr = Field(default=None, max_length=512)
 
     email: Annotated[
         LowerCasedEmail,

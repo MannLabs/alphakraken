@@ -19,7 +19,7 @@ from shared.db import alerts as alert_store
 from shared.db import users as user_store
 from shared.domain.alerts import NewSuppression
 from shared.domain.inputs import max_length
-from shared.domain.users import NewUser, UserStatus
+from shared.domain.users import NewUser, UserStatus, UserUpdate
 from shared.keys import ALERT_SUPPRESSION_WILDCARD
 from shared.yamlsettings import get_instruments
 
@@ -86,7 +86,9 @@ with c1.form("add_user_form"):
 if add_submit:
     with toast_result("Added user."):
         user_store.add(
-            email=new_email, initials=new_initials, messenger_id=new_messenger_id
+            NewUser(
+                email=new_email, initials=new_initials, messenger_id=new_messenger_id
+            )
         )
 
 # cleared, as the report lists the failed rows
@@ -106,7 +108,7 @@ if bulk_submit:
         try:
             email, initials, messenger_id = parse_user_row(row)
             added_user = user_store.add(
-                email=email, initials=initials, messenger_id=messenger_id
+                NewUser(email=email, initials=initials, messenger_id=messenger_id)
             )
         except Exception as e:  # noqa: BLE001
             failures.append(f"line {line_number}: {e}")
@@ -159,7 +161,8 @@ if all_users:
     if col_save.button("Save", disabled=DISABLE_WRITE):
         with toast_result(f"Updated user '{selected_email}'."):
             user_store.update(
-                selected_email, initials=initials, messenger_id=messenger_id
+                selected_email,
+                UserUpdate(initials=initials, messenger_id=messenger_id),
             )
 
     is_active = user.status == UserStatus.ACTIVE

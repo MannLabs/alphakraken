@@ -3,7 +3,7 @@
 from datetime import UTC, datetime
 
 from shared.db import metrics, project_settings, projects, raw_files, settings
-from shared.domain.projects import NewProject
+from shared.domain.projects import NewAssignment, NewProject
 from shared.domain.raw_files import FileInfoItem
 from shared.domain.settings import NewSettings
 from shared.keys import FALLBACK_PROJECT_ID
@@ -16,6 +16,11 @@ OTHER_INSTRUMENT_ID = "tims1"
 
 BACKUP_DISPLAY_BASE_PATH = "/fs/seed/backup"
 OUTPUT_DISPLAY_BASE_PATH = "/fs/seed/output"
+NO_EXCLUSIONS_AND_FILTERS: dict[str, list[str]] = {
+    "excluded_scopes": [],
+    "raw_file_id_filter": [],
+    "raw_file_id_exclude_filter": [],
+}
 METRICS_SETTINGS_NAME = "seed"
 METRICS_SETTINGS_VERSION = 1
 
@@ -110,7 +115,13 @@ def seed() -> None:
         (INACTIVE_PROJECT_ID, msqc_v1, ["*"], {}),
     ):
         project_settings.assign(
-            project_id, settings_id, allow_fallback=True, scopes=scopes, **fields
+            NewAssignment(
+                project_id=project_id,
+                settings_id=settings_id,
+                scopes=scopes,
+                **{**NO_EXCLUSIONS_AND_FILTERS, **fields},
+            ),
+            allow_fallback=True,
         )
 
     # after the assignments, which need active projects and settings

@@ -14,7 +14,12 @@ from shared.db._mongo import project_settings as project_settings_backend
 from shared.db._mongo import projects as projects_backend
 from shared.db._mongo import settings as settings_backend
 from shared.domain.errors import AlreadyExistsError, InvalidInputError, NotFoundError
-from shared.domain.projects import NewAssignment, NewProject, ProjectStatus
+from shared.domain.projects import (
+    NewAssignment,
+    NewProject,
+    ProjectSettings,
+    ProjectStatus,
+)
 from shared.domain.settings import NewSettings, Settings, SettingsStatus
 from shared.domain.users import UserStatus
 from shared.keys import FALLBACK_PROJECT_ID
@@ -1014,11 +1019,33 @@ def assignable() -> Iterator[dict[str, MagicMock]]:
         }
 
 
+def _assign(  # noqa: PLR0913
+    project_id: str,
+    settings_id: str,
+    *,
+    allow_fallback: bool,
+    scopes: list[str],
+    excluded_scopes: list[str] | None = None,
+    raw_file_id_filter: list[str] | None = None,
+    raw_file_id_exclude_filter: list[str] | None = None,
+) -> ProjectSettings:
+    """Assign with no exclusions and filters unless given."""
+    return project_settings.assign(
+        NewAssignment(
+            project_id=project_id,
+            settings_id=settings_id,
+            scopes=scopes,
+            excluded_scopes=excluded_scopes or [],
+            raw_file_id_filter=raw_file_id_filter or [],
+            raw_file_id_exclude_filter=raw_file_id_exclude_filter or [],
+        ),
+        allow_fallback=allow_fallback,
+    )
+
+
 def test_assign_settings_with_defaults(assignable: dict[str, MagicMock]) -> None:
     """Without exclusions and filters, the assignment applies to all files of its scopes."""
-    result = project_settings.assign(
-        "P1", "fallback_v7", allow_fallback=False, scopes=["*"]
-    )
+    result = _assign("P1", "fallback_v7", allow_fallback=False, scopes=["*"])
 
     assignable["backend_assign"].assert_called_once_with(
         NewAssignment(
@@ -1037,7 +1064,7 @@ def test_assign_settings_default_scope_absorbs_other_scopes(
     assignable: dict[str, MagicMock],
 ) -> None:
     """The default scope matches everything, so other scopes next to it are dropped."""
-    project_settings.assign(
+    _assign(
         "P1",
         "fallback_v7",
         allow_fallback=False,
@@ -1073,7 +1100,7 @@ def test_assign_settings_to_archived_or_deleted_project_raises(
     assignable["find_projects"].return_value = [factories.project(status=status)]
 
     with pytest.raises(InvalidInputError, match=error):
-        project_settings.assign("P1", "fallback_v7", allow_fallback=False, scopes=["*"])
+        _assign("P1", "fallback_v7", allow_fallback=False, scopes=["*"])
 
     assignable["backend_assign"].assert_not_called()
 
@@ -1095,7 +1122,7 @@ def test_assign_archived_or_deleted_settings_raises(
     assignable["get_settings"].return_value = factories.settings(status=status)
 
     with pytest.raises(InvalidInputError, match=error):
-        project_settings.assign("P1", "fallback_v7", allow_fallback=False, scopes=["*"])
+        _assign("P1", "fallback_v7", allow_fallback=False, scopes=["*"])
 
     assignable["backend_assign"].assert_not_called()
 
@@ -1103,7 +1130,7 @@ def test_assign_archived_or_deleted_settings_raises(
 def test_assign_with_invalid_field_raises(assignable: dict[str, MagicMock]) -> None:
     """Invalid fields are a validation error before the database is asked."""
     with pytest.raises(InvalidInputError, match="At least one scope is required"):
-        project_settings.assign("P1", "fallback_v7", allow_fallback=False, scopes=[])
+        _assign("P1", "fallback_v7", allow_fallback=False, scopes=[])
 
     assignable["find_projects"].assert_not_called()
     assignable["backend_assign"].assert_not_called()
@@ -1123,7 +1150,7 @@ def test_assign_with_unknown_scope_raises(
 ) -> None:
     """A scope that is neither an instrument type nor a configured instrument would never match."""
     with pytest.raises(InvalidInputError, match=r"Unknown scopes \['test9'\]"):
-        project_settings.assign("P1", "fallback_v7", allow_fallback=False, **scopes)
+        _assign("P1", "fallback_v7", allow_fallback=False, **scopes)
 
     assignable["backend_assign"].assert_not_called()
 
@@ -1141,7 +1168,7 @@ def test_assign_with_fully_excluded_scope_raises(
             match=r"All instruments of scopes \['test1'\] are excluded",
         ),
     ):
-        project_settings.assign(
+        _assign(
             "P1",
             "fallback_v7",
             allow_fallback=False,
@@ -1161,9 +1188,7 @@ def test_assign_reports_unknown_project_and_settings_as_rule_errors(
     assignable["get_settings"].side_effect = NotFoundError("No settings fallback_v9")
 
     with pytest.raises(InvalidInputError) as e:
-        project_settings.assign(
-            "P9", "fallback_v9", allow_fallback=False, scopes=["test9"]
-        )
+        _assign("P9", "fallback_v9", allow_fallback=False, scopes=["test9"])
 
     assert e.value.errors[0] == "Project 'P9' does not exist."
     assert "Settings 'fallback_v9' do not exist." in e.value.errors
@@ -1181,9 +1206,7 @@ def test_assign_reports_all_rule_errors(assignable: dict[str, MagicMock]) -> Non
     )
 
     with pytest.raises(InvalidInputError) as e:
-        project_settings.assign(
-            "P1", "fallback_v7", allow_fallback=False, scopes=["test9"]
-        )
+        _assign("P1", "fallback_v7", allow_fallback=False, scopes=["test9"])
 
     assert [error.split(",")[0].split(" '")[0] for error in e.value.errors] == [
         "Project",
@@ -1205,7 +1228,7 @@ def test_fallback_assignments_change_only_if_allowed(
         factories.project_settings(project_id=FALLBACK_PROJECT_ID)
     ]
     writes = [
-        lambda: project_settings.assign(
+        lambda: _assign(
             FALLBACK_PROJECT_ID,
             "fallback_v7",
             allow_fallback=allow_fallback,
@@ -1245,7 +1268,7 @@ def test_assign_same_settings_with_same_filters_raises(
     ]
 
     with pytest.raises(InvalidInputError, match="already assigned"):
-        project_settings.assign(
+        _assign(
             "P1",
             "fallback_v7",
             allow_fallback=False,
@@ -1266,7 +1289,7 @@ def test_assign_same_settings_with_different_filters_succeeds(
         factories.project_settings(raw_file_id_filter=["a"])
     ]
 
-    project_settings.assign(
+    _assign(
         "P1",
         "fallback_v7",
         allow_fallback=False,

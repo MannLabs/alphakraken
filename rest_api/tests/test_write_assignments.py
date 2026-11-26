@@ -1,6 +1,7 @@
 """Tests for the write routes of the assignments."""
 
 from collections.abc import Iterator
+from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -10,13 +11,14 @@ from fastapi.testclient import TestClient
 from rest_api.auth import API_KEY_ENV_VAR, API_KEY_HEADER
 from rest_api.main import app
 from shared.domain.errors import InvalidInputError, NotFoundError
+from shared.domain.projects import NewAssignment
 from shared.tests.factories import project_settings
 
 client = TestClient(app)
 
 API_KEY = "some-key"
 KEY_HEADERS = {API_KEY_HEADER: API_KEY}
-NEW_ASSIGNMENT = {
+NEW_ASSIGNMENT: dict[str, Any] = {
     "project_id": "P1",
     "settings_id": "fallback_v7",
     "scopes": ["thermo"],
@@ -65,7 +67,9 @@ def test_create_assignment(mock_assign: MagicMock) -> None:
 
     assert response.status_code == status.HTTP_201_CREATED
     assert response.json() == ASSIGNMENT_JSON
-    mock_assign.assert_called_once_with(**NEW_ASSIGNMENT, allow_fallback=False)
+    mock_assign.assert_called_once_with(
+        NewAssignment(**NEW_ASSIGNMENT), allow_fallback=False
+    )
 
 
 def test_create_assignment_invalid_input(mock_assign: MagicMock) -> None:

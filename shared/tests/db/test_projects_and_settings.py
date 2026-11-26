@@ -745,20 +745,14 @@ def test_delete_settings_assigned_only_to_archived_or_deleted_projects(
 def test_add_project(
     mock_find: MagicMock, mock_backend_add: MagicMock, mock_owner_errors: MagicMock
 ) -> None:
-    """A project with an unused id and an active owner is stored, with the fields cleaned."""
-    projects.add(
-        project_id=" P123 ",
-        name="n",
-        description=" ",
-        owner_email="a@b.de",
-        allow_fallback=False,
-    )
+    """A project with an unused id and an active owner is stored."""
+    new = NewProject(project_id="P123", name="n", owner_email="a@b.de")
+
+    projects.add(new, allow_fallback=False)
 
     mock_find.assert_called_once_with(ids=["P123"], include_deleted=True)
     mock_owner_errors.assert_called_once_with("a@b.de")
-    mock_backend_add.assert_called_once_with(
-        NewProject(project_id="P123", name="n", owner_email="a@b.de")
-    )
+    mock_backend_add.assert_called_once_with(new)
 
 
 @patch("shared.db.users.owner_errors", return_value=[])
@@ -774,7 +768,7 @@ def test_add_existing_project_names_the_id(
 ) -> None:
     """The error names the project id instead of carrying the driver's message."""
     with pytest.raises(AlreadyExistsError, match=r"^Project 'P123' already exists\.$"):
-        projects.add(project_id="P123", name="n", allow_fallback=False)
+        projects.add(NewProject(project_id="P123", name="n"), allow_fallback=False)
 
 
 @patch("shared.db.users.owner_errors", return_value=[])
@@ -786,25 +780,12 @@ def test_add_project_without_owner(
     mock_owner_errors: MagicMock,
 ) -> None:
     """A project needs no owner."""
-    projects.add(project_id="P123", name="n", owner_email="", allow_fallback=False)
+    projects.add(
+        NewProject(project_id="P123", name="n", owner_email=""), allow_fallback=False
+    )
 
     mock_owner_errors.assert_called_once_with(None)
     mock_backend_add.assert_called_once()
-
-
-@patch("shared.db._mongo.projects.add")
-@patch("shared.db.projects.find")
-def test_add_project_with_invalid_field_raises(
-    mock_find: MagicMock, mock_backend_add: MagicMock
-) -> None:
-    """Invalid fields are a validation error before the database is asked."""
-    with pytest.raises(
-        InvalidInputError, match="project_id: Invalid project id 'p123'"
-    ):
-        projects.add(project_id="p123", name="n", allow_fallback=False)
-
-    mock_find.assert_not_called()
-    mock_backend_add.assert_not_called()
 
 
 @patch("shared.db._mongo.projects.add")
@@ -816,7 +797,10 @@ def test_add_project_with_id_of_deleted_project_raises(
     mock_find.return_value = [factories.project(status=ProjectStatus.DELETED)]
 
     with pytest.raises(InvalidInputError, match="Project id 'P123' is not available"):
-        projects.add(project_id="P123", name="n", description="d", allow_fallback=False)
+        projects.add(
+            NewProject(project_id="P123", name="n", description="d"),
+            allow_fallback=False,
+        )
 
     mock_backend_add.assert_not_called()
 
@@ -834,13 +818,18 @@ def test_add_fallback_project_only_if_allowed(
 ) -> None:
     """Only callers that say they may create the fallback project."""
     if allow_fallback:
-        projects.add(project_id=FALLBACK_PROJECT_ID, name="n", allow_fallback=True)
+        projects.add(
+            NewProject(project_id=FALLBACK_PROJECT_ID, name="n"), allow_fallback=True
+        )
         mock_backend_add.assert_called_once()
     else:
         with pytest.raises(
             InvalidInputError, match="Creating project '_FALLBACK' is not allowed"
         ):
-            projects.add(project_id=FALLBACK_PROJECT_ID, name="n", allow_fallback=False)
+            projects.add(
+                NewProject(project_id=FALLBACK_PROJECT_ID, name="n"),
+                allow_fallback=False,
+            )
         mock_backend_add.assert_not_called()
 
 
@@ -859,7 +848,8 @@ def test_add_project_with_inactive_owner_raises(
         InvalidInputError, match=r"User 'a@b.de' is not active \(status 'inactive'\)"
     ):
         projects.add(
-            project_id="P123", name="n", owner_email="a@b.de", allow_fallback=False
+            NewProject(project_id="P123", name="n", owner_email="a@b.de"),
+            allow_fallback=False,
         )
 
     mock_backend_add.assert_not_called()

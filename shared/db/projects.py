@@ -5,7 +5,6 @@ import logging
 from shared.db import users
 from shared.db._mongo import projects as _backend
 from shared.domain.errors import AlreadyExistsError, InvalidInputError, NotFoundError
-from shared.domain.inputs import parse
 from shared.domain.projects import NewProject, Project, ProjectStatus
 from shared.keys import FALLBACK_PROJECT_ID
 
@@ -55,31 +54,17 @@ def get(project_id: str) -> Project:
     return found[0]
 
 
-def add(
-    *,
-    project_id: str,
-    name: str,
-    description: str | None = None,
-    owner_email: str | None = None,
-    allow_fallback: bool,
-) -> None:
-    """Add a new active project, cf. `NewProject`.
+def add(new: NewProject, *, allow_fallback: bool) -> None:
+    """Add a new active project.
 
     :param allow_fallback: whether the caller may create the fallback project
 
     Raises:
         AlreadyExistsError: if the project id is in use.
-        InvalidInputError: if a field is invalid, the project id is not available,
-            the fallback project is not allowed, or the owner does not exist or is not active.
+        InvalidInputError: if the project id is not available, the fallback project is not
+            allowed, or the owner does not exist or is not active.
 
     """
-    new = parse(
-        NewProject,
-        project_id=project_id,
-        name=name,
-        description=description,
-        owner_email=owner_email,
-    )
     errors = []
     if new.project_id == FALLBACK_PROJECT_ID and not allow_fallback:
         errors.append(f"Creating project '{FALLBACK_PROJECT_ID}' is not allowed.")

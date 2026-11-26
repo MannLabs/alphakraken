@@ -11,6 +11,7 @@ from rest_api.auth import API_KEY_ENV_VAR, API_KEY_HEADER
 from rest_api.main import app
 from rest_api.service import ProjectWithAssignments
 from shared.domain.errors import AlreadyExistsError, InvalidInputError, NotFoundError
+from shared.domain.projects import NewProject
 from shared.keys import FALLBACK_PROJECT_ID
 from shared.tests.factories import project
 
@@ -59,7 +60,7 @@ def mock_add(mock_get_project: MagicMock) -> Iterator[MagicMock]:  # noqa: ARG00
 
 
 def test_create_project(mock_add: MagicMock, mock_get_project: MagicMock) -> None:
-    """A project is added with every field passed by name, then read back and returned as stored."""
+    """A project is added as the validated body, then read back and returned as stored."""
     response = client.post("/projects/", json=NEW_PROJECT, headers=KEY_HEADERS)
 
     assert response.status_code == status.HTTP_201_CREATED
@@ -73,10 +74,12 @@ def test_create_project(mock_add: MagicMock, mock_get_project: MagicMock) -> Non
         "settings": [],
     }
     mock_add.assert_called_once_with(
-        project_id="P123",
-        name="Project 1",
-        description="desc",
-        owner_email="masc@example.org",
+        NewProject(
+            project_id="P123",
+            name="Project 1",
+            description="desc",
+            owner_email="masc@example.org",
+        ),
         allow_fallback=False,
     )
     mock_get_project.assert_called_once_with("P123")

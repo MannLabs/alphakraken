@@ -6,9 +6,9 @@ from typing import Any
 
 import pytest
 
-from shared.db import project_settings, projects, settings
+from shared.db import project_settings, settings
 from shared.domain.inputs import InputModel
-from shared.domain.projects import NewAssignment, NewProject
+from shared.domain.projects import NewAssignment
 from shared.domain.settings import NewSettings
 
 
@@ -16,7 +16,6 @@ from shared.domain.settings import NewSettings
     ("write", "model", "not_fields"),
     [
         (project_settings.assign, NewAssignment, {"allow_fallback"}),
-        (projects.add, NewProject, {"allow_fallback"}),
         (settings.create, NewSettings, {"archive_previous"}),
     ],
 )

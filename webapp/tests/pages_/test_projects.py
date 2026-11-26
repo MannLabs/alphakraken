@@ -9,6 +9,7 @@ import pytest
 from service.session_state import SessionStateKeys
 from streamlit.testing.v1 import AppTest
 
+from shared.domain.projects import NewProject
 from shared.domain.settings import SettingsStatus
 from shared.keys import FALLBACK_PROJECT_ID
 from shared.tests.factories import project, project_settings, settings, user
@@ -150,10 +151,7 @@ def test_add_project_passes_selected_owner(
 
     assert not at.exception
     mock_add_project.assert_called_once_with(
-        project_id="ABCD1",
-        name="name",
-        description="",
-        owner_email="a@b.de",
+        NewProject(project_id="ABCD1", name="name", owner_email="a@b.de"),
         allow_fallback=False,
     )
 

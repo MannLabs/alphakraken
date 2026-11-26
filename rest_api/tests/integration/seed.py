@@ -3,6 +3,7 @@
 from datetime import UTC, datetime
 
 from shared.db import metrics, project_settings, projects, raw_files, settings
+from shared.domain.projects import NewProject
 from shared.domain.raw_files import FileInfoItem
 from shared.keys import FALLBACK_PROJECT_ID
 
@@ -80,13 +81,12 @@ def seed() -> None:
     msqc_v1 = _create_settings("seed_msqc", "msqc")
 
     # in a deployment, misc/init-mongo.sh creates the fallback project
-    projects.add(project_id=FALLBACK_PROJECT_ID, name="Fallback", allow_fallback=True)
-    projects.add(
-        project_id=ACTIVE_PROJECT_ID, name="Active project", allow_fallback=True
-    )
-    projects.add(
-        project_id=INACTIVE_PROJECT_ID, name="Inactive project", allow_fallback=True
-    )
+    for project_id, name in (
+        (FALLBACK_PROJECT_ID, "Fallback"),
+        (ACTIVE_PROJECT_ID, "Active project"),
+        (INACTIVE_PROJECT_ID, "Inactive project"),
+    ):
+        projects.add(NewProject(project_id=project_id, name=name), allow_fallback=True)
 
     for project_id, settings_id, scopes, fields in (
         (FALLBACK_PROJECT_ID, msqc_v1, ["*"], {}),

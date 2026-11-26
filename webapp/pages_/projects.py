@@ -383,10 +383,12 @@ with c1.form("create_project_form"):
 if form_submit:
     with toast_result(f"Added new project '{project_id}' to the database."):
         project_store.add(
-            project_id=project_id,
-            name=project_name,
-            description=project_description,
-            owner_email=owner_email,
+            NewProject(
+                project_id=project_id,
+                name=project_name,
+                description=project_description,
+                owner_email=owner_email,
+            ),
             allow_fallback=is_admin(),
         )
 

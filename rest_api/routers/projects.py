@@ -53,13 +53,7 @@ def read_project(project_id: str) -> ProjectResponse:
 )
 def create_project(new: NewProject) -> ProjectResponse:
     """Add an active project."""
-    project_store.add(
-        project_id=new.project_id,
-        name=new.name,
-        description=new.description,
-        owner_email=new.owner_email,
-        allow_fallback=False,
-    )
+    project_store.add(new, allow_fallback=False)
     return ProjectResponse.of_item(get_project(new.project_id))
 
 

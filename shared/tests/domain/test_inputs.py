@@ -17,7 +17,6 @@ from shared.domain.inputs import (
     empty_to_none,
     matching,
     max_length,
-    parse,
     required,
 )
 
@@ -40,17 +39,6 @@ class _Input(InputModel):
         return self
 
 
-def test_init_reports_every_invalid_field_as_domain_error() -> None:
-    """Building the input type directly raises the domain error, one entry per field."""
-    with pytest.raises(InvalidInputError) as e:
-        _Input(name="reserved", sise=2)  # ty: ignore[unknown-argument]
-
-    assert e.value.errors == [
-        "name: is reserved.",
-        "sise: Extra inputs are not permitted",
-    ]
-
-
 def test_validating_a_dict_raises_the_domain_error() -> None:
     """The validation of a dict, as done for a request body or a tool argument, raises the same error."""
     with pytest.raises(InvalidInputError) as e:
@@ -67,15 +55,10 @@ def test_input_type_is_immutable() -> None:
         built.name = "other"  # ty: ignore[invalid-assignment]
 
 
-def test_parse_returns_input_type() -> None:
-    """Valid fields yield the input type."""
-    assert parse(_Input, name="abc", size=2) == _Input(name="abc", size=2)
-
-
-def test_parse_reports_every_invalid_field() -> None:
+def test_input_type_reports_every_invalid_field() -> None:
     """Each invalid field gets one entry, prefixed with its name."""
     with pytest.raises(InvalidInputError) as e:
-        parse(_Input, name="reserved", size="big")
+        _Input(name="reserved", size="big")  # ty: ignore[invalid-argument-type]
 
     assert e.value.errors == [
         "name: is reserved.",
@@ -83,16 +66,16 @@ def test_parse_reports_every_invalid_field() -> None:
     ]
 
 
-def test_parse_reports_missing_field() -> None:
+def test_input_type_reports_missing_field() -> None:
     """A missing required field is an error like an invalid one."""
     with pytest.raises(InvalidInputError, match="name: Field required"):
-        parse(_Input)
+        _Input()  # ty: ignore[missing-argument]
 
 
-def test_parse_reports_cross_field_rule_without_prefix() -> None:
+def test_input_type_reports_cross_field_rule_without_prefix() -> None:
     """A rule spanning several fields is reported with its bare message."""
     with pytest.raises(InvalidInputError) as e:
-        parse(_Input, name="abc", size=4)
+        _Input(name="abc", size=4)
 
     assert e.value.errors == ["Size exceeds the name."]
 
@@ -126,17 +109,17 @@ def test_max_length_of_unlimited_field_raises() -> None:
         max_length(_Limited, "unlimited")
 
 
-def test_parse_rejects_unknown_field() -> None:
+def test_input_type_rejects_unknown_field() -> None:
     """A misspelled field is an error, not silently dropped."""
     with pytest.raises(InvalidInputError) as e:
-        parse(_Input, name="abc", sise=2)
+        _Input(name="abc", sise=2)  # ty: ignore[unknown-argument]
 
     assert e.value.errors == ["sise: Extra inputs are not permitted"]
 
 
-def test_parse_strips_strings() -> None:
+def test_input_type_strips_strings() -> None:
     """Strings are stripped before they are validated."""
-    assert parse(_Input, name=" abc ").name == "abc"
+    assert _Input(name=" abc ").name == "abc"
 
 
 @pytest.mark.parametrize("value", [None, "", "  "])

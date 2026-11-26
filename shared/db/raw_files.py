@@ -7,7 +7,6 @@ from typing import Any, cast
 
 from shared.db._mongo import raw_files as _backend
 from shared.domain.errors import AlreadyExistsError
-from shared.domain.inputs import parse
 from shared.domain.raw_files import FileInfoItem, RawFile, RawFileUpdate
 
 # "-" prefix for descending: widely understood ORM convention but strictly speaking a _backend detail
@@ -191,8 +190,6 @@ def update(  # noqa: PLR0913
         "finalized_at": finalized_at,
         "created_at": created_at,
     }
-    changes = parse(
-        RawFileUpdate, **{k: v for k, v in fields_.items() if v is not NO_UPDATE}
-    )
+    changes = RawFileUpdate(**{k: v for k, v in fields_.items() if v is not NO_UPDATE})
     # only the given fields, None included: it clears a field
     _backend.update(raw_file_id, changes.model_dump(exclude_unset=True))

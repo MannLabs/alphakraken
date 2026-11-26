@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Callable
-from typing import Annotated, Any, TypeVar
+from typing import Annotated, Any
 
 import pydantic
 
@@ -32,21 +32,8 @@ class InputModel(pydantic.BaseModel):
             raise InvalidInputError([message(error) for error in e.errors()]) from e
 
 
-T = TypeVar("T", bound=InputModel)
-
 # prepended by pydantic to the message of a ValueError raised in a validator
 _VALUE_ERROR_PREFIX = "Value error, "
-
-
-def parse(model: type[T], **fields: Any) -> T:
-    """Build the input type from the given fields.
-
-    Raises:
-        InvalidInputError: if the fields are invalid, with one `<field>: <message>` entry per
-            field and the bare message for a rule spanning several fields.
-
-    """
-    return model(**fields)
 
 
 def message(error: Any) -> str:

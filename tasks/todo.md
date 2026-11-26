@@ -30,7 +30,7 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
   - Files: `shared/domain/inputs.py`, `shared/db/alerts.py`, `webapp/pages_/admin.py`, their tests
   - Size: M
 
-- [ ] **2: `users.add(new)`, `users.update(email, changes)`**
+- [x] **2: `users.add(new)`, `users.update(email, changes)`** (`2917215a`)
   - Acceptance:
     - `UserUpdate.messenger_id` is required; `NewUser.messenger_id` has a default.
     - A test: an update that leaves out the messenger id is rejected, never clears the stored one.
@@ -40,7 +40,7 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
   - Files: `shared/db/users.py`, `shared/domain/users.py`, `webapp/pages_/admin.py`, their tests
   - Size: M
 
-- [ ] **3: `projects.add(new, *, allow_fallback)`**
+- [x] **3: `projects.add(new, *, allow_fallback)`** (`5394811b`)
   - Acceptance:
     - Callers build `NewProject`: webapp page, `POST /projects/` (passes its body), both seeds.
     - `rest_api` and its integration tests unchanged in what they assert.
@@ -50,7 +50,7 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
     `rest_api/tests/integration/seed.py`, `e2e/seed.py`, tests
   - Size: M
 
-- [ ] **4: `settings.create(new, *, archive_previous=False)`**
+- [x] **4: `settings.create(new, *, archive_previous=False)`** (`c885ab04`)
   - Acceptance:
     - Callers build `NewSettings`: webapp page, `POST /settings/`, both seeds.
     - The resource defaults are still filled when the caller leaves them out.
@@ -60,7 +60,7 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
     both seeds, tests
   - Size: M
 
-- [ ] **5: `project_settings.assign(new, *, allow_fallback)`**
+- [x] **5: `project_settings.assign(new, *, allow_fallback)`** (`a8fadc40`)
   - Acceptance:
     - `NewAssignment` keeps its four lists without defaults (spec R1, deviation); every caller
       passes all four.
@@ -71,11 +71,12 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
     `rest_api/routers/assignments.py`, both seeds, tests
   - Size: M
 
-- [ ] **6: `parse` removed**
+- [x] **6: `parse` removed** (`abf24aa3`)
   - Acceptance:
     - `raw_files.update` and `status.update` build their input types themselves (`status.update`
       is not named in the design doc, but uses `parse` too).
-    - `parse` and `shared/tests/db/test_write_signatures.py` are gone.
+    - `parse` and `shared/tests/db/test_write_signatures.py` are gone (the latter with task 5,
+      when its last row became void).
     - Caller note in `shared/db/__init__.py`: rule 1 gone, rule 2 states F1 as verified.
   - Verify: `grep -rn "parse(" shared webapp rest_api --include='*.py'` shows no `inputs.parse`
   - Depends on: 2, 3, 4, 5
@@ -85,7 +86,9 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
 
 ### Checkpoint A: R1
 
-- [ ] CI set green; e2e REST suite green on a fresh stack (user)
+- [ ] CI set green (done 2026-11-26: 1527 passed, 75 skipped; `monitoring` 202 passed);
+      e2e REST suite green on a fresh stack (user; `e2e/seed.py` and three e2e tests were
+      adapted, untested)
 - [ ] `rest_api` integration tests green (need a MongoDB, cf. their README)
 - [ ] Webapp by hand: add a user, a project, settings, an assignment, a suppression; an invalid
       input shows its toast

@@ -1,161 +1,108 @@
-# Implementation Plan: REST API write parity
+# Implementation Plan: MCP server write parity
 
-Spec: `SPEC.md`. Tasks: `tasks/todo.md`.
+Spec: `SPEC.md` (F = finding, D = decision, SC = success criterion). Tasks: `tasks/todo.md`.
+
+Replaces the plan of the REST API writes (last version: commit `28dcfbbc`).
 
 ## Overview
 
-First an isolated end-to-end (e2e) stack: a fresh MongoDB, set up by the real `misc/init-mongo.sh`, and
-the REST API with `rest_api/` and `shared/` mounted and `uvicorn --reload`. Then the spec's
-endpoints in vertical slices. Each slice has unit tests (`TestClient`, `shared.db` patched)
-and e2e tests (HTTP against the stack, DB effects checked through `shared.db`).
+First the refactoring of the write functions (R1), which REST and webapp profit from alone.
+Then a harness that pins the three existing MCP tools, before `mcp_server/` is touched. Then
+the behaviour-preserving moves (R2–R4), and the features in the order error contract, reads,
+key and Mongo user, writes. Every write tool is verified through the REST API (differential
+e2e).
 
 ## Architecture Decisions
 
-- A1. **Separate stack, not the `local` profile.** `e2e/compose.yaml` with its own project name
-  (`kraken-e2e`) and ports (Mongo 37017, REST 18090), so it runs next to a local AlphaKraken
-  stack without touching `mongodb_data_local`.
-- A2. **Fresh DB on every `up`.** Mongo data lives on `tmpfs`, so `init-mongo.sh` runs on every
-  start. That tests the real init script, incl. the `_FALLBACK` seed and the new `restApiRole`.
-- A3. **Hot reload.** The REST service uses the existing `rest_api/Dockerfile` image, mounts
-  `rest_api/`, `shared/` and `e2e/alphakraken.e2e.yaml` (`ENV_NAME=e2e`), and runs
-  `uvicorn rest_api.main:app --reload --reload-dir rest_api --reload-dir shared`, with
-  `WATCHFILES_FORCE_POLLING=true` because inotify events are unreliable on Docker Desktop
-  bind mounts. Only changing requirements needs `--build`.
-- A4. **e2e tests outside the CI paths.** They live in `e2e/rest_api/` because CI runs
-  `pytest shared webapp airflow_src rest_api`. They run as their own pytest call. There is no
-  `__init__.py`, and files are named `test_e2e_*.py`, to avoid basename collisions and the
-  shadowing described in the pytest-path-shadowing memory.
-- A5. **Tests don't share state.** There is no reset between tests: each test uses unique ids
-  (project id `E2E` + 6 random chars, which fits the 4–16 limit; settings names with a random
-  suffix). Host-side checks go through `shared.db` with the readwrite user. They must never
-  import `shared.db.settings` or `shared.db.project_settings`: importing those loads the yaml
-  from `/opt/airflow/envs`, which exists only in the containers (checked 2026-11-19; `projects`,
-  `raw_files`, `users`, `status` and `metrics` import fine). Raw
-  `pymongo` is never used, as the ruff ban requires.
-- A8. **Seed (decided 2026-11-19).** A one-shot `seed` service writes REST-format JSON through
-  the `shared.db` write functions. The committed `e2e/seed_synthetic/` is always written; the production sample
-  (`ignore/e2e_seed/`, local only) can be added on top, in the same format. CI uses only the synthetic one.
-  Tests rely only on cases the synthetic seed guarantees.
-  Limitation: legacy settings values (`number` -1, null `runner_name`/`metrics_type`, empty
-  `slurm_*`) are normalised by the write path, so reads are not tested on legacy documents
-  here; the unit tests of the response models must cover them.
-- A9. **e2e yaml.** `e2e/alphakraken.e2e.yaml` lists the production instruments
-  (`astral1–5`, `stellar1`, `tims1/2`, `zeno2`) so the seeded scopes and instrument ids are known.
-- A7. **CI spec grows along the way.** Each task appends to `e2e/CI_SPEC.md` what a CI job
-  would need for it: services, env, waits, timing, flakiness seen, and what to leave out.
-  T13 implements from that spec.
-- A6. **Credentials.** `e2e/e2e.env` is committed and holds test-only credentials, the
-  Mongo users and `REST_API_KEY`. It contains no production values.
+Decided in the spec: D1–D17. Added by this plan:
+
+- P1. **R1 is one commit per write function**, in the order of the design doc
+  (`design_docs/WRITE_INPUT_TYPES_DESIGN.md`), each with its webapp, REST and seed callers.
+  The suite is green after each.
+- P2. **Two test levels for MCP**, both through the protocol, never by calling the tool
+  function:
+  - unit: in-process client (`create_connected_server_and_client_session`), `shared.db` patched,
+    in `mcp_server/tests/`, part of CI.
+  - e2e: `mcp` client over streamable-http against the `mcp-server` service of the e2e stack,
+    in `e2e/mcp/`, files named `test_e2e_mcp_*.py`, no `__init__.py` (as `e2e/rest_api/`).
+- P3. **The e2e `mcp-server` has no hot reload** (the server has none): after a change of
+  `mcp_server/` or `shared/` the container is restarted. The sources are mounted, so no rebuild.
+- P4. **T3 is two commits**: key check, then Mongo user. ❗ Deviation from the spec's "one
+  commit per slice"; its rule that env variables, compose and init script go together holds
+  within the second commit.
+- P5. **`get_users` comes with the key check** (T3), not with the other reads (T2): it is keyed.
+- P6. **The parity table test starts with T4's first write tool** as a list of expected
+  failures that shrinks, so it cannot be forgotten.
+- P7. **Names**, to be confirmed at the task that introduces them:
+  `shared/queries.py` (composed reads), `MONGO_USER_MCP` / `MONGO_PASSWORD_MCP`,
+  `MCP_ENABLE_DESTRUCTIVE_TOOLS`.
+- P8 (you, 2026-11-20). **Own key variable `MCP_API_KEY`**, not `REST_API_KEY`: MCP and REST
+  writes are enabled and revoked separately.
+- P9 (you, 2026-11-20). **One stacked branch per phase**, each a PR:
+
+| Branch | Phase | Tasks | Base |
+|---|---|---|---|
+| `upgrade_mcp_server` | spec and plan | – | as it is |
+| `upgrade_mcp_server_I` | 1: R1 | 1–6 | `upgrade_mcp_server` |
+| `upgrade_mcp_server_II` | 2: harness | 7–9 | `_I` |
+| `upgrade_mcp_server_III` | 3: R2–R4 | 10–12 | `_II` |
+| `upgrade_mcp_server_IV` | 4: error contract, reads | 13–15 | `_III` |
+| `upgrade_mcp_server_V` | 5: key, Mongo user | 16–18 | `_IV` |
+| `upgrade_mcp_server_VI` | 6: writes | 19–22 | `_V` |
 
 ## Dependency Graph
 
 ```
-T1 e2e stack ──> T2 seed ──> T3 harness + baseline reads ──> T4 restApiRole user
-                                                                   │
-R1 error mapping ──> R2 response models ──> R3 page model ──> R4 filter + routers (REFACTORING_SPEC.md)
-                                                                   │
-                                                   ┌───────────────┘
-                                                   └─> T5 auth + error mapping + POST /projects/
-                                                           ├─> T6 project archive/delete
-                                                           ├─> T7 settings create ─> T8 settings archive/delete
-                                                           │                      └─> T9 assignment id + assign ─> T10 unassign / update_to_latest
-                                                           └─> T11 status + users reads
-T6..T11 ──> T12 version, compose/env, deployment docs ──> T13 CI e2e job
+1 InputModel + suppression ─> 2 users ─> 3 projects ─> 4 settings ─> 5 assign ─> 6 parse removed
+                                                                                      │
+7 /health ─> 8 protocol tests ─> 9 e2e mcp-server + pins                              │
+                                    │                                                 │
+                                    └─> 10 reads to shared ─> 11 responses to shared ─┤
+                                                                   │                  │
+                                                                   └─> 12 package ────┤
+                                                                          │           │
+                                                    13 error wrapper <────┘           │
+                                                          │                           │
+                                         14 projects/settings reads                   │
+                                         15 status, get_raw_files                     │
+                                                          │                           │
+                                         16 spikes ─> 17 key check + get_users        │
+                                                          └─> 18 Mongo user, docs     │
+                                                                   │                  │
+                                                                   └─> 19 project writes <┘
+                                                                         ─> 20 settings writes
+                                                                         ─> 21 assignment writes
+                                                                         ─> 22 parity, docs, SC
 ```
 
-R1–R4 need only T3 (the e2e reads are their safety net); they run after T4 so that Checkpoint 0
-closes the e2e foundation first. After T5, T6, T7 and T11 are independent: since R4 each
-touches its own router, but they share `schemas.py`, so they still run in order.
-
-## Task List
-
-See `tasks/todo.md` for acceptance criteria and verification.
-
-### Phase 0: e2e foundation
-- [x] T1: e2e stack (Mongo + hot-reloading REST API)
-- [x] T2: seed through `shared.db` (synthetic default, production sample locally)
-- [x] T3: e2e harness and baseline tests of the existing reads
-- [x] T4: `restApiRole` and REST API Mongo user
-
-### Checkpoint 0
-- [ ] `up --wait` from scratch is healthy; an edit to `rest_api/main.py` shows without restart
-- [ ] baseline e2e green; the REST user cannot write `user`
-- [ ] review with human
-
-### Phase R: Refactoring (`REFACTORING_SPEC.md`)
-- [x] R1: domain errors → HTTP (404 handler, no `None` returns)
-- [x] R2: response models from the domain objects (all fields declared, `owner_email`)
-- [x] R3: `Page[T]` and a `Pagination` dependency
-- [x] R4: `RawFileQuery` dependency, routers per resource, writes call `shared.db` directly
-
-### Checkpoint R
-- [ ] unit + e2e green after each step, also with the production sample on top
-- [ ] review with human (esp. R2: the client-visible additions)
-
-### Phase 1: Projects
-- [x] T5: API key, error mapping, `POST /projects/`
-- [x] T6: `POST /projects/{id}/archive`, `DELETE /projects/{id}`
-
-### Checkpoint 1
-- [ ] unit + e2e green; 401/404/409/422 shapes verified over HTTP
-- [ ] review with human
-
-### Phase 2: Settings and assignments
-- [x] T7: `POST /settings/` (+ `archive_previous`)
-- [x] T8: `POST /settings/{id}/archive`, `DELETE /settings/{id}`
-- [x] T9: assignment `id` in responses, `POST /assignments/`
-- [x] T10: `DELETE /assignments/{id}`, `POST /assignments/{id}/update_to_latest`
-
-### Checkpoint 2
-- [ ] unit + e2e green, CI command green
-- [ ] review with human
-
-### Phase 3: Reads and rollout
-- [x] T11: `GET /status/`, `GET /users/` (keyed)
-- [x] T12: version 0.2.0, main compose/env, `docs/deployment.md`
-
-### Checkpoint: Complete
-- [ ] SC1–SC8 of `SPEC.md` met; full e2e from a fresh `up` green
-- [ ] review with human
-
-### Phase 4: CI
-- [ ] T13: e2e job in CI, as specified in `e2e/CI_SPEC.md`
-
-### Checkpoint: CI
-- [ ] e2e job green on a PR branch
-- [ ] review with human
+Tasks 1–6 and 7–9 are independent of each other and can run in parallel sessions.
 
 ## Commands
 
-```
+```bash
 PY=/Users/mschwoerer/miniconda3/envs/alphakraken/bin/python
-Stack up:    docker compose -p kraken-e2e -f e2e/compose.yaml --env-file e2e/e2e.env up -d --build --wait
-Stack down:  docker compose -p kraken-e2e -f e2e/compose.yaml --env-file e2e/e2e.env down
-REST logs:   docker compose -p kraken-e2e -f e2e/compose.yaml --env-file e2e/e2e.env logs -f rest-api
-Unit:        $PY -m pytest rest_api
-e2e:         $PY -m pytest e2e/rest_api
-CI set:      $PY -m pytest shared webapp airflow_src rest_api
-Lint:        pre-commit run --files <changed files>
+$PY -m pytest shared webapp airflow_src rest_api mcp_server   # CI set, AIRFLOW_HOME migrated
+$PY -m pytest mcp_server
+pre-commit run --files <changed files>                        # needs PyPI for ty
+e2e/restart.sh                                                # outside the sandbox
+$PY -m pytest e2e                                             # outside the sandbox
 ```
-
-Every task ends with all of: unit tests, the e2e suite against the running stack, and
-`pre-commit`. Each checkpoint also does a fresh `down` + `up` (A2) before the e2e run.
 
 ## Risks and Mitigations
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Docker is not reachable from the Claude sandbox | High | You start and stop the stack (Q1). Claude runs pytest against `localhost`; if the sandbox blocks that, Claude asks before any bypass |
-| Reload misses changes on bind mounts | Med | `WATCHFILES_FORCE_POLLING=true`; T1 verifies it by editing a file |
-| `init-mongo.sh` changes (T4) break the production init | High | T4 runs the script from scratch in the e2e stack; the diff is reviewed at Checkpoint 0 |
-| Settings create needs a runner and scopes from the yaml | Med | Dedicated `e2e/alphakraken.e2e.yaml` (A9), changed only together with the seed |
-| Host `shared.db` calls that load the yaml fail (no `/opt/airflow/envs` on the host) | Med | Such writes go into the seed (A5, A8); a failing host call shows up immediately in T3 |
-| Production sample changes shape on refetch (new fields, legacy values) | Low | The seed logs skips and fills; the tests don't depend on it (A8) |
-| Unique-id tests leave data behind | Low | tmpfs; `down` wipes it |
+| The request header is not readable inside a tool in stateless mode | High: D5 cannot hold | Task 16 is a spike before any key code; stop and ask |
+| No client can send a custom header | High: key unusable from Claude Desktop | Task 16, second spike; decides Q2 |
+| R1 changes webapp behaviour unnoticed (`users.update` messenger id, `assign` lists) | Med | The catches of the design doc are acceptance criteria of tasks 2 and 5; page tests |
+| `InputModel.__init__` override and `frozen=True`, or FastAPI's `model_validate` path | Med | Task 1 tests both before the other five writes follow |
+| R4 changes the published image (`python /app/server.py` → `-m`), stdio clients | Med | Task 12 runs the image in stdio mode by hand; docs build command checked |
+| D8 breaks clients parsing `[{"error": ...}]` | Low | Upgrade guide in task 13 |
+| `destructiveHint` not available in mcp 1.13.0 | Low | Checked in task 19; if not: stop and ask (version bump is "ask first") |
+| `ClosedResourceError` per request in stateless mode (F8) | Low | Looked for in the e2e logs in task 9 |
+| e2e needs Docker, i.e. the user | Med: slow loop | Unit protocol tests carry most cases; e2e at the checkpoints |
+| `e2e/` is untracked: harness changes are in no commit | Low | As for REST (P1 there); stated at each checkpoint |
 
-## Decisions (2026-11-19)
+## Open Questions
 
-- Q1. You start, stop and rebuild the e2e stack. Claude says when that's needed: a fresh
-  `up` at each checkpoint, `--build` after a requirements change, and a restart after
-  `init-mongo.sh` or compose changes, since those don't reload.
-- Q2. The e2e suite goes into CI as T13; `e2e/CI_SPEC.md` is built up during T1–T12 (A7).
+1. **Q2 of the spec** (header name): decided after task 16.

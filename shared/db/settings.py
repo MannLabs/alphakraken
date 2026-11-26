@@ -5,7 +5,6 @@ import logging
 from shared.db import projects, users
 from shared.db._mongo import settings as _backend
 from shared.domain.errors import AlreadyExistsError, InvalidInputError, NotFoundError
-from shared.domain.inputs import parse
 from shared.domain.projects import ProjectStatus
 from shared.domain.settings import NewSettings, Settings, SettingsStatus
 from shared.runner_checks import check_runner_supports_software_type
@@ -59,57 +58,19 @@ def latest_active(name: str) -> Settings | None:
     return max(active, key=lambda s: s.version, default=None)
 
 
-def create(  # noqa: PLR0913
-    *,
-    name: str,
-    software_type: str,
-    software: str,
-    runner_name: str,
-    metrics_type: str,
-    description: str | None = None,
-    fasta_file_name: str | None = None,
-    speclib_file_name: str | None = None,
-    config_file_name: str | None = None,
-    config_params: str | None = None,
-    slurm_cpus_per_task: int | None = None,
-    slurm_mem: str | None = None,
-    slurm_time: str | None = None,
-    num_threads: int | None = None,
-    owner_email: str | None = None,
-    archive_previous: bool = False,
-) -> Settings:
-    """Create new settings, as the next version of the settings with the same name, cf. `NewSettings`.
+def create(new: NewSettings, *, archive_previous: bool = False) -> Settings:
+    """Create new settings, as the next version of the settings with the same name.
 
-    :param slurm_cpus_per_task: None for the default of the software type, likewise `slurm_mem`,
-        `slurm_time` and `num_threads`
     :param archive_previous: archive the latest active version of the name afterwards; if that
         fails, e.g. as it was archived concurrently, the error is raised although the new version
         exists, and a retry creates yet another version
 
     Raises:
         AlreadyExistsError: if a concurrent create took the same version or number.
-        InvalidInputError: if a field is invalid, the runner is unknown or cannot run the software
-            type, or the owner does not exist or is not active.
+        InvalidInputError: if the runner is unknown or cannot run the software type, or the owner
+            does not exist or is not active.
 
     """
-    new = parse(
-        NewSettings,
-        name=name,
-        software_type=software_type,
-        software=software,
-        runner_name=runner_name,
-        metrics_type=metrics_type,
-        description=description,
-        fasta_file_name=fasta_file_name,
-        speclib_file_name=speclib_file_name,
-        config_file_name=config_file_name,
-        config_params=config_params,
-        slurm_cpus_per_task=slurm_cpus_per_task,
-        slurm_mem=slurm_mem,
-        slurm_time=slurm_time,
-        num_threads=num_threads,
-        owner_email=owner_email,
-    )
     errors = check_runner_supports_software_type(new.runner_name, new.software_type)
     errors += users.owner_errors(new.owner_email)
     if errors:

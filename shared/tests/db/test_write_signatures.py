@@ -6,17 +6,15 @@ from typing import Any
 
 import pytest
 
-from shared.db import project_settings, settings
+from shared.db import project_settings
 from shared.domain.inputs import InputModel
 from shared.domain.projects import NewAssignment
-from shared.domain.settings import NewSettings
 
 
 @pytest.mark.parametrize(
     ("write", "model", "not_fields"),
     [
         (project_settings.assign, NewAssignment, {"allow_fallback"}),
-        (settings.create, NewSettings, {"archive_previous"}),
     ],
 )
 def test_write_function_takes_every_field(

@@ -13,9 +13,9 @@ from rest_api.schemas import (
     Page,
     SettingsResponse,
 )
-from rest_api.service import get_settings, get_settings_by_unique_name
 from shared.db import settings as settings_store
 from shared.domain.settings import NewSettings
+from shared.queries import get_settings, get_settings_by_unique_name
 
 router = APIRouter(prefix="/settings")
 

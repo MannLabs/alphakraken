@@ -1,9 +1,8 @@
-"""Database query and metrics augmentation logic for the REST API."""
+"""Reads composed of several `shared.db` queries, for the read APIs (REST API, MCP server)."""
 
 from dataclasses import dataclass
 from typing import Any
 
-from rest_api.dependencies import Pagination
 from shared.api_responses import to_metrics_dict
 from shared.db import metrics as metrics_store
 from shared.db import project_settings as project_settings_store
@@ -37,8 +36,9 @@ class ProjectWithAssignments:
 
 def get_raw_files_with_metrics(
     where: raw_file_store.RawFileFilter,
-    page: Pagination,
     *,
+    limit: int,
+    offset: int,
     include_metrics: bool = True,
     include_file_info: bool = False,
 ) -> tuple[list[RawFileWithMetrics], int]:
@@ -53,8 +53,8 @@ def get_raw_files_with_metrics(
     """
     found = raw_file_store.find(
         where,
-        limit=page.limit,
-        offset=page.offset,
+        limit=limit,
+        offset=offset,
         include_file_info=include_file_info,
     )
     total = raw_file_store.count(where)

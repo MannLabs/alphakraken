@@ -80,6 +80,9 @@ F2, F4, F5: `BOYSCOUT_2026-11-20.md`, 3–5.
   direct port for writes; the direct port stays published.
 - D12 (you, 2026-11-20). Whether the differential harness is kept, e.g. as integration tests
   like `rest_api/tests/integration`, is evaluated after T4.
+  Decided 2026-12-02: it is kept as `mcp_server/tests/integration`, tracked and in CI: the MCP
+  server and the REST API in one process against a real MongoDB, every tool compared with REST.
+  `e2e/mcp/` stays for what needs the real stack (image, Mongo user, network).
 - D13 (you, 2026-11-20). Audit trail: the tool wrapper of `mcp_server` logs one line per write
   tool call with tool name, arguments and outcome (ok or the error), plus the client address
   (`X-Real-IP`) if the T3 spike shows the request is readable inside a tool. `shared.db` is

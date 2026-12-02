@@ -1,7 +1,5 @@
 """API key check of the REST API."""
 
-import os
-import secrets
 from typing import Annotated
 
 from fastapi import HTTPException, Security, status
@@ -10,9 +8,10 @@ from fastapi.security import APIKeyHeader
 from starlette.datastructures import Headers
 from starlette.types import ASGIApp, Receive, Scope, Send
 
+from shared.api_keys import INVALID_API_KEY_MESSAGE, is_configured_key
+
 API_KEY_ENV_VAR = "REST_API_KEY"
 API_KEY_HEADER = "X-API-Key"
-INVALID_API_KEY_MESSAGE = "Invalid or missing API key"
 
 # methods that do not change anything, so their routes decide themselves whether they need the key
 _SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
@@ -22,13 +21,7 @@ _api_key_header = APIKeyHeader(name=API_KEY_HEADER, auto_error=False)
 
 def _is_valid(api_key: str | None) -> bool:
     """Return whether the key is the configured one; never if none is configured."""
-    # read per request: the reads must work without a configured key
-    expected = os.environ.get(API_KEY_ENV_VAR)
-    return bool(
-        expected
-        and api_key is not None
-        and secrets.compare_digest(api_key.encode(), expected.encode())
-    )
+    return is_configured_key(api_key, API_KEY_ENV_VAR)
 
 
 def require_api_key(

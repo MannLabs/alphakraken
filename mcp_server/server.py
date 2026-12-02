@@ -25,10 +25,13 @@ from mcp_server.wrapper import reporting_errors
 from mcp_server.write_tools import (
     archive_project,
     archive_settings,
+    create_assignment,
     create_project,
     create_settings,
+    delete_assignment,
     delete_project,
     delete_settings,
+    update_assignment_to_latest,
 )
 
 TRANSPORT_ENV_VAR = "MCP_TRANSPORT"
@@ -52,7 +55,13 @@ OPEN_TOOLS = (
 # refused without the API key, cf. `RequireApiKey`
 KEYED_READ_TOOLS = (get_users,)
 # keyed, and registered only if a key is configured
-WRITE_TOOLS = (create_project, create_settings)
+WRITE_TOOLS = (
+    create_project,
+    create_settings,
+    create_assignment,
+    update_assignment_to_latest,
+    delete_assignment,
+)
 # what they do is final: registered only if the switch is set, too
 DESTRUCTIVE_TOOLS = (
     archive_project,
@@ -60,6 +69,8 @@ DESTRUCTIVE_TOOLS = (
     archive_settings,
     delete_settings,
 )
+# what a client is told may destroy data
+_HINTED_AS_DESTRUCTIVE = (*DESTRUCTIVE_TOOLS, delete_assignment)
 
 
 def _enabled_write_tools() -> tuple[FunctionType, ...]:
@@ -96,7 +107,9 @@ def build_server() -> MCPServer:
     for tool in write_tools:
         server.add_tool(
             reporting_errors(tool),
-            annotations=ToolAnnotations(destructive_hint=tool in DESTRUCTIVE_TOOLS),
+            annotations=ToolAnnotations(
+                destructive_hint=tool in _HINTED_AS_DESTRUCTIVE
+            ),
         )
 
     # only served by the streamable-http transport

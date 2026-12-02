@@ -5,8 +5,8 @@ from typing import Any, Generic, Self, TypeVar
 
 from pydantic import BaseModel
 
-from rest_api.service import ProjectWithAssignments, RawFileWithMetrics
 from shared.domain.projects import ProjectSettings
+from shared.queries import ProjectWithAssignments, RawFileWithMetrics
 
 T = TypeVar("T")
 

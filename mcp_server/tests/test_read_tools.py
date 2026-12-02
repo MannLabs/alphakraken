@@ -177,6 +177,31 @@ def test_get_settings_by_unknown_id_is_a_tool_error(
     assert error == f"Error executing tool get_settings_by_id: {message}"
 
 
+def test_get_options_lists_what_new_settings_and_assignments_can_have() -> None:
+    """Test that the options hold what depends on a software type, what a runner can run, and the scopes."""
+    failed, result = call_tool("get_options", {})
+
+    assert not failed, result
+    software_types = {
+        entry["software_type"]: entry for entry in result["software_types"]
+    }
+    assert software_types["msqc"] == {
+        "software_type": "msqc",
+        "metrics_types": ["msqc", "custom"],
+        "slurm_cpus_per_task": 2,
+        "slurm_mem": "31G",
+        "slurm_time": "00:10:00",
+        "num_threads": 2,
+    }
+    # the runners and the instrument of the built-in `_test_` yaml
+    runners = {
+        entry["runner_name"]: entry["software_types"] for entry in result["runners"]
+    }
+    assert runners["slurm"] == list(software_types)
+    assert runners["docker"] == ["custom"]
+    assert result["scopes"] == ["*", "thermo", "bruker", "sciex", "_test1_"]
+
+
 @patch("shared.db.status.find")
 def test_get_status_returns_all_entities_on_one_page(mock_find: MagicMock) -> None:
     """Test that the status of every entity is returned, the page spanning all of them."""

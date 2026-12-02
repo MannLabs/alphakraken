@@ -67,11 +67,14 @@ def create_settings(
     Every call creates a version: repeating a call that succeeded creates yet another one. To
     change settings, create a new version; existing versions cannot be edited.
 
-    Fails if the runner is unknown or cannot run the software type, or if the owner is no active
-    user.
+    The tool listing the options says which software types, metrics types and runners can be
+    combined. Fails if the runner is unknown or cannot run the software type, if the owner is no active
+    user, or if the software type differs from that of the latest version of the name.
 
     Args:
-        new: The settings. Resource parameters left out (`slurm_cpus_per_task`, `slurm_mem`,
+        new: The settings. `software` is not checked: it must be available to the runner, ask an
+            administrator if in doubt; the tool listing the settings shows the software in use.
+            Resource parameters left out (`slurm_cpus_per_task`, `slurm_mem`,
             `slurm_time`, `num_threads`) get the defaults of the software type.
         archive_previous: Archive the latest active version of the name after creating the new
             one. If only that archiving fails, the call fails although the new version exists:
@@ -117,9 +120,9 @@ def create_assignment(new: NewAssignment) -> SettingsAssignmentResponse:
     The raw files of the project that match are then processed with these settings. The `id` of
     the returned assignment is what the other assignment tools take.
 
-    Fails if the project or the settings do not exist or are not active, if a scope is unknown
-    or would never apply, or if the settings are already assigned to the project with the same
-    file name filters.
+    The tool listing the options says which scopes exist. Fails if the project or the settings
+    do not exist or are not active, if a scope is unknown or would never apply, or if the
+    settings are already assigned to the project with the same file name filters.
 
     Args:
         new: The assignment. All four lists are required. `scopes`: instrument types or instrument

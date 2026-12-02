@@ -123,6 +123,86 @@ def test_create_settings_with_invalid_fields_names_what_rest_names(  # noqa: PLR
     assert _versions(rest, new["name"]) == {}
 
 
+def test_listed_options_are_accepted(
+    call_tool_with_headers: ToolCallWithHeaders,
+    mcp_key_headers: dict[str, str],
+    settings_name: str,
+    unique_id: str,
+) -> None:
+    """Settings and assignments built from the listed options are created."""
+    failed, options = call_tool_with_headers("get_options", {}, {})
+
+    assert not failed, options
+    runner = options["runners"][0]
+    software_type = next(
+        entry
+        for entry in options["software_types"]
+        if entry["software_type"] == runner["software_types"][0]
+    )
+    failed, settings = call_tool_with_headers(
+        "create_settings",
+        {
+            "new": _new_settings(
+                settings_name,
+                software_type=software_type["software_type"],
+                metrics_type=software_type["metrics_types"][0],
+                runner_name=runner["runner_name"],
+                fasta_file_name="some.fasta",
+            )
+        },
+        mcp_key_headers,
+    )
+    assert not failed, settings
+    assert settings["slurm_mem"] == software_type["slurm_mem"]
+
+    call_tool_with_headers(
+        "create_project",
+        {"new": {"project_id": unique_id, "name": "options"}},
+        mcp_key_headers,
+    )
+    for scope in options["scopes"]:
+        failed, assignment = call_tool_with_headers(
+            "create_assignment",
+            {
+                "new": {
+                    "project_id": unique_id,
+                    "settings_id": settings["id"],
+                    "scopes": [scope],
+                    "excluded_scopes": [],
+                    "raw_file_id_filter": [scope],
+                    "raw_file_id_exclude_filter": [],
+                }
+            },
+            mcp_key_headers,
+        )
+        assert not failed, assignment
+
+
+def test_new_version_cannot_change_the_software_type(
+    rest: httpx.Client,
+    call_tool_with_headers: ToolCallWithHeaders,
+    mcp_key_headers: dict[str, str],
+    rest_key_headers: dict[str, str],
+    settings_name: str,
+) -> None:
+    """A version with another software type than the latest one fails as in REST, and is not created."""
+    call_tool_with_headers(
+        "create_settings", {"new": _new_settings(settings_name)}, mcp_key_headers
+    )
+    new = _new_settings(settings_name, software_type="custom", metrics_type="custom")
+
+    failed, error = call_tool_with_headers(
+        "create_settings", {"new": new}, mcp_key_headers
+    )
+
+    refused = rest.post("/settings/", json=new, headers=rest_key_headers)
+    assert refused.status_code == httpx.codes.UNPROCESSABLE_ENTITY
+    assert failed
+    assert error == _tool_error("create_settings", refused)
+    assert "software type 'msqc'" in error
+    assert _versions(rest, settings_name) == {1: SettingsStatus.ACTIVE}
+
+
 def test_create_settings_refused_by_a_rule_fails_as_in_rest(
     rest: httpx.Client,
     call_tool_with_headers: ToolCallWithHeaders,

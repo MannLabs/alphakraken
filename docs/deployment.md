@@ -547,7 +547,7 @@ The server offers what the [REST API](#rest-api) offers, with the same rules:
 
 | Tools | Offered | Key |
 |---|---|---|
-| `get_available_instruments`, `get_raw_files_by_names`, `get_raw_files_for_instrument`, `get_raw_files`, `get_projects`, `get_settings`, `get_settings_by_id`, `get_status` | always | no |
+| `get_available_instruments`, `get_raw_files_by_names`, `get_raw_files_for_instrument`, `get_raw_files`, `get_projects`, `get_settings`, `get_settings_by_id`, `get_status`, `get_options` | always | no |
 | `get_users` | always | yes |
 | `create_project`, `create_settings`, `create_assignment`, `update_assignment_to_latest`, `delete_assignment` | if `MCP_API_KEY` is set | yes |
 | `archive_project`, `delete_project`, `archive_settings`, `delete_settings` | if also `MCP_ENABLE_DESTRUCTIVE_TOOLS=true` | yes |

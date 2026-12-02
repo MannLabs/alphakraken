@@ -11,7 +11,7 @@ import math
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 
-from pydantic import Field
+from pydantic import BaseModel, Field
 
 from shared import queries
 from shared.api_responses import (
@@ -28,6 +28,11 @@ from shared.db import status as status_store
 from shared.db import users as user_store
 from shared.domain.metrics import GRADIENT_LENGTH_KEY
 from shared.domain.raw_files import RawFile
+from shared.domain.settings import selectable_metrics_types
+from shared.keys import SOFTWARE_TYPE_TO_DEFAULT_RESOURCE_PARAMS, SoftwareTypes
+from shared.runner_checks import check_runner_supports_software_type
+from shared.runners import RUNNERS
+from shared.settings_scope_resolver import known_scopes
 
 logger = logging.getLogger(__name__)
 
@@ -373,6 +378,68 @@ def get_raw_files(  # noqa: PLR0913
         offset=offset,
         limit=limit,
         data=[RawFileResponse.of_item(item) for item in data],
+    )
+
+
+class SoftwareTypeOption(BaseModel):
+    """A software type settings can have, with what depends on it."""
+
+    software_type: str
+    # the default one first
+    metrics_types: list[str]
+    slurm_cpus_per_task: int
+    slurm_mem: str
+    slurm_time: str
+    num_threads: int
+
+
+class RunnerOption(BaseModel):
+    """A runner settings can have, with the software types it can run."""
+
+    runner_name: str
+    software_types: list[str]
+
+
+class Options(BaseModel):
+    """The values that the fields of new settings and assignments can have."""
+
+    software_types: list[SoftwareTypeOption]
+    runners: list[RunnerOption]
+    scopes: list[str]
+
+
+def get_options() -> Options:
+    """List the values that the fields of new settings and of new assignments can have.
+
+    `software_types`: each software type with the metrics types it can be combined with (the
+    first one is the usual choice) and the resource parameters used if they are left out.
+    `runners`: each runner with the software types it can run. `scopes`: the scopes of an
+    assignment, i.e. `*` for all instruments, the instrument types and the instrument IDs.
+    """
+    software_types = SoftwareTypes.get_values()
+    return Options(
+        software_types=[
+            SoftwareTypeOption(
+                software_type=software_type,
+                metrics_types=selectable_metrics_types(software_type),
+                **vars(SOFTWARE_TYPE_TO_DEFAULT_RESOURCE_PARAMS[software_type]),
+            )
+            for software_type in software_types
+        ],
+        runners=[
+            RunnerOption(
+                runner_name=runner_name,
+                software_types=[
+                    software_type
+                    for software_type in software_types
+                    if not check_runner_supports_software_type(
+                        runner_name, software_type
+                    )
+                ],
+            )
+            for runner_name in RUNNERS
+        ],
+        scopes=known_scopes(),
     )
 
 

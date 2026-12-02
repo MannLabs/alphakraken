@@ -12,6 +12,7 @@ from starlette.responses import JSONResponse
 from mcp_server.middleware import API_KEY_ENV_VAR, AuditWrites, RequireApiKey
 from mcp_server.read_tools import (
     get_available_instruments,
+    get_options,
     get_projects,
     get_raw_files,
     get_raw_files_by_names,
@@ -61,6 +62,7 @@ OPEN_TOOLS = (
     get_settings_by_id,
     get_status,
     get_raw_files,
+    get_options,
 )
 # refused without the API key, cf. `RequireApiKey`
 KEYED_READ_TOOLS = (get_users,)

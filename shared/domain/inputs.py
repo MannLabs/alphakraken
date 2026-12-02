@@ -16,8 +16,6 @@ class InputModel(pydantic.BaseModel):
         frozen=True, str_strip_whitespace=True, extra="forbid"
     )
 
-    # pydantic calls an overridden `__init__` on every validation, so a request body or tool
-    # argument of this type fails with the same error
     def __init__(self, **data: Any) -> None:
         """Validate the fields.
 
@@ -30,6 +28,12 @@ class InputModel(pydantic.BaseModel):
             super().__init__(**data)
         except pydantic.ValidationError as e:
             raise InvalidInputError([message(error) for error in e.errors()]) from e
+
+    # pydantic-internal: without it, pydantic calls the overridden `__init__` also when it
+    # validates a request body or a tool argument of this type. Those must fail with pydantic's
+    # ValidationError: FastAPI collects it with the errors of the other parameters, and the MCP
+    # SDK reports only that error to the client, any other counts as a crash.
+    __init__.__pydantic_base_init__ = True  # ty: ignore[unresolved-attribute]
 
 
 # prepended by pydantic to the message of a ValueError raised in a validator

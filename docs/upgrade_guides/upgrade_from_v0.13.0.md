@@ -43,6 +43,5 @@ REST API (0.2.0):
 - Raw files: `collision_flag`, `status_details`, `backup_status`, `backup_display_base_path`, `s3_upload_path`,
   `instrument_file_status` and `finalized_at` are always present (`null` when unset).
 - `422` is `{"detail": ["<location>: <message>", ...]}`, e.g. `["query.limit: Input should be greater than or equal to 1"]`.
-- A write with an invalid body and an invalid query parameter reports only the errors of the body.
 - The `detail` of a `404` changed, e.g. `No project P1`.
 - OpenAPI: the list schemas are named `Page_<Model>_`.

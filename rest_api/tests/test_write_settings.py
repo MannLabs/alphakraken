@@ -123,10 +123,8 @@ def test_create_settings_errors(
     assert response.json() == body
 
 
-def test_create_settings_invalid_body_hides_invalid_query(
-    mock_create: MagicMock,
-) -> None:
-    """An invalid body is reported alone: its error ends FastAPI's collection of the other ones."""
+def test_create_settings_invalid_body_and_query(mock_create: MagicMock) -> None:
+    """The violations of the body and of the query parameters are reported together."""
     response = client.post(
         "/settings/",
         json={**MINIMAL_SETTINGS, "name": "no spaces"},
@@ -136,7 +134,10 @@ def test_create_settings_invalid_body_hides_invalid_query(
 
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     assert response.json() == {
-        "detail": ["name: may only contain letters, digits and underscores."]
+        "detail": [
+            "query.archive_previous: Input should be a valid boolean, unable to interpret input",
+            "name: may only contain letters, digits and underscores.",
+        ]
     }
     mock_create.assert_not_called()
 

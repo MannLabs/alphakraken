@@ -1,16 +1,21 @@
 """Shared code for all tests."""
 
+# ruff: noqa: E402  # the environment must be set before the server module is imported
 import os
+
+os.environ["ENV_NAME"] = "_test_"
+
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from unittest.mock import MagicMock, patch
 
 import pytest
+from mcp.server.mcpserver import MCPServer
 
+from mcp_server.middleware import API_KEY_ENV_VAR
+from mcp_server.server import DESTRUCTIVE_TOOLS_ENV_VAR, ENABLED, build_server
 from shared.keys import MetricsTypes
 from shared.tests.factories import metrics, raw_file
-
-os.environ["ENV_NAME"] = "_test_"
 
 CREATED_AT = datetime(2025, 1, 2, 3, 4, 5, 678, tzinfo=UTC)
 
@@ -45,3 +50,15 @@ def mock_db() -> Iterator[dict[str, MagicMock]]:
             }
         }
         yield {"find": find, "latest": latest}
+
+
+API_KEY = "some-key"
+BEARER = {"Authorization": f"Bearer {API_KEY}"}
+
+
+@pytest.fixture
+def write_server(monkeypatch: pytest.MonkeyPatch) -> MCPServer:
+    """A server with a configured key and the destructive tools enabled, i.e. with every tool."""
+    monkeypatch.setenv(API_KEY_ENV_VAR, API_KEY)
+    monkeypatch.setenv(DESTRUCTIVE_TOOLS_ENV_VAR, ENABLED)
+    return build_server()

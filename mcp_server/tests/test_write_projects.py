@@ -150,10 +150,8 @@ def test_archive_and_delete_project(
     [
         (NotFoundError("No project P123"), "No project P123"),
         (
-            InvalidInputError(
-                ["Cannot set project 'P123' from 'inactive' to 'deleted'."]
-            ),
-            "Cannot set project 'P123' from 'inactive' to 'deleted'.",
+            InvalidInputError(["Project 'P123' is archived, which is final."]),
+            "Project 'P123' is archived, which is final.",
         ),
     ],
 )

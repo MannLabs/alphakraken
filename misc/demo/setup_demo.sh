@@ -73,6 +73,7 @@ echo "Rendering configuration for ${DEMO_HOST}:"
 render "${DEMO_DIR}/templates/demo.env.template" envs/demo.env
 render "${DEMO_DIR}/templates/alphakraken.demo.yaml.template" envs/alphakraken.demo.yaml
 render "${DEMO_DIR}/templates/nginx.demo.conf.template" "${STATE_DIR}/nginx.conf"
+render "${DEMO_DIR}/templates/landing.html.template" "${STATE_DIR}/landing.html"
 
 mkdir -p "${MOUNTS_DIR}/instruments/${INSTRUMENT}/Backup" \
   "${MOUNTS_DIR}/backup/${INSTRUMENT}" \
@@ -158,6 +159,7 @@ cat <<EOF
 
 The demo is up:
 
+  landing   https://${DEMO_HOST}/${UUID}/demo
   webapp    https://${DEMO_HOST}/${UUID}/
   airflow   https://${DEMO_HOST}/${UUID}/airflow/   (airflow / airflow)
   mcp       https://${DEMO_HOST}/${UUID}/mcp

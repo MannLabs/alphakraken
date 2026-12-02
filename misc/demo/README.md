@@ -43,6 +43,7 @@ With `UUID=$(cat misc/demo/.state/uuid)`:
 
 | component | URL |
 | --- | --- |
+| landing page | `https://$DEMO_HOST/$UUID/demo` (links to the others, with credentials) |
 | webapp | `https://$DEMO_HOST/$UUID/` |
 | Airflow UI | `https://$DEMO_HOST/$UUID/airflow/` (`airflow` / `airflow`) |
 | MCP server | `https://$DEMO_HOST/$UUID/mcp` |
@@ -129,4 +130,5 @@ Rendered by `setup_demo.sh` from `templates/`, all gitignored — edit the templ
 - `envs/demo.env`
 - `envs/alphakraken.demo.yaml`
 - `misc/demo/.state/nginx.conf`
+- `misc/demo/.state/landing.html`
 - `misc/demo/.state/uuid` (generated once)

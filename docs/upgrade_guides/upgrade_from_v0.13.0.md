@@ -54,6 +54,7 @@ MCP server:
 - `get_raw_files_by_names` and `get_raw_files_for_instrument` are gone. Use `get_raw_files` (paged, exact values)
   with `ids`, or with `instrument_ids`, `name_contains`, `created_after` and `gradient_length`; it returns four
   fields per raw file unless more are requested with `fields`, and metrics only with `include_metrics`.
+  As before, `gradient_length` searches the last 30 days unless `created_after` is given.
 - New tools: the reads `get_projects`, `get_settings`, `get_settings_by_id`, `get_status`, `get_options` and
   `get_users`, and write tools for projects, settings and their assignments
   (cf. [Tools](../deployment.md#tools)). The write tools and `get_users` need an API key.

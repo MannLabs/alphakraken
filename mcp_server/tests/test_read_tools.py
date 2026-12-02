@@ -1,7 +1,7 @@
 """Tests of the paged read tools, over the MCP protocol."""
 
 from collections.abc import Iterator
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from unittest.mock import MagicMock, patch
 
@@ -10,6 +10,7 @@ import pytest
 from mcp_server.read_tools import (
     ALL_FIELDS,
     DEFAULT_LIMIT,
+    GRADIENT_LENGTH_DEFAULT_MAX_AGE,
     MAX_LIMIT,
     RAW_FILE_FIELDS,
     get_raw_files,
@@ -336,27 +337,39 @@ def test_get_raw_files_filters_by_gradient_length_before_paging(
     assert result["total"] == len(expected_ids)
     # the metrics are read for the filter, but returned only on request
     assert all("metrics" not in raw_file for raw_file in result["data"])
-    # all matches of the other filters are read
-    mock_db["find"].assert_called_once_with(
-        RawFileFilter(instrument_ids=["inst1"]),
-        limit=None,
-        offset=0,
-        include_file_info=False,
+    # all matches of the other filters are read, of the last 30 days
+    mock_db["find"].assert_called_once()
+    where = mock_db["find"].call_args.args[0]
+    assert where == RawFileFilter(
+        instrument_ids=["inst1"], created_after=where.created_after
     )
+    assert mock_db["find"].call_args.kwargs["limit"] is None
+    # the bound is taken from the clock, so compare with a margin
+    age = datetime.now(tz=UTC) - where.created_after
+    assert timedelta(0) <= age - GRADIENT_LENGTH_DEFAULT_MAX_AGE < timedelta(minutes=1)
 
 
 def test_get_raw_files_pages_after_the_gradient_length_filter(
-    mock_db: dict[str, MagicMock],  # noqa: ARG001
+    mock_db: dict[str, MagicMock],
     mock_count: MagicMock,  # noqa: ARG001
 ) -> None:
     """Test that offset and limit apply to the raw files that passed the gradient length filter."""
     failed, result = call_tool(
         "get_raw_files",
-        {"gradient_length": 21.0, "offset": 1, "include_metrics": True},
+        {
+            "gradient_length": 21.0,
+            "created_after": "2026-01-05T09:00:00Z",
+            "offset": 1,
+            "include_metrics": True,
+        },
     )
 
     assert not failed, result
     assert (result["total"], result["data"]) == (1, [])
+    # a given bound is kept
+    assert mock_db["find"].call_args.args[0].created_after == datetime(
+        2026, 1, 5, 9, tzinfo=UTC
+    )
 
 
 def test_get_raw_files_passes_filters_and_adds_metrics(

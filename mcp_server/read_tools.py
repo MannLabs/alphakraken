@@ -8,7 +8,7 @@ import logging
 from dataclasses import replace
 
 # ruff: noqa: ANN401  #  Dynamically typed expressions (typing.Any) are disallowed
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 
 from pydantic import BaseModel, Field
@@ -56,6 +56,8 @@ Offset = Annotated[int, Field(ge=0, description="Number of entries to skip")]
 
 # relative tolerance of the gradient length filter
 GRADIENT_LENGTH_TOLERANCE = 0.05
+# the gradient length filter reads all raw files matching the other filters, so their age is bounded
+GRADIENT_LENGTH_DEFAULT_MAX_AGE = timedelta(days=30)
 
 METRICS_FIELD = "metrics"
 # the fields of a raw file that `get_raw_files` can return; `file_info` and `backup_path` are never loaded
@@ -268,8 +270,8 @@ def get_raw_files(  # noqa: PLR0913
             raw file is left out without a hint.
         gradient_length: Only raw files whose latest metrics have this gradient length in
             minutes, within 5 %; raw files without metrics are left out. All raw files matching
-            the other filters are read for this, so combine it with narrow ones, e.g.
-            `instrument_ids` and `created_after`.
+            the other filters are read for this, so without `created_after` only the raw files
+            of the last 30 days are searched.
         fields: The fields to return of each raw file; `id`, `instrument_id`, `status` and
             `created_at` if left out, `["*"]` for all. The fields are `id`, `collision_flag`,
             `original_name`, `instrument_id`, `project_id`, `status`, `status_details`, `size`,
@@ -282,6 +284,8 @@ def get_raw_files(  # noqa: PLR0913
 
     """
     returned = _returned_raw_file_fields(fields)
+    if gradient_length is not None and created_after is None:
+        created_after = datetime.now(tz=UTC) - GRADIENT_LENGTH_DEFAULT_MAX_AGE
     where = raw_file_store.RawFileFilter(
         ids=ids,
         instrument_ids=instrument_ids,

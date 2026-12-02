@@ -100,13 +100,20 @@ def test_raw_files_by_ids(call_tool: ToolCall) -> None:
 def test_raw_files_by_gradient_length(rest: httpx.Client, call_tool: ToolCall) -> None:
     """The gradient length filter keeps the raw files that REST shows with that gradient length."""
     failed, result = call_tool(
-        "get_raw_files", {"gradient_length": SEED_GRADIENT_LENGTH, "limit": 100}
+        "get_raw_files",
+        {
+            "gradient_length": SEED_GRADIENT_LENGTH,
+            "created_after": SEED_FILE_CREATED_AT,
+            "limit": 100,
+        },
     )
 
     assert not failed, result
     expected = [
         raw_file["id"]
-        for raw_file in _rest_raw_files(rest, limit=REST_MAX_LIMIT)["data"]
+        for raw_file in _rest_raw_files(
+            rest, date_from=SEED_FILE_CREATED_AT, limit=REST_MAX_LIMIT
+        )["data"]
         if any(
             metrics.get("gradient_length") == SEED_GRADIENT_LENGTH
             for metrics in raw_file["metrics"]
@@ -116,10 +123,13 @@ def test_raw_files_by_gradient_length(rest: httpx.Client, call_tool: ToolCall) -
     assert result["total"] == len(expected)
     assert SEED_FILE_ID in expected
 
-    failed, none = call_tool("get_raw_files", {"gradient_length": 999.0})
+    # without a time only the last 30 days are searched, and the seed file is older
+    failed, recent = call_tool(
+        "get_raw_files", {"gradient_length": SEED_GRADIENT_LENGTH, "limit": 100}
+    )
 
-    assert not failed, none
-    assert (none["total"], none["data"]) == (0, [])
+    assert not failed, recent
+    assert SEED_FILE_ID not in [raw_file["id"] for raw_file in recent["data"]]
 
 
 def test_raw_files_filters_equal_rest(rest: httpx.Client, call_tool: ToolCall) -> None:

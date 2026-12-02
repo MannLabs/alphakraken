@@ -128,7 +128,8 @@ F2, F4, F5: `BOYSCOUT_2026-11-20.md`, 3–5.
   - Every tool result leaves out the fields without a value.
   - `get_raw_files_by_names` and `get_raw_files_for_instrument` are removed. `get_raw_files`
     takes `ids`, `statuses`, `gradient_length` (filtered before paging, so all matches of the
-    other filters are read) and `fields` (default `id`, `instrument_id`, `status`, `created_at`).
+    other filters are read; without `created_after` only those of the last 30 days) and
+    `fields` (default `id`, `instrument_id`, `status`, `created_at`).
   - `get_options` lists software types, metrics types, runners and scopes.
   - Rules for every client: a new version of settings keeps the software type of its name.
     `software` stays unchecked. Finding 1.1 (settings deleted while assigned to an archived

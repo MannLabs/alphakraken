@@ -38,6 +38,7 @@ def test_listed_tools() -> None:
         "get_settings": ({"name", "limit", "offset"}, set()),
         "get_settings_by_id": ({"settings_id"}, {"settings_id"}),
         "get_status": (set(), set()),
+        "get_users": (set(), set()),
         "get_raw_files": (
             {
                 "created_after",

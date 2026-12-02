@@ -44,15 +44,20 @@ After deploying, rename the keys of the existing metrics. Until then, `gradient_
 
 ## Changes for clients
 REST API and MCP server:
-- Datetimes carry their UTC offset (REST API: `2024-01-02T03:04:05Z`, MCP server: `2024-01-02T03:04:00+00:00`);
-  the values are unchanged.
+- Datetimes carry their UTC offset (`2024-01-02T03:04:05Z`); the values are unchanged.
+- `metrics` entries also carry `settings_id` and `created_at`.
+- `GET /raw_files/` takes `status`; a malformed assignment id is answered with 404, no longer 422.
 
 MCP server:
 - `metrics` of a raw file is a list with one entry per metrics type (key `type`), no longer one flat dict.
   `settings_name`, `settings_version` and `relative_output_path` are gone; the output folder is in `output_path`.
-- New tools: the reads `get_projects`, `get_settings`, `get_settings_by_id`, `get_status`, `get_raw_files` (paged,
-  with exact values) and `get_users`, and write tools for projects, settings and their assignments
+- `get_raw_files_by_names` and `get_raw_files_for_instrument` are gone. Use `get_raw_files` (paged, exact values)
+  with `ids`, or with `instrument_ids`, `name_contains`, `created_after` and `gradient_length`; it returns four
+  fields per raw file unless more are requested with `fields`, and metrics only with `include_metrics`.
+- New tools: the reads `get_projects`, `get_settings`, `get_settings_by_id`, `get_status`, `get_options` and
+  `get_users`, and write tools for projects, settings and their assignments
   (cf. [Tools](../deployment.md#tools)). The write tools and `get_users` need an API key.
+- A result leaves out the fields without a value.
 - The server uses version 2 of the MCP SDK; the docs now point clients to the TLS port.
 - A failing tool call is reported as a tool error (`isError`), no longer as a result `[{"error": "..."}]`.
   A database failure reads `The database is not available.` or `The database request failed.`; any other

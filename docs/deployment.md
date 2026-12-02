@@ -547,14 +547,17 @@ The server offers what the [REST API](#rest-api) offers, with the same rules:
 
 | Tools | Offered | Key |
 |---|---|---|
-| `get_available_instruments`, `get_raw_files_by_names`, `get_raw_files_for_instrument`, `get_raw_files`, `get_projects`, `get_settings`, `get_settings_by_id`, `get_status`, `get_options` | always | no |
+| `get_available_instruments`, `get_raw_files`, `get_projects`, `get_settings`, `get_settings_by_id`, `get_status`, `get_options` | always | no |
 | `get_users` | always | yes |
 | `create_project`, `create_settings`, `create_assignment`, `update_assignment_to_latest`, `delete_assignment` | if `MCP_API_KEY` is set | yes |
 | `archive_project`, `delete_project`, `archive_settings`, `delete_settings` | if also `MCP_ENABLE_DESTRUCTIVE_TOOLS=true` | yes |
 
-- The lists are paged (`limit`, default 20, at most 100, and `offset`). `get_raw_files` returns exact values and
-  takes `created_after`, so a client can ask for the raw files that are new since its last call; the two older raw
-  file tools round numbers and cut times to the second.
+- The lists are paged (`limit`, default 20, at most 100, and `offset`). `get_raw_files` takes `created_after`, so a
+  client can ask for the raw files that are new since its last call.
+- To save a language model tokens, a result leaves out the fields without a value, and `get_raw_files` returns
+  four fields per raw file unless more are requested with `fields`.
+- `get_options` lists the software types, metrics types, runners and scopes that new settings and assignments
+  can have.
 - Archiving and deleting are final, which is why these tools have their own switch. A client is told so by the
   `destructiveHint` of the tools.
 - The fallback project and its assignments cannot be changed through the MCP server.

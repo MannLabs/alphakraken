@@ -3,6 +3,7 @@
 from datetime import UTC, datetime
 
 from shared.db import metrics, project_settings, projects, raw_files, settings
+from shared.domain.metrics import GRADIENT_LENGTH_KEY
 from shared.domain.projects import NewAssignment, NewProject
 from shared.domain.raw_files import FileInfoItem
 from shared.domain.settings import NewSettings
@@ -70,7 +71,7 @@ def _add_raw_file(  # noqa: PLR0913
         metrics.add(
             raw_file_id,
             metrics_type=metrics_type,
-            values={"proteins": 2345},
+            values={"proteins": 2345, GRADIENT_LENGTH_KEY: 21.5},
             settings_name=METRICS_SETTINGS_NAME,
             settings_version=METRICS_SETTINGS_VERSION,
             relative_output_path=f"{project_id}/out_{raw_file_id}/{metrics_type}",

@@ -15,8 +15,6 @@ from mcp_server.read_tools import (
     get_options,
     get_projects,
     get_raw_files,
-    get_raw_files_by_names,
-    get_raw_files_for_instrument,
     get_settings,
     get_settings_by_id,
     get_status,
@@ -44,7 +42,8 @@ ENABLED = "true"
 INSTRUCTIONS = (
     "Get information about raw files acquired on mass spectrometer instruments, their metrics, "
     "and the projects and settings they are processed with. If write tools are offered: create "
-    "projects and settings and assign settings to projects."
+    "projects and settings and assign settings to projects. A field without a value is left "
+    "out of a result."
 )
 
 HEALTH_PATH = "/health"
@@ -55,8 +54,6 @@ DISABLED = "0"
 
 OPEN_TOOLS = (
     get_available_instruments,
-    get_raw_files_by_names,
-    get_raw_files_for_instrument,
     get_projects,
     get_settings,
     get_settings_by_id,

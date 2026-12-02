@@ -6,6 +6,7 @@ from typing import Any
 import httpx
 import pytest
 
+from mcp_server.tests.reference import without_nulls
 from shared.domain.projects import ProjectStatus
 
 ToolCallWithHeaders = Callable[[str, dict[str, Any], dict[str, str]], tuple[bool, Any]]
@@ -39,7 +40,7 @@ def test_create_project_is_readable_over_rest(
     )
 
     assert not failed, created
-    assert created == rest.get(f"/projects/{unique_id}").json()
+    assert created == without_nulls(rest.get(f"/projects/{unique_id}").json())
     assert (created["id"], created["status"], created["settings"]) == (
         unique_id,
         "active",

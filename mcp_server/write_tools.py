@@ -4,6 +4,9 @@ The rules of the data are those of `shared.db`. The fallback project and its ass
 changed through the MCP server.
 """
 
+from typing import Any
+
+from mcp_server.results import compact
 from shared import queries
 from shared.api_responses import (
     ProjectResponse,
@@ -17,7 +20,7 @@ from shared.domain.projects import NewAssignment, NewProject
 from shared.domain.settings import NewSettings
 
 
-def create_project(new: NewProject) -> ProjectResponse:
+def create_project(new: NewProject) -> dict[str, Any]:
     """Add an active project and return it as stored.
 
     Fails if the project ID is in use or was used by a deleted project, or if the owner is no
@@ -29,7 +32,7 @@ def create_project(new: NewProject) -> ProjectResponse:
 
     """
     project_store.add(new, allow_fallback=False)
-    return ProjectResponse.of_item(queries.get_project(new.project_id))
+    return compact(ProjectResponse.of_item(queries.get_project(new.project_id)))
 
 
 def archive_project(project_id: str) -> str:
@@ -61,7 +64,7 @@ def delete_project(project_id: str) -> str:
 
 def create_settings(
     new: NewSettings, *, archive_previous: bool = False
-) -> SettingsResponse:
+) -> dict[str, Any]:
     """Create settings, as the next version of the settings with the same name, and return them as stored.
 
     Every call creates a version: repeating a call that succeeded creates yet another one. To
@@ -81,8 +84,10 @@ def create_settings(
             check with the tool listing the settings before repeating it.
 
     """
-    return SettingsResponse.of(
-        settings_store.create(new, archive_previous=archive_previous)
+    return compact(
+        SettingsResponse.of(
+            settings_store.create(new, archive_previous=archive_previous)
+        )
     )
 
 
@@ -114,7 +119,7 @@ def delete_settings(settings_id: str) -> str:
     return f"Deleted settings {settings_id}."
 
 
-def create_assignment(new: NewAssignment) -> SettingsAssignmentResponse:
+def create_assignment(new: NewAssignment) -> dict[str, Any]:
     """Assign settings to a project, for the given scopes and file name filters, and return the assignment.
 
     The raw files of the project that match are then processed with these settings. The `id` of
@@ -132,12 +137,14 @@ def create_assignment(new: NewAssignment) -> SettingsAssignmentResponse:
             not apply to raw files whose name contains one of these texts, may be empty.
 
     """
-    return SettingsAssignmentResponse.of(
-        project_settings_store.assign(new, allow_fallback=False)
+    return compact(
+        SettingsAssignmentResponse.of(
+            project_settings_store.assign(new, allow_fallback=False)
+        )
     )
 
 
-def update_assignment_to_latest(assignment_id: str) -> SettingsAssignmentResponse:
+def update_assignment_to_latest(assignment_id: str) -> dict[str, Any]:
     """Point an assignment to the latest active version of its settings and return it; scopes and filters are kept.
 
     Fails if there is no such assignment, if there is no newer active version, or if its project
@@ -147,8 +154,10 @@ def update_assignment_to_latest(assignment_id: str) -> SettingsAssignmentRespons
         assignment_id: The `id` of the assignment, as listed with its project.
 
     """
-    return SettingsAssignmentResponse.of(
-        project_settings_store.update_to_latest(assignment_id, allow_fallback=False)
+    return compact(
+        SettingsAssignmentResponse.of(
+            project_settings_store.update_to_latest(assignment_id, allow_fallback=False)
+        )
     )
 
 

@@ -6,6 +6,7 @@ from typing import Any
 import httpx
 import pytest
 
+from mcp_server.tests.reference import without_nulls
 from shared.domain.settings import SettingsStatus
 
 ToolCallWithHeaders = Callable[[str, dict[str, Any], dict[str, str]], tuple[bool, Any]]
@@ -60,7 +61,7 @@ def test_create_settings_is_readable_over_rest(
     assert not failed, created
     assert created["id"] == f"{settings_name}_v1"
     assert created["slurm_cpus_per_task"]
-    assert created == rest.get(f"/settings/{created['id']}").json()
+    assert created == without_nulls(rest.get(f"/settings/{created['id']}").json())
 
 
 def test_repeated_create_makes_another_version(

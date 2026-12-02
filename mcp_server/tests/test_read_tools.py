@@ -7,7 +7,13 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from mcp_server.read_tools import DEFAULT_LIMIT, MAX_LIMIT
+from mcp_server.read_tools import (
+    ALL_FIELDS,
+    DEFAULT_LIMIT,
+    MAX_LIMIT,
+    RAW_FILE_FIELDS,
+    get_raw_files,
+)
 from mcp_server.tests.protocol_client import call_tool
 from shared.db.raw_files import RawFileFilter
 from shared.domain.errors import NotFoundError
@@ -64,7 +70,7 @@ def test_get_projects_returns_a_page_with_assignments(
             "name": "Project 1",
             "description": "desc",
             "status": "active",
-            "owner_email": None,
+            # without `owner_email`: a field without a value is left out
             "created_at_": "2024-01-01T12:00:00Z",
             "settings": [
                 {
@@ -217,7 +223,6 @@ def test_get_status_returns_all_entities_on_one_page(mock_find: MagicMock) -> No
     assert result["data"][1] == {
         "id": "backup",
         "status": "ok",
-        "status_details": None,
         "free_space_gb": 5,
         "entity_type": "file_system",
         "updated_at_": "2024-01-01T12:00:00Z",
@@ -231,11 +236,11 @@ def mock_count() -> Iterator[MagicMock]:
         yield count
 
 
-def test_get_raw_files_returns_a_page_without_metrics_and_file_info(
+def test_get_raw_files_returns_a_page_of_the_default_fields(
     mock_db: dict[str, MagicMock],
     mock_count: MagicMock,  # noqa: ARG001
 ) -> None:
-    """Test that the default is the first page of exact raw file fields, with no metrics queried."""
+    """Test that the default is the first page with four exact fields per raw file, with no metrics queried."""
     failed, result = call_tool("get_raw_files", {})
 
     assert not failed, result
@@ -244,19 +249,114 @@ def test_get_raw_files_returns_a_page_without_metrics_and_file_info(
         0,
         DEFAULT_LIMIT,
     )
-    first = result["data"][0]
-    assert (first["id"], first["instrument_id"], first["size"]) == ("f1", "inst1", 1024)
-    # not cut to the second, unlike the older raw file tools
-    assert first["created_at"] == "2025-01-02T03:04:05.000678Z"
-    assert (first["metrics"], first["file_info"], first["backup_path"]) == (
-        None,
-        None,
-        None,
-    )
+    assert result["data"][0] == {
+        "id": "f1",
+        "instrument_id": "inst1",
+        "status": "done",
+        # not cut to the second
+        "created_at": "2025-01-02T03:04:05.000678Z",
+    }
     mock_db["find"].assert_called_once_with(
         RawFileFilter(), limit=DEFAULT_LIMIT, offset=0, include_file_info=False
     )
     mock_db["latest"].assert_not_called()
+
+
+def test_get_raw_files_returns_the_requested_fields_that_have_a_value(
+    mock_db: dict[str, MagicMock],  # noqa: ARG001
+    mock_count: MagicMock,  # noqa: ARG001
+) -> None:
+    """Test that only requested fields are returned, and of those only the ones with a value."""
+    failed, result = call_tool(
+        "get_raw_files", {"fields": ["id", "size", "status_details"]}
+    )
+
+    assert not failed, result
+    assert result["data"] == [
+        {"id": "f1", "size": 1024},
+        {"id": "f2", "size": 1024, "status_details": "oops"},
+    ]
+
+
+def test_get_raw_files_returns_all_fields_on_request(
+    mock_db: dict[str, MagicMock],  # noqa: ARG001
+    mock_count: MagicMock,  # noqa: ARG001
+) -> None:
+    """Test that the wildcard selects every raw file field with a value, and nothing that is not loaded."""
+    failed, result = call_tool("get_raw_files", {"fields": [ALL_FIELDS]})
+
+    assert not failed, result
+    returned = set(result["data"][1])
+    assert {"original_name", "status_details", "updated_at_"} <= returned
+    assert returned <= set(RAW_FILE_FIELDS)
+
+
+def test_get_raw_files_refuses_an_unknown_field(
+    mock_db: dict[str, MagicMock],
+) -> None:
+    """Test that an unknown field fails the call and names the known ones, before any query."""
+    failed, error = call_tool("get_raw_files", {"fields": ["id", "nosuch"]})
+
+    assert failed
+    assert "Unknown fields ['nosuch']" in error
+    assert "original_name" in error
+    mock_db["find"].assert_not_called()
+
+
+def test_get_raw_files_describes_every_field() -> None:
+    """Test that the tool description names every field that can be requested."""
+    assert all(
+        f"`{field}`" in (get_raw_files.__doc__ or "") for field in RAW_FILE_FIELDS
+    )
+
+
+@pytest.mark.parametrize(
+    ("gradient_length", "expected_ids"),
+    [
+        (21.0, ["f1"]),
+        # the gradient length of any metrics type counts
+        (44.0, ["f1"]),
+        (99.0, []),
+    ],
+)
+def test_get_raw_files_filters_by_gradient_length_before_paging(
+    mock_db: dict[str, MagicMock],
+    mock_count: MagicMock,  # noqa: ARG001
+    gradient_length: float,
+    expected_ids: list[str],
+) -> None:
+    """Test that raw files without a matching gradient length are left out, and that the total counts the rest."""
+    failed, result = call_tool(
+        "get_raw_files",
+        {"gradient_length": gradient_length, "instrument_ids": ["inst1"]},
+    )
+
+    assert not failed, result
+    assert [raw_file["id"] for raw_file in result["data"]] == expected_ids
+    assert result["total"] == len(expected_ids)
+    # the metrics are read for the filter, but returned only on request
+    assert all("metrics" not in raw_file for raw_file in result["data"])
+    # all matches of the other filters are read
+    mock_db["find"].assert_called_once_with(
+        RawFileFilter(instrument_ids=["inst1"]),
+        limit=None,
+        offset=0,
+        include_file_info=False,
+    )
+
+
+def test_get_raw_files_pages_after_the_gradient_length_filter(
+    mock_db: dict[str, MagicMock],  # noqa: ARG001
+    mock_count: MagicMock,  # noqa: ARG001
+) -> None:
+    """Test that offset and limit apply to the raw files that passed the gradient length filter."""
+    failed, result = call_tool(
+        "get_raw_files",
+        {"gradient_length": 21.0, "offset": 1, "include_metrics": True},
+    )
+
+    assert not failed, result
+    assert (result["total"], result["data"]) == (1, [])
 
 
 def test_get_raw_files_passes_filters_and_adds_metrics(
@@ -272,6 +372,7 @@ def test_get_raw_files_passes_filters_and_adds_metrics(
             "project_id": "P1",
             "name_contains": "hela",
             "statuses": ["error", "quanting_failed"],
+            "ids": ["f1", "f2"],
             "limit": 2,
             "offset": 4,
             "include_metrics": True,
@@ -280,6 +381,7 @@ def test_get_raw_files_passes_filters_and_adds_metrics(
 
     assert not failed, result
     where = RawFileFilter(
+        ids=["f1", "f2"],
         instrument_ids=["inst1", "inst2"],
         project_id="P1",
         name_contains="hela",
@@ -292,6 +394,6 @@ def test_get_raw_files_passes_filters_and_adds_metrics(
     )
     mock_count.assert_called_once_with(where)
     assert [m["type"] for m in result["data"][0]["metrics"]] == ["alphadia", "msqc"]
-    # exact, unlike the older raw file tools
+    # not rounded
     assert result["data"][0]["metrics"][0]["gradient_length"] == 21.123456
     assert result["data"][1]["metrics"] == []

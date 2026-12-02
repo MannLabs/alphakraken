@@ -18,10 +18,10 @@ from shared.api_responses import (
     METRICS_TYPE_KEY,
     Page,
     ProjectResponse,
+    RawFileResponse,
     SettingsResponse,
-    to_metrics_dict,
+    StatusResponse,
 )
-from shared.db import metrics as metrics_store
 from shared.db import raw_files as raw_file_store
 from shared.db import status as status_store
 from shared.domain.metrics import GRADIENT_LENGTH_KEY
@@ -197,16 +197,11 @@ def _with_latest_metrics(
                                 "type" key, or an empty list if none exist.
 
     """
-    latest_metrics = metrics_store.latest_by_raw_file(
-        [raw_file.id for raw_file in found]
-    )
+    latest_metrics = queries.get_latest_metrics([raw_file.id for raw_file in found])
 
     results = []
     for raw_file in found:
-        metrics = [
-            to_metrics_dict(type_metrics)
-            for type_metrics in latest_metrics.get(raw_file.id, {}).values()
-        ]
+        metrics = latest_metrics.get(raw_file.id, [])
 
         if gradient_length_filter and not any(
             _matches_gradient_length(
@@ -299,3 +294,61 @@ def get_settings_by_id(settings_id: str) -> SettingsResponse:
 
     """
     return SettingsResponse.of(queries.get_settings_by_unique_name(settings_id))
+
+
+def get_status() -> Page[StatusResponse]:
+    """List the health of all entities (instruments, file systems, jobs) as last reported, on one page.
+
+    `updated_at_` says when an entity last reported; `free_space_gb` is its free disk space.
+    """
+    return Page.of_all([StatusResponse.of(status) for status in status_store.find()])
+
+
+def get_raw_files(  # noqa: PLR0913
+    created_after: datetime | None = None,
+    created_before: datetime | None = None,
+    instrument_ids: list[str] | None = None,
+    project_id: str | None = None,
+    name_contains: str | None = None,
+    limit: Limit = DEFAULT_LIMIT,
+    offset: Offset = 0,
+    *,
+    include_metrics: bool = False,
+) -> Page[RawFileResponse]:
+    """List raw files, newest first, with all their fields and exact values.
+
+    `total` is the number of raw files matching the filters; request further pages with `offset`.
+
+    To watch for new raw files, pass the `created_at` of the newest raw file already seen as
+    `created_after`: the bound is inclusive, so that raw file is returned again, together with
+    all newer ones.
+
+    Args:
+        created_after: Only raw files created at or after this time (ISO 8601, e.g. `2026-01-05T09:00:00Z`).
+        created_before: Only raw files created at or before this time (ISO 8601).
+        instrument_ids: Only raw files of these instruments; all instruments if left out.
+        project_id: Only raw files of this project (exact match).
+        name_contains: Only raw files whose name contains this text, case insensitive.
+        limit: Number of raw files per page.
+        offset: Number of raw files to skip.
+        include_metrics: Whether to add the latest metrics of each type to every raw file.
+
+    """
+    data, total = queries.get_raw_files_with_metrics(
+        raw_file_store.RawFileFilter(
+            instrument_ids=instrument_ids,
+            project_id=project_id,
+            name_contains=name_contains,
+            created_after=created_after,
+            created_before=created_before,
+        ),
+        limit=limit,
+        offset=offset,
+        include_metrics=include_metrics,
+    )
+    return Page(
+        total=total,
+        offset=offset,
+        limit=limit,
+        data=[RawFileResponse.of_item(item) for item in data],
+    )

@@ -1,6 +1,7 @@
-"""Tests of the tools reading projects and settings, over the MCP protocol."""
+"""Tests of the paged read tools, over the MCP protocol."""
 
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from typing import Any
 from unittest.mock import MagicMock, patch
 
@@ -8,9 +9,15 @@ import pytest
 
 from mcp_server.read_tools import DEFAULT_LIMIT, MAX_LIMIT
 from mcp_server.tests.protocol_client import call_tool
+from shared.db.raw_files import RawFileFilter
 from shared.domain.errors import NotFoundError
 from shared.domain.settings import SettingsStatus
-from shared.tests.factories import project, project_settings, settings
+from shared.tests.factories import (
+    kraken_status,
+    project,
+    project_settings,
+    settings,
+)
 
 TOTAL = 7
 
@@ -104,6 +111,7 @@ def test_get_projects_passes_filter_and_page(
         ("get_projects", {"offset": -1}),
         ("get_settings", {"limit": MAX_LIMIT + 1}),
         ("get_settings", {"limit": 0}),
+        ("get_raw_files", {"limit": MAX_LIMIT + 1}),
     ],
 )
 def test_page_out_of_bounds_is_a_tool_error(
@@ -165,3 +173,96 @@ def test_get_settings_by_unknown_id_is_a_tool_error(
 
     assert failed
     assert error == f"Error executing tool get_settings_by_id: {message}"
+
+
+@patch("shared.db.status.find")
+def test_get_status_returns_all_entities_on_one_page(mock_find: MagicMock) -> None:
+    """Test that the status of every entity is returned, the page spanning all of them."""
+    mock_find.return_value = [
+        kraken_status(),
+        kraken_status(id="backup", entity_type="file_system", free_space_gb=5),
+    ]
+
+    failed, result = call_tool("get_status", {})
+
+    assert not failed, result
+    assert (result["total"], result["offset"], result["limit"]) == (2, 0, 2)
+    assert result["data"][1] == {
+        "id": "backup",
+        "status": "ok",
+        "status_details": None,
+        "free_space_gb": 5,
+        "entity_type": "file_system",
+        "updated_at_": "2024-01-01T12:00:00Z",
+    }
+
+
+@pytest.fixture
+def mock_count() -> Iterator[MagicMock]:
+    """The count query of the raw file tool."""
+    with patch("shared.db.raw_files.count", return_value=TOTAL) as count:
+        yield count
+
+
+def test_get_raw_files_returns_a_page_without_metrics_and_file_info(
+    mock_db: dict[str, MagicMock],
+    mock_count: MagicMock,  # noqa: ARG001
+) -> None:
+    """Test that the default is the first page of exact raw file fields, with no metrics queried."""
+    failed, result = call_tool("get_raw_files", {})
+
+    assert not failed, result
+    assert (result["total"], result["offset"], result["limit"]) == (
+        TOTAL,
+        0,
+        DEFAULT_LIMIT,
+    )
+    first = result["data"][0]
+    assert (first["id"], first["instrument_id"], first["size"]) == ("f1", "inst1", 1024)
+    # not cut to the minute, unlike the older raw file tools
+    assert first["created_at"] == "2025-01-02T03:04:05.000678Z"
+    assert (first["metrics"], first["file_info"], first["backup_path"]) == (
+        None,
+        None,
+        None,
+    )
+    mock_db["find"].assert_called_once_with(
+        RawFileFilter(), limit=DEFAULT_LIMIT, offset=0, include_file_info=False
+    )
+    mock_db["latest"].assert_not_called()
+
+
+def test_get_raw_files_passes_filters_and_adds_metrics(
+    mock_db: dict[str, MagicMock], mock_count: MagicMock
+) -> None:
+    """Test that every filter reaches the query, and that the metrics are added on request."""
+    failed, result = call_tool(
+        "get_raw_files",
+        {
+            "created_after": "2026-01-05T09:00:00Z",
+            "created_before": "2026-01-06T09:00:00Z",
+            "instrument_ids": ["inst1", "inst2"],
+            "project_id": "P1",
+            "name_contains": "hela",
+            "limit": 2,
+            "offset": 4,
+            "include_metrics": True,
+        },
+    )
+
+    assert not failed, result
+    where = RawFileFilter(
+        instrument_ids=["inst1", "inst2"],
+        project_id="P1",
+        name_contains="hela",
+        created_after=datetime(2026, 1, 5, 9, tzinfo=UTC),
+        created_before=datetime(2026, 1, 6, 9, tzinfo=UTC),
+    )
+    mock_db["find"].assert_called_once_with(
+        where, limit=2, offset=4, include_file_info=False
+    )
+    mock_count.assert_called_once_with(where)
+    assert [m["type"] for m in result["data"][0]["metrics"]] == ["alphadia", "msqc"]
+    # exact, unlike the older raw file tools
+    assert result["data"][0]["metrics"][0]["gradient_length"] == 21.123456
+    assert result["data"][1]["metrics"] == []

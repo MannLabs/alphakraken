@@ -37,6 +37,20 @@ def test_listed_tools() -> None:
         "get_projects": ({"project_id", "limit", "offset"}, set()),
         "get_settings": ({"name", "limit", "offset"}, set()),
         "get_settings_by_id": ({"settings_id"}, {"settings_id"}),
+        "get_status": (set(), set()),
+        "get_raw_files": (
+            {
+                "created_after",
+                "created_before",
+                "instrument_ids",
+                "project_id",
+                "name_contains",
+                "limit",
+                "offset",
+                "include_metrics",
+            },
+            set(),
+        ),
     }
 
 

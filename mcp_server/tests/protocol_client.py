@@ -29,4 +29,6 @@ def call_tool(name: str, arguments: dict[str, Any]) -> tuple[bool, Any]:
     result = over_protocol(lambda client: client.call_tool(name, arguments))
     if result.is_error:
         return True, "\n".join(c.text for c in result.content if c.type == "text")
-    return False, (result.structured_content or {}).get("result")
+    # a result that is no object is wrapped by the SDK as `{"result": ...}`
+    structured = result.structured_content or {}
+    return False, structured.get("result", structured)

@@ -34,6 +34,9 @@ def test_listed_tools() -> None:
             },
             {"instrument_id"},
         ),
+        "get_projects": ({"project_id", "limit", "offset"}, set()),
+        "get_settings": ({"name", "limit", "offset"}, set()),
+        "get_settings_by_id": ({"settings_id"}, {"settings_id"}),
     }
 
 

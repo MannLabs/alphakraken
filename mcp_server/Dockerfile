@@ -14,7 +14,7 @@ COPY mcp_server/requirements_mcp.txt .
 COPY shared/requirements_shared.txt .
 RUN pip install --upgrade pip && pip install -r requirements_mcp.txt && pip install -r requirements_shared.txt
 
-COPY mcp_server/server.py .
+COPY mcp_server mcp_server
 COPY shared shared
 
 # the yaml holds the display paths, cf. shared.display_paths
@@ -27,14 +27,14 @@ RUN sed -i '/\(username\|password\)/d'  /opt/airflow/envs/alphakraken.*.yaml
 ENV MCP_PORT=8089
 EXPOSE $MCP_PORT
 
-CMD ["python", "/app/server.py"]
+CMD ["python", "-m", "mcp_server.server"]
 
 # Create a non-root user
 RUN useradd -m appuser
 USER appuser
 
 # build with
-# docker build -t mcpserver -f mcp-server/Dockerfile .
+# docker build -t mcpserver -f mcp_server/Dockerfile .
 # run
 # docker run -t mcpserver
 

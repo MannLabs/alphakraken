@@ -567,7 +567,7 @@ and fails without it. The image holds the yaml files of the repository at build 
 
 Alternatively, create the image yourself. First build the `alphakraken-mcp-server` container
 ```
-docker build -t alphakraken-mcp-server -f mcp-server/Dockerfile .
+docker build -t alphakraken-mcp-server -f mcp_server/Dockerfile .
 ```
 and check if it start without errors
 ```bash

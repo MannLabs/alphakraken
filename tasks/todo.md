@@ -89,8 +89,8 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
 - [x] CI set green (2026-11-26: 1527 passed, 75 skipped; `monitoring` 202 passed);
       e2e REST suite green on a fresh stack (2026-12-02: seed exited 0, 74 passed)
 - [x] `rest_api` integration tests green (2026-12-02: 72 passed against a fresh MongoDB)
-- [ ] Webapp by hand: add a user, a project, settings, an assignment, a suppression; an invalid
-      input shows its toast
+- [x] Webapp by hand: add a user, a project, settings, an assignment, a suppression; an invalid
+      input shows its toast (you, 2026-12-02)
 - [ ] Review with human
 
 ## Phase 2: T0, harness before touching `mcp_server/`
@@ -128,6 +128,14 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
   - Files: `e2e/compose.yaml`, `e2e/e2e.env`, `e2e/README.md`, `e2e/mcp/conftest.py`,
     `e2e/mcp/test_e2e_mcp_reads.py`
   - Size: M
+
+- [x] **9b: mcp 2.3.0** (added 2026-12-02, spec D19)
+  - Acceptance:
+    - `mcp==2.3.0`; `MCPServer` instead of `FastMCP`; host, port and stateless mode passed to `run`.
+    - Protocol tests and e2e fixture use the public `Client`.
+    - e2e: no `ClosedResourceError` traceback per request any more (0 of 18).
+  - Verify: `pytest mcp_server` and `pytest e2e/mcp` in an environment with mcp 2.3.0
+  - Size: S
 
 ### Checkpoint B: harness
 

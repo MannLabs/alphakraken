@@ -33,6 +33,12 @@ def _to_minute(timestamp: str) -> datetime:
     return datetime.fromisoformat(timestamp).replace(second=0, microsecond=0)
 
 
+def _with_time_to_second(metrics: dict[str, Any]) -> dict[str, Any]:
+    """Return the metrics with their time cut to the second, as the tool cuts it."""
+    created_at = datetime.fromisoformat(metrics["created_at"]).replace(microsecond=0)
+    return {**metrics, "created_at": created_at}
+
+
 def test_available_instruments_are_those_with_a_status(
     rest: httpx.Client, call_tool: ToolCall
 ) -> None:
@@ -71,7 +77,9 @@ def test_raw_files_by_names_equal_rest(rest: httpx.Client, call_tool: ToolCall) 
         )
         assert _to_minute(raw_file["created_at"]) == _to_minute(reference["created_at"])
         # the seed values have at most five significant digits, so the tool does not round them
-        assert entry["metrics"] == reference["metrics"]
+        assert [_with_time_to_second(metrics) for metrics in entry["metrics"]] == [
+            _with_time_to_second(metrics) for metrics in reference["metrics"]
+        ]
 
 
 def test_raw_files_by_unknown_name_is_empty(call_tool: ToolCall) -> None:

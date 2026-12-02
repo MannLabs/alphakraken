@@ -52,6 +52,11 @@ _UNIQUE_SETTINGS_NAME_REGEX = re.compile(
 )
 
 
+def unique_settings_name(name: str, version: int) -> str:
+    """Return the unique name of the settings with the given name and version, e.g. `fallback_v7`."""
+    return f"{name}{SETTINGS_VERSION_SEPARATOR}{version}"
+
+
 def split_unique_settings_name(unique_name: str) -> tuple[str, int]:
     """Split a unique settings name like `fallback_v7` into name and version.
 
@@ -218,6 +223,7 @@ class NewSettings(InputModel):
             raise ValueError("; ".join(errors))
         return value
 
+    # TODO: remove this rule
     @model_validator(mode="after")
     def _alphadia_needs_fasta_or_speclib(self) -> Self:
         """Reject alphadia settings with neither a fasta nor a speclib file name."""

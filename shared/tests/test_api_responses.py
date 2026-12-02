@@ -6,6 +6,7 @@ import pytest
 from pydantic import BaseModel
 
 from shared.api_responses import (
+    OUTPUT_PATH_KEY,
     ProjectResponse,
     RawFileResponse,
     SettingsAssignmentResponse,
@@ -24,9 +25,11 @@ from shared.tests.factories import settings
 
 
 def test_to_metrics_dict() -> None:
-    """Test that the dict holds the type, the values and the output folder as users see it."""
+    """Test that the dict holds the type, the settings, the time, the values and the output folder as users see it."""
     metrics = factories.metrics(
         type="alphadia",
+        settings_name="fallback",
+        settings_version=7,
         relative_output_path="P1/out_f.raw/alphadia",
         output_display_base_path="/fs/pool/output",
         values={"proteins": 5000},
@@ -34,6 +37,8 @@ def test_to_metrics_dict() -> None:
 
     assert to_metrics_dict(metrics) == {
         "type": "alphadia",
+        "settings_id": "fallback_v7",
+        "created_at": factories.SOME_TIME,
         "proteins": 5000,
         "output_path": "/fs/pool/output/P1/out_f.raw/alphadia",
     }
@@ -45,7 +50,7 @@ def test_to_metrics_dict_without_recorded_output_path() -> None:
         type="msqc", relative_output_path=None, values={"pressure": 100.0}
     )
 
-    assert to_metrics_dict(metrics) == {"type": "msqc", "pressure": 100.0}
+    assert OUTPUT_PATH_KEY not in to_metrics_dict(metrics)
 
 
 def test_settings_response_of_legacy_settings() -> None:

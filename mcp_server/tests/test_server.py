@@ -183,12 +183,20 @@ def test_get_raw_files_by_names(mock_db: dict[str, MagicMock]) -> None:
             "metrics": [
                 {
                     "type": "alphadia",
+                    "settings_id": "fallback_v1",
+                    "created_at": "2024-01-01T12:00:00+00:00",
                     "proteins": 5000,
                     "gradient_length": 21.123,
                     "precursors": 40000,
                     "output_path": "/output/P1/out_f1/fallback_v1",
                 },
-                {"type": "msqc", "gradient_length": 44.0, "pressure": 100.0},
+                {
+                    "type": "msqc",
+                    "settings_id": "fallback_v1",
+                    "created_at": "2024-01-01T12:00:00+00:00",
+                    "gradient_length": 44.0,
+                    "pressure": 100.0,
+                },
             ],
         },
         {

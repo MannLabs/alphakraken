@@ -33,7 +33,7 @@ Without the env variables no `./compose.sh` command works; without the user, `/h
    `db.createUser({user: "<MONGO_USER_MCP>", pwd: "<MONGO_PASSWORD_MCP>", roles: ["restApiRole"]})`.
    The role is the one of the REST API user; create it first if it does not exist.
 3. On the PC hosting the infrastructure: `./compose.sh up mcp-server --build -d`.
-4. Verify: the tool `get_available_instruments` returns the instruments.
+4. Verify: the tool `get_status` returns the status of the instruments.
 
 ## Metric key names
 After deploying, rename the keys of the existing metrics. Until then, `gradient_length` and

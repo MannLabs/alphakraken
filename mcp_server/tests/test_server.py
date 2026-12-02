@@ -8,10 +8,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from starlette.testclient import TestClient
 
-from mcp_server.read_tools import (
-    _matches_gradient_length,
-    get_available_instruments,
-)
+from mcp_server.read_tools import _matches_gradient_length
 from mcp_server.server import (
     HEALTH_PATH,
     PORT_ENV_VAR,
@@ -126,12 +123,3 @@ def test_main_rejects_unknown_transport(
 def test_matches_gradient_length(gradient_length: Any, *, expected: bool) -> None:
     """Test that the target has to be within the tolerance of the gradient length."""
     assert _matches_gradient_length(gradient_length, 21.0) is expected
-
-
-@patch("shared.db.status.instrument_ids", return_value=["inst1", "inst2"])
-def test_get_available_instruments(mock_instrument_ids: MagicMock) -> None:  # noqa: ARG001
-    """Test that each instrument is returned as a dict."""
-    assert get_available_instruments() == [
-        {"instrument_id": "inst1"},
-        {"instrument_id": "inst2"},
-    ]

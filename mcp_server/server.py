@@ -11,7 +11,6 @@ from starlette.responses import JSONResponse
 
 from mcp_server.middleware import API_KEY_ENV_VAR, AuditWrites, RequireApiKey
 from mcp_server.read_tools import (
-    get_available_instruments,
     get_options,
     get_projects,
     get_raw_files,
@@ -53,7 +52,6 @@ PYDANTIC_ERROR_URLS_ENV_VAR = "PYDANTIC_ERRORS_INCLUDE_URL"
 DISABLED = "0"
 
 OPEN_TOOLS = (
-    get_available_instruments,
     get_projects,
     get_settings,
     get_settings_by_id,

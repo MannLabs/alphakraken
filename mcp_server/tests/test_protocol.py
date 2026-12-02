@@ -19,7 +19,6 @@ def test_listed_tools() -> None:
         )
         for tool in listed
     } == {
-        "get_available_instruments": (set(), set()),
         "get_projects": ({"project_id", "limit", "offset"}, set()),
         "get_settings": ({"name", "limit", "offset"}, set()),
         "get_settings_by_id": ({"settings_id"}, {"settings_id"}),
@@ -37,6 +36,7 @@ def test_listed_tools() -> None:
                 "ids",
                 "gradient_length",
                 "fields",
+                "metrics_fields",
                 "limit",
                 "offset",
                 "include_metrics",
@@ -44,15 +44,6 @@ def test_listed_tools() -> None:
             set(),
         ),
     }
-
-
-@patch("shared.db.status.instrument_ids", return_value=["inst1", "inst2"])
-def test_get_available_instruments(mock_instrument_ids: MagicMock) -> None:  # noqa: ARG001
-    """Test that the instruments arrive as a list of dicts."""
-    failed, result = call_tool("get_available_instruments", {})
-
-    assert not failed
-    assert result == [{"instrument_id": "inst1"}, {"instrument_id": "inst2"}]
 
 
 def test_database_failure_is_a_tool_error_without_the_driver_message(

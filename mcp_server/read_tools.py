@@ -16,6 +16,9 @@ from pydantic import BaseModel, Field
 from mcp_server.results import compact
 from shared import queries
 from shared.api_responses import (
+    CREATED_AT_KEY,
+    METRICS_TYPE_KEY,
+    SETTINGS_ID_KEY,
     Page,
     ProjectResponse,
     RawFileResponse,
@@ -60,29 +63,19 @@ GRADIENT_LENGTH_TOLERANCE = 0.05
 GRADIENT_LENGTH_DEFAULT_MAX_AGE = timedelta(days=30)
 
 METRICS_FIELD = "metrics"
+ID_FIELD = "id"
 # the fields of a raw file that `get_raw_files` can return; `file_info` and `backup_path` are never loaded
 RAW_FILE_FIELDS = tuple(
     field
     for field in RawFileResponse.model_fields
     if field not in (METRICS_FIELD, "file_info", "backup_path")
 )
-DEFAULT_RAW_FILE_FIELDS = ("id", "instrument_id", "status", "created_at")
+DEFAULT_RAW_FILE_FIELDS = (ID_FIELD, "instrument_id", "status", "created_at")
 ALL_FIELDS = "*"
-
-
-def get_available_instruments() -> list[dict[str, Any]]:
-    """Retrieve a list of all available instruments.
-
-    Returns:
-        list[dict[str, Any]]: A list of dictionaries containing instrument information.
-                             Each dictionary has keys:
-                             - "instrument_id": The ID of the instrument
-
-    """
-    return [
-        {"instrument_id": instrument_id}
-        for instrument_id in status_store.instrument_ids()
-    ]
+# what a metrics entry is identified by, returned whatever is requested
+METRICS_ID_FIELDS = (METRICS_TYPE_KEY, SETTINGS_ID_KEY, CREATED_AT_KEY)
+# enough for an overview; the other values and the output path are long
+DEFAULT_METRICS_FIELDS = ("proteins", "precursors", GRADIENT_LENGTH_KEY)
 
 
 def _matches_gradient_length(gradient_length: Any, target: float) -> bool:
@@ -124,13 +117,13 @@ def _raw_files_with_gradient_length(
 
 
 def _returned_raw_file_fields(fields: list[str] | None) -> set[str]:
-    """Return the raw file fields that a request for `fields` selects.
+    """Return the raw file fields that a request for `fields` selects, always with the ID.
 
     Raises:
         InvalidInputError: if a field is unknown.
 
     """
-    if fields is None:
+    if not fields:
         return set(DEFAULT_RAW_FILE_FIELDS)
     if ALL_FIELDS in fields:
         return set(RAW_FILE_FIELDS)
@@ -138,7 +131,23 @@ def _returned_raw_file_fields(fields: list[str] | None) -> set[str]:
         raise InvalidInputError(
             [f"Unknown fields {unknown}, known are: {list(RAW_FILE_FIELDS)}."]
         )
-    return set(fields)
+    return {ID_FIELD, *fields}
+
+
+def _with_metrics_fields(
+    item: queries.RawFileWithMetrics, metrics_fields: list[str] | None
+) -> queries.RawFileWithMetrics:
+    """Return the item with only the requested fields in each of its metrics, always with the identifying ones."""
+    if item.metrics is None or (metrics_fields and ALL_FIELDS in metrics_fields):
+        return item
+    returned = {*METRICS_ID_FIELDS, *(metrics_fields or DEFAULT_METRICS_FIELDS)}
+    return replace(
+        item,
+        metrics=[
+            {key: value for key, value in type_metrics.items() if key in returned}
+            for type_metrics in item.metrics
+        ],
+    )
 
 
 def get_projects(
@@ -240,6 +249,7 @@ def get_raw_files(  # noqa: PLR0913
     ids: list[str] | None = None,
     gradient_length: float | None = None,
     fields: list[str] | None = None,
+    metrics_fields: list[str] | None = None,
     limit: Limit = DEFAULT_LIMIT,
     offset: Offset = 0,
     *,
@@ -271,21 +281,31 @@ def get_raw_files(  # noqa: PLR0913
         gradient_length: Only raw files whose latest metrics have this gradient length in
             minutes, within 5 %; raw files without metrics are left out. All raw files matching
             the other filters are read for this, so without `created_after` only the raw files
-            of the last 30 days are searched.
-        fields: The fields to return of each raw file; `id`, `instrument_id`, `status` and
-            `created_at` if left out, `["*"]` for all. The fields are `id`, `collision_flag`,
+            of the 30 days before `created_before` are searched, or of the last 30 days if that
+            is left out too.
+        fields: The fields to return of each raw file, next to `id`, which is always returned;
+            `id`, `instrument_id`, `status` and `created_at` if left out or empty, `["*"]` for
+            all. A field without a value is left out of a raw file: a very new raw file does
+            not have all fields yet. The fields are `id`, `collision_flag`,
             `original_name`, `instrument_id`, `project_id`, `status`, `status_details`, `size`,
             `backup_status`, `backup_display_base_path`, `s3_upload_path`,
             `instrument_file_status`, `created_at`, `finalized_at` and `updated_at_`.
         limit: Number of raw files per page.
         offset: Number of raw files to skip.
+        metrics_fields: The fields to return of each metrics entry, next to `type`, `settings_id`
+            and `created_at`, which are always returned; `proteins`, `precursors` and
+            `gradient_length` if left out or empty, `["*"]` for all, including `output_path`.
+            Which fields exist depends on the metrics type; a field that metrics do not have is
+            left out without a hint. Only used with `include_metrics`.
         include_metrics: Whether to add the latest metrics of each type to every raw file, each
             with the `settings_id` it was calculated with and the time it was stored (`created_at`).
 
     """
     returned = _returned_raw_file_fields(fields)
     if gradient_length is not None and created_after is None:
-        created_after = datetime.now(tz=UTC) - GRADIENT_LENGTH_DEFAULT_MAX_AGE
+        created_after = (
+            created_before or datetime.now(tz=UTC)
+        ) - GRADIENT_LENGTH_DEFAULT_MAX_AGE
     where = raw_file_store.RawFileFilter(
         ids=ids,
         instrument_ids=instrument_ids,
@@ -311,7 +331,10 @@ def get_raw_files(  # noqa: PLR0913
         total=total,
         offset=offset,
         limit=limit,
-        data=[RawFileResponse.of_item(item) for item in data],
+        data=[
+            RawFileResponse.of_item(_with_metrics_fields(item, metrics_fields))
+            for item in data
+        ],
     )
     return compact(
         page,

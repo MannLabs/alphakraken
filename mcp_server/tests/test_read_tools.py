@@ -10,8 +10,10 @@ import pytest
 from mcp_server.read_tools import (
     ALL_FIELDS,
     DEFAULT_LIMIT,
+    DEFAULT_RAW_FILE_FIELDS,
     GRADIENT_LENGTH_DEFAULT_MAX_AGE,
     MAX_LIMIT,
+    METRICS_ID_FIELDS,
     RAW_FILE_FIELDS,
     get_raw_files,
 )
@@ -267,16 +269,27 @@ def test_get_raw_files_returns_the_requested_fields_that_have_a_value(
     mock_db: dict[str, MagicMock],  # noqa: ARG001
     mock_count: MagicMock,  # noqa: ARG001
 ) -> None:
-    """Test that only requested fields are returned, and of those only the ones with a value."""
-    failed, result = call_tool(
-        "get_raw_files", {"fields": ["id", "size", "status_details"]}
-    )
+    """Test that the ID and the requested fields are returned, and of those only the ones with a value."""
+    failed, result = call_tool("get_raw_files", {"fields": ["size", "status_details"]})
 
     assert not failed, result
     assert result["data"] == [
         {"id": "f1", "size": 1024},
         {"id": "f2", "size": 1024, "status_details": "oops"},
     ]
+
+
+def test_get_raw_files_returns_the_default_fields_for_no_fields(
+    mock_db: dict[str, MagicMock],  # noqa: ARG001
+    mock_count: MagicMock,  # noqa: ARG001
+) -> None:
+    """Test that an empty list of fields selects the default fields."""
+    failed, result = call_tool("get_raw_files", {"fields": []})
+
+    assert not failed, result
+    assert all(
+        set(raw_file) == set(DEFAULT_RAW_FILE_FIELDS) for raw_file in result["data"]
+    )
 
 
 def test_get_raw_files_returns_all_fields_on_request(
@@ -349,6 +362,24 @@ def test_get_raw_files_filters_by_gradient_length_before_paging(
     assert timedelta(0) <= age - GRADIENT_LENGTH_DEFAULT_MAX_AGE < timedelta(minutes=1)
 
 
+def test_get_raw_files_searches_the_30_days_before_a_given_upper_bound(
+    mock_db: dict[str, MagicMock],
+    mock_count: MagicMock,  # noqa: ARG001
+) -> None:
+    """Test that the default time range of the gradient length filter ends at `created_before`."""
+    failed, result = call_tool(
+        "get_raw_files",
+        {"gradient_length": 21.0, "created_before": "2026-02-01T00:00:00Z"},
+    )
+
+    assert not failed, result
+    created_before = datetime(2026, 2, 1, tzinfo=UTC)
+    assert mock_db["find"].call_args.args[0] == RawFileFilter(
+        created_after=created_before - GRADIENT_LENGTH_DEFAULT_MAX_AGE,
+        created_before=created_before,
+    )
+
+
 def test_get_raw_files_pages_after_the_gradient_length_filter(
     mock_db: dict[str, MagicMock],
     mock_count: MagicMock,  # noqa: ARG001
@@ -410,3 +441,53 @@ def test_get_raw_files_passes_filters_and_adds_metrics(
     # not rounded
     assert result["data"][0]["metrics"][0]["gradient_length"] == 21.123456
     assert result["data"][1]["metrics"] == []
+
+
+@pytest.mark.parametrize(
+    ("metrics_fields", "expected_fields"),
+    [
+        # the default fields, of which msqc has one
+        (
+            None,
+            [
+                {*METRICS_ID_FIELDS, "proteins", "precursors", "gradient_length"},
+                {*METRICS_ID_FIELDS, "gradient_length"},
+            ],
+        ),
+        (
+            [],
+            [
+                {*METRICS_ID_FIELDS, "proteins", "precursors", "gradient_length"},
+                {*METRICS_ID_FIELDS, "gradient_length"},
+            ],
+        ),
+        # a field that only one metrics type has
+        (["pressure"], [set(METRICS_ID_FIELDS), {*METRICS_ID_FIELDS, "pressure"}]),
+        (
+            [ALL_FIELDS],
+            [
+                {
+                    *METRICS_ID_FIELDS,
+                    "proteins",
+                    "precursors",
+                    "gradient_length",
+                    "output_path",
+                },
+                {*METRICS_ID_FIELDS, "gradient_length", "pressure"},
+            ],
+        ),
+    ],
+)
+def test_get_raw_files_returns_the_requested_metrics_fields(
+    mock_db: dict[str, MagicMock],  # noqa: ARG001
+    mock_count: MagicMock,  # noqa: ARG001
+    metrics_fields: list[str] | None,
+    expected_fields: list[set[str]],
+) -> None:
+    """Test that each metrics entry has its identifying fields and the requested ones it has a value for."""
+    failed, result = call_tool(
+        "get_raw_files", {"include_metrics": True, "metrics_fields": metrics_fields}
+    )
+
+    assert not failed, result
+    assert [set(m) for m in result["data"][0]["metrics"]] == expected_fields

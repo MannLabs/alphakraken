@@ -27,7 +27,7 @@ Method: tool calls by hand, anticipating typical use cases. Code not inspected, 
   - Drop duplicates. Send original_name only when it differs from id, and leave project_id out of each assignment nested under its project.
   - fields parameter. The caller names the fields it wants, with a compact default (id, instrument_id, status, created_at) and the full record on request.
   - Filters. A status filter (finding 2.1) removes the main reason to page through everything.
-for big raw_file results, use MCP resource_link.
+  - for big raw_file results, use MCP resource_link.
 
 - 2.4. **Editing.** A project's name, description and owner cannot be changed, and an assignment's scopes only by delete and re-create.
 => BY DESIGN
@@ -78,3 +78,28 @@ for big raw_file results, use MCP resource_link.
 
 - 6.1. Archived project `PLAY1` (2 assignments), archived settings `play_claude_v1`, and blocked ID `PLAY2` remain; they cannot be removed through the tools and go away at the next restart.
 - 6.2. They may disturb e2e tests that count totals; not checked.
+
+## 7. Outcome
+
+2026-12-02, branch `upgrade_mcp_server_VIII`, commits a83533d8..a8eecd9e.
+
+| Finding | Outcome |
+|---|---|
+| 1.1 | Deferred. Unchanged: settings can be deleted while an archived project has them assigned. |
+| 1.2 | Ignored. |
+| 1.3 | Documented only: `create_settings` says that `software` is not checked. |
+| 1.4 | Checked, no bug: the e2e seed has no status entries; the tool lists the instruments that have a status. |
+| 2.1 | `statuses` of `get_raw_files`; `status` of REST `GET /raw_files/`. |
+| 2.2 | New tool `get_options`: software types with metrics types and default resources, runners, scopes. |
+| 2.3 | Results leave out fields without a value; `get_raw_files` has `fields` (default: 4 fields). Not done: duplicates, `resource_link`. |
+| 2.4 | By design. |
+| 2.5 | Metrics carry `settings_id` and `created_at` (REST too). Units: not done. |
+| 2.6 | Rule marked with a TODO for removal. |
+| 3.1 | The two old tools are removed; `get_raw_files` has `ids` and `gradient_length` (filtered before paging). |
+| 3.2 | OK as is; now stated in the description of `ids`. |
+| 3.3 | "is archived" / "are archived". |
+| 3.4 | "Delete the existing assignment and create it again with the merged scopes." |
+| 3.5 | Explained in the tool descriptions; a malformed assignment ID is "not found" (REST: 404). |
+| 3.6 | In the tool descriptions. |
+| 3.7 | Rule for every client: a new version keeps the software type of its name. The webapp had it in its form only. |
+| 3.8 | Dropped. |

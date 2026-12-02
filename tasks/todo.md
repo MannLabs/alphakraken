@@ -346,8 +346,9 @@ each invalid payload sent to both, REST 404/409/422 ⇔ `isError` with the same 
 
 - [x] SC1–SC6 met; CI set green (2026-12-02: 1658 passed, 75 skipped); full e2e green on a fresh
       stack (155 passed, 73 of them MCP; no traceback in the MCP log)
-- [ ] Not run: the `rest_api` integration tests since phase 3; `docker compose config` of the main
-      compose file; a real `mcp-remote` or Claude Desktop sending the key
+- [x] `rest_api` integration tests green (2026-12-02: 72 passed against a fresh MongoDB)
+- [ ] Not run: `docker compose config` of the main compose file; a real `mcp-remote` or Claude
+      Desktop sending the key; the built image in stdio mode
 - [ ] By hand with a real client: create a project and settings, assign, update to latest,
       delete the assignment; without the switch no archive or delete tool is offered
 - [ ] D12: decide what becomes of the differential harness

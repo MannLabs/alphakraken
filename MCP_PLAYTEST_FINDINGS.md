@@ -103,3 +103,53 @@ Method: tool calls by hand, anticipating typical use cases. Code not inspected, 
 | 3.6 | In the tool descriptions. |
 | 3.7 | Rule for every client: a new version keeps the software type of its name. The webapp had it in its form only. |
 | 3.8 | Dropped. |
+
+## 8. Second playtest
+
+2026-12-02, commit 8122f6dd (branch `upgrade_mcp_server_VIII`), `mcp-server` container recreated before the calls.
+The database held the synthetic seed (4 raw files) and leftovers of an e2e test run; no production sample.
+
+### 8.1. Re-check of the first round
+
+| Finding | Seen now |
+|---|---|
+| 1.1 | Still there: `PLAY3` archived, `delete_settings play_two_v1` succeeded, `get_projects` lists the assignment to the deleted settings. |
+| 1.3 | Not re-tested with a nonsense value. |
+| 2.1 | Works: `statuses=["quanting_failed"]` returned the one failed file. |
+| 2.2 | Works: `get_options` lists software types with metrics types and defaults, runners, scopes. |
+| 2.3 | Works: default is 4 fields, `["*"]` gives all, fields without a value are left out. See 8.2.1. |
+| 2.5 | Works: each metrics entry has `settings_id` and `created_at`. |
+| 3.1 | Works: `ids` and `gradient_length` replace the two old tools. See 8.2.2 and 8.2.3. |
+| 3.3 | Works: "Project 'E2EINACTIVE' is archived.", "Settings ... are archived." |
+| 3.4 | Works: "Delete the existing assignment and create it again with the merged scopes." |
+| 3.5 | Works: malformed assignment ID gives "No settings assignment not-an-id". |
+| 3.7 | Works: a msqc name refused a skyline version. See 8.2.4. |
+| 3.8 | Works: no pydantic URL; two input errors were reported in one call. |
+
+### 8.2. New findings
+
+- 8.2.1. **Rows without identity.** `fields=["size"]` returned `[{}, {"size": 3000000}]`: `id` is not added, and a row whose value is missing becomes `{}`. `fields=[]` returns `{}` for every row instead of the default fields.
+- 8.2.2. **`gradient_length` with only `created_before` is always empty.** Without `created_after` the search starts 30 days ago; `created_before=2026-02-01` then gives an empty page without a hint, although a file with that gradient length exists in that range.
+- 8.2.3. **`gradient_length` is not range-checked.** `-5` is accepted and returns an empty page.
+- 8.2.4. **Software type rule can be bypassed.** After the only version of `play_two` (msqc) was deleted, `play_two_v2` was created as skyline. The deleted `play_two_v1` is still referenced by an archived project (8.1, finding 1.1).
+- 8.2.5. **Two answers to "which instruments exist".** `get_available_instruments` returned `E2E2087BD` (it has a status entry); `create_assignment` rejects that ID as an unknown scope, and `get_options` lists 8 other instrument IDs. In e2e the status entry comes from a test; whether production can diverge the same way was not checked.
+- 8.2.6. **`get_available_instruments` keeps the old style.** It still answers `{"result": [...]}` instead of the paged envelope and has the old `Returns: list[dict[str, Any]]` description.
+- 8.2.7. **Statuses cannot be looked up.** `statuses=["failed"]` returns an empty page (documented). The tool description names three statuses as examples; neither it nor `get_options` lists all of them.
+- 8.2.8. **Metrics cannot be narrowed.** `fields` rejects `metrics`, and `include_metrics` always returns every key of every metrics type. The removed tool had `only_basic_metrics`. Size on real alphadia metrics was not measured (no such data in the database).
+- 8.2.9. **`created_at` has two meanings.** On a raw file it is when the instrument created the file, inside `metrics` it is when the metrics were stored. Documented, but easy to confuse.
+- 8.2.10. **Combined error text.** Two domain errors are joined as `...'zeno2'].; Settings ... are archived.` (".;").
+- 8.2.11. **e2e seed only:** the synthetic metrics carry `settings_id="e2e_seed_v1"`, which does not exist and contradicts their `output_path` (`.../e2e_fallback_v2`).
+
+### 8.3. Worked well
+
+- 8.3.1. Unknown field names are rejected with the list of known ones.
+- 8.3.2. `owner_email` is matched case-insensitively and stored in the user's spelling.
+
+### 8.4. Limits of this round
+
+- 8.4.1. The client session kept the tool schemas from before the container was recreated. The new parameters (`statuses`, `ids`, `gradient_length`, `fields`) were taken from `mcp_server/read_tools.py` and passed anyway; the new tool descriptions of the other tools were not read.
+- 8.4.2. Still not tested: calls without or with a wrong API key, realistic metrics, the write log lines.
+
+### 8.5. Leftovers in the e2e database
+
+Archived project `PLAY3` with one assignment to the deleted `play_two_v1`; deleted `play_two_v2`. Gone at the next restart.

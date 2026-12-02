@@ -39,12 +39,13 @@ class _Input(InputModel):
         return self
 
 
-def test_validating_a_dict_raises_the_domain_error() -> None:
-    """The validation of a dict, as done for a request body or a tool argument, raises the same error."""
-    with pytest.raises(InvalidInputError) as e:
-        _Input.model_validate({"name": "reserved"})
+def test_validating_a_dict_raises_the_error_of_pydantic() -> None:
+    """The validation of a dict, as done for a request body or a tool argument, keeps pydantic's error.
 
-    assert e.value.errors == ["name: is reserved."]
+    Guards the pydantic-internal marker on `InputModel.__init__`.
+    """
+    with pytest.raises(ValidationError, match="is reserved"):
+        _Input.model_validate({"name": "reserved"})
 
 
 def test_input_type_is_immutable() -> None:

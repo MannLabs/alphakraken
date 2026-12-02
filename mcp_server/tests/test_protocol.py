@@ -11,12 +11,12 @@ from shared.db.raw_files import RawFileFilter
 
 def test_listed_tools() -> None:
     """Test that the tools are listed with their arguments, the required ones marked."""
-    listed = over_protocol(lambda session: session.list_tools()).tools
+    listed = over_protocol(lambda client: client.list_tools()).tools
 
     assert {
         tool.name: (
-            set(tool.inputSchema["properties"]),
-            set(tool.inputSchema.get("required", [])),
+            set(tool.input_schema["properties"]),
+            set(tool.input_schema.get("required", [])),
         )
         for tool in listed
     } == {

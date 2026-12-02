@@ -95,14 +95,14 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
 
 ## Phase 2: T0, harness before touching `mcp_server/`
 
-- [ ] **7: `/health` route**
+- [x] **7: `/health` route** (`4e4af58a`)
   - Acceptance: `GET /health` on the streamable-http app gives 200; `/mcp` unchanged.
   - Verify: a unit test on `mcp.streamable_http_app()`
   - Depends on: none
   - Files: `mcp_server/server.py`, `mcp_server/tests/test_server.py`
   - Size: XS
 
-- [ ] **8: protocol tests of the three existing tools**
+- [x] **8: protocol tests of the three existing tools** (`cd1dd047`)
   - Acceptance:
     - A fixture gives an in-process client session; `shared.db` patched.
     - Per tool: the listed input schema, one happy path, the present error result
@@ -110,10 +110,11 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
     - A test documents F1: an unknown argument on a flat tool is ignored.
   - Verify: `$PY -m pytest mcp_server`
   - Depends on: none
-  - Files: `mcp_server/tests/conftest.py`, `mcp_server/tests/test_protocol.py`
+  - Files: `mcp_server/tests/conftest.py`, `mcp_server/tests/protocol_client.py`,
+    `mcp_server/tests/test_protocol.py`
   - Size: S
 
-- [ ] **9: `mcp-server` in the e2e stack, the three tools pinned**
+- [x] **9: `mcp-server` in the e2e stack, the three tools pinned** (untracked, in no commit)
   - Acceptance:
     - Service `mcp-server` in `e2e/compose.yaml`: streamable-http, own host port, sources
       mounted, healthy through `/health` (SC5).
@@ -130,7 +131,7 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
 
 ### Checkpoint B: harness
 
-- [ ] Fresh stack: all services healthy, e2e REST and MCP green (user)
+- [x] Fresh stack: all services healthy, e2e REST and MCP green (2026-12-02: 80 passed)
 - [ ] Review with human
 
 ## Phase 3: R2–R4, moves without behaviour change

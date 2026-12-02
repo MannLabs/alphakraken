@@ -36,8 +36,8 @@ Checked on mcp 1.13.0 unless stated.
 
 - F7. A list sent as a JSON string is accepted (`scopes='["*"]'` becomes `["*"]`). Harmless;
   tests send real lists. (From `ignore/MCP_WRITES_LEARNINGS.md` 4.6, not re-run.)
-- F8. In stateless mode each request logged a `ClosedResourceError` traceback in a probe
-  (learnings 4.7, not re-run). Check the e2e logs in T0.
+- F8. In stateless mode every request logs a `ClosedResourceError` traceback; the requests
+  succeed. Confirmed on the e2e stack (32 of 32, `BOYSCOUT_2026-12-02.md`, 1). Not fixed here.
 - F9. Known `shared.db` gaps that MCP will surface, not fixed here: a malformed assignment id
   gives `InvalidInputError` with an ObjectId message (`BOYSCOUT_2026-11-19.md`, 4);
   `update_to_latest` gives `NotFoundError` for an assignment whose settings are gone.

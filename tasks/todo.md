@@ -88,7 +88,7 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
 
 - [x] CI set green (2026-11-26: 1527 passed, 75 skipped; `monitoring` 202 passed);
       e2e REST suite green on a fresh stack (2026-12-02: seed exited 0, 74 passed)
-- [ ] `rest_api` integration tests green (need a MongoDB, cf. their README)
+- [x] `rest_api` integration tests green (2026-12-02: 72 passed against a fresh MongoDB)
 - [ ] Webapp by hand: add a user, a project, settings, an assignment, a suppression; an invalid
       input shows its toast
 - [ ] Review with human

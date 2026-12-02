@@ -51,7 +51,7 @@ http {
         # Airflow generates absolute URLs from its base_url, which carries the prefix, so the
         # prefix must NOT be stripped here (note the missing trailing slash on proxy_pass).
         location /__UUID__/airflow/ {
-            proxy_pass http://airflow-webserver:8080;
+            proxy_pass http://airflow-apiserver:8080;
             proxy_max_temp_file_size 0;
             proxy_set_header Host $host;
             proxy_set_header X-Real-IP $remote_addr;

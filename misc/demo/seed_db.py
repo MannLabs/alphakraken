@@ -8,24 +8,22 @@ rights for exactly these three collections:
 Idempotent: anything that already exists is left alone.
 """
 
-from shared.db.interface import (
-    add_project,
-    assign_settings_to_project,
-    create_settings,
-    get_all_project_ids,
-    get_latest_active_settings_by_name,
-    get_project_settings,
-)
-from shared.keys import JobEngines, MetricsTypes, SoftwareTypes
+from shared.db import project_settings as project_settings_store
+from shared.db import projects as project_store
+from shared.db import settings as settings_store
+from shared.domain.projects import NewAssignment, NewProject
+from shared.domain.settings import NewSettings
+from shared.keys import DEFAULT_SCOPE, MetricsTypes, SoftwareTypes
 
 # must appear as an underscore-separated token in the raw file names, cf. download_raw_files.py
 PROJECT_ID = "ADIAMA"
 SETTINGS_NAME = "demo_msqc"
 
+# a runner with the `docker` engine, cf. templates/alphakraken.demo.yaml.template
+RUNNER_NAME = "docker"
 # The `docker` job engine takes a container image instead of an executable, built by setup_demo.sh.
 MSQC_IMAGE = "alphakraken-msqc"
-# placeholders are resolved by the processor, cf. _substitute_config_params()
-MSQC_CONFIG_PARAMS = "RAW_FILE_PATH OUTPUT_PATH NUM_THREADS"
+MSQC_CONFIG_PARAMS = "{{RAW_FILE_PATH}} {{OUTPUT_PATH}} {{NUM_THREADS}}"
 
 NUM_THREADS = 2
 MEMORY = "8G"
@@ -34,50 +32,66 @@ TIME_LIMIT = "01:00:00"
 
 
 def _seed_project() -> None:
-    if PROJECT_ID in get_all_project_ids():
+    if project_store.find(ids=[PROJECT_ID]):
         print(f"Project {PROJECT_ID} already exists.")  # noqa: T201
         return
 
-    add_project(
-        project_id=PROJECT_ID,
-        name="AlphaKraken demo",
-        description="Self-contained demo, cf. misc/demo/README.md",
+    project_store.add(
+        NewProject(
+            project_id=PROJECT_ID,
+            name="AlphaKraken demo",
+            description="Self-contained demo, cf. misc/demo/README.md",
+        ),
+        allow_fallback=False,
     )
     print(f"Created project {PROJECT_ID}.")  # noqa: T201
 
 
 def _seed_settings() -> str:
-    if (settings := get_latest_active_settings_by_name(SETTINGS_NAME)) is not None:
+    if (settings := settings_store.latest_active(SETTINGS_NAME)) is not None:
         print(f"Settings {SETTINGS_NAME} already exist.")  # noqa: T201
-        return str(settings.id)  # type: ignore[unresolved-attribute]
+        return settings.id
 
-    settings = create_settings(
-        name=SETTINGS_NAME,
-        description="msqc-extractor in a container on the demo host",
-        # the `docker` job engine is only supported for the 'custom' software type
-        software_type=SoftwareTypes.CUSTOM,
-        software=MSQC_IMAGE,
-        job_engine=JobEngines.DOCKER,
-        metrics_type=MetricsTypes.MSQC,
-        config_params=MSQC_CONFIG_PARAMS,
-        # the docker engine turns these into the container's cpu and memory limits
-        slurm_cpus_per_task=NUM_THREADS,
-        slurm_mem=MEMORY,
-        slurm_time=TIME_LIMIT,
-        num_threads=NUM_THREADS,
+    settings = settings_store.create(
+        NewSettings(
+            name=SETTINGS_NAME,
+            description="msqc-extractor in a container on the demo host",
+            # the `docker` job engine is only supported for the 'custom' software type
+            software_type=SoftwareTypes.CUSTOM,
+            software=MSQC_IMAGE,
+            runner_name=RUNNER_NAME,
+            metrics_type=MetricsTypes.MSQC,
+            config_params=MSQC_CONFIG_PARAMS,
+            # the docker engine turns these into the container's cpu and memory limits
+            slurm_cpus_per_task=NUM_THREADS,
+            slurm_mem=MEMORY,
+            slurm_time=TIME_LIMIT,
+            num_threads=NUM_THREADS,
+        )
     )
     print(f"Created settings {SETTINGS_NAME}.")  # noqa: T201
-    return str(settings.id)  # type: ignore[unresolved-attribute]
+    return settings.id
 
 
 def _seed_assignment(settings_id: str) -> None:
     if any(
-        ps.settings.name == SETTINGS_NAME for ps in get_project_settings(PROJECT_ID)
+        ps.settings.name == SETTINGS_NAME
+        for ps in project_settings_store.find([PROJECT_ID])
     ):
         print(f"Settings {SETTINGS_NAME} already assigned to {PROJECT_ID}.")  # noqa: T201
         return
 
-    assign_settings_to_project(project_id=PROJECT_ID, settings_id=settings_id)
+    project_settings_store.assign(
+        NewAssignment(
+            project_id=PROJECT_ID,
+            settings_id=settings_id,
+            scopes=[DEFAULT_SCOPE],
+            excluded_scopes=[],
+            raw_file_id_filter=[],
+            raw_file_id_exclude_filter=[],
+        ),
+        allow_fallback=False,
+    )
     print(f"Assigned settings {SETTINGS_NAME} to project {PROJECT_ID}.")  # noqa: T201
 
 

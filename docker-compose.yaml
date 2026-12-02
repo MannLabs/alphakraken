@@ -162,15 +162,12 @@ services:
     <<: *airflow-common
     command: api-server
     ports:
-      - ${AIRFLOW_APISERVER_PORT:?error}:8080
+      # AIRFLOW_APISERVER_PUBLISH overrides the host side only, e.g. to bind to loopback (cf. misc/demo):
+      # AIRFLOW_APISERVER_PORT is also part of the URL the workers use, so it cannot carry an address.
+      - ${AIRFLOW_APISERVER_PUBLISH:-${AIRFLOW_APISERVER_PORT:?error}}:8080
     healthcheck:
       test:
-        [
-          "CMD",
-          "curl",
-          "--fail",
-          "${AIRFLOW_HEALTHCHECK_URL:-http://localhost:8080/api/v2/monitor/health}",
-        ]
+        ["CMD", "curl", "--fail", "http://localhost:8080/api/v2/monitor/health"]
       interval: 30s
       timeout: 10s
       retries: 5
@@ -194,7 +191,7 @@ services:
 
   # parses the DAG files; in Airflow 3 the scheduler no longer does this
   airflow-dag-processor:
-    profiles: ["local", "infrastructure"]
+    profiles: ["local", "infrastructure", "demo"]
     <<: *airflow-common
     command: dag-processor
     healthcheck:

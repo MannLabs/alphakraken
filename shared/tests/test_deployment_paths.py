@@ -1,6 +1,6 @@
 """Tests that the deployment configuration agrees with the path views.
 
-`docker-compose.yaml` and the `envs/alphakraken.*.yaml` files decide where the data actually
+`docker-compose.yaml` and the `envs/alphakraken.*` files decide where the data actually
 shows up in the containers and on the docker host. Nothing but convention (the "DO NOT CHANGE"
 comments) keeps them in sync with `path_views`, hence these tests.
 """
@@ -48,7 +48,7 @@ def _env_yamls() -> list[tuple[str, dict]]:
     """Get the name and content of each environment configuration."""
     return [
         (path.name, yaml.safe_load(path.read_text()))
-        for path in sorted((_REPO_ROOT / "envs").glob("alphakraken.*.yaml"))
+        for path in sorted((_REPO_ROOT / "envs").glob("alphakraken.*"))
     ]
 
 

@@ -172,6 +172,11 @@ mongodb_data*
 airflowdb_data*
 local_test/mounts/
 envs/.env-airflow
+# deployment-specific copies of the templates
+envs/*.env
+envs/alphakraken.*.yaml
+!envs/local.env
+!envs/alphakraken.local.yaml
 misc/.htpasswd
 certs/
 

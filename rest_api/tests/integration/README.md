@@ -10,7 +10,8 @@ docker stop kraken-integration-mongo
 ```
 
 - Without a MongoDB on `localhost:37018` (`INTEGRATION_MONGO_PORT`) the tests are skipped; in CI they fail.
-- They use their own database `krakendb_integration`, dropped and seeded (`seed.py`) on every run.
+- They use their own database `krakendb_integration`, dropped and seeded (`shared/tests/integration_seed.py`)
+  on every run. Setup and seed are shared with the integration tests of the MCP server.
 - The yaml is the built-in one of `ENV_NAME=_test_`: one instrument, `_test1_`.
 
 Not covered: the Docker image, and the Mongo users and roles of `misc/init-mongo.sh`.

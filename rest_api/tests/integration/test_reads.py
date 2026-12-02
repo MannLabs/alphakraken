@@ -1,6 +1,6 @@
 """Integration tests of the read endpoints.
 
-They rely only on what seed.py guarantees, and find the data they need in the responses, as
+They rely only on what `shared/tests/integration_seed.py` guarantees, and find the data they need in the responses, as
 the other tests add to the database.
 """
 

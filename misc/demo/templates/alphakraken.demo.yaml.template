@@ -18,7 +18,7 @@ general:
     # empty: the demo sends no alerts
     ops_alerts_url: ""
     business_alerts_url: ""
-    webapp_url: "https://__DEMO_HOST__/__UUID__/"
+    webapp_url: "__SCHEME__://__DEMO_HOST__/__UUID__/"
 
 display_paths:
   backup: __ABS_MOUNTS_PATH__/backup

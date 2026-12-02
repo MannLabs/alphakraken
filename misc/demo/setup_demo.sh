@@ -6,6 +6,8 @@
 # Set DEMO_HOST to the host name the demo is reached under (Airflow needs it up front, as it
 # generates absolute URLs). Defaults to the fully qualified host name.
 #
+# Set DEMO_SCHEME=http to serve without TLS, i.e. without a certificate in certs/. Default: https.
+#
 # Does not start the feeder, cf. misc/demo/README.md.
 
 set -e -u
@@ -18,6 +20,7 @@ MOUNTS_DIR=${DEMO_DIR}/mounts
 INSTRUMENT=demo1
 
 DEMO_HOST=${DEMO_HOST:-$(hostname -f)}
+DEMO_SCHEME=${DEMO_SCHEME:-https}
 
 MSQC_IMAGE=alphakraken-msqc
 
@@ -28,12 +31,27 @@ cd "$REPO_DIR"
 
 # ########################################### PREFLIGHT
 
-for cert in certs/fullchain.pem certs/privkey.pem; do
-  if [ ! -f "$cert" ]; then
-    echo "Missing ${cert}. The demo serves https and reuses the existing certificate."
+case "$DEMO_SCHEME" in
+  https)
+    for cert in certs/fullchain.pem certs/privkey.pem; do
+      if [ ! -f "$cert" ]; then
+        echo "Missing ${cert}. Provide the certificate, or set DEMO_SCHEME=http to serve without TLS."
+        exit 1
+      fi
+    done
+    NGINX_LISTEN="443 ssl"
+    # keep the TLS-only block of the nginx template, drop only its marker lines
+    TLS_ONLY_BLOCK_SED='/__TLS_ONLY_[A-Z]*__/d'
+    ;;
+  http)
+    NGINX_LISTEN="80"
+    TLS_ONLY_BLOCK_SED='/__TLS_ONLY_BEGIN__/,/__TLS_ONLY_END__/d'
+    ;;
+  *)
+    echo "Unknown DEMO_SCHEME '${DEMO_SCHEME}', use 'https' or 'http'."
     exit 1
-  fi
-done
+    ;;
+esac
 
 if [ ! -f envs/.env-airflow ]; then
   echo "Missing envs/.env-airflow. Create it with: echo \"AIRFLOW_UID=\$(id -u)\" > envs/.env-airflow"
@@ -44,7 +62,12 @@ if [ ! -S /var/run/docker.sock ]; then
   echo "Missing /var/run/docker.sock. The 'docker' job engine starts the quanting containers through it."
   exit 1
 fi
-DOCKER_GID=$(stat -c '%g' /var/run/docker.sock)
+if [ "$(uname)" = "Darwin" ]; then
+  # Docker Desktop: the socket is root:root inside the containers, whatever its group on the host
+  DOCKER_GID=0
+else
+  DOCKER_GID=$(stat -c '%g' /var/run/docker.sock)
+fi
 
 # compose.sh needs sudo, and the retry loops below run it with their output suppressed, where a
 # password prompt would not be visible. Ask for it once, up front.
@@ -63,13 +86,16 @@ UUID=$(cat "${STATE_DIR}/uuid")
 render() {
   sed -e "s|__UUID__|${UUID}|g" \
     -e "s|__DEMO_HOST__|${DEMO_HOST}|g" \
+    -e "s|__SCHEME__|${DEMO_SCHEME}|g" \
+    -e "s|__NGINX_LISTEN__|${NGINX_LISTEN}|g" \
+    -e "$TLS_ONLY_BLOCK_SED" \
     -e "s|__ABS_MOUNTS_PATH__|${MOUNTS_DIR}|g" \
     -e "s|__DOCKER_GID__|${DOCKER_GID}|g" \
     "$1" > "$2"
   echo "  rendered $2"
 }
 
-echo "Rendering configuration for ${DEMO_HOST}:"
+echo "Rendering configuration for ${DEMO_SCHEME}://${DEMO_HOST}:"
 render "${DEMO_DIR}/templates/demo.env.template" envs/demo.env
 render "${DEMO_DIR}/templates/alphakraken.demo.yaml.template" envs/alphakraken.demo.yaml
 render "${DEMO_DIR}/templates/nginx.demo.conf.template" "${STATE_DIR}/nginx.conf"
@@ -159,11 +185,11 @@ cat <<EOF
 
 The demo is up:
 
-  landing   https://${DEMO_HOST}/${UUID}/demo
-  webapp    https://${DEMO_HOST}/${UUID}/
-  airflow   https://${DEMO_HOST}/${UUID}/airflow/   (airflow / airflow)
-  mcp       https://${DEMO_HOST}/${UUID}/mcp
-  rest api  https://${DEMO_HOST}/${UUID}/api/docs
+  landing   ${DEMO_SCHEME}://${DEMO_HOST}/${UUID}/demo
+  webapp    ${DEMO_SCHEME}://${DEMO_HOST}/${UUID}/
+  airflow   ${DEMO_SCHEME}://${DEMO_HOST}/${UUID}/airflow/   (airflow / airflow)
+  mcp       ${DEMO_SCHEME}://${DEMO_HOST}/${UUID}/mcp
+  rest api  ${DEMO_SCHEME}://${DEMO_HOST}/${UUID}/api/docs
 
 Start the acquisition feeder (once misc/demo/raw_files is populated by download_raw_files.py):
 

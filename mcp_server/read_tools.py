@@ -322,6 +322,7 @@ def get_raw_files(  # noqa: PLR0913
     instrument_ids: list[str] | None = None,
     project_id: str | None = None,
     name_contains: str | None = None,
+    statuses: list[str] | None = None,
     limit: Limit = DEFAULT_LIMIT,
     offset: Offset = 0,
     *,
@@ -330,8 +331,8 @@ def get_raw_files(  # noqa: PLR0913
     """List raw files, newest first, with all their fields and exact values.
 
     `total` is the number of raw files matching the filters; request further pages with `offset`.
-    Filters that match nothing give an empty page, not an error: also an unknown instrument or
-    project ID, and a `created_after` later than `created_before`.
+    Filters that match nothing give an empty page, not an error: also an unknown instrument ID,
+    project ID or status, and a `created_after` later than `created_before`.
 
     `created_at` is when the instrument created the file; `updated_at_` (with the underscore) is
     set by the database whenever it changes the entry.
@@ -346,9 +347,12 @@ def get_raw_files(  # noqa: PLR0913
         instrument_ids: Only raw files of these instruments; all instruments if left out.
         project_id: Only raw files of this project (exact match).
         name_contains: Only raw files whose name contains this text, case insensitive.
+        statuses: Only raw files with one of these statuses (exact match), e.g. `error`,
+            `quanting_failed` and `acquisition_failed` for the failed ones.
         limit: Number of raw files per page.
         offset: Number of raw files to skip.
-        include_metrics: Whether to add the latest metrics of each type to every raw file.
+        include_metrics: Whether to add the latest metrics of each type to every raw file, each
+            with the `settings_id` it was calculated with and the time it was stored (`created_at`).
 
     """
     data, total = queries.get_raw_files_with_metrics(
@@ -356,6 +360,7 @@ def get_raw_files(  # noqa: PLR0913
             instrument_ids=instrument_ids,
             project_id=project_id,
             name_contains=name_contains,
+            statuses=statuses,
             created_after=created_after,
             created_before=created_before,
         ),

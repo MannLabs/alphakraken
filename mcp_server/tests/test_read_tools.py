@@ -246,6 +246,7 @@ def test_get_raw_files_passes_filters_and_adds_metrics(
             "instrument_ids": ["inst1", "inst2"],
             "project_id": "P1",
             "name_contains": "hela",
+            "statuses": ["error", "quanting_failed"],
             "limit": 2,
             "offset": 4,
             "include_metrics": True,
@@ -257,6 +258,7 @@ def test_get_raw_files_passes_filters_and_adds_metrics(
         instrument_ids=["inst1", "inst2"],
         project_id="P1",
         name_contains="hela",
+        statuses=["error", "quanting_failed"],
         created_after=datetime(2026, 1, 5, 9, tzinfo=UTC),
         created_before=datetime(2026, 1, 6, 9, tzinfo=UTC),
     )

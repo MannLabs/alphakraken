@@ -22,7 +22,7 @@ class Pagination:
     offset: Annotated[int, Query(ge=0, description="Number of results to skip")] = 0
 
 
-def _raw_file_filter(
+def _raw_file_filter(  # noqa: PLR0913
     instrument_id: Annotated[
         str | None, Query(description="Filter by instrument ID (exact match)")
     ] = None,
@@ -32,6 +32,9 @@ def _raw_file_filter(
     ] = None,
     project_id: Annotated[
         str | None, Query(description="Filter by project ID (exact match)")
+    ] = None,
+    status: Annotated[
+        str | None, Query(description="Filter by status (exact match)")
     ] = None,
     date_from: Annotated[
         datetime | None, Query(description="Filter: created_at >= date_from (ISO 8601)")
@@ -44,6 +47,7 @@ def _raw_file_filter(
         instrument_id=instrument_id,
         name_contains=name_contains,
         project_id=project_id,
+        status=status,
         created_after=date_from,
         created_before=date_to,
     )

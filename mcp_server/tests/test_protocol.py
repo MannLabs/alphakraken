@@ -46,6 +46,7 @@ def test_listed_tools() -> None:
                 "instrument_ids",
                 "project_id",
                 "name_contains",
+                "statuses",
                 "limit",
                 "offset",
                 "include_metrics",

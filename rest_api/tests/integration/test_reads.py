@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 from shared.db import raw_files as raw_file_store
 from shared.db import status as status_store
 from shared.db import users as user_store
+from shared.domain.raw_files import RawFileStatus
 from shared.domain.users import NewUser, UserStatus
 from shared.keys import FALLBACK_PROJECT_ID
 
@@ -183,12 +184,13 @@ def test_raw_files_total_matches_database(client: TestClient) -> None:
 
 
 def test_raw_files_carry_latest_metrics_of_each_type(client: TestClient) -> None:
-    """Each raw file carries at most one metrics entry per type, with its output path."""
+    """Each raw file carries at most one metrics entry per type, with its output path, settings and time."""
     raw_files = _all(client, "/raw_files/")["data"]
 
     metrics = [m for r in raw_files for m in r["metrics"]]
     assert {m["type"] for m in metrics} >= METRICS_TYPES_IN_SEED
     assert all("output_path" in m for m in metrics)
+    assert all(m["settings_id"] and m["created_at"] for m in metrics)
     for raw_file in raw_files:
         types = [m["type"] for m in raw_file["metrics"]]
         assert len(types) == len(set(types)), raw_file["id"]
@@ -227,6 +229,14 @@ def test_raw_files_filter_by_project(client: TestClient) -> None:
 
     assert found
     assert {r["project_id"] for r in found} == {FALLBACK_PROJECT_ID}
+
+
+def test_raw_files_filter_by_status(client: TestClient) -> None:
+    """The status filter returns only files with exactly that status."""
+    found = _all(client, "/raw_files/", status=RawFileStatus.QUANTING_FAILED)["data"]
+
+    assert found
+    assert {r["status"] for r in found} == {RawFileStatus.QUANTING_FAILED}
 
 
 def test_raw_files_name_contains_is_case_insensitive(client: TestClient) -> None:

@@ -6,6 +6,8 @@ from typing import Any
 import httpx
 import pytest
 
+from shared.domain.raw_files import RawFileStatus
+
 ToolCall = Callable[[str, dict[str, Any]], tuple[bool, Any]]
 
 # of shared/tests/integration_seed.py
@@ -77,6 +79,20 @@ def test_raw_files_filters_equal_rest(rest: httpx.Client, call_tool: ToolCall) -
         date_to=SEED_FILE_CREATED_AT,
     )
     assert [raw_file["id"] for raw_file in result["data"]] == [SEED_FILE_ID]
+
+
+def test_raw_files_of_several_statuses(rest: httpx.Client, call_tool: ToolCall) -> None:
+    """One call covers several statuses, which REST needs one call each for."""
+    statuses = [RawFileStatus.QUANTING_FAILED, RawFileStatus.DONE]
+
+    failed, result = call_tool("get_raw_files", {"statuses": statuses, "limit": 100})
+
+    assert not failed, result
+    expected_total = sum(
+        _rest_raw_files(rest, status=status, limit=1)["total"] for status in statuses
+    )
+    assert result["total"] == expected_total
+    assert {raw_file["status"] for raw_file in result["data"]} == set(statuses)
 
 
 def test_raw_files_of_several_instruments(

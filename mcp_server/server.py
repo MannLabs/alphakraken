@@ -40,6 +40,12 @@ DESTRUCTIVE_TOOLS_ENV_VAR = "MCP_ENABLE_DESTRUCTIVE_TOOLS"
 ENABLED = "true"
 LOG_FORMAT = "%(asctime)s %(levelname)s %(name)s: %(message)s"
 
+INSTRUCTIONS = (
+    "Get information about raw files acquired on mass spectrometer instruments, their metrics, "
+    "and the projects and settings they are processed with. If write tools are offered: create "
+    "projects and settings and assign settings to projects."
+)
+
 HEALTH_PATH = "/health"
 
 OPEN_TOOLS = (
@@ -92,7 +98,7 @@ def build_server() -> MCPServer:
     write_tool_names = [tool.__name__ for tool in write_tools]
     server = MCPServer(
         name="AlphaKraken",
-        instructions="Get information about acquired files on mass spectrometer instruments.",
+        instructions=INSTRUCTIONS,
         # outermost first: the audit sees also the calls that the key check refuses
         middleware=[
             AuditWrites(write_tool_names),

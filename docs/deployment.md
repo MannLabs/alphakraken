@@ -542,10 +542,32 @@ The service connects to MongoDB as `MONGO_USER_MCP` (cf. [MongoDB User Managemen
 database created before this user existed needs it set up, cf. the
 [upgrade guide](upgrade_guides/upgrade_from_v0.13.0.md#mcp-server-new-mongodb-user-required).
 
+#### Tools
+The server offers what the [REST API](#rest-api) offers, with the same rules:
+
+| Tools | Offered | Key |
+|---|---|---|
+| `get_available_instruments`, `get_raw_files_by_names`, `get_raw_files_for_instrument`, `get_raw_files`, `get_projects`, `get_settings`, `get_settings_by_id`, `get_status` | always | no |
+| `get_users` | always | yes |
+| `create_project`, `create_settings`, `create_assignment`, `update_assignment_to_latest`, `delete_assignment` | if `MCP_API_KEY` is set | yes |
+| `archive_project`, `delete_project`, `archive_settings`, `delete_settings` | if also `MCP_ENABLE_DESTRUCTIVE_TOOLS=true` | yes |
+
+- The lists are paged (`limit`, default 20, at most 100, and `offset`). `get_raw_files` returns exact values and
+  takes `created_after`, so a client can ask for the raw files that are new since its last call; the two older raw
+  file tools round numbers and cut times to the minute.
+- Archiving and deleting are final, which is why these tools have their own switch. A client is told so by the
+  `destructiveHint` of the tools.
+- The fallback project and its assignments cannot be changed through the MCP server.
+- Every call of a write tool is logged by the service with its arguments, the address of the client and the outcome
+  (`MCP write: ...`), also a refused one. All clients share one key, so the log does not name a person.
+- A failing call is a tool error with the message of the rule that was violated. An invalid argument is reported by
+  field (`new.<field>`).
+
 #### API key of the MCP server
-Most tools are open. `get_users` needs the header `Authorization: Bearer <api_key>` with the value of `MCP_API_KEY`
-(`envs/<ENV>.env`, identical on every PC running `mcp-server`); without it, or if `MCP_API_KEY` is not set, the tool
-answers `Invalid or missing API key`. Generate a key e.g. with `openssl rand -hex 32`. It is not the key of the REST API.
+The keyed tools need the header `Authorization: Bearer <api_key>` with the value of `MCP_API_KEY`
+(`envs/<ENV>.env`, identical on every PC running `mcp-server`); without it they answer `Invalid or missing API key`.
+If `MCP_API_KEY` is not set, the write tools are not offered at all and `get_users` is always refused, i.e. the
+server only reads. Generate a key e.g. with `openssl rand -hex 32`. It is not the key of the REST API.
 
 With `mcp-remote` (the value is passed through `env`, as some clients mishandle a space in `args`):
 ```json
@@ -586,7 +608,9 @@ Set up a local MCP server using the following configuration:
 }
 ```
 where the variables need to be set according to the `envs/${ENV}.env` file.
-A local server is not asked for the API key: what it may do is decided by its MongoDB user.
+A local server is not asked for the API key: what it may do is decided by its MongoDB user. It offers the write
+tools only if `MCP_API_KEY` is set to any value (`-e MCP_API_KEY=...`), and they work only with a MongoDB user
+that may write, e.g. `MONGO_USER_MCP`.
 The server reads `envs/alphakraken.${ENV_NAME}.yaml` on start (for the display paths of the output folders)
 and fails without it. The image holds the yaml files of the repository at build time, so if your
 `display_paths` differ from those, build the image yourself (see below).

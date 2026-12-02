@@ -242,7 +242,7 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
 
 - [x] **16: spikes, no production code** (2026-12-02; results and decisions: spec D21, D22)
 
-- [ ] **17: key check, `get_users`**
+- [x] **17: key check, `get_users`** (`71cfef84`)
   - Acceptance:
     - The key comparison moves from `rest_api/auth.py` to `shared`; REST behaves as before
       (`rest_api/tests/test_auth.py` unchanged and green).
@@ -259,7 +259,8 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
     `mcp_server/read_tools.py`, `mcp_server/tests/test_auth.py`
   - Size: M
 
-- [ ] **18: Mongo user, compose, docs**
+- [x] **18: Mongo user, compose, docs** (the switch variable of the destructive tools comes with
+  task 19, which reads it)
   - Acceptance:
     - In one commit: `misc/init-mongo.sh` (user with `restApiRole`), `docker-compose.yaml`
       (`mcp-server` uses it; key and switch variables), `envs/*.env`, `e2e/e2e.env`,
@@ -279,7 +280,8 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
 
 ### Checkpoint E: access
 
-- [ ] Fresh stack healthy; e2e green (user)
+- [x] Fresh stack healthy; e2e green (2026-12-02: 106 passed; CI set 1577 passed, 75 skipped)
+- [ ] Not verified: `docker compose config` of the main `docker-compose.yaml` with `envs/local.env`
 - [ ] Review with human, esp. the `init-mongo.sh` and `docker-compose.yaml` diffs
 
 ## Phase 6: T4, write tools

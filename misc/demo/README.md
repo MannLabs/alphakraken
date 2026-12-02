@@ -61,9 +61,9 @@ timestamp to the name. Per file:
    one new file shows up (cf. `AcquisitionMonitor`). The feeder interval therefore paces the whole
    pipeline, and this is why the feeder cycles forever instead of stopping.
 3. The file is checksummed and copied to `mounts/backup/demo1/<year_month>/`.
-4. `acquisition_processor.demo1` starts a `kraken-custom-<raw file>` container that writes
+4. `acquisition_processor.demo1` starts a `kraken-demo_msqc-v1-<raw file>` container that writes
    `msqc_results.tsv`, `msqc_tic.tsv` and `log.txt` to
-   `mounts/output/ADIAMA/out_<raw file>/custom/`.
+   `mounts/output/ADIAMA/out_<raw file>/demo_msqc_v1/`.
 5. Metrics appear in the webapp, the REST API and the MCP server.
 
 The raw files carry `ADIAMA` as an underscore-separated token, which is what associates them with
@@ -117,6 +117,8 @@ misc/demo/setup_demo.sh
   Add more varied `.raw` files to `misc/demo/raw_files/` to fix that.
 - **The settings show up as software type `custom`**, not `msqc`, because the `docker` job engine is
   only supported for `custom`. The *metrics* type is `msqc`, so the metrics are labelled correctly.
+- **The demo is read-only**: `REST_API_KEY`, `MCP_API_KEY` and `ADMIN_PASSWORD_WEBAPP` are not set, so
+  the REST API rejects writes, the MCP server offers no write tools and the webapp has no admin login.
 - **SCIEX `.wiff` files are not supported** by the msqc container: it reads Thermo files through the
   `coreclr` .NET runtime, which cannot handle SCIEX.
 

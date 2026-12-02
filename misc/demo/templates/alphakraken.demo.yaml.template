@@ -1,4 +1,5 @@
-# Configuration file for alphakraken: instruments and mounts (environment: demo)
+# Configuration file for alphakraken (environment: demo), see `envs/alphakraken.yaml.template`
+# for a commented version.
 #
 # GENERATED FILE -- do not edit, it is overwritten by misc/demo/setup_demo.sh.
 # Edit misc/demo/templates/alphakraken.demo.yaml.template instead.
@@ -10,36 +11,33 @@ instruments:
     min_free_space_gb: -1
     file_move_delay_m: 15
 
-locations:
-  general:
-    # Host path, not a container path: the `docker` job engine translates worker paths through it
-    # to bind the raw file and the output folder into the quanting container.
-    mounts_path: __ABS_MOUNTS_PATH__
-  backup:
-    mount_target: backup
-    absolute_path: __ABS_MOUNTS_PATH__/backup
-  settings:
-    absolute_path: __ABS_MOUNTS_PATH__/settings
-  software:
-    # unused by the `docker` job engine, which takes a container image instead of an executable
-    absolute_path: __ABS_MOUNTS_PATH__/software
-  slurm:
-    # unused by the `docker` job engine
-    absolute_path: __ABS_MOUNTS_PATH__/slurm
-  output:
-    mount_target: output
-    absolute_path: __ABS_MOUNTS_PATH__/output
-  logs:
-    mount_target: airflow_logs
-    absolute_path: __ABS_MOUNTS_PATH__/airflow_logs
+# no `mounts` section: nothing is mounted by mount.sh, the data lives in local folders below MOUNTS_PATH
 
 general:
   notifications:
-    ops_alerts_webhook_url: ""
-    business_alerts_webhook_url: ""
-    slack_bot_token: ""
+    # empty: the demo sends no alerts
+    ops_alerts_url: ""
+    business_alerts_url: ""
     webapp_url: "https://__DEMO_HOST__/__UUID__/"
+
+display_paths:
+  backup: __ABS_MOUNTS_PATH__/backup
+  output: __ABS_MOUNTS_PATH__/output
+  # unused by the `docker` runner, which takes no settings files and a container image instead of an executable
+  settings: __ABS_MOUNTS_PATH__/settings
+  software: __ABS_MOUNTS_PATH__/software
 
 backup:
   backup_type: local
   purging_verification_type: local
+
+runners:
+  # the name is referenced by the seeded settings, cf. misc/demo/seed_db.py
+  - name: docker
+    engine: docker
+    os: linux
+    view: # paths inside the job container
+      backup: /kraken/backup
+      output: /kraken/output
+      settings: /kraken/settings
+      software: /kraken/software

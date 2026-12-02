@@ -30,12 +30,10 @@ F12 hold there (re-run), F6 and F8 changed as noted, the others were not re-run.
   including the driver message that `rest_api/main.py` logs instead of returning. A raised
   domain error arrives as `isError` true with `str(error)`.
 - F5. Compose polls `/health` on 8089; the server serves only `/mcp`.
-- F6. FastMCP reports an invalid argument in pydantic's raw multi-line form, not as
-  `<field>: <message>`. It is raised before the tool function runs, so the tool cannot reformat it.
-  Since task 1 (D18) this holds only for a missing or non-object `new`.
-  ❗ On mcp 2.3.0 an invalid field inside `new` reads only `Error executing tool <name>`: the
-  SDK treats every exception but pydantic's `ValidationError` and its own `ToolError` as a
-  crash and withholds its text. D18 makes the input type raise `InvalidInputError`. Cf. Q7.
+- F6. The SDK reports an invalid argument in pydantic's raw multi-line form, not as
+  `<field>: <message>`. It is raised before the tool function runs, so the tool cannot reformat
+  it. On mcp 2.3.0 only pydantic's `ValidationError` and the SDK's `ToolError` reach the client
+  with their text; any other exception reads `Error executing tool <name>` (cf. D19, D20).
 
 - F7. A list sent as a JSON string is accepted (`scopes='["*"]'` becomes `["*"]`). Harmless;
   tests send real lists. (From `ignore/MCP_WRITES_LEARNINGS.md` 4.6, not re-run.)
@@ -95,10 +93,9 @@ F2, F4, F5: `BOYSCOUT_2026-11-20.md`, 3–5.
 - D17 (you, 2026-11-20). Token efficiency is not a goal of this spec; it is tuned later
   against real data. D14–D16 are the only measures here. Deferred: F12, a compact result
   mode, the length of docstrings and schemas.
-- D18 (you, 2026-11-26). `InputModel.__init__` is overridden plainly. pydantic then calls it on
-  every validation (the design doc assumed otherwise), so a REST body and a tool argument of
-  an input type fail with `InvalidInputError` too. Accepted, client-visible: a REST write with
-  an invalid body and an invalid query parameter reports only the errors of the body.
+- D18 (you, 2026-11-26). Superseded by D20. `InputModel.__init__` was overridden plainly;
+  pydantic then calls it on every validation, so a REST body and a tool argument failed with
+  `InvalidInputError` too.
 - D19 (you, 2026-12-02). The MCP server uses mcp 2.3.0 (`MCPServer`, formerly `FastMCP`).
   Consequences for the later slices:
   - A tool reports an anticipated failure by raising the SDK's `ToolError`; its message
@@ -107,6 +104,12 @@ F2, F4, F5: `BOYSCOUT_2026-11-20.md`, 3–5.
     `ToolError`, and a database failure can no longer leak the driver message.
   - `tool(annotations=...)` exists, so `destructiveHint` is available (T4).
   - Tests connect with `Client(mcp)` in-process and `Client(url)` over HTTP, both public API.
+- D20 (you, 2026-12-02). The `__init__` override of `InputModel` carries pydantic's internal
+  `__pydantic_base_init__` mark. Building an input type directly raises `InvalidInputError`;
+  a REST body or tool argument validated by the framework fails with pydantic's
+  `ValidationError`. REST behaves as before R1. An invalid field in a write tool's `new`
+  reaches the client with field names and messages in pydantic's raw form (F6). A test guards
+  the mark: without it, the behaviour falls back to D18.
 
 ## Slices
 
@@ -125,7 +128,7 @@ As in `design_docs/WRITE_INPUT_TYPES_DESIGN.md`, sections 1–3, in its order of
 | `settings.create` | `create(new: NewSettings, *, archive_previous: bool = False)` |
 | `project_settings.assign` | `assign(new: NewAssignment, *, allow_fallback: bool)` |
 
-- `InputModel.__init__` raises `InvalidInputError` (D18); `parse` goes away.
+- `InputModel.__init__` raises `InvalidInputError` (D20); `parse` goes away.
 - The catches of the design doc apply: `UserUpdate.messenger_id` required again,
   `NewUser.messenger_id` with a default; `raw_files.update` builds `RawFileUpdate` itself.
 - ❗ Deviation from the design doc: `NewAssignment` gets no defaults for its lists. REST requires
@@ -134,8 +137,7 @@ As in `design_docs/WRITE_INPUT_TYPES_DESIGN.md`, sections 1–3, in its order of
 - `shared/tests/db/test_write_signatures.py` goes; rule 1 of the caller note in
   `shared/db/__init__.py` goes, rule 2 states F1.
 
-Done when: CI set green, e2e REST suite green, no client-visible change in REST or webapp
-but the one of D18.
+Done when: CI set green, e2e REST suite green, no client-visible change in REST or webapp.
 
 ### T0. Harness and health route
 
@@ -240,7 +242,7 @@ Before any change to `mcp_server/`, so that R2–R4 are checked against it.
 - `mcp-server` service in `e2e/compose.yaml` (streamable-http, own host port, key from `e2e.env`).
 - `e2e/mcp/`: tests using the `mcp` client, with the cases of `e2e/rest_api/test_e2e_*.py`.
 - Oracle: after each MCP write the result is read through REST. Each invalid payload is sent to
-  both: REST 404/409/422 ⇔ `isError`, with the same `<field>: <message>` entries (D18).
+  both: REST 404/409/422 ⇔ `is_error`, naming the same field and message (substring, cf. F6).
 - Arguments are sent as real lists and objects, not JSON strings (F7).
 - Its fate is decided after T4 (D12).
 
@@ -277,7 +279,7 @@ The e2e stack needs Docker, i.e. it runs outside the sandbox.
 
 ## Success criteria
 
-- SC1. R1–R4 change no response of REST, webapp or the three existing tools, but for D18.
+- SC1. R1–R4 change no response of REST, webapp or the three existing tools.
 - SC2. Every non-GET REST route has a tool; the parity table test passes.
 - SC3. The differential e2e suite passes on a fresh stack.
 - SC4. Without a configured key no write tool is listed; with a wrong key a write is refused.
@@ -285,17 +287,6 @@ The e2e stack needs Docker, i.e. it runs outside the sandbox.
 - SC6. No list tool can return more than 100 records; a call without `limit` returns at most 20.
 
 ## Open questions
-
-- Q7. ❗ To decide before T4: D18 and D19 collide (F6). With both, a write tool answers an
-  invalid field in `new` with `Error executing tool <name>` and nothing else. Options:
-  1. Mark the `__init__` override with pydantic's internal `__pydantic_base_init__`: a body or
-     tool argument then fails with pydantic's `ValidationError`, which the SDK reports with
-     field names and messages (raw multi-line form). REST is as before task 1; the edge case of
-     D18 and its upgrade-guide line go.
-  2. Keep D18 and accept the opaque error for MCP.
-  3. Keep D18 and let the write tools take `new` as a plain object that the tool body turns
-     into the input type: clean `<field>: <message>` errors, but the tool lists no input
-     schema, so the LLM does not know the fields.
 
 - Q2. How does a client send the key (`Authorization: Bearer` or `X-API-Key`)? Decided after a
   spike at the start of T3 of what `mcp-remote` and Claude Desktop can send (you, 2026-11-20).

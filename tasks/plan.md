@@ -95,7 +95,7 @@ $PY -m pytest e2e                                             # outside the sand
 | The request header is not readable inside a tool in stateless mode | High: D5 cannot hold | Task 16 is a spike before any key code; stop and ask |
 | No client can send a custom header | High: key unusable from Claude Desktop | Task 16, second spike; decides Q2 |
 | R1 changes webapp behaviour unnoticed (`users.update` messenger id, `assign` lists) | Med | The catches of the design doc are acceptance criteria of tasks 2 and 5; page tests |
-| `InputModel.__init__` override and `frozen=True`, or FastAPI's `model_validate` path | Done | Task 1: `frozen` works; `model_validate` calls the override, cf. spec D18 |
+| `InputModel.__init__` override and `frozen=True`, or FastAPI's `model_validate` path | Done | Task 1: `frozen` works; `model_validate` bypasses the marked override, cf. spec D20 |
 | R4 changes the published image (`python /app/server.py` → `-m`), stdio clients | Med | Task 12 runs the image in stdio mode by hand; docs build command checked |
 | D8 breaks clients parsing `[{"error": ...}]` | Low | Upgrade guide in task 13 |
 | `destructiveHint` not available | Done | mcp 2.3.0 has `tool(annotations=...)`, cf. spec D19 |

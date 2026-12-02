@@ -10,7 +10,8 @@ The design rationale is in [design_docs/DEMO_SETUP_PLAN.md](../../design_docs/DE
 ## Prerequisites
 
 - A Linux host with docker, at least 16 GB RAM and 4 CPU cores.
-- A TLS certificate in `certs/` (`fullchain.pem` + `privkey.pem`) valid for the demo host.
+- A TLS certificate in `certs/` (`fullchain.pem` + `privkey.pem`) valid for the demo host, unless
+  the demo is served without TLS (see below).
 - `envs/.env-airflow`, created once with `echo "AIRFLOW_UID=$(id -u)" > envs/.env-airflow`.
 - `pip install alphabase progressbar2` on the host, for the raw file download only.
 - No other AlphaKraken environment running: the demo reuses the fixed postgres, redis and MongoDB
@@ -33,6 +34,10 @@ Then start the feeder and install the pruner:
 nohup misc/demo/feed_instrument.sh > misc/demo/.state/feeder.log 2>&1 &
 crontab -e   # 0 * * * * <repo>/misc/demo/prune_demo_data.sh >> <repo>/misc/demo/.state/prune.log 2>&1
 ```
+
+Without a certificate, add `DEMO_SCHEME=http`: nginx then serves plain http on port 80, and all
+URLs below start with `http://`. The UUID and the Airflow login then travel unencrypted, so use
+this only in a trusted network.
 
 `DEMO_HOST` defaults to `hostname -f`. It has to be right, because Airflow generates absolute URLs
 from it; re-run `setup_demo.sh` if the host name changes.

@@ -23,6 +23,7 @@ TARGET_DIR=${TARGET_DIR:-${DEMO_DIR}/mounts/instruments/demo1}
 INTERVAL_S=${INTERVAL_S:-1260}
 # a file that gets acquired is also copied to the pool backup, hence twice its size, plus 10% headroom
 REQUIRED_SPACE_PERCENT=${REQUIRED_SPACE_PERCENT:-220}
+BYTES_PER_KIB=1024
 
 SOURCE_FILES=()
 while IFS= read -r source_file; do
@@ -47,8 +48,9 @@ while true; do
 
   source_file=${SOURCE_FILES[$i]}
 
-  required=$(($(stat -c %s "$source_file") * REQUIRED_SPACE_PERCENT / 100))
-  available=$(df -B1 --output=avail "$TARGET_DIR" | tail -n 1)
+  # `wc` and `df -Pk` rather than `stat -c` and `df -B1`, which only exist on Linux
+  required=$(($(wc -c < "$source_file") * REQUIRED_SPACE_PERCENT / 100))
+  available=$(($(df -Pk "$TARGET_DIR" | awk 'NR==2 {print $4}') * BYTES_PER_KIB))
   if [ "$available" -lt "$required" ]; then
     # not advancing the index: the same file is retried next interval, by which time the hourly
     # pruner may have freed up space again

@@ -136,7 +136,7 @@
           <a class="name" href="mcp">MCP server</a>
           <p>Lets an AI assistant query the same data. Not a web page: add the URL to an MCP client.</p>
           <span class="access">
-            URL: <code>https://__DEMO_HOST__/__UUID__/mcp</code><br />
+            URL: <code>__SCHEME__://__DEMO_HOST__/__UUID__/mcp</code><br />
             No key. Read-only: write tools are disabled.
           </span>
         </li>

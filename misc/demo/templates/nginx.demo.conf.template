@@ -31,6 +31,7 @@ http {
     # raw files are large, and the webapp offers CSV downloads
     client_max_body_size 0;
 
+    # __TLS_ONLY_BEGIN__ (this block is dropped for DEMO_SCHEME=http, cf. setup_demo.sh)
     ssl_certificate /etc/nginx/certs/fullchain.pem;
     ssl_certificate_key /etc/nginx/certs/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
@@ -43,9 +44,10 @@ http {
         server_name _;
         return 301 https://$host$request_uri;
     }
+    # __TLS_ONLY_END__
 
     server {
-        listen 443 ssl;
+        listen __NGINX_LISTEN__;
         server_name _;
 
         # Airflow generates absolute URLs from its base_url, which carries the prefix, so the

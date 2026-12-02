@@ -4,9 +4,9 @@
 # generated once and kept, everything else is rendered or reconciled.
 #
 # Set DEMO_HOST to the host name the demo is reached under (Airflow needs it up front, as it
-# generates absolute URLs). Defaults to the fully qualified host name.
+# generates absolute URLs). Default: localhost, i.e. reachable from this machine only.
 #
-# Set DEMO_SCHEME=http to serve without TLS, i.e. without a certificate in certs/. Default: https.
+# Set DEMO_SCHEME=https to serve with TLS, which needs a certificate in certs/. Default: http.
 #
 # Does not start the feeder, cf. misc/demo/README.md.
 
@@ -19,8 +19,8 @@ STATE_DIR=${DEMO_DIR}/.state
 MOUNTS_DIR=${DEMO_DIR}/mounts
 INSTRUMENT=demo1
 
-DEMO_HOST=${DEMO_HOST:-$(hostname -f)}
-DEMO_SCHEME=${DEMO_SCHEME:-https}
+DEMO_HOST=${DEMO_HOST:-localhost}
+DEMO_SCHEME=${DEMO_SCHEME:-http}
 
 MSQC_IMAGE=alphakraken-msqc
 
@@ -35,7 +35,7 @@ case "$DEMO_SCHEME" in
   https)
     for cert in certs/fullchain.pem certs/privkey.pem; do
       if [ ! -f "$cert" ]; then
-        echo "Missing ${cert}. Provide the certificate, or set DEMO_SCHEME=http to serve without TLS."
+        echo "Missing ${cert}. DEMO_SCHEME=https needs the certificate."
         exit 1
       fi
     done

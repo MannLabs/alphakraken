@@ -10,8 +10,8 @@ The design rationale is in [design_docs/DEMO_SETUP_PLAN.md](../../design_docs/DE
 ## Prerequisites
 
 - A Linux host with docker, at least 16 GB RAM and 4 CPU cores.
-- A TLS certificate in `certs/` (`fullchain.pem` + `privkey.pem`) valid for the demo host, unless
-  the demo is served without TLS (see below).
+- Only for serving with TLS (see below): a certificate in `certs/` (`fullchain.pem` +
+  `privkey.pem`) valid for the demo host.
 - `envs/.env-airflow`, created once with `echo "AIRFLOW_UID=$(id -u)" > envs/.env-airflow`.
 - `pip install alphabase progressbar2` on the host, for the raw file download only.
 - No other AlphaKraken environment running: the demo reuses the fixed postgres, redis and MongoDB
@@ -21,7 +21,14 @@ The design rationale is in [design_docs/DEMO_SETUP_PLAN.md](../../design_docs/DE
 
 ```bash
 python misc/demo/download_raw_files.py     # ~3 x 1 GB from MPIB datashare, once
-DEMO_HOST=my-host.example.org misc/demo/setup_demo.sh
+misc/demo/setup_demo.sh
+```
+
+By default the demo is served at `http://localhost`, for a browser on the same machine. To serve it
+to others, set the host name and switch on TLS:
+
+```bash
+DEMO_HOST=my-host.example.org DEMO_SCHEME=https misc/demo/setup_demo.sh
 ```
 
 `setup_demo.sh` renders the configuration, builds the images, starts the stack, configures Airflow
@@ -35,12 +42,11 @@ nohup misc/demo/feed_instrument.sh > misc/demo/.state/feeder.log 2>&1 &
 crontab -e   # 0 * * * * <repo>/misc/demo/prune_demo_data.sh >> <repo>/misc/demo/.state/prune.log 2>&1
 ```
 
-Without a certificate, add `DEMO_SCHEME=http`: nginx then serves plain http on port 80, and all
-URLs below start with `http://`. The UUID and the Airflow login then travel unencrypted, so use
-this only in a trusted network.
+With the default `DEMO_SCHEME=http`, nginx serves plain http on port 80: the UUID and the Airflow
+login travel unencrypted, so use `https` outside a trusted network.
 
-`DEMO_HOST` defaults to `hostname -f`. It has to be right, because Airflow generates absolute URLs
-from it; re-run `setup_demo.sh` if the host name changes.
+`DEMO_HOST` has to be the name the browser uses, because Airflow generates absolute URLs from it;
+re-run `setup_demo.sh` if it changes.
 
 ## URLs
 
@@ -48,11 +54,11 @@ With `UUID=$(cat misc/demo/.state/uuid)`:
 
 | component | URL |
 | --- | --- |
-| landing page | `https://$DEMO_HOST/$UUID/demo` (links to the others, with credentials) |
-| webapp | `https://$DEMO_HOST/$UUID/` |
-| Airflow UI | `https://$DEMO_HOST/$UUID/airflow/` (`airflow` / `airflow`) |
-| MCP server | `https://$DEMO_HOST/$UUID/mcp` |
-| REST API | `https://$DEMO_HOST/$UUID/api/docs` |
+| landing page | `$DEMO_SCHEME://$DEMO_HOST/$UUID/demo` (links to the others, with credentials) |
+| webapp | `$DEMO_SCHEME://$DEMO_HOST/$UUID/` |
+| Airflow UI | `$DEMO_SCHEME://$DEMO_HOST/$UUID/airflow/` (`airflow` / `airflow`) |
+| MCP server | `$DEMO_SCHEME://$DEMO_HOST/$UUID/mcp` |
+| REST API | `$DEMO_SCHEME://$DEMO_HOST/$UUID/api/docs` |
 
 Anything outside the prefix gets a 404. There is no basic auth: the UUID is the only barrier, so
 treat it as a share link, not as a secret — it shows up in nginx logs and browser history.

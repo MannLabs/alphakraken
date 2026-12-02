@@ -122,8 +122,10 @@ export ENV=demo
 echo "Building the images .."
 ./compose.sh --profile demo --profile airflow-init --profile debug build
 
+# `run --rm` rather than `up`: it fails this script if the initialization fails, and leaves no
+# container behind that would refer to a network removed by `compose down`.
 echo "Initializing the Airflow database .."
-./compose.sh --profile dbs up airflow-init
+./compose.sh --profile dbs run --rm airflow-init
 
 echo "Starting the demo .."
 ./compose.sh --profile demo up -d

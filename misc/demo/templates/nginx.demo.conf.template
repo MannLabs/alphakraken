@@ -3,7 +3,7 @@
 # GENERATED FILE -- do not edit, it is overwritten by misc/demo/setup_demo.sh.
 # Edit misc/demo/templates/nginx.demo.conf.template instead.
 #
-# All four components are served from one host behind a single UUID path prefix
+# All four components and a landing page are served from one host behind a single UUID path prefix
 # ("security by obscurity"): anything outside that prefix gets a 404. Upstreams are compose
 # service names, so this only works from within the compose network.
 
@@ -90,6 +90,12 @@ http {
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
             proxy_set_header X-Forwarded-Proto $scheme;
             proxy_set_header X-Forwarded-Prefix /__UUID__/api;
+        }
+
+        # static landing page linking to the four components, rendered by setup_demo.sh
+        location = /__UUID__/demo {
+            default_type text/html;
+            alias /etc/nginx/landing.html;
         }
 
         # Streamlit is configured with baseUrlPath=<uuid>, so it expects the prefix to survive.

@@ -1,5 +1,6 @@
 """Tests for the MCP server."""
 
+import logging
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from unittest.mock import MagicMock, patch
@@ -24,6 +25,14 @@ from mcp_server.server import (
 from shared.db.raw_files import RawFileFilter
 
 CREATED_AT = datetime(2025, 1, 2, 3, 4, 5, 678, tzinfo=UTC)
+
+
+@pytest.fixture(autouse=True)
+def _keep_root_logger(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Undo after each test what `main` sets up on the root logger."""
+    root = logging.getLogger()
+    monkeypatch.setattr(root, "handlers", list(root.handlers))
+    monkeypatch.setattr(root, "level", root.level)
 
 
 def test_health() -> None:
@@ -80,6 +89,16 @@ def test_main_does_not_start_a_disabled_server(
     main()
 
     mock_run.assert_not_called()
+
+
+def test_main_logs_at_info_level(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Test that the audit lines of the writes, logged at INFO, are not dropped."""
+    monkeypatch.setenv(TRANSPORT_ENV_VAR, "disabled")
+    logging.getLogger().setLevel(logging.WARNING)
+
+    main()
+
+    assert logging.getLogger().getEffectiveLevel() == logging.INFO
 
 
 @patch.object(mcp, "run")

@@ -2,12 +2,14 @@
 
 import logging
 import os
+from types import FunctionType
 
 from mcp.server.mcpserver import MCPServer
+from mcp_types import ToolAnnotations
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-from mcp_server.middleware import RequireApiKey
+from mcp_server.middleware import API_KEY_ENV_VAR, AuditWrites, RequireApiKey
 from mcp_server.read_tools import (
     get_available_instruments,
     get_projects,
@@ -20,9 +22,13 @@ from mcp_server.read_tools import (
     get_users,
 )
 from mcp_server.wrapper import reporting_errors
+from mcp_server.write_tools import archive_project, create_project, delete_project
 
 TRANSPORT_ENV_VAR = "MCP_TRANSPORT"
 PORT_ENV_VAR = "MCP_PORT"
+DESTRUCTIVE_TOOLS_ENV_VAR = "MCP_ENABLE_DESTRUCTIVE_TOOLS"
+ENABLED = "true"
+LOG_FORMAT = "%(asctime)s %(levelname)s %(name)s: %(message)s"
 
 HEALTH_PATH = "/health"
 
@@ -37,22 +43,56 @@ OPEN_TOOLS = (
     get_raw_files,
 )
 # refused without the API key, cf. `RequireApiKey`
-KEYED_TOOLS = (get_users,)
-
-mcp = MCPServer(
-    name="AlphaKraken",
-    instructions="Get information about acquired files on mass spectrometer instruments.",
-    middleware=[RequireApiKey(tool.__name__ for tool in KEYED_TOOLS)],
-)
-
-for _tool in (*OPEN_TOOLS, *KEYED_TOOLS):
-    mcp.add_tool(reporting_errors(_tool))
+KEYED_READ_TOOLS = (get_users,)
+# keyed, and registered only if a key is configured
+WRITE_TOOLS = (create_project,)
+# what they do is final: registered only if the switch is set, too
+DESTRUCTIVE_TOOLS = (archive_project, delete_project)
 
 
-# only served by the streamable-http transport
-@mcp.custom_route(HEALTH_PATH, methods=["GET"])
+def _enabled_write_tools() -> tuple[FunctionType, ...]:
+    """Return the write tools that the environment enables."""
+    if not os.environ.get(API_KEY_ENV_VAR):
+        return ()
+    if os.environ.get(DESTRUCTIVE_TOOLS_ENV_VAR, "").lower() != ENABLED:
+        return WRITE_TOOLS
+    return (*WRITE_TOOLS, *DESTRUCTIVE_TOOLS)
+
+
 async def _health(_request: Request) -> JSONResponse:
     return JSONResponse({"status": "ok"})
+
+
+def build_server() -> MCPServer:
+    """Build the server with the tools that the environment enables."""
+    write_tools = _enabled_write_tools()
+    write_tool_names = [tool.__name__ for tool in write_tools]
+    server = MCPServer(
+        name="AlphaKraken",
+        instructions="Get information about acquired files on mass spectrometer instruments.",
+        # outermost first: the audit sees also the calls that the key check refuses
+        middleware=[
+            AuditWrites(write_tool_names),
+            RequireApiKey(
+                [*(tool.__name__ for tool in KEYED_READ_TOOLS), *write_tool_names]
+            ),
+        ],
+    )
+
+    for tool in (*OPEN_TOOLS, *KEYED_READ_TOOLS):
+        server.add_tool(reporting_errors(tool))
+    for tool in write_tools:
+        server.add_tool(
+            reporting_errors(tool),
+            annotations=ToolAnnotations(destructive_hint=tool in DESTRUCTIVE_TOOLS),
+        )
+
+    # only served by the streamable-http transport
+    server.custom_route(HEALTH_PATH, methods=["GET"])(_health)
+    return server
+
+
+mcp = build_server()
 
 
 def main() -> None:
@@ -62,6 +102,10 @@ def main() -> None:
         ValueError: if the transport is not supported.
 
     """
+    # `shared` logs while it is imported, which sets up the root logger at WARNING, and the SDK
+    # does not change a logger that is set up. Without this, the audit lines would be dropped.
+    logging.basicConfig(level=logging.INFO, format=LOG_FORMAT, force=True)
+
     mcp_transport = os.getenv(TRANSPORT_ENV_VAR, "stdio")
 
     if mcp_transport == "stdio":

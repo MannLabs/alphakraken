@@ -4,33 +4,29 @@ from collections.abc import Awaitable, Callable
 from typing import Any, TypeVar
 
 import anyio
-from mcp import ClientSession
-from mcp.shared.memory import create_connected_server_and_client_session
+from mcp import Client
 
 from mcp_server.server import mcp
 
 T = TypeVar("T")
 
 
-def over_protocol(action: Callable[[ClientSession], Awaitable[T]]) -> T:
+def over_protocol(action: Callable[[Client], Awaitable[T]]) -> T:
     """Run the action with a client connected in-process to the server.
 
-    Unlike a call of the tool function, this passes FastMCP's handling of arguments and results.
+    Unlike a call of the tool function, this passes the SDK's handling of arguments and results.
     """
 
     async def _connected() -> T:
-        # the SDK offers no public access to the low-level server of a FastMCP instance
-        async with create_connected_server_and_client_session(
-            mcp._mcp_server  # noqa: SLF001
-        ) as session:
-            return await action(session)
+        async with Client(mcp) as client:
+            return await action(client)
 
     return anyio.run(_connected)
 
 
 def call_tool(name: str, arguments: dict[str, Any]) -> tuple[bool, Any]:
     """Call a tool over the protocol; return whether it failed, and its structured result or error text."""
-    result = over_protocol(lambda session: session.call_tool(name, arguments))
-    if result.isError:
+    result = over_protocol(lambda client: client.call_tool(name, arguments))
+    if result.is_error:
         return True, "\n".join(c.text for c in result.content if c.type == "text")
-    return False, (result.structuredContent or {}).get("result")
+    return False, (result.structured_content or {}).get("result")

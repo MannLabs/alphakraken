@@ -1,6 +1,5 @@
 """Tests for the MCP server."""
 
-from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from unittest.mock import MagicMock, patch
@@ -18,8 +17,6 @@ from mcp_server.server import (
     mcp,
 )
 from shared.db.raw_files import RawFileFilter
-from shared.keys import MetricsTypes
-from shared.tests.factories import metrics, raw_file
 
 CREATED_AT = datetime(2025, 1, 2, 3, 4, 5, 678, tzinfo=UTC)
 
@@ -98,38 +95,6 @@ def test_get_available_instruments_reports_error(
     assert get_available_instruments() == [
         {"error": "Failed to retrieve instrument data: db down"}
     ]
-
-
-@pytest.fixture
-def mock_db() -> Iterator[dict[str, MagicMock]]:
-    """The two queries the raw file tools use: `f1` with two metrics types, `f2` without metrics."""
-    with (
-        patch("shared.db.raw_files.find") as find,
-        patch("shared.db.metrics.latest_by_raw_file") as latest,
-    ):
-        find.return_value = [
-            raw_file(id="f1", status_details=None, size=1024, created_at=CREATED_AT),
-            raw_file(id="f2", status_details="oops", created_at=CREATED_AT),
-        ]
-        latest.return_value = {
-            "f1": {
-                MetricsTypes.ALPHADIA: metrics(
-                    relative_output_path="P1/out_f1/fallback_v1",
-                    output_display_base_path="/output",
-                    values={
-                        "proteins": 5000,
-                        "gradient_length": 21.123456,
-                        "precursors": 40000,
-                    },
-                ),
-                MetricsTypes.MSQC: metrics(
-                    type=MetricsTypes.MSQC,
-                    relative_output_path=None,
-                    values={"gradient_length": 44.0, "pressure": 100.0},
-                ),
-            }
-        }
-        yield {"find": find, "latest": latest}
 
 
 def test_get_raw_files_by_names(mock_db: dict[str, MagicMock]) -> None:

@@ -3,7 +3,6 @@
 import logging
 
 from shared.db import projects, settings
-from shared.db._checks import inactive_errors
 from shared.db._mongo import project_settings as _backend
 from shared.domain.errors import InvalidInputError, NotFoundError
 from shared.domain.projects import NewAssignment, ProjectSettings, ProjectStatus
@@ -81,9 +80,8 @@ def _project_errors(project_id: str, *, allow_fallback: bool) -> list[str]:
     # a deleted project is gone for every client, so it is not revealed by a different error
     if project is None or project.status == ProjectStatus.DELETED:
         return [*errors, f"Project '{project_id}' does not exist."]
-    errors += inactive_errors(
-        f"Project '{project_id}'", project.status, ProjectStatus.ACTIVE
-    )
+    if project.status != ProjectStatus.ACTIVE:
+        errors.append(f"Project '{project_id}' is archived.")
     return errors
 
 
@@ -96,11 +94,9 @@ def _settings_errors(settings_id: str) -> list[str]:
     # deleted settings are gone for every client, cf. `_project_errors`
     if assigned is None or assigned.status == SettingsStatus.DELETED:
         return [f"Settings '{settings_id}' do not exist."]
-    return inactive_errors(
-        f"Settings '{assigned.name}' version {assigned.version}",
-        assigned.status,
-        SettingsStatus.ACTIVE,
-    )
+    if assigned.status != SettingsStatus.ACTIVE:
+        return [f"Settings '{assigned.name}' version {assigned.version} are archived."]
+    return []
 
 
 def _duplicate_errors(
@@ -113,7 +109,7 @@ def _duplicate_errors(
     return [
         f"Settings '{existing.settings.name}' version {existing.settings.version} already assigned "
         f"to project '{project_id}' with the same file name filters. "
-        "Unlink the existing assignment and re-assign with the merged scopes."
+        "Delete the existing assignment and create it again with the merged scopes."
         for existing in find([project_id])
         if existing.settings.id == settings_id
         and set(existing.raw_file_id_filter) == set(raw_file_id_filter)

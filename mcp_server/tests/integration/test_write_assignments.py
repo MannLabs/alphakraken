@@ -336,7 +336,7 @@ def test_unknown_and_malformed_assignment_id_fail_as_in_rest(  # noqa: PLR0913
     tool: str,
     assignment_id: str,
 ) -> None:
-    """An unknown id fails as the REST 404, a malformed one as the REST 422 (a known gap of the database layer)."""
+    """An unknown id and one that cannot be a database id both fail as the REST 404."""
     failed, error = call_tool_with_headers(
         tool, {"assignment_id": assignment_id}, mcp_key_headers
     )
@@ -348,10 +348,7 @@ def test_unknown_and_malformed_assignment_id_fail_as_in_rest(  # noqa: PLR0913
             f"/assignments/{assignment_id}/update_to_latest", headers=rest_key_headers
         )
     )
-    assert reference.status_code in (
-        httpx.codes.NOT_FOUND,
-        httpx.codes.UNPROCESSABLE_ENTITY,
-    )
+    assert reference.status_code == httpx.codes.NOT_FOUND
     assert failed
     assert error == _tool_error(tool, reference)
 

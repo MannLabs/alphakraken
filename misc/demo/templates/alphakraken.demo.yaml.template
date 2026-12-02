@@ -11,7 +11,8 @@ instruments:
     min_free_space_gb: -1
     file_move_delay_m: 15
 
-# no `mounts` section: nothing is mounted by mount.sh, the data lives in local folders below MOUNTS_PATH
+# empty: nothing is mounted by mount.sh, the data lives in local folders below MOUNTS_PATH
+mounts: {}
 
 general:
   notifications:

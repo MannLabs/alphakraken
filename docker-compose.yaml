@@ -57,7 +57,9 @@ x-airflow-common: &airflow-common
     AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
     # Every task talks to the api-server via this URL. Workers may run on another machine,
     # so this must be reachable from the worker hosts, not only within the compose network.
-    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://${AIRFLOW_APISERVER_HOST:?error}:${AIRFLOW_APISERVER_PORT:?error}/execution/
+    # AIRFLOW_APISERVER_ROOT_PATH: the path of AIRFLOW_BASE_URL, if it has one (cf. misc/demo): the
+    # api-server then answers the execution API only below that path.
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://${AIRFLOW_APISERVER_HOST:?error}:${AIRFLOW_APISERVER_PORT:?error}${AIRFLOW_APISERVER_ROOT_PATH:-}/execution/
     # The URL the browser uses (login redirect, cookies, log links): must be the externally visible one.
     AIRFLOW__API__BASE_URL: ${AIRFLOW_BASE_URL:?error}
     # Trust nginx's X-Forwarded-Proto header so redirects use https, not http.

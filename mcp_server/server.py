@@ -22,7 +22,14 @@ from mcp_server.read_tools import (
     get_users,
 )
 from mcp_server.wrapper import reporting_errors
-from mcp_server.write_tools import archive_project, create_project, delete_project
+from mcp_server.write_tools import (
+    archive_project,
+    archive_settings,
+    create_project,
+    create_settings,
+    delete_project,
+    delete_settings,
+)
 
 TRANSPORT_ENV_VAR = "MCP_TRANSPORT"
 PORT_ENV_VAR = "MCP_PORT"
@@ -45,9 +52,14 @@ OPEN_TOOLS = (
 # refused without the API key, cf. `RequireApiKey`
 KEYED_READ_TOOLS = (get_users,)
 # keyed, and registered only if a key is configured
-WRITE_TOOLS = (create_project,)
+WRITE_TOOLS = (create_project, create_settings)
 # what they do is final: registered only if the switch is set, too
-DESTRUCTIVE_TOOLS = (archive_project, delete_project)
+DESTRUCTIVE_TOOLS = (
+    archive_project,
+    delete_project,
+    archive_settings,
+    delete_settings,
+)
 
 
 def _enabled_write_tools() -> tuple[FunctionType, ...]:

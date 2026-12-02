@@ -9,6 +9,7 @@ from mcp_server.tests.protocol_client import over_protocol
 from rest_api.main import app
 from shared.domain.inputs import InputModel
 from shared.domain.projects import NewProject
+from shared.domain.settings import NewSettings
 
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
 
@@ -17,7 +18,7 @@ TOOL_OF_ROUTE: dict[tuple[str, str], tuple[str, type[InputModel] | None]] = {
     ("POST", "/projects/"): ("create_project", NewProject),
     ("POST", "/projects/{project_id}/archive"): ("archive_project", None),
     ("DELETE", "/projects/{project_id}"): ("delete_project", None),
-    ("POST", "/settings/"): ("create_settings", None),
+    ("POST", "/settings/"): ("create_settings", NewSettings),
     ("POST", "/settings/{settings_id}/archive"): ("archive_settings", None),
     ("DELETE", "/settings/{settings_id}"): ("delete_settings", None),
     ("POST", "/assignments/"): ("create_assignment", None),
@@ -29,9 +30,6 @@ TOOL_OF_ROUTE: dict[tuple[str, str], tuple[str, type[InputModel] | None]] = {
 }
 # shrinks to nothing as the tools arrive
 NOT_YET_A_TOOL = {
-    "create_settings",
-    "archive_settings",
-    "delete_settings",
     "create_assignment",
     "delete_assignment",
     "update_assignment_to_latest",

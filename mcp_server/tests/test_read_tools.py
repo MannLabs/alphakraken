@@ -125,6 +125,8 @@ def test_page_out_of_bounds_is_a_tool_error(
 
     assert failed
     assert next(iter(arguments)) in error
+    # pydantic's link to its documentation is noise for a client
+    assert "pydantic.dev" not in error
     mock_projects["find"].assert_not_called()
     mock_settings["find"].assert_not_called()
 

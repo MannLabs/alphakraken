@@ -245,8 +245,10 @@ def get_projects(
     the assignment, its `settings_id` the settings.
 
     The `status` of a project is `active` or `inactive`; `inactive` means archived.
+    `created_at_` (with the underscore) is set by the database when it stores an entry.
 
     `total` is the number of projects matching the filter; request further pages with `offset`.
+    An unknown project ID gives an empty page, not an error.
 
     Args:
         project_id: Only the project with this ID (exact match).
@@ -274,8 +276,12 @@ def get_settings(
     with the same name; the `id` of settings is `<name>_v<version>`.
 
     The `status` of settings is `active` or `inactive`; `inactive` means archived.
+    `number` counts all settings in the order they were created, whatever their name; `version`
+    counts within a name. `created_at_` (with the underscore) is set by the database when it
+    stores an entry.
 
     `total` is the number of settings matching the filter; request further pages with `offset`.
+    An unknown name gives an empty page, not an error.
 
     Args:
         name: Only the versions of the settings with this name (exact match).
@@ -324,6 +330,11 @@ def get_raw_files(  # noqa: PLR0913
     """List raw files, newest first, with all their fields and exact values.
 
     `total` is the number of raw files matching the filters; request further pages with `offset`.
+    Filters that match nothing give an empty page, not an error: also an unknown instrument or
+    project ID, and a `created_after` later than `created_before`.
+
+    `created_at` is when the instrument created the file; `updated_at_` (with the underscore) is
+    set by the database whenever it changes the entry.
 
     To watch for new raw files, pass the `created_at` of the newest raw file already seen as
     `created_after`: the bound is inclusive, so that raw file is returned again, together with

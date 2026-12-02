@@ -48,6 +48,10 @@ INSTRUCTIONS = (
 
 HEALTH_PATH = "/health"
 
+# read by pydantic: whether a validation error ends each violation with a link to its documentation
+PYDANTIC_ERROR_URLS_ENV_VAR = "PYDANTIC_ERRORS_INCLUDE_URL"
+DISABLED = "0"
+
 OPEN_TOOLS = (
     get_available_instruments,
     get_raw_files_by_names,
@@ -94,6 +98,9 @@ async def _health(_request: Request) -> JSONResponse:
 
 def build_server() -> MCPServer:
     """Build the server with the tools that the environment enables."""
+    # the SDK reports a validation error of the tool arguments to the client as pydantic words it
+    os.environ[PYDANTIC_ERROR_URLS_ENV_VAR] = DISABLED
+
     write_tools = _enabled_write_tools()
     write_tool_names = [tool.__name__ for tool in write_tools]
     server = MCPServer(

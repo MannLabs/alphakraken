@@ -7,13 +7,18 @@ from unittest.mock import MagicMock, patch
 import pytest
 from starlette.testclient import TestClient
 
-from mcp_server.server import (
-    HEALTH_PATH,
+from mcp_server.read_tools import (
     _format,
     _matches_gradient_length,
     get_available_instruments,
     get_raw_files_by_names,
     get_raw_files_for_instrument,
+)
+from mcp_server.server import (
+    HEALTH_PATH,
+    PORT_ENV_VAR,
+    TRANSPORT_ENV_VAR,
+    main,
     mcp,
 )
 from shared.db.raw_files import RawFileFilter
@@ -33,6 +38,61 @@ def test_health() -> None:
         HEALTH_PATH,
         "/mcp",
     }
+
+
+@patch.object(mcp, "run")
+def test_main_runs_stdio_by_default(
+    mock_run: MagicMock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Test that without a configured transport the server talks over stdio."""
+    monkeypatch.delenv(TRANSPORT_ENV_VAR, raising=False)
+
+    main()
+
+    mock_run.assert_called_once_with()
+
+
+@patch.object(mcp, "run")
+def test_main_runs_stateless_http_on_all_interfaces(
+    mock_run: MagicMock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Test that the HTTP transport is stateless and listens on the configured port."""
+    monkeypatch.setenv(TRANSPORT_ENV_VAR, "streamable-http")
+    monkeypatch.setenv(PORT_ENV_VAR, "8089")
+
+    main()
+
+    mock_run.assert_called_once_with(
+        transport="streamable-http",
+        host="0.0.0.0",  # noqa: S104
+        port=8089,
+        stateless_http=True,
+    )
+
+
+@patch.object(mcp, "run")
+def test_main_does_not_start_a_disabled_server(
+    mock_run: MagicMock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Test that the transport `disabled` starts nothing."""
+    monkeypatch.setenv(TRANSPORT_ENV_VAR, "disabled")
+
+    main()
+
+    mock_run.assert_not_called()
+
+
+@patch.object(mcp, "run")
+def test_main_rejects_unknown_transport(
+    mock_run: MagicMock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Test that an unsupported transport is an error, not a silent default."""
+    monkeypatch.setenv(TRANSPORT_ENV_VAR, "carrier-pigeon")
+
+    with pytest.raises(ValueError, match="supported MCP transport"):
+        main()
+
+    mock_run.assert_not_called()
 
 
 @pytest.mark.parametrize(

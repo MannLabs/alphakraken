@@ -26,8 +26,9 @@ The MCP server connects with its own user, for reads too. `misc/init-mongo.sh` c
 Without the env variables no `./compose.sh` command works; without the user, `/health` is green but every tool fails.
 
 1. On every PC (VM): add `MONGO_USER_MCP` and `MONGO_PASSWORD_MCP` to `envs/<ENV>.env`.
-   Optional, enables `get_users`: `MCP_API_KEY`, identical on every PC running `mcp-server`
-   (cf. [API key of the MCP server](../deployment.md#api-key-of-the-mcp-server)).
+   Optional: `MCP_API_KEY`, identical on every PC running `mcp-server`, enables `get_users` and the write tools;
+   `MCP_ENABLE_DESTRUCTIVE_TOOLS=true` on top enables the tools that archive and delete
+   (cf. [MCP Servers](../deployment.md#tools)). Without them the server only reads, as before.
 2. On the PC hosting the dbs, in a `mongosh` session as for the REST API user above, run
    `db.createUser({user: "<MONGO_USER_MCP>", pwd: "<MONGO_PASSWORD_MCP>", roles: ["restApiRole"]})`.
    The role is the one of the REST API user; create it first if it does not exist.
@@ -49,8 +50,9 @@ REST API and MCP server:
 MCP server:
 - `metrics` of a raw file is a list with one entry per metrics type (key `type`), no longer one flat dict.
   `settings_name`, `settings_version` and `relative_output_path` are gone; the output folder is in `output_path`.
-- New tools `get_projects`, `get_settings`, `get_settings_by_id`, `get_status`, `get_raw_files` (paged, with exact
-  values) and `get_users` (needs the API key, cf. [MCP Servers](../deployment.md#mcp-servers)).
+- New tools: the reads `get_projects`, `get_settings`, `get_settings_by_id`, `get_status`, `get_raw_files` (paged,
+  with exact values) and `get_users`, and write tools for projects, settings and their assignments
+  (cf. [Tools](../deployment.md#tools)). The write tools and `get_users` need an API key.
 - The server uses version 2 of the MCP SDK; the docs now point clients to the TLS port.
 - A failing tool call is reported as a tool error (`isError`), no longer as a result `[{"error": "..."}]`.
   A database failure reads `The database is not available.` or `The database request failed.`; any other

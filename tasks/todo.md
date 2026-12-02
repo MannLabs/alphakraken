@@ -143,7 +143,7 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
 
 ## Phase 3: R2–R4, moves without behaviour change
 
-- [ ] **10: composed reads move to `shared/queries.py`** (R2)
+- [x] **10: composed reads move to `shared/queries.py`** (R2, `a255526b`)
   - Acceptance:
     - `rest_api/service.py` is gone; `get_raw_files_with_metrics` takes `limit` and `offset`.
     - `shared/queries.py` imports neither `fastapi` nor `rest_api`.
@@ -153,7 +153,7 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
   - Files: `shared/queries.py`, `rest_api/service.py` (moved with `git mv`), routers, tests
   - Size: M
 
-- [ ] **11: response models move to `shared/api_responses.py`** (R3)
+- [x] **11: response models move to `shared/api_responses.py`** (R3, `f41f8a16`)
   - Acceptance:
     - `DomainResponse`, the six responses and `Page` are in `shared`; `ErrorResponse`,
       `InvalidInputResponse` and the `responses=` dicts stay in `rest_api/schemas.py`.
@@ -164,15 +164,16 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
   - Files: `shared/api_responses.py`, `rest_api/schemas.py`, routers, `rest_api/tests/test_schemas.py`
   - Size: M
 
-- [ ] **12: `mcp_server` becomes a package with `main()`** (R4)
+- [x] **12: `mcp_server` becomes a package with `main()`** (R4)
   - Acceptance:
-    - `server.py`: the `FastMCP` instance, `/health`, `main()`; `read_tools.py`: the three tools,
-      code moved unchanged.
+    - `server.py`: the server instance, `/health`, `main()`; `read_tools.py`: the three tools,
+      code moved unchanged, without the decorator: the server registers them (`add_tool`), so
+      the tool modules do not import the server.
     - Importing either module starts nothing; `MCP_TRANSPORT=disabled` still works.
     - Dockerfile copies the package, runs `python -m mcp_server.server`; e2e compose adapted;
       the build command in `docs/deployment.md` corrected (`mcp_server/`, not `mcp-server/`).
-  - Verify: rebuild of the stack needed; e2e MCP pins green (user); by hand:
-    `docker run -i` of the image in stdio mode lists three tools
+  - Verify: rebuild of the stack needed; e2e MCP pins green; stdio: the server started as a
+    subprocess (`python -m mcp_server.server`) lists three tools (not tried with the image)
   - Depends on: 8, 9
   - Files: `mcp_server/server.py`, `mcp_server/read_tools.py`, `mcp_server/Dockerfile`,
     `mcp_server/tests/*`, `e2e/compose.yaml`, `docs/deployment.md`
@@ -180,7 +181,8 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
 
 ### Checkpoint C: refactoring done
 
-- [ ] SC1: CI set green; e2e REST and MCP pins green, unchanged since checkpoint B (user)
+- [x] SC1: CI set green (1540 passed, 75 skipped); e2e REST and MCP pins green, unchanged since
+      checkpoint B (2026-12-02: 80 passed on the rebuilt stack); OpenAPI identical
 - [ ] Review with human
 
 ## Phase 4: error contract and reads

@@ -150,7 +150,7 @@ Before any change to `mcp_server/`, so that R2–R4 are checked against it.
 
 ### R2. Composed reads move to `shared`
 
-- `rest_api/service.py` → `shared` (module name to be chosen, e.g. `shared/queries.py`).
+- `rest_api/service.py` → `shared/queries.py`.
 - `get_raw_files_with_metrics` takes `limit` and `offset`, not the FastAPI `Pagination`.
 
 ### R3. Response models move to `shared/api_responses.py`
@@ -167,7 +167,7 @@ Before any change to `mcp_server/`, so that R2–R4 are checked against it.
 
 | Module | Content | Slice |
 |---|---|---|
-| `mcp_server/server.py` | the `FastMCP` instance, `/health`, `main()` | R4 |
+| `mcp_server/server.py` | the server instance, registration of the tools, `/health`, `main()` | R4 |
 | `mcp_server/read_tools.py` | the three existing tools; later `get_projects`, `get_settings`, `get_users`, `get_status` | R4, T2 |
 | `mcp_server/wrapper.py` | the one tool wrapper: error mapping, key check, audit line | T1, T3, T4 |
 | `mcp_server/write_tools.py` | the nine write tools, registered per D9 | T4 |

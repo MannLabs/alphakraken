@@ -161,7 +161,7 @@ In case you want to set up a URL redirect from one PC to one or multiple others,
    ```
    The REST API's `/health` endpoint is exempted from auth so liveness probes can poll it.
 
-   Note: the file must exist before starting nginx, otherwise docker will auto-create it as an empty directory and nginx will fail to start. Basic auth covers the webapp (ports 443/8501) and the REST API (8090); Airflow (8080) and the MCP server (8089) keep their own access controls.
+   Note: the file must exist before starting nginx, otherwise docker will auto-create it as an empty directory and nginx will fail to start. Basic auth covers the webapp (ports 443/8501) and the REST API (8090). Airflow (8080) has its own login. The MCP server (8089) has no login: its reads are open, only its keyed tools need an API key (cf. [MCP Servers](#mcp-servers)).
 3. Provide a TLS certificate. `misc/nginx.conf` serves all endpoints over HTTPS and mounts the certificate via the `certs` volume in `docker-compose.yaml`, expecting:
    - `certs/fullchain.pem` — the server certificate followed by the intermediate chain (leaf first). A bare leaf certificate will fail verification in strict clients such as the monitoring service.
    - `certs/privkey.pem` — the private key.
@@ -505,16 +505,17 @@ This component allows to detect issues early and to react before they become cri
 See the `monitoring` folder for details.
 
 ## MongoDB User Management
-AlphaKraken implements a role-based access control system for MongoDB with five user types:
+AlphaKraken implements a role-based access control system for MongoDB with six user types:
 
 1. `MONGO_USER_READWRITE`: Full read-write access to the database, used by Airflow workers that need to update file status
-2. `MONGO_USER_READ`: Read-only access to all collections, used by the MCP server
+2. `MONGO_USER_READ`: Read-only access to all collections, used by no service; for read-only clients, e.g. a local MCP server
 3. `MONGO_USER_WEBAPP`: Custom role with read access to all collections, but write access only to project, settings and user collections
 4. `MONGO_USER_ALERTING`: Custom role with read access to all collections, but write access only to the `alert_issue` and
 `alerting_active_instance` collections, used by the monitoring service to record the issues it found and notified and to elect
 the one instance that runs the checks
 5. `MONGO_USER_REST_API`: Custom role with read access to all collections, but write access only to the `project`, `settings`
 and `project_settings` collections, used by the REST API. Unlike the webapp role, it cannot write users or alert suppressions.
+6. `MONGO_USER_MCP`: The same role as `MONGO_USER_REST_API`, used by the hosted MCP server.
 
 This separation follows the principle of least privilege, ensuring each component has only the permissions it needs.
 
@@ -528,12 +529,37 @@ To access the server that is spun up with the infrastructure, use the following 
     "mcpServers": {
       "alphakraken": {
         "command": "npx",
-        "args": ["mcp-remote", "http://<alphakraken_ip_address>:8089/mcp",  "--allow-http" ]
+        "args": ["mcp-remote", "https://<alphakraken_address>:8089/mcp"]
       }
     }
   }
 ```
-where `<alphakraken_ip_address>` is the IP address of the PC hosting the airflow infrastructure (api-server, scheduler).
+where `<alphakraken_address>` is the address that nginx serves with TLS (cf. [URL redirect](#url-redirect)).
+Without nginx, use `"http://<alphakraken_ip_address>:8089/mcp", "--allow-http"`, with the IP address of the PC hosting
+the airflow infrastructure (api-server, scheduler): the connection is not encrypted then.
+
+The service connects to MongoDB as `MONGO_USER_MCP` (cf. [MongoDB User Management](#mongodb-user-management)); a
+database created before this user existed needs it set up, cf. the
+[upgrade guide](upgrade_guides/upgrade_from_v0.13.0.md#mcp-server-new-mongodb-user-required).
+
+#### API key of the MCP server
+Most tools are open. `get_users` needs the header `Authorization: Bearer <api_key>` with the value of `MCP_API_KEY`
+(`envs/<ENV>.env`, identical on every PC running `mcp-server`); without it, or if `MCP_API_KEY` is not set, the tool
+answers `Invalid or missing API key`. Generate a key e.g. with `openssl rand -hex 32`. It is not the key of the REST API.
+
+With `mcp-remote` (the value is passed through `env`, as some clients mishandle a space in `args`):
+```json
+  {
+    "mcpServers": {
+      "alphakraken": {
+        "command": "npx",
+        "args": ["mcp-remote", "https://<alphakraken_address>:8089/mcp", "--header", "Authorization:${AUTH_HEADER}"],
+        "env": {"AUTH_HEADER": "Bearer <api_key>"}
+      }
+    }
+  }
+```
+Send the key only over the TLS port: over plain HTTP anyone on the network can read it.
 
 ### Run it locally
 Set up a local MCP server using the following configuration:
@@ -560,6 +586,7 @@ Set up a local MCP server using the following configuration:
 }
 ```
 where the variables need to be set according to the `envs/${ENV}.env` file.
+A local server is not asked for the API key: what it may do is decided by its MongoDB user.
 The server reads `envs/alphakraken.${ENV_NAME}.yaml` on start (for the display paths of the output folders)
 and fails without it. The image holds the yaml files of the repository at build time, so if your
 `display_paths` differ from those, build the image yourself (see below).

@@ -90,11 +90,16 @@ $DOCKER build -t "$MSQC_IMAGE" msqc-extractor
 
 export ENV=demo
 
+# Also the one-off services (airflow-init, airflow-cli), which `up --build` below would not cover:
+# a stale image of another Airflow version would migrate the database to the wrong schema.
+echo "Building the images .."
+./compose.sh --profile demo --profile airflow-init --profile debug build
+
 echo "Initializing the Airflow database .."
 ./compose.sh --profile dbs up airflow-init
 
 echo "Starting the demo .."
-./compose.sh --profile demo up --build -d
+./compose.sh --profile demo up -d
 
 # ########################################### CONFIGURE
 

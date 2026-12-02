@@ -90,7 +90,7 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
 - [x] `rest_api` integration tests green (2026-12-02: 72 passed against a fresh MongoDB)
 - [x] Webapp by hand: add a user, a project, settings, an assignment, a suppression; an invalid
       input shows its toast (you, 2026-12-02)
-- [ ] Review with human
+- [x] Review with human (2026-12-02)
 
 ## Phase 2: T0, harness before touching `mcp_server/`
 
@@ -139,7 +139,7 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
 ### Checkpoint B: harness
 
 - [x] Fresh stack: all services healthy, e2e REST and MCP green (2026-12-02: 80 passed)
-- [ ] Review with human
+- [x] Review with human (2026-12-02)
 
 ## Phase 3: R2–R4, moves without behaviour change
 

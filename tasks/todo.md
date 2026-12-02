@@ -20,9 +20,8 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
   - Acceptance:
     - `InputModel.__init__` turns a `pydantic.ValidationError` into `InvalidInputError` with the
       messages of today's `parse`; a test shows it with `frozen=True`.
-    - A REST body that fails still gives 422 with `<field>: <message>`. Changed by spec D18: the
-      error is raised inside FastAPI's validation, so an invalid query parameter next to an
-      invalid body is no longer reported; pinned by a test, in the upgrade guide.
+    - A REST body that fails still gives 422 with `<field>: <message>`, together with the errors
+      of the other parameters (spec D20, which superseded D18 on 2026-12-02).
     - `add_suppression(new: NewSuppression)`; `webapp/pages_/admin.py` builds the type inside
       its `toast_result`.
   - Verify: `$PY -m pytest shared/tests/domain shared/tests/db/test_alerts.py webapp rest_api`

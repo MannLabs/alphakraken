@@ -476,6 +476,41 @@ def test_create_settings_reports_all_rule_errors(
     ]
 
 
+def test_create_settings_changing_the_software_type_raises(
+    creatable: dict[str, MagicMock],
+) -> None:
+    """A new version cannot have another software type than the latest version of its name."""
+    creatable["find"].return_value = [
+        factories.settings(version=7, software_type="msqc"),
+        factories.settings(version=6),
+    ]
+
+    with pytest.raises(InvalidInputError, match="have software type 'msqc'"):
+        settings.create(NewSettings(**CREATE_FIELDS, name="fallback"))
+
+    creatable["backend_create"].assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "latest",
+    [
+        # deleted settings are not revealed
+        {"software_type": "msqc", "status": SettingsStatus.DELETED},
+        # legacy settings
+        {"software_type": None},
+    ],
+)
+def test_create_settings_after_version_without_visible_software_type(
+    creatable: dict[str, MagicMock], latest: dict[str, Any]
+) -> None:
+    """A deleted version and a legacy one without software type do not restrict the new version."""
+    creatable["find"].return_value = [factories.settings(version=7, **latest)]
+
+    settings.create(NewSettings(**CREATE_FIELDS, name="fallback"))
+
+    creatable["backend_create"].assert_called_once()
+
+
 def test_create_settings_archiving_previous(creatable: dict[str, MagicMock]) -> None:
     """The latest active version of the name is archived after the new one is created."""
     creatable["find"].return_value = [

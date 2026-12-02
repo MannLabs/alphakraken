@@ -8,7 +8,7 @@ from mcp_types import Tool
 from mcp_server.tests.protocol_client import over_protocol
 from rest_api.main import app
 from shared.domain.inputs import InputModel
-from shared.domain.projects import NewProject
+from shared.domain.projects import NewAssignment, NewProject
 from shared.domain.settings import NewSettings
 
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
@@ -21,18 +21,12 @@ TOOL_OF_ROUTE: dict[tuple[str, str], tuple[str, type[InputModel] | None]] = {
     ("POST", "/settings/"): ("create_settings", NewSettings),
     ("POST", "/settings/{settings_id}/archive"): ("archive_settings", None),
     ("DELETE", "/settings/{settings_id}"): ("delete_settings", None),
-    ("POST", "/assignments/"): ("create_assignment", None),
+    ("POST", "/assignments/"): ("create_assignment", NewAssignment),
     ("DELETE", "/assignments/{assignment_id}"): ("delete_assignment", None),
     ("POST", "/assignments/{assignment_id}/update_to_latest"): (
         "update_assignment_to_latest",
         None,
     ),
-}
-# shrinks to nothing as the tools arrive
-NOT_YET_A_TOOL = {
-    "create_assignment",
-    "delete_assignment",
-    "update_assignment_to_latest",
 }
 
 
@@ -53,18 +47,7 @@ def test_every_rest_write_is_mapped() -> None:
     assert writes == set(TOOL_OF_ROUTE)
 
 
-@pytest.mark.parametrize(
-    "tool",
-    [
-        pytest.param(
-            tool,
-            marks=pytest.mark.xfail(strict=True, reason="tool not written yet")
-            if tool in NOT_YET_A_TOOL
-            else (),
-        )
-        for tool, _ in TOOL_OF_ROUTE.values()
-    ],
-)
+@pytest.mark.parametrize("tool", [tool for tool, _ in TOOL_OF_ROUTE.values()])
 def test_every_rest_write_has_a_tool(write_server: MCPServer, tool: str) -> None:
     """With key and switch configured, the server offers a tool for every write of the REST API."""
     assert tool in _tools(write_server)

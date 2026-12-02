@@ -62,11 +62,12 @@ def test_write_tools_are_listed_only_if_enabled(
 
 
 def test_destructive_tools_carry_the_hint(write_server: MCPServer) -> None:
-    """A client can tell the final tools from the other writes; reads carry no hint."""
+    """A client can tell the tools that remove or finalize from the other writes; reads carry no hint."""
     listed = _listed(write_server)
 
     assert WRITES
     assert DESTRUCTIVE
-    assert {name for name, hint in listed.items() if hint is True} == DESTRUCTIVE
-    assert {name for name, hint in listed.items() if hint is False} == WRITES
+    removing = DESTRUCTIVE | {"delete_assignment"}
+    assert {name for name, hint in listed.items() if hint is True} == removing
+    assert {name for name, hint in listed.items() if hint is False} == WRITES - removing
     assert {name for name, hint in listed.items() if hint is None} == READS

@@ -5,10 +5,15 @@ changed through the MCP server.
 """
 
 from shared import queries
-from shared.api_responses import ProjectResponse, SettingsResponse
+from shared.api_responses import (
+    ProjectResponse,
+    SettingsAssignmentResponse,
+    SettingsResponse,
+)
+from shared.db import project_settings as project_settings_store
 from shared.db import projects as project_store
 from shared.db import settings as settings_store
-from shared.domain.projects import NewProject
+from shared.domain.projects import NewAssignment, NewProject
 from shared.domain.settings import NewSettings
 
 
@@ -104,3 +109,54 @@ def delete_settings(settings_id: str) -> str:
     """
     settings_store.delete(settings_id)
     return f"Deleted settings {settings_id}."
+
+
+def create_assignment(new: NewAssignment) -> SettingsAssignmentResponse:
+    """Assign settings to a project, for the given scopes and file name filters, and return the assignment.
+
+    The raw files of the project that match are then processed with these settings. The `id` of
+    the returned assignment is what the other assignment tools take.
+
+    Fails if the project or the settings do not exist or are not active, if a scope is unknown
+    or would never apply, or if the settings are already assigned to the project with the same
+    file name filters.
+
+    Args:
+        new: The assignment. All four lists are required. `scopes`: instrument types or instrument
+            IDs, at least one, `["*"]` for all instruments. `excluded_scopes`: scopes it does not
+            apply to, may be empty. `raw_file_id_filter`: it applies only to raw files whose name
+            contains one of these texts; empty for all files. `raw_file_id_exclude_filter`: it does
+            not apply to raw files whose name contains one of these texts, may be empty.
+
+    """
+    return SettingsAssignmentResponse.of(
+        project_settings_store.assign(new, allow_fallback=False)
+    )
+
+
+def update_assignment_to_latest(assignment_id: str) -> SettingsAssignmentResponse:
+    """Point an assignment to the latest active version of its settings and return it; scopes and filters are kept.
+
+    Fails if there is no such assignment, if there is no newer active version, or if its project
+    is not active.
+
+    Args:
+        assignment_id: The `id` of the assignment, as listed with its project.
+
+    """
+    return SettingsAssignmentResponse.of(
+        project_settings_store.update_to_latest(assignment_id, allow_fallback=False)
+    )
+
+
+def delete_assignment(assignment_id: str) -> str:
+    """Remove an assignment of settings to a project. The settings themselves stay.
+
+    Fails if there is no such assignment or if its project is not active.
+
+    Args:
+        assignment_id: The `id` of the assignment, as listed with its project.
+
+    """
+    project_settings_store.unassign(assignment_id, allow_fallback=False)
+    return f"Deleted assignment {assignment_id}."

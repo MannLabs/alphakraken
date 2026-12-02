@@ -15,6 +15,8 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from mcp.server.fastmcp import FastMCP
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 
 from shared.api_responses import METRICS_TYPE_KEY, to_metrics_dict
 from shared.db import metrics as metrics_store
@@ -28,6 +30,14 @@ mcp = FastMCP(
     instructions="Get information about acquired files on mass spectrometer instruments.",
 )
 logger = logging.getLogger(__name__)
+
+HEALTH_PATH = "/health"
+
+
+# only served by the streamable-http transport
+@mcp.custom_route(HEALTH_PATH, methods=["GET"])
+async def _health(_request: Request) -> JSONResponse:
+    return JSONResponse({"status": "ok"})
 
 
 def _format(x: Any, n_digits: int = 5) -> Any:

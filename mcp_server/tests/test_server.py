@@ -6,19 +6,36 @@ from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
+from starlette.testclient import TestClient
 
 from mcp_server.server import (
+    HEALTH_PATH,
     _format,
     _matches_gradient_length,
     get_available_instruments,
     get_raw_files_by_names,
     get_raw_files_for_instrument,
+    mcp,
 )
 from shared.db.raw_files import RawFileFilter
 from shared.keys import MetricsTypes
 from shared.tests.factories import metrics, raw_file
 
 CREATED_AT = datetime(2025, 1, 2, 3, 4, 5, 678, tzinfo=UTC)
+
+
+def test_health() -> None:
+    """Test that the HTTP app answers the health check next to the MCP endpoint."""
+    app = mcp.streamable_http_app()
+
+    response = TestClient(app).get(HEALTH_PATH)
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+    assert {getattr(route, "path", None) for route in app.routes} == {
+        HEALTH_PATH,
+        "/mcp",
+    }
 
 
 @pytest.mark.parametrize(

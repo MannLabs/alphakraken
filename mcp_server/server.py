@@ -10,10 +10,12 @@ from starlette.responses import JSONResponse
 from mcp_server.read_tools import (
     get_available_instruments,
     get_projects,
+    get_raw_files,
     get_raw_files_by_names,
     get_raw_files_for_instrument,
     get_settings,
     get_settings_by_id,
+    get_status,
 )
 from mcp_server.wrapper import reporting_errors
 
@@ -34,6 +36,8 @@ for _tool in (
     get_projects,
     get_settings,
     get_settings_by_id,
+    get_status,
+    get_raw_files,
 ):
     mcp.add_tool(reporting_errors(_tool))
 

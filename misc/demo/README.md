@@ -127,12 +127,6 @@ misc/demo/setup_demo.sh
 - **Only three source files exist**, and cycling re-feeds the same bytes, so every metric repeats
   with a period of three: the QC trend plots are a flat sawtooth, not realistic instrument drift.
   Add more varied `.raw` files to `misc/demo/raw_files/` to fix that.
-- **The settings show up as software type `custom`**, not `msqc`, because the `docker` job engine is
-  only supported for `custom`. The *metrics* type is `msqc`, so the metrics are labelled correctly.
-- **The demo is read-only**: `REST_API_KEY`, `MCP_API_KEY` and `ADMIN_PASSWORD_WEBAPP` are not set, so
-  the REST API rejects writes, the MCP server offers no write tools and the webapp has no admin login.
-- **SCIEX `.wiff` files are not supported** by the msqc container: it reads Thermo files through the
-  `coreclr` .NET runtime, which cannot handle SCIEX.
 
 ## Generated files
 

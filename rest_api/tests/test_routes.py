@@ -1,5 +1,6 @@
 """Tests for the routes of the REST API."""
 
+import logging
 from datetime import UTC, datetime
 from unittest.mock import MagicMock, patch
 
@@ -278,3 +279,13 @@ def test_read_settings_not_found(mock_get_settings_by_unique_name: MagicMock) ->
     assert response.status_code == status.HTTP_404_NOT_FOUND
     assert response.json() == {"detail": "No settings nope"}
     mock_get_settings_by_unique_name.assert_called_once_with("nope")
+
+
+def test_app_logs_from_info_level_once_started(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The write log lines of the database layer, logged at INFO, are not dropped by the served app."""
+    root = logging.getLogger()
+    monkeypatch.setattr(root, "handlers", list(root.handlers))
+    monkeypatch.setattr(root, "level", logging.WARNING)
+
+    with TestClient(app):
+        assert root.getEffectiveLevel() == logging.INFO

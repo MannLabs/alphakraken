@@ -147,16 +147,6 @@ def test_get_available_instruments(mock_instrument_ids: MagicMock) -> None:  # n
     ]
 
 
-@patch("shared.db.status.instrument_ids", side_effect=Exception("db down"))
-def test_get_available_instruments_reports_error(
-    mock_instrument_ids: MagicMock,  # noqa: ARG001
-) -> None:
-    """Test that a failing query is returned as an error entry, not raised."""
-    assert get_available_instruments() == [
-        {"error": "Failed to retrieve instrument data: db down"}
-    ]
-
-
 def test_get_raw_files_by_names(mock_db: dict[str, MagicMock]) -> None:
     """Test that each raw file carries its whitelisted set fields and all metrics, one dict per type."""
     # when
@@ -196,15 +186,6 @@ def test_get_raw_files_by_names(mock_db: dict[str, MagicMock]) -> None:
     ]
     mock_db["find"].assert_called_once_with(RawFileFilter(ids=["f1", "f2"]))
     mock_db["latest"].assert_called_once_with(["f1", "f2"])
-
-
-def test_get_raw_files_by_names_reports_error(mock_db: dict[str, MagicMock]) -> None:
-    """Test that a failing query is returned as an error entry, not raised."""
-    mock_db["find"].side_effect = Exception("db down")
-
-    assert get_raw_files_by_names(["f1"]) == [
-        {"error": "Failed to retrieve raw file data: db down"}
-    ]
 
 
 def _assert_filter(
@@ -274,14 +255,3 @@ def test_get_raw_files_for_instrument_filters_by_gradient_length(
     )
 
     assert [result["raw_file"]["name"] for result in results] == expected_names
-
-
-def test_get_raw_files_for_instrument_reports_error(
-    mock_db: dict[str, MagicMock],
-) -> None:
-    """Test that a failing query is returned as an error entry, not raised."""
-    mock_db["latest"].side_effect = Exception("db down")
-
-    assert get_raw_files_for_instrument("inst1") == [
-        {"error": "Failed to retrieve raw file data: db down"}
-    ]

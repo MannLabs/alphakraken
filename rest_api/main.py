@@ -14,6 +14,7 @@ from rest_api.auth import RejectWritesWithoutApiKey
 from rest_api.routers import assignments, projects, raw_files, settings, users
 from rest_api.routers import status as status_router
 from rest_api.schemas import INVALID_INPUT
+from shared.api_responses import DATABASE_ERROR_DETAIL, DATABASE_UNAVAILABLE_DETAIL
 from shared.domain.errors import (
     AlreadyExistsError,
     DatabaseError,
@@ -27,9 +28,6 @@ from shared.domain.inputs import message
 _BODY_LOCATION = "body"
 # FastAPI's error type for a body that is no JSON
 _INVALID_JSON_ERROR_TYPE = "json_invalid"
-
-DATABASE_UNAVAILABLE_DETAIL = "The database is not available."
-DATABASE_ERROR_DETAIL = "The database request failed."
 
 REST_API_PORT = int(os.getenv("REST_API_PORT", "8090"))
 

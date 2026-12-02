@@ -6,7 +6,9 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from mcp_server.tests.protocol_client import call_tool, over_protocol
+from shared.api_responses import DATABASE_ERROR_DETAIL
 from shared.db.raw_files import RawFileFilter
+from shared.domain.errors import DatabaseError
 
 
 def test_listed_tools() -> None:
@@ -77,24 +79,35 @@ def test_get_raw_files_for_instrument(mock_db: dict[str, MagicMock]) -> None:
     assert (where.instrument_id, where.name_contains) == ("inst1", "hela")
 
 
-# pinned until the tools report errors as tool errors
 @pytest.mark.parametrize(
-    ("tool", "arguments", "message"),
+    ("tool", "arguments"),
     [
-        ("get_raw_files_by_names", {"raw_file_names": ["f1"]}, "raw file data"),
-        ("get_raw_files_for_instrument", {"instrument_id": "inst1"}, "raw file data"),
+        ("get_raw_files_by_names", {"raw_file_names": ["f1"]}),
+        ("get_raw_files_for_instrument", {"instrument_id": "inst1"}),
     ],
 )
-def test_failing_query_is_a_successful_call_with_an_error_entry(
-    mock_db: dict[str, MagicMock], tool: str, arguments: dict[str, Any], message: str
+def test_database_failure_is_a_tool_error_without_the_driver_message(
+    mock_db: dict[str, MagicMock], tool: str, arguments: dict[str, Any]
 ) -> None:
-    """Test that a failing query is no tool error: the client gets its message as the result."""
-    mock_db["find"].side_effect = Exception("db down")
+    """Test that a failing query fails the call, with a fixed text instead of the driver's."""
+    mock_db["find"].side_effect = DatabaseError("mongo1:27017: connection refused")
 
-    failed, result = call_tool(tool, arguments)
+    failed, error = call_tool(tool, arguments)
 
-    assert not failed
-    assert result == [{"error": f"Failed to retrieve {message}: db down"}]
+    assert failed
+    assert error == f"Error executing tool {tool}: {DATABASE_ERROR_DETAIL}"
+
+
+def test_crash_is_a_tool_error_naming_only_the_tool(
+    mock_db: dict[str, MagicMock],
+) -> None:
+    """Test that an unexpected exception tells the client nothing but the tool name."""
+    mock_db["find"].side_effect = RuntimeError("secret detail")
+
+    failed, error = call_tool("get_raw_files_by_names", {"raw_file_names": ["f1"]})
+
+    assert failed
+    assert error == "Error executing tool get_raw_files_by_names"
 
 
 def test_unknown_argument_of_flat_tool_is_dropped(

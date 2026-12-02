@@ -236,11 +236,12 @@ Before any change to `mcp_server/`, so that R2–R4 are checked against it.
 | `archive_settings(settings_id)`, `delete_settings(settings_id)` | `settings.archive`, `.delete` |
 
 - Creating tools return the response model, the others a confirmation.
-- Registration per D9; destructive tools carry the `destructiveHint` annotation.
+- Registration per D9; the tools that archive or delete carry the `destructiveHint`
+  annotation, `delete_assignment` included, although it needs no switch.
 - The docstring is what the LLM reads: each states its conditions (e.g. "active only"), that
   archive and delete are final, what `archive_previous` does if it fails after the create, and
   that repeating `create_settings` creates another version (F10).
-- The wrapper logs each write tool call and its outcome (D13).
+- The audit middleware logs each write tool call and its outcome (D13, D22).
 - One resource per commit: projects, settings, assignments.
 
 ## Testing strategy

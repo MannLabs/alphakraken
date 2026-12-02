@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query
 
 from rest_api.dependencies import Pagination, RawFileQuery
-from rest_api.schemas import Page, RawFileResponse
+from shared.api_responses import Page, RawFileResponse
 from shared.queries import get_raw_files_with_metrics
 
 router = APIRouter(prefix="/raw_files")

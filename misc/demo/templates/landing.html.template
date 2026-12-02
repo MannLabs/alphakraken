@@ -120,7 +120,7 @@
         <li>
           <a class="name" href="./">Webapp</a>
           <p>Dashboard with the raw files, their status and their quality metrics.</p>
-          <span class="access">No login.</span>
+          <span class="access">No login. Admin login in the sidebar: password <code>admin</code></span>
         </li>
         <li>
           <a class="name" href="airflow/">Airflow</a>
@@ -130,14 +130,17 @@
         <li>
           <a class="name" href="api/docs">REST API</a>
           <p>Query raw files, metrics, projects and settings; interactive documentation.</p>
-          <span class="access">No login. Read-only: writes are disabled.</span>
+          <span class="access">
+            No login for reading. Writes need the header <code>X-API-Key: demo-api-key</code>
+          </span>
         </li>
         <li>
           <a class="name" href="mcp">MCP server</a>
           <p>Lets an AI assistant query the same data. Not a web page: add the URL to an MCP client.</p>
           <span class="access">
             URL: <code>__SCHEME__://__DEMO_HOST__/__UUID__/mcp</code><br />
-            No key. Read-only: write tools are disabled.
+            No key for reading. Write tools need the header
+            <code>Authorization: Bearer demo-mcp-api-key</code>
           </span>
         </li>
       </ul>

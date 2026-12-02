@@ -36,6 +36,9 @@ REST API and MCP server:
 MCP server:
 - `metrics` of a raw file is a list with one entry per metrics type (key `type`), no longer one flat dict.
   `settings_name`, `settings_version` and `relative_output_path` are gone; the output folder is in `output_path`.
+- A failing tool call is reported as a tool error (`isError`), no longer as a result `[{"error": "..."}]`.
+  A database failure reads `The database is not available.` or `The database request failed.`; any other
+  failure names only the tool. Details are in the log of the MCP server.
 
 REST API (0.2.0):
 - New endpoints for projects, settings, assignments, status and users, cf. [REST API](../deployment.md#rest-api).

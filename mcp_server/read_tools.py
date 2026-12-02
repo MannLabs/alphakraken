@@ -6,10 +6,7 @@ Needs `alphakraken.<ENV_NAME>.yaml` at import time, for the display paths of the
 import logging
 import math
 
-# ruff: noqa: T201  # `print` found
-# ruff: noqa: BLE001  # Do not catch blind exception
 # ruff: noqa: ANN401  #  Dynamically typed expressions (typing.Any) are disallowed
-import sys
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -41,7 +38,7 @@ def _format(x: Any, n_digits: int = 5) -> Any:
         return 0
     try:
         ret_val = round(x, n_digits - int(math.floor(math.log10(abs(x)))) - 1)
-    except Exception:
+    except Exception:  # noqa: BLE001
         ret_val = x
     return int(ret_val) if isinstance(ret_val, int) else ret_val
 
@@ -74,21 +71,12 @@ def get_available_instruments() -> list[dict[str, Any]]:
         list[dict[str, Any]]: A list of dictionaries containing instrument information.
                              Each dictionary has keys:
                              - "instrument_id": The ID of the instrument
-                             If an error occurs, returns a list with one dictionary containing an "error" key.
 
     """
-    try:
-        results = [
-            {"instrument_id": instrument_id}
-            for instrument_id in status_store.instrument_ids()
-        ]
-
-    except Exception as e:
-        msg = f"Failed to retrieve instrument data: {e}"
-        print(msg, file=sys.stderr)
-        results = [{"error": msg}]
-
-    return results
+    return [
+        {"instrument_id": instrument_id}
+        for instrument_id in status_store.instrument_ids()
+    ]
 
 
 def get_raw_files_by_names(
@@ -105,21 +93,12 @@ def get_raw_files_by_names(
                               - "raw_file": A dictionary with raw file details.
                               - "metrics": A list with the latest metrics of each type, one dictionary per type with its
                                 "type" key, or an empty list if none exist.
-                              If an error occurs, the list contains one dictionary with an "error" key.
 
     """
-    try:
-        found = raw_file_store.find(raw_file_store.RawFileFilter(ids=raw_file_names))
-        results = _with_latest_metrics(
-            found, gradient_length_filter=None, only_basic_metrics=False
-        )
-
-    except Exception as e:
-        msg = f"Failed to retrieve raw file data: {e}"
-        print(msg, file=sys.stderr)
-        results = [{"error": msg}]
-
-    return results
+    found = raw_file_store.find(raw_file_store.RawFileFilter(ids=raw_file_names))
+    return _with_latest_metrics(
+        found, gradient_length_filter=None, only_basic_metrics=False
+    )
 
 
 def get_raw_files_for_instrument(
@@ -148,32 +127,23 @@ def get_raw_files_for_instrument(
                               - "raw_file": A dictionary with raw file details.
                               - "metrics": A list with the latest metrics of each type, one dictionary per type with its
                                 "type" key, or an empty list if none exist.
-                              If an error occurs, the list contains one dictionary with an "error" key.
 
     """
     # Note: the docstring is used by the MCP server to generate the API documentation for the LLM!
 
     cutoff = datetime.now(tz=UTC) - timedelta(days=max_age_in_days)
-    try:
-        found = raw_file_store.find(
-            raw_file_store.RawFileFilter(
-                instrument_id=instrument_id,
-                name_contains=name_search_string or None,
-                created_after=cutoff,
-            )
+    found = raw_file_store.find(
+        raw_file_store.RawFileFilter(
+            instrument_id=instrument_id,
+            name_contains=name_search_string or None,
+            created_after=cutoff,
         )
-        results = _with_latest_metrics(
-            found,
-            gradient_length_filter=gradient_length_filter,
-            only_basic_metrics=only_basic_metrics,
-        )
-
-    except Exception as e:
-        msg = f"Failed to retrieve raw file data: {e}"
-        print(msg, file=sys.stderr)
-        results = [{"error": msg}]
-
-    return results
+    )
+    return _with_latest_metrics(
+        found,
+        gradient_length_filter=gradient_length_filter,
+        only_basic_metrics=only_basic_metrics,
+    )
 
 
 def _matches_gradient_length(gradient_length: Any, target: float) -> bool:

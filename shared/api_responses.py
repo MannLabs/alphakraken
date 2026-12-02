@@ -14,6 +14,10 @@ if TYPE_CHECKING:
     from shared.queries import ProjectWithAssignments, RawFileWithMetrics
 
 OUTPUT_PATH_KEY = "output_path"
+
+# what a client is told about a database failure: the driver's message is not for clients
+DATABASE_UNAVAILABLE_DETAIL = "The database is not available."
+DATABASE_ERROR_DETAIL = "The database request failed."
 METRICS_TYPE_KEY = "type"
 
 

@@ -12,6 +12,7 @@ from mcp_server.read_tools import (
     get_raw_files_by_names,
     get_raw_files_for_instrument,
 )
+from mcp_server.wrapper import reporting_errors
 
 TRANSPORT_ENV_VAR = "MCP_TRANSPORT"
 PORT_ENV_VAR = "MCP_PORT"
@@ -28,7 +29,7 @@ for _tool in (
     get_raw_files_by_names,
     get_raw_files_for_instrument,
 ):
-    mcp.add_tool(_tool)
+    mcp.add_tool(reporting_errors(_tool))
 
 
 # only served by the streamable-http transport

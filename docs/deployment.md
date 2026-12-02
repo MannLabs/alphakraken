@@ -554,7 +554,7 @@ The server offers what the [REST API](#rest-api) offers, with the same rules:
 
 - The lists are paged (`limit`, default 20, at most 100, and `offset`). `get_raw_files` returns exact values and
   takes `created_after`, so a client can ask for the raw files that are new since its last call; the two older raw
-  file tools round numbers and cut times to the minute.
+  file tools round numbers and cut times to the second.
 - Archiving and deleting are final, which is why these tools have their own switch. A client is told so by the
   `destructiveHint` of the tools.
 - The fallback project and its assignments cannot be changed through the MCP server.

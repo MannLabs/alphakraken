@@ -126,11 +126,11 @@ def test_main_rejects_unknown_transport(
         (21.123456, 21.123),
         (0.000123456789, 0.00012346),
         (-21.123456, -21.123),
-        (CREATED_AT, "2025-01-02T03:04:00+00:00"),
+        (CREATED_AT, "2025-01-02T03:04:05+00:00"),
     ],
 )
 def test_format(value: Any, expected: Any) -> None:
-    """Test that numbers are rounded to five significant digits and datetimes to the minute."""
+    """Test that numbers are rounded to five significant digits and datetimes to the second."""
     assert _format(value) == expected
 
 
@@ -177,7 +177,7 @@ def test_get_raw_files_by_names(mock_db: dict[str, MagicMock]) -> None:
                 "instrument_id": "inst1",
                 "status": "done",
                 "size": 1024,
-                "created_at": "2025-01-02T03:04:00+00:00",
+                "created_at": "2025-01-02T03:04:05+00:00",
                 "name": "f1",
             },
             "metrics": [
@@ -197,7 +197,7 @@ def test_get_raw_files_by_names(mock_db: dict[str, MagicMock]) -> None:
                 "status": "done",
                 "status_details": "oops",
                 "size": 1024,
-                "created_at": "2025-01-02T03:04:00+00:00",
+                "created_at": "2025-01-02T03:04:05+00:00",
                 "name": "f2",
             },
             "metrics": [],

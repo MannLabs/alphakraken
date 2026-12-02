@@ -33,12 +33,12 @@ from mcp_server.write_tools import (
     delete_settings,
     update_assignment_to_latest,
 )
+from shared.api_logging import log_from_info_level
 
 TRANSPORT_ENV_VAR = "MCP_TRANSPORT"
 PORT_ENV_VAR = "MCP_PORT"
 DESTRUCTIVE_TOOLS_ENV_VAR = "MCP_ENABLE_DESTRUCTIVE_TOOLS"
 ENABLED = "true"
-LOG_FORMAT = "%(asctime)s %(levelname)s %(name)s: %(message)s"
 
 INSTRUCTIONS = (
     "Get information about raw files acquired on mass spectrometer instruments, their metrics, "
@@ -133,9 +133,8 @@ def main() -> None:
         ValueError: if the transport is not supported.
 
     """
-    # `shared` logs while it is imported, which sets up the root logger at WARNING, and the SDK
-    # does not change a logger that is set up. Without this, the audit lines would be dropped.
-    logging.basicConfig(level=logging.INFO, format=LOG_FORMAT, force=True)
+    # without this, the audit lines of the write tools would be dropped
+    log_from_info_level()
 
     mcp_transport = os.getenv(TRANSPORT_ENV_VAR, "stdio")
 

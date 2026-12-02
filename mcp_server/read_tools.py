@@ -1,6 +1,7 @@
-"""Tools of the MCP server that read raw files, metrics and instruments.
+"""Tools of the MCP server that read.
 
-Needs `alphakraken.<ENV_NAME>.yaml` at import time, for the display paths of the output folders.
+Needs `alphakraken.<ENV_NAME>.yaml` at import time, for the display paths of the output folders
+and the rules of `shared.db`.
 """
 
 import logging
@@ -8,9 +9,18 @@ import math
 
 # ruff: noqa: ANN401  #  Dynamically typed expressions (typing.Any) are disallowed
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Annotated, Any
 
-from shared.api_responses import METRICS_TYPE_KEY, to_metrics_dict
+from pydantic import Field
+
+from shared import queries
+from shared.api_responses import (
+    METRICS_TYPE_KEY,
+    Page,
+    ProjectResponse,
+    SettingsResponse,
+    to_metrics_dict,
+)
 from shared.db import metrics as metrics_store
 from shared.db import raw_files as raw_file_store
 from shared.db import status as status_store
@@ -18,6 +28,14 @@ from shared.domain.metrics import GRADIENT_LENGTH_KEY
 from shared.domain.raw_files import RawFile
 
 logger = logging.getLogger(__name__)
+
+MAX_LIMIT = 100
+DEFAULT_LIMIT = 20
+
+Limit = Annotated[
+    int, Field(ge=1, le=MAX_LIMIT, description="Number of entries per page")
+]
+Offset = Annotated[int, Field(ge=0, description="Number of entries to skip")]
 
 
 def _format(x: Any, n_digits: int = 5) -> Any:
@@ -218,3 +236,66 @@ def _with_latest_metrics(
             }
         )
     return results
+
+
+def get_projects(
+    project_id: str | None = None, limit: Limit = DEFAULT_LIMIT, offset: Offset = 0
+) -> Page[ProjectResponse]:
+    """List the projects that are not deleted, newest first, each with its settings assignments.
+
+    An assignment says which settings process the raw files of the project, for which scopes
+    (instrument types or instrument IDs, "*" for all) and file name filters. Its `id` identifies
+    the assignment, its `settings_id` the settings.
+
+    `total` is the number of projects matching the filter; request further pages with `offset`.
+
+    Args:
+        project_id: Only the project with this ID (exact match).
+        limit: Number of projects per page.
+        offset: Number of projects to skip.
+
+    """
+    data, total = queries.get_projects(
+        project_id=project_id, limit=limit, offset=offset
+    )
+    return Page(
+        total=total,
+        offset=offset,
+        limit=limit,
+        data=[ProjectResponse.of_item(item) for item in data],
+    )
+
+
+def get_settings(
+    name: str | None = None, limit: Limit = DEFAULT_LIMIT, offset: Offset = 0
+) -> Page[SettingsResponse]:
+    """List the settings that are not deleted, newest first.
+
+    Settings describe how raw files are processed. Each change of settings is a new version
+    with the same name; the `id` of settings is `<name>_v<version>`.
+
+    `total` is the number of settings matching the filter; request further pages with `offset`.
+
+    Args:
+        name: Only the versions of the settings with this name (exact match).
+        limit: Number of settings per page.
+        offset: Number of settings to skip.
+
+    """
+    data, total = queries.get_settings(name=name, limit=limit, offset=offset)
+    return Page(
+        total=total,
+        offset=offset,
+        limit=limit,
+        data=[SettingsResponse.of(settings) for settings in data],
+    )
+
+
+def get_settings_by_id(settings_id: str) -> SettingsResponse:
+    """Get the settings with the given ID, if they are not deleted.
+
+    Args:
+        settings_id: The ID of the settings, i.e. `<name>_v<version>`, e.g. `fallback_v7`.
+
+    """
+    return SettingsResponse.of(queries.get_settings_by_unique_name(settings_id))

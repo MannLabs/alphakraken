@@ -98,7 +98,7 @@ $PY -m pytest e2e                                             # outside the sand
 | `InputModel.__init__` override and `frozen=True`, or FastAPI's `model_validate` path | Done | Task 1: `frozen` works; `model_validate` calls the override, cf. spec D18 |
 | R4 changes the published image (`python /app/server.py` → `-m`), stdio clients | Med | Task 12 runs the image in stdio mode by hand; docs build command checked |
 | D8 breaks clients parsing `[{"error": ...}]` | Low | Upgrade guide in task 13 |
-| `destructiveHint` not available in mcp 1.13.0 | Low | Checked in task 19; if not: stop and ask (version bump is "ask first") |
+| `destructiveHint` not available | Done | mcp 2.3.0 has `tool(annotations=...)`, cf. spec D19 |
 | `ClosedResourceError` per request in stateless mode (F8) | Low | Looked for in the e2e logs in task 9 |
 | e2e needs Docker, i.e. the user | Med: slow loop | Unit protocol tests carry most cases; e2e at the checkpoints |
 | `e2e/` is untracked: harness changes are in no commit | Low | As for REST (P1 there); stated at each checkpoint |

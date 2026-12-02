@@ -187,9 +187,9 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
 
 ## Phase 4: error contract and reads
 
-- [ ] **13: one error wrapper** (T1)
+- [x] **13: one error wrapper** (T1, `874a7bf7`; e2e not run: Docker was down)
   - Acceptance:
-    - `mcp_server/wrapper.py`: one decorator used by every tool. Domain errors propagate with
+    - `mcp_server/wrapper.py`: one wrapper, applied where the server registers a tool. Domain errors propagate with
       `str(error)`; `DatabaseError` and `DatabaseUnavailableError` are logged and replaced by
       the fixed texts, which move from `rest_api/main.py` to `shared`.
     - The three tools lose their `try/except`; an error is `isError` true (D8).
@@ -202,7 +202,8 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
     `shared/domain/errors.py` or a new constants module, tests, upgrade guide
   - Size: M
 
-- [ ] **14: `get_projects`, `get_settings`** (T2)
+- [x] **14: `get_projects`, `get_settings`** (T2, `5f2ed21e`; plus `get_settings_by_id`, as REST
+  has `GET /settings/{id}`; e2e tests written, not run: Docker was down)
   - Acceptance:
     - Paged: `limit` (default 20, max 100, constants of `mcp_server`), `offset`; result
       `Page[ProjectResponse]` / `Page[SettingsResponse]`; filters as REST (`project_id`, `name`).
@@ -215,7 +216,7 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
     `e2e/mcp/test_e2e_mcp_reads.py`
   - Size: M
 
-- [ ] **15: `get_status`, `get_raw_files`** (T2)
+- [x] **15: `get_status`, `get_raw_files`** (T2; e2e tests written, not run: Docker was down)
   - Acceptance:
     - `get_status`: one page of `StatusResponse`.
     - `get_raw_files`: `created_after`, `created_before`, `instrument_ids`, `project_id`,
@@ -231,7 +232,8 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
 
 ### Checkpoint D: reads
 
-- [ ] CI set green; e2e green on a fresh stack (user)
+- [ ] CI set green (2026-12-02: 1560 passed, 75 skipped); e2e green on a fresh stack
+      (❗ open: 18 new MCP e2e tests have never run)
 - [ ] By hand with a real client (Claude Code against the e2e port): list projects, page through
       settings, poll raw files with `created_after`
 - [ ] Review with human

@@ -104,7 +104,7 @@ def archive(unique_name: str) -> None:
         InvalidInputError: if the settings are archived.
 
     """
-    _check_status_change(get(unique_name), SettingsStatus.INACTIVE)
+    _check_active(get(unique_name))
     _backend.set_status(unique_name, SettingsStatus.INACTIVE)
     logging.info(f"Archived settings: {unique_name=}")
 
@@ -118,7 +118,7 @@ def delete(unique_name: str) -> None:
 
     """
     settings = get(unique_name)
-    _check_status_change(settings, SettingsStatus.DELETED)
+    _check_active(settings)
     # check and write are separate steps; a race between concurrent writes is accepted: an assignment made meanwhile points to deleted settings
     project_ids = _backend.assigned_project_ids(unique_name)
     # archiving and deleting a project are final, so its assignments never apply again
@@ -137,7 +137,7 @@ def delete(unique_name: str) -> None:
     logging.info(f"Deleted settings: {unique_name=}")
 
 
-def _check_status_change(settings: Settings, new_status: str) -> None:
+def _check_active(settings: Settings) -> None:
     """Raise unless the settings are active."""
     # deleted settings are gone for every client, so they are not revealed by a different error
     if settings.status == SettingsStatus.DELETED:
@@ -146,7 +146,6 @@ def _check_status_change(settings: Settings, new_status: str) -> None:
     if settings.status != SettingsStatus.ACTIVE:
         raise InvalidInputError(
             [
-                f"Cannot set settings '{settings.name}' version {settings.version} "
-                f"from '{settings.status}' to '{new_status}'."
+                f"Settings '{settings.name}' version {settings.version} are archived, which is final."
             ]
         )

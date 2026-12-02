@@ -36,6 +36,7 @@ class SettingsStatus:
     """Status of settings."""
 
     ACTIVE = "active"
+    # TODO: rename to ARCHIVED = "archived" (needs a DB migration): every client calls this status "archived"
     INACTIVE = "inactive"
     DELETED = "deleted"
 

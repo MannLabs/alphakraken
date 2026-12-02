@@ -592,7 +592,7 @@ def test_archive_settings_only_if_active(
     else:
         with pytest.raises(
             InvalidInputError,
-            match=f"Cannot set settings 'fallback' version 7 from '{status}' to 'inactive'",
+            match="Settings 'fallback' version 7 are archived, which is final",
         ):
             settings.archive("fallback_v7")
         mock_set_status.assert_not_called()
@@ -666,7 +666,7 @@ def test_delete_archived_settings_raises(
 
     with pytest.raises(
         InvalidInputError,
-        match="Cannot set settings 'fallback' version 7 from 'inactive' to 'deleted'",
+        match="Settings 'fallback' version 7 are archived, which is final",
     ):
         settings.delete("fallback_v7")
 
@@ -917,7 +917,7 @@ def test_archive_project_only_if_active(
     else:
         with pytest.raises(
             InvalidInputError,
-            match=f"Cannot set project 'P1' from '{status}' to 'inactive'",
+            match="Project 'P1' is archived, which is final",
         ):
             projects.archive("P1")
         mock_set_status.assert_not_called()
@@ -949,7 +949,7 @@ def test_delete_project_only_if_active(
     else:
         with pytest.raises(
             InvalidInputError,
-            match=f"Cannot set project 'P1' from '{status}' to 'deleted'",
+            match="Project 'P1' is archived, which is final",
         ):
             projects.delete("P1")
         mock_set_status.assert_not_called()

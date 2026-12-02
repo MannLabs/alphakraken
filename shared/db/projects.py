@@ -121,7 +121,7 @@ def _set_status(project_id: str, status: str) -> None:
     # archiving and deleting are final; check and write are separate steps; a race between concurrent writes is accepted
     if current != ProjectStatus.ACTIVE:
         raise InvalidInputError(
-            [f"Cannot set project '{project_id}' from '{current}' to '{status}'."]
+            [f"Project '{project_id}' is archived, which is final."]
         )
     _backend.set_status(project_id, status)
     logging.info(f"Set project status: {project_id=} {status=}")

@@ -50,7 +50,7 @@ def _format(x: Any, n_digits: int = 5) -> Any:
     if isinstance(x, str):
         return x
     if isinstance(x, datetime):
-        return x.replace(microsecond=0).replace(second=0).isoformat()
+        return x.replace(microsecond=0).isoformat()
     if not isinstance(x, (int, float)):
         return x
 

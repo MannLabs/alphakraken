@@ -31,4 +31,6 @@
 **/obj
 **/secrets.dev.yaml
 **/values.dev.yaml
+**/*.ipynb
+mcp_server/tests
 LICENSE

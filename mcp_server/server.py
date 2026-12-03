@@ -122,7 +122,8 @@ def build_server() -> MCPServer:
         instructions=INSTRUCTIONS,
         # outermost first: the audit sees also the calls that the key check refuses
         middleware=[
-            AuditWrites(write_tool_names),
+            # also the calls of a write tool that the environment switches off
+            AuditWrites(tool.__name__ for tool in (*WRITE_TOOLS, *DESTRUCTIVE_TOOLS)),
             RequireApiKey(
                 [*(tool.__name__ for tool in KEYED_READ_TOOLS), *write_tool_names]
             ),
@@ -130,7 +131,10 @@ def build_server() -> MCPServer:
     )
 
     for tool in (*OPEN_TOOLS, *KEYED_READ_TOOLS):
-        server.add_tool(reporting_errors(tool))
+        # without it, a tool counts as destructive for a client
+        server.add_tool(
+            reporting_errors(tool), annotations=ToolAnnotations(read_only_hint=True)
+        )
     for tool in write_tools:
         server.add_tool(
             reporting_errors(tool),

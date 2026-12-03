@@ -20,11 +20,18 @@ DESTRUCTIVE = {tool.__name__ for tool in DESTRUCTIVE_TOOLS}
 
 
 def _listed(server: MCPServer) -> dict[str, bool | None]:
-    """Return the destructive hint of every listed tool, None if it has no annotations."""
+    """Return the destructive hint of every listed tool."""
     return {
-        tool.name: tool.annotations.destructive_hint if tool.annotations else None
+        tool.name: tool.annotations.destructive_hint
         for tool in over_protocol(lambda client: client.list_tools(), server).tools
     }
+
+
+def test_reads_carry_the_read_only_hint(write_server: MCPServer) -> None:
+    """A client can tell the reads from the writes, which would otherwise all count as destructive."""
+    listed = over_protocol(lambda client: client.list_tools(), write_server).tools
+
+    assert {tool.name for tool in listed if tool.annotations.read_only_hint} == READS
 
 
 @pytest.mark.parametrize(
@@ -62,7 +69,7 @@ def test_write_tools_are_listed_only_if_enabled(
 
 
 def test_destructive_tools_carry_the_hint(write_server: MCPServer) -> None:
-    """A client can tell the tools that remove or finalize from the other writes; reads carry no hint."""
+    """A client can tell the tools that remove or finalize from the other writes; reads carry no destructive hint."""
     listed = _listed(write_server)
 
     assert WRITES

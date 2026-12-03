@@ -8,6 +8,7 @@ from mcp.server.context import CallNext, HandlerResult, ServerRequestContext
 from mcp_types import CallToolResult, TextContent
 
 from shared.api_keys import INVALID_API_KEY_MESSAGE, is_configured_key
+from shared.domain.inputs import truncated
 
 API_KEY_ENV_VAR = "MCP_API_KEY"
 AUTHORIZATION_HEADER = "Authorization"
@@ -16,6 +17,8 @@ BEARER_SCHEME = "bearer"
 FORWARDED_ADDRESS_HEADER = "X-Real-IP"
 NO_HTTP_REQUEST = "no HTTP request"
 UNKNOWN_CLIENT = "unknown"
+# of the arguments in an audit line: they are logged before they are validated, also of a refused call
+MAX_LOGGED_ARGUMENTS_LENGTH = 2000
 
 _CALL_TOOL_METHOD = "tools/call"
 
@@ -101,13 +104,24 @@ class AuditWrites:
         if tool not in self._write_tools:
             return await call_next(ctx)
 
-        call = f"tool={tool} arguments={ctx.params.get('arguments')!r} {_client(ctx.request)}"
+        arguments = truncated(
+            repr(ctx.params.get("arguments")), MAX_LOGGED_ARGUMENTS_LENGTH
+        )
+        client = _client(ctx.request)
         try:
             result = await call_next(ctx)
         except Exception as e:
-            logging.info(f"MCP write: {call} outcome=raised {e!r}")
+            logging.info(
+                f"MCP write: tool={tool} arguments={arguments} {client} outcome=raised {e!r}"
+            )
             raise
         failure = _failure(result)
+        if failure == INVALID_API_KEY_MESSAGE:
+            # anyone can send such a call, so what it carries is not logged
+            logging.info(f"MCP write: tool={tool} {client} outcome=failed: {failure}")
+            return result
         outcome = "ok" if failure is None else f"failed: {failure}"
-        logging.info(f"MCP write: {call} outcome={outcome}")
+        logging.info(
+            f"MCP write: tool={tool} arguments={arguments} {client} outcome={outcome}"
+        )
         return result

@@ -1,6 +1,6 @@
 """Shared code for all tests."""
 
-# ruff: noqa: E402  # the environment must be set before the server module is imported
+# ruff: noqa: E402, I001  # the environment must be set before the server module is imported
 import os
 
 os.environ["ENV_NAME"] = "_test_"
@@ -13,8 +13,13 @@ import pytest
 from mcp.server.mcpserver import MCPServer
 
 from mcp_server.middleware import API_KEY_ENV_VAR
-from mcp_server.server import build_server
 from mcp_server.write_tools import DESTRUCTIVE_TOOLS_ENV_VAR, ENABLED
+
+# `mcp_server.server` builds its server at import with what the shell has set
+os.environ.pop(API_KEY_ENV_VAR, None)
+os.environ.pop(DESTRUCTIVE_TOOLS_ENV_VAR, None)
+
+from mcp_server.server import build_server
 from shared.keys import MetricsTypes
 from shared.tests.factories import metrics, raw_file
 

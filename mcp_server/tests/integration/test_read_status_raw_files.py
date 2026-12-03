@@ -7,7 +7,9 @@ import httpx
 import pytest
 
 from mcp_server.tests.reference import without_nulls
+from shared.db import status as status_store
 from shared.domain.raw_files import RawFileStatus
+from shared.domain.status import KrakenStatusEntities
 
 ToolCall = Callable[[str, dict[str, Any]], tuple[bool, Any]]
 
@@ -28,12 +30,28 @@ def _rest_raw_files(rest: httpx.Client, **params: Any) -> dict[str, Any]:
     return without_nulls(response.json())
 
 
-def test_status_equals_rest(rest: httpx.Client, call_tool: ToolCall) -> None:
-    """The status tool returns the one page REST returns."""
+def test_status_equals_rest(
+    rest: httpx.Client, call_tool: ToolCall, unique_id: str
+) -> None:
+    """The status tool returns the one page REST returns, with every kind of entity."""
+    # the seed has no status
+    file_system = f"{unique_id}_fs"
+    status_store.update(unique_id, status="ok", status_details="", free_space_gb=42)
+    status_store.update(
+        file_system,
+        status="ok",
+        status_details="",
+        free_space_gb=7,
+        entity_type=KrakenStatusEntities.FILE_SYSTEM,
+    )
+
     failed, result = call_tool("get_status", {})
 
     assert not failed, result
     assert result == without_nulls(rest.get("/status/").json())
+    entity_types = {entry["id"]: entry["entity_type"] for entry in result["data"]}
+    assert entity_types[unique_id] == KrakenStatusEntities.INSTRUMENT
+    assert entity_types[file_system] == KrakenStatusEntities.FILE_SYSTEM
 
 
 @pytest.mark.parametrize("include_metrics", [False, True])

@@ -3,6 +3,7 @@
 import logging
 import os
 from types import FunctionType
+from typing import Any
 
 from mcp.server.mcpserver import MCPServer
 from mcp_types import ToolAnnotations
@@ -46,6 +47,15 @@ INSTRUCTIONS = (
 )
 
 HEALTH_PATH = "/health"
+
+# how the HTTP app is built in a deployment
+HTTP_APP_OPTIONS: dict[str, Any] = {
+    # Intentionally binding to all interfaces for container deployment
+    "host": "0.0.0.0",  # noqa: S104
+    # Stateless mode: no per-backend session state, so requests can be load-balanced
+    # across hosts and survive server restarts without a "Missing session ID" 400.
+    "stateless_http": True,
+}
 
 # read by pydantic: whether a validation error ends each violation with a link to its documentation
 PYDANTIC_ERROR_URLS_ENV_VAR = "PYDANTIC_ERRORS_INCLUDE_URL"
@@ -147,12 +157,8 @@ def main() -> None:
     elif mcp_transport == "streamable-http":
         mcp.run(
             transport="streamable-http",
-            # Intentionally binding to all interfaces for container deployment
-            host="0.0.0.0",  # noqa: S104
             port=int(os.getenv(PORT_ENV_VAR, None)),
-            # Stateless mode: no per-backend session state, so requests can be load-balanced
-            # across hosts and survive server restarts without a "Missing session ID" 400.
-            stateless_http=True,
+            **HTTP_APP_OPTIONS,
         )
     elif mcp_transport == "disabled":
         logging.info("MCP server disabled, not starting.")

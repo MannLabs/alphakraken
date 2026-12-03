@@ -1,7 +1,6 @@
 """Tests for the MCP server."""
 
 import logging
-from datetime import UTC, datetime
 from typing import Any
 from unittest.mock import MagicMock, patch
 
@@ -11,13 +10,12 @@ from starlette.testclient import TestClient
 from mcp_server.read_tools import _matches_gradient_length
 from mcp_server.server import (
     HEALTH_PATH,
+    HTTP_APP_OPTIONS,
     PORT_ENV_VAR,
     TRANSPORT_ENV_VAR,
     main,
     mcp,
 )
-
-CREATED_AT = datetime(2025, 1, 2, 3, 4, 5, 678, tzinfo=UTC)
 
 
 @pytest.fixture(autouse=True)
@@ -29,8 +27,8 @@ def _keep_root_logger(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_health() -> None:
-    """Test that the HTTP app answers the health check next to the MCP endpoint."""
-    app = mcp.streamable_http_app()
+    """Test that the HTTP app, built as in a deployment, answers the health check next to the MCP endpoint."""
+    app = mcp.streamable_http_app(**HTTP_APP_OPTIONS)
 
     response = TestClient(app).get(HEALTH_PATH)
 

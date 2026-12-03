@@ -9,12 +9,9 @@ from mcp import Client
 from mcp.server.mcpserver import MCPServer
 from starlette.testclient import TestClient
 
-from mcp_server.server import mcp
+from mcp_server.server import HTTP_APP_OPTIONS, mcp
 
 T = TypeVar("T")
-
-# as the server runs in its container: no restriction of the Host header
-_ALL_INTERFACES = "0.0.0.0"  # noqa: S104
 
 
 def over_protocol(
@@ -61,7 +58,8 @@ def call_tool_over_http(
 
     The in-process client carries no HTTP request, so it cannot send headers.
     """
-    app = server.streamable_http_app(stateless_http=True, host=_ALL_INTERFACES)
+    # as the server runs in its container, so with no restriction of the Host header
+    app = server.streamable_http_app(**HTTP_APP_OPTIONS)
     with TestClient(app, base_url="http://mcp.test") as client:
         response = client.post(
             "/mcp",

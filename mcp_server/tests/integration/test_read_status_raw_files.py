@@ -42,7 +42,12 @@ def test_raw_files_default_page_equals_rest(
 ) -> None:
     """With all fields, the newest raw files equal those of REST, with and without metrics."""
     failed, result = call_tool(
-        "get_raw_files", {"fields": ["*"], "include_metrics": include_metrics}
+        "get_raw_files",
+        {
+            "fields": ["*"],
+            "metrics_fields": ["*"],
+            "include_metrics": include_metrics,
+        },
     )
 
     assert not failed, result

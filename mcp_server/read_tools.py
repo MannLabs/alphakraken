@@ -1,26 +1,41 @@
-"""Tools of the MCP server that read raw files, metrics and instruments.
+"""Tools of the MCP server that read.
 
-Needs `alphakraken.<ENV_NAME>.yaml` at import time, for the display paths of the output folders.
+Needs `alphakraken.<ENV_NAME>.yaml` at import time, for the display paths of the output folders
+and the rules of `shared.db`.
 """
 
 import logging
 import math
 
-# ruff: noqa: T201  # `print` found
-# ruff: noqa: BLE001  # Do not catch blind exception
 # ruff: noqa: ANN401  #  Dynamically typed expressions (typing.Any) are disallowed
-import sys
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Annotated, Any
 
-from shared.api_responses import METRICS_TYPE_KEY, to_metrics_dict
-from shared.db import metrics as metrics_store
+from pydantic import Field
+
+from shared import queries
+from shared.api_responses import (
+    METRICS_TYPE_KEY,
+    Page,
+    ProjectResponse,
+    RawFileResponse,
+    SettingsResponse,
+    StatusResponse,
+)
 from shared.db import raw_files as raw_file_store
 from shared.db import status as status_store
 from shared.domain.metrics import GRADIENT_LENGTH_KEY
 from shared.domain.raw_files import RawFile
 
 logger = logging.getLogger(__name__)
+
+MAX_LIMIT = 100
+DEFAULT_LIMIT = 20
+
+Limit = Annotated[
+    int, Field(ge=1, le=MAX_LIMIT, description="Number of entries per page")
+]
+Offset = Annotated[int, Field(ge=0, description="Number of entries to skip")]
 
 
 def _format(x: Any, n_digits: int = 5) -> Any:
@@ -41,7 +56,7 @@ def _format(x: Any, n_digits: int = 5) -> Any:
         return 0
     try:
         ret_val = round(x, n_digits - int(math.floor(math.log10(abs(x)))) - 1)
-    except Exception:
+    except Exception:  # noqa: BLE001
         ret_val = x
     return int(ret_val) if isinstance(ret_val, int) else ret_val
 
@@ -74,21 +89,12 @@ def get_available_instruments() -> list[dict[str, Any]]:
         list[dict[str, Any]]: A list of dictionaries containing instrument information.
                              Each dictionary has keys:
                              - "instrument_id": The ID of the instrument
-                             If an error occurs, returns a list with one dictionary containing an "error" key.
 
     """
-    try:
-        results = [
-            {"instrument_id": instrument_id}
-            for instrument_id in status_store.instrument_ids()
-        ]
-
-    except Exception as e:
-        msg = f"Failed to retrieve instrument data: {e}"
-        print(msg, file=sys.stderr)
-        results = [{"error": msg}]
-
-    return results
+    return [
+        {"instrument_id": instrument_id}
+        for instrument_id in status_store.instrument_ids()
+    ]
 
 
 def get_raw_files_by_names(
@@ -105,21 +111,12 @@ def get_raw_files_by_names(
                               - "raw_file": A dictionary with raw file details.
                               - "metrics": A list with the latest metrics of each type, one dictionary per type with its
                                 "type" key, or an empty list if none exist.
-                              If an error occurs, the list contains one dictionary with an "error" key.
 
     """
-    try:
-        found = raw_file_store.find(raw_file_store.RawFileFilter(ids=raw_file_names))
-        results = _with_latest_metrics(
-            found, gradient_length_filter=None, only_basic_metrics=False
-        )
-
-    except Exception as e:
-        msg = f"Failed to retrieve raw file data: {e}"
-        print(msg, file=sys.stderr)
-        results = [{"error": msg}]
-
-    return results
+    found = raw_file_store.find(raw_file_store.RawFileFilter(ids=raw_file_names))
+    return _with_latest_metrics(
+        found, gradient_length_filter=None, only_basic_metrics=False
+    )
 
 
 def get_raw_files_for_instrument(
@@ -148,32 +145,23 @@ def get_raw_files_for_instrument(
                               - "raw_file": A dictionary with raw file details.
                               - "metrics": A list with the latest metrics of each type, one dictionary per type with its
                                 "type" key, or an empty list if none exist.
-                              If an error occurs, the list contains one dictionary with an "error" key.
 
     """
     # Note: the docstring is used by the MCP server to generate the API documentation for the LLM!
 
     cutoff = datetime.now(tz=UTC) - timedelta(days=max_age_in_days)
-    try:
-        found = raw_file_store.find(
-            raw_file_store.RawFileFilter(
-                instrument_id=instrument_id,
-                name_contains=name_search_string or None,
-                created_after=cutoff,
-            )
+    found = raw_file_store.find(
+        raw_file_store.RawFileFilter(
+            instrument_id=instrument_id,
+            name_contains=name_search_string or None,
+            created_after=cutoff,
         )
-        results = _with_latest_metrics(
-            found,
-            gradient_length_filter=gradient_length_filter,
-            only_basic_metrics=only_basic_metrics,
-        )
-
-    except Exception as e:
-        msg = f"Failed to retrieve raw file data: {e}"
-        print(msg, file=sys.stderr)
-        results = [{"error": msg}]
-
-    return results
+    )
+    return _with_latest_metrics(
+        found,
+        gradient_length_filter=gradient_length_filter,
+        only_basic_metrics=only_basic_metrics,
+    )
 
 
 def _matches_gradient_length(gradient_length: Any, target: float) -> bool:
@@ -209,16 +197,11 @@ def _with_latest_metrics(
                                 "type" key, or an empty list if none exist.
 
     """
-    latest_metrics = metrics_store.latest_by_raw_file(
-        [raw_file.id for raw_file in found]
-    )
+    latest_metrics = queries.get_latest_metrics([raw_file.id for raw_file in found])
 
     results = []
     for raw_file in found:
-        metrics = [
-            to_metrics_dict(type_metrics)
-            for type_metrics in latest_metrics.get(raw_file.id, {}).values()
-        ]
+        metrics = latest_metrics.get(raw_file.id, [])
 
         if gradient_length_filter and not any(
             _matches_gradient_length(
@@ -248,3 +231,124 @@ def _with_latest_metrics(
             }
         )
     return results
+
+
+def get_projects(
+    project_id: str | None = None, limit: Limit = DEFAULT_LIMIT, offset: Offset = 0
+) -> Page[ProjectResponse]:
+    """List the projects that are not deleted, newest first, each with its settings assignments.
+
+    An assignment says which settings process the raw files of the project, for which scopes
+    (instrument types or instrument IDs, "*" for all) and file name filters. Its `id` identifies
+    the assignment, its `settings_id` the settings.
+
+    `total` is the number of projects matching the filter; request further pages with `offset`.
+
+    Args:
+        project_id: Only the project with this ID (exact match).
+        limit: Number of projects per page.
+        offset: Number of projects to skip.
+
+    """
+    data, total = queries.get_projects(
+        project_id=project_id, limit=limit, offset=offset
+    )
+    return Page(
+        total=total,
+        offset=offset,
+        limit=limit,
+        data=[ProjectResponse.of_item(item) for item in data],
+    )
+
+
+def get_settings(
+    name: str | None = None, limit: Limit = DEFAULT_LIMIT, offset: Offset = 0
+) -> Page[SettingsResponse]:
+    """List the settings that are not deleted, newest first.
+
+    Settings describe how raw files are processed. Each change of settings is a new version
+    with the same name; the `id` of settings is `<name>_v<version>`.
+
+    `total` is the number of settings matching the filter; request further pages with `offset`.
+
+    Args:
+        name: Only the versions of the settings with this name (exact match).
+        limit: Number of settings per page.
+        offset: Number of settings to skip.
+
+    """
+    data, total = queries.get_settings(name=name, limit=limit, offset=offset)
+    return Page(
+        total=total,
+        offset=offset,
+        limit=limit,
+        data=[SettingsResponse.of(settings) for settings in data],
+    )
+
+
+def get_settings_by_id(settings_id: str) -> SettingsResponse:
+    """Get the settings with the given ID, if they are not deleted.
+
+    Args:
+        settings_id: The ID of the settings, i.e. `<name>_v<version>`, e.g. `fallback_v7`.
+
+    """
+    return SettingsResponse.of(queries.get_settings_by_unique_name(settings_id))
+
+
+def get_status() -> Page[StatusResponse]:
+    """List the health of all entities (instruments, file systems, jobs) as last reported, on one page.
+
+    `updated_at_` says when an entity last reported; `free_space_gb` is its free disk space.
+    """
+    return Page.of_all([StatusResponse.of(status) for status in status_store.find()])
+
+
+def get_raw_files(  # noqa: PLR0913
+    created_after: datetime | None = None,
+    created_before: datetime | None = None,
+    instrument_ids: list[str] | None = None,
+    project_id: str | None = None,
+    name_contains: str | None = None,
+    limit: Limit = DEFAULT_LIMIT,
+    offset: Offset = 0,
+    *,
+    include_metrics: bool = False,
+) -> Page[RawFileResponse]:
+    """List raw files, newest first, with all their fields and exact values.
+
+    `total` is the number of raw files matching the filters; request further pages with `offset`.
+
+    To watch for new raw files, pass the `created_at` of the newest raw file already seen as
+    `created_after`: the bound is inclusive, so that raw file is returned again, together with
+    all newer ones.
+
+    Args:
+        created_after: Only raw files created at or after this time (ISO 8601, e.g. `2026-01-05T09:00:00Z`).
+        created_before: Only raw files created at or before this time (ISO 8601).
+        instrument_ids: Only raw files of these instruments; all instruments if left out.
+        project_id: Only raw files of this project (exact match).
+        name_contains: Only raw files whose name contains this text, case insensitive.
+        limit: Number of raw files per page.
+        offset: Number of raw files to skip.
+        include_metrics: Whether to add the latest metrics of each type to every raw file.
+
+    """
+    data, total = queries.get_raw_files_with_metrics(
+        raw_file_store.RawFileFilter(
+            instrument_ids=instrument_ids,
+            project_id=project_id,
+            name_contains=name_contains,
+            created_after=created_after,
+            created_before=created_before,
+        ),
+        limit=limit,
+        offset=offset,
+        include_metrics=include_metrics,
+    )
+    return Page(
+        total=total,
+        offset=offset,
+        limit=limit,
+        data=[RawFileResponse.of_item(item) for item in data],
+    )

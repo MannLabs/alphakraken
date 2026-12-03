@@ -187,6 +187,7 @@ Before any change to `mcp_server/`, so that R2–R4 are checked against it.
 ### T2. Read tools
 
 - `get_projects` (with assignments and their ids) and `get_settings`, paged (D7);
+  `get_settings_by_id` for `GET /settings/{id}` (a project by id is the filter of `get_projects`);
   `get_users` and `get_status` on one page (`Page.of_all`), as in REST.
 - `_with_latest_metrics` uses the join of R2; only the gradient filter and `_format` remain.
 - `get_users` needs the key, as `GET /users/`.

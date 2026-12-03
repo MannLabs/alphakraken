@@ -34,6 +34,21 @@ class ProjectWithAssignments:
     assignments: list[ProjectSettings]
 
 
+def get_latest_metrics(raw_file_ids: list[str]) -> dict[str, list[dict[str, Any]]]:
+    """Return the latest metrics of each type per raw file, as response dicts.
+
+    Raw files without metrics have no entry.
+    """
+    return {
+        raw_file_id: [
+            to_metrics_dict(type_metrics) for type_metrics in by_type.values()
+        ]
+        for raw_file_id, by_type in metrics_store.latest_by_raw_file(
+            raw_file_ids
+        ).items()
+    }
+
+
 def get_raw_files_with_metrics(
     where: raw_file_store.RawFileFilter,
     *,
@@ -60,19 +75,14 @@ def get_raw_files_with_metrics(
     total = raw_file_store.count(where)
 
     latest_metrics = (
-        metrics_store.latest_by_raw_file([raw_file.id for raw_file in found])
+        get_latest_metrics([raw_file.id for raw_file in found])
         if include_metrics
         else {}
     )
     results = [
         RawFileWithMetrics(
             raw_file=raw_file,
-            metrics=[
-                to_metrics_dict(type_metrics)
-                for type_metrics in latest_metrics.get(raw_file.id, {}).values()
-            ]
-            if include_metrics
-            else None,
+            metrics=latest_metrics.get(raw_file.id, []) if include_metrics else None,
             backup_path=get_display_backup_path(raw_file)
             if include_file_info
             else None,

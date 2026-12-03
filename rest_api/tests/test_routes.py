@@ -7,7 +7,8 @@ import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 
-from rest_api.main import DATABASE_ERROR_DETAIL, DATABASE_UNAVAILABLE_DETAIL, app
+from rest_api.main import app
+from shared.api_responses import DATABASE_ERROR_DETAIL, DATABASE_UNAVAILABLE_DETAIL
 from shared.db.raw_files import RawFileFilter
 from shared.domain.errors import DatabaseError, DatabaseUnavailableError, NotFoundError
 from shared.queries import ProjectWithAssignments, RawFileWithMetrics

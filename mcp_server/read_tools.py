@@ -272,9 +272,11 @@ def get_raw_files(  # noqa: PLR0913
     `created_after` reach back further than the newest raw file seen.
 
     Args:
-        created_after: Only raw files created at or after this time (ISO 8601, e.g. `2026-01-05T09:00:00Z`).
+        created_after: Only raw files created at or after this time (ISO 8601, e.g.
+            `2026-01-05T09:00:00Z`). A time without offset is taken as UTC, also for `created_before`.
         created_before: Only raw files created at or before this time (ISO 8601).
-        instrument_ids: Only raw files of these instruments; all instruments if left out.
+        instrument_ids: Only raw files of these instruments; all instruments if left out or
+            empty. An empty list is no filter for `statuses` and `ids` either.
         project_id: Only raw files of this project (exact match).
         name_contains: Only raw files whose name contains this text, case insensitive.
         statuses: Only raw files with one of these statuses (exact match), e.g. `error`,
@@ -310,11 +312,12 @@ def get_raw_files(  # noqa: PLR0913
             created_before or datetime.now(tz=UTC)
         ) - GRADIENT_LENGTH_DEFAULT_MAX_AGE
     where = raw_file_store.RawFileFilter(
-        ids=ids,
-        instrument_ids=instrument_ids,
+        # an empty list would match nothing, where a client means "no filter"
+        ids=ids or None,
+        instrument_ids=instrument_ids or None,
         project_id=project_id,
         name_contains=name_contains,
-        statuses=statuses,
+        statuses=statuses or None,
         created_after=created_after,
         created_before=created_before,
     )

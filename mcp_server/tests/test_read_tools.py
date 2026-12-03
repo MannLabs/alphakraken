@@ -403,6 +403,19 @@ def test_get_raw_files_pages_after_the_gradient_length_filter(
     )
 
 
+def test_get_raw_files_takes_an_empty_list_as_no_filter(
+    mock_db: dict[str, MagicMock],
+    mock_count: MagicMock,  # noqa: ARG001
+) -> None:
+    """Test that an empty list filters nothing, where the query would match no raw file."""
+    failed, result = call_tool(
+        "get_raw_files", {"instrument_ids": [], "statuses": [], "ids": []}
+    )
+
+    assert not failed, result
+    assert mock_db["find"].call_args.args[0] == RawFileFilter()
+
+
 def test_get_raw_files_passes_filters_and_adds_metrics(
     mock_db: dict[str, MagicMock], mock_count: MagicMock
 ) -> None:

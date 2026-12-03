@@ -33,6 +33,11 @@ from shared.domain.alerts import AlertIssue, AlertSuppression
 from shared.domain.status import KrakenStatus
 
 
+def _enabled(alerts: list[BaseAlert]) -> list[BaseAlert]:
+    """Return the alerts that are not disabled in alerts.yaml."""
+    return [a for a in alerts if a.name not in config.DISABLED_ALERTS]
+
+
 class AlertManager:
     """Runs the alert checks and decides what to notify."""
 
@@ -66,6 +71,10 @@ class AlertManager:
         ]
         if missing:
             raise KeyError(f"Alerts without settings in alerts.yaml: {missing}")
+        if config.DISABLED_ALERTS:
+            logging.warning(f"Disabled alerts: {sorted(config.DISABLED_ALERTS)}")
+        self.db_free_alerts = _enabled(self.db_free_alerts)
+        self.alerts = _enabled(self.alerts)
         self._last_sent: dict[str, datetime] = {}
         # last suppressions read from the DB, also used while the DB is down
         self._suppressions: list[AlertSuppression] = []

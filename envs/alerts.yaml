@@ -49,6 +49,7 @@ queue_stop:
 #   the issue is about, else to the user with the initials in the file name).
 #   LocalDiskSpaceAlert and WebAppHealthAlert run without the DB and always go to ops.
 # - cooldown_minutes: minimum time between repeated notifications of the same issue, -1: notify only once
+# - enabled: optional, default: true. `enabled: false` switches the alert off; keep its other settings.
 alerts:
   StaleStatusAlert:
     destinations: [ops]

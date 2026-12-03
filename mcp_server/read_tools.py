@@ -98,20 +98,26 @@ def _raw_files_with_gradient_length(
 ) -> tuple[list[queries.RawFileWithMetrics], int]:
     """Return the page of the raw files matching `where` whose metrics have the gradient length, and their number."""
     # the gradient length is a metric, so the database cannot filter and page by it: all matches are read
-    found, _ = queries.get_raw_files_with_metrics(where, limit=None, offset=0)
+    found = raw_file_store.find(where)
+    latest_metrics = queries.get_latest_metrics([raw_file.id for raw_file in found])
     matching = [
-        item
-        for item in found
+        raw_file
+        for raw_file in found
         if any(
             _matches_gradient_length(
                 type_metrics.get(GRADIENT_LENGTH_KEY), gradient_length
             )
-            for type_metrics in item.metrics or []
+            for type_metrics in latest_metrics.get(raw_file.id, [])
         )
     ]
-    page = matching[offset : offset + limit]
-    if not include_metrics:
-        page = [replace(item, metrics=None) for item in page]
+    page = [
+        queries.RawFileWithMetrics(
+            raw_file=raw_file,
+            metrics=latest_metrics[raw_file.id] if include_metrics else None,
+            backup_path=None,
+        )
+        for raw_file in matching[offset : offset + limit]
+    ]
     return page, len(matching)
 
 
@@ -124,12 +130,14 @@ def _returned_raw_file_fields(fields: list[str] | None) -> set[str]:
     """
     if not fields:
         return set(DEFAULT_RAW_FILE_FIELDS)
-    if ALL_FIELDS in fields:
-        return set(RAW_FILE_FIELDS)
-    if unknown := [field for field in fields if field not in RAW_FILE_FIELDS]:
+    if unknown := [
+        field for field in fields if field not in (*RAW_FILE_FIELDS, ALL_FIELDS)
+    ]:
         raise InvalidInputError(
             [f"Unknown fields {unknown}, known are: {list(RAW_FILE_FIELDS)}."]
         )
+    if ALL_FIELDS in fields:
+        return set(RAW_FILE_FIELDS)
     return {ID_FIELD, *fields}
 
 

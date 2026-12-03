@@ -54,14 +54,12 @@ def get_latest_metrics(raw_file_ids: list[str]) -> dict[str, list[dict[str, Any]
 def get_raw_files_with_metrics(
     where: raw_file_store.RawFileFilter,
     *,
-    limit: int | None,
+    limit: int,
     offset: int,
     include_metrics: bool = True,
     include_file_info: bool = False,
 ) -> tuple[list[RawFileWithMetrics], int]:
     """Query raw files and return them, optionally with metrics.
-
-    :param limit: the size of the page, None for all raw files from `offset` on
 
     Returns:
         Tuple of (raw files of the page, total count matching the filter). `metrics` is

@@ -23,7 +23,7 @@ from shared.db import projects as project_store
 from shared.db import settings as settings_store
 from shared.display_paths import DISPLAY_PATHS
 from shared.domain.inputs import max_length
-from shared.domain.projects import NewProject, ProjectStatus
+from shared.domain.projects import NewAssignment, NewProject, ProjectStatus
 from shared.domain.settings import SettingsStatus
 from shared.keys import DEFAULT_SCOPE, FALLBACK_PROJECT_ID
 from shared.path_views import Locations
@@ -267,15 +267,17 @@ with c_assign1:
                 ):
                     new_settings_id = settings_options_map[selected_settings_display]
                     project_settings_store.assign(
-                        selected_project_id,
-                        new_settings_id,
-                        allow_fallback=is_admin(),
-                        scopes=selected_scopes,
-                        excluded_scopes=selected_excluded_scopes,
-                        raw_file_id_filter=_split_filter(raw_file_id_filter_input),
-                        raw_file_id_exclude_filter=_split_filter(
-                            raw_file_id_exclude_filter_input
+                        NewAssignment(
+                            project_id=selected_project_id,
+                            settings_id=new_settings_id,
+                            scopes=selected_scopes,
+                            excluded_scopes=selected_excluded_scopes,
+                            raw_file_id_filter=_split_filter(raw_file_id_filter_input),
+                            raw_file_id_exclude_filter=_split_filter(
+                                raw_file_id_exclude_filter_input
+                            ),
                         ),
+                        allow_fallback=is_admin(),
                     )
 
 with c_assign2:
@@ -383,10 +385,12 @@ with c1.form("create_project_form"):
 if form_submit:
     with toast_result(f"Added new project '{project_id}' to the database."):
         project_store.add(
-            project_id=project_id,
-            name=project_name,
-            description=project_description,
-            owner_email=owner_email,
+            NewProject(
+                project_id=project_id,
+                name=project_name,
+                description=project_description,
+                owner_email=owner_email,
+            ),
             allow_fallback=is_admin(),
         )
 

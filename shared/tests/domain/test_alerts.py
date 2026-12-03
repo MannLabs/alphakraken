@@ -6,7 +6,6 @@ import pytest
 
 from shared.domain.alerts import NewSuppression
 from shared.domain.errors import InvalidInputError
-from shared.domain.inputs import parse
 
 VALID: dict[str, Any] = {
     "alert": "PumpPressureAlert",
@@ -17,17 +16,21 @@ VALID: dict[str, Any] = {
 }
 
 
+def _new(**fields: Any) -> NewSuppression:
+    """Build the input type from fields that are not checked statically."""
+    return NewSuppression(**fields)
+
+
 def test_new_suppression_accepts_restricted_suppression() -> None:
     """A suppression restricting at least one field with a comment is valid, without expiry and creator."""
-    new = parse(NewSuppression, **VALID)
+    new = _new(**VALID)
 
     assert new.model_dump() == {**VALID, "expires_at": None, "created_by": None}
 
 
 def test_new_suppression_strips_and_drops_empty_creator() -> None:
     """Strings are stripped, a blank creator becomes None."""
-    new = parse(
-        NewSuppression,
+    new = _new(
         **{
             **VALID,
             "alert": " PumpPressureAlert ",
@@ -60,6 +63,6 @@ def test_new_suppression_rejects_invalid_suppression(
 ) -> None:
     """Suppressions with an empty or too long field or matching everything are rejected."""
     with pytest.raises(InvalidInputError) as e:
-        parse(NewSuppression, **{**VALID, **overrides})
+        _new(**{**VALID, **overrides})
 
     assert e.value.errors == [error]

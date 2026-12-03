@@ -16,12 +16,13 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
 
 ## Phase 1: R1, write functions take the input type
 
-- [ ] **1: `InputModel` raises `InvalidInputError`; `alerts.add_suppression(new)`**
+- [x] **1: `InputModel` raises `InvalidInputError`; `alerts.add_suppression(new)`** (`b46aac96`)
   - Acceptance:
     - `InputModel.__init__` turns a `pydantic.ValidationError` into `InvalidInputError` with the
       messages of today's `parse`; a test shows it with `frozen=True`.
-    - A REST body that fails still gives 422 with `<field>: <message>` (FastAPI's
-      `model_validate` path, unchanged handler).
+    - A REST body that fails still gives 422 with `<field>: <message>`. Changed by spec D18: the
+      error is raised inside FastAPI's validation, so an invalid query parameter next to an
+      invalid body is no longer reported; pinned by a test, in the upgrade guide.
     - `add_suppression(new: NewSuppression)`; `webapp/pages_/admin.py` builds the type inside
       its `toast_result`.
   - Verify: `$PY -m pytest shared/tests/domain shared/tests/db/test_alerts.py webapp rest_api`
@@ -29,7 +30,7 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
   - Files: `shared/domain/inputs.py`, `shared/db/alerts.py`, `webapp/pages_/admin.py`, their tests
   - Size: M
 
-- [ ] **2: `users.add(new)`, `users.update(email, changes)`**
+- [x] **2: `users.add(new)`, `users.update(email, changes)`** (`2917215a`)
   - Acceptance:
     - `UserUpdate.messenger_id` is required; `NewUser.messenger_id` has a default.
     - A test: an update that leaves out the messenger id is rejected, never clears the stored one.
@@ -39,7 +40,7 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
   - Files: `shared/db/users.py`, `shared/domain/users.py`, `webapp/pages_/admin.py`, their tests
   - Size: M
 
-- [ ] **3: `projects.add(new, *, allow_fallback)`**
+- [x] **3: `projects.add(new, *, allow_fallback)`** (`5394811b`)
   - Acceptance:
     - Callers build `NewProject`: webapp page, `POST /projects/` (passes its body), both seeds.
     - `rest_api` and its integration tests unchanged in what they assert.
@@ -49,7 +50,7 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
     `rest_api/tests/integration/seed.py`, `e2e/seed.py`, tests
   - Size: M
 
-- [ ] **4: `settings.create(new, *, archive_previous=False)`**
+- [x] **4: `settings.create(new, *, archive_previous=False)`** (`c885ab04`)
   - Acceptance:
     - Callers build `NewSettings`: webapp page, `POST /settings/`, both seeds.
     - The resource defaults are still filled when the caller leaves them out.
@@ -59,7 +60,7 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
     both seeds, tests
   - Size: M
 
-- [ ] **5: `project_settings.assign(new, *, allow_fallback)`**
+- [x] **5: `project_settings.assign(new, *, allow_fallback)`** (`a8fadc40`)
   - Acceptance:
     - `NewAssignment` keeps its four lists without defaults (spec R1, deviation); every caller
       passes all four.
@@ -70,11 +71,12 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
     `rest_api/routers/assignments.py`, both seeds, tests
   - Size: M
 
-- [ ] **6: `parse` removed**
+- [x] **6: `parse` removed** (`abf24aa3`)
   - Acceptance:
     - `raw_files.update` and `status.update` build their input types themselves (`status.update`
       is not named in the design doc, but uses `parse` too).
-    - `parse` and `shared/tests/db/test_write_signatures.py` are gone.
+    - `parse` and `shared/tests/db/test_write_signatures.py` are gone (the latter with task 5,
+      when its last row became void).
     - Caller note in `shared/db/__init__.py`: rule 1 gone, rule 2 states F1 as verified.
   - Verify: `grep -rn "parse(" shared webapp rest_api --include='*.py'` shows no `inputs.parse`
   - Depends on: 2, 3, 4, 5
@@ -84,8 +86,9 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
 
 ### Checkpoint A: R1
 
-- [ ] CI set green; e2e REST suite green on a fresh stack (user)
-- [ ] `rest_api` integration tests green (need a MongoDB, cf. their README)
+- [x] CI set green (2026-11-26: 1527 passed, 75 skipped; `monitoring` 202 passed);
+      e2e REST suite green on a fresh stack (2026-12-02: seed exited 0, 74 passed)
+- [x] `rest_api` integration tests green (2026-12-02: 72 passed against a fresh MongoDB)
 - [ ] Webapp by hand: add a user, a project, settings, an assignment, a suppression; an invalid
       input shows its toast
 - [ ] Review with human

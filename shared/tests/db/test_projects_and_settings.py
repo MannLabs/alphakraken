@@ -14,7 +14,12 @@ from shared.db._mongo import project_settings as project_settings_backend
 from shared.db._mongo import projects as projects_backend
 from shared.db._mongo import settings as settings_backend
 from shared.domain.errors import AlreadyExistsError, InvalidInputError, NotFoundError
-from shared.domain.projects import NewAssignment, NewProject, ProjectStatus
+from shared.domain.projects import (
+    NewAssignment,
+    NewProject,
+    ProjectSettings,
+    ProjectStatus,
+)
 from shared.domain.settings import NewSettings, Settings, SettingsStatus
 from shared.domain.users import UserStatus
 from shared.keys import FALLBACK_PROJECT_ID
@@ -416,7 +421,9 @@ def test_create_settings_as_next_version(creatable: dict[str, MagicMock]) -> Non
     ]
     creatable["count"].return_value = 41
 
-    result = settings.create(**CREATE_FIELDS, name=" fallback ", owner_email="a@b.de")
+    result = settings.create(
+        NewSettings(**CREATE_FIELDS, name="fallback", owner_email="a@b.de")
+    )
 
     creatable["find"].assert_called_once_with(name="fallback", include_deleted=True)
     creatable["count"].assert_called_once_with(include_deleted=True)
@@ -432,26 +439,11 @@ def test_create_settings_as_next_version(creatable: dict[str, MagicMock]) -> Non
 
 def test_create_settings_first_version(creatable: dict[str, MagicMock]) -> None:
     """Settings with a new name start at version 1, an owner is not needed."""
-    settings.create(**CREATE_FIELDS, name="fallback")
+    settings.create(NewSettings(**CREATE_FIELDS, name="fallback"))
 
     stored = creatable["backend_create"].call_args.kwargs
     assert (stored["version"], stored["number"]) == (1, 1)
     creatable["owner_errors"].assert_called_once_with(None)
-
-
-def test_create_settings_with_invalid_field_raises(
-    creatable: dict[str, MagicMock],
-) -> None:
-    """Invalid fields are a validation error before the database is asked."""
-    with pytest.raises(InvalidInputError) as e:
-        settings.create(**CREATE_FIELDS, name="fall back", slurm_mem="lots")
-
-    assert e.value.errors == [
-        "name: may only contain letters, digits and underscores.",
-        "slurm_mem: Memory must be a number followed by a unit (K, M, G, or T), e.g. '62G'.",
-    ]
-    creatable["find"].assert_not_called()
-    creatable["backend_create"].assert_not_called()
 
 
 def test_create_settings_on_unsuitable_runner_raises(
@@ -461,7 +453,7 @@ def test_create_settings_on_unsuitable_runner_raises(
     creatable["check_runner"].return_value = ["Unknown runner 'slurm'"]
 
     with pytest.raises(InvalidInputError, match="Unknown runner 'slurm'"):
-        settings.create(**CREATE_FIELDS, name="fallback")
+        settings.create(NewSettings(**CREATE_FIELDS, name="fallback"))
 
     creatable["backend_create"].assert_not_called()
 
@@ -476,7 +468,9 @@ def test_create_settings_reports_all_rule_errors(
     ]
 
     with pytest.raises(InvalidInputError) as e:
-        settings.create(**CREATE_FIELDS, name="fallback", owner_email="a@b.de")
+        settings.create(
+            NewSettings(**CREATE_FIELDS, name="fallback", owner_email="a@b.de")
+        )
 
     assert e.value.errors == [
         "Unknown runner 'slurm'",
@@ -495,7 +489,9 @@ def test_create_settings_archiving_previous(creatable: dict[str, MagicMock]) -> 
         "backend_set_status"
     ].assert_not_called()
 
-    settings.create(**CREATE_FIELDS, name="fallback", archive_previous=True)
+    settings.create(
+        NewSettings(**CREATE_FIELDS, name="fallback"), archive_previous=True
+    )
 
     creatable["backend_set_status"].assert_called_once_with(
         "fallback_v7", SettingsStatus.INACTIVE
@@ -514,7 +510,7 @@ def test_create_settings_concurrently_names_the_settings(
         AlreadyExistsError,
         match=r"^Settings 'fallback' were created concurrently\. Please retry\.$",
     ):
-        settings.create(**CREATE_FIELDS, name="fallback")
+        settings.create(NewSettings(**CREATE_FIELDS, name="fallback"))
 
 
 @pytest.mark.parametrize(
@@ -534,7 +530,9 @@ def test_create_settings_without_archiving(
     """Nothing is archived without an active previous version or without being asked to."""
     creatable["find"].return_value = existing
 
-    settings.create(**CREATE_FIELDS, name="fallback", archive_previous=archive_previous)
+    settings.create(
+        NewSettings(**CREATE_FIELDS, name="fallback"), archive_previous=archive_previous
+    )
 
     creatable["backend_set_status"].assert_not_called()
 
@@ -745,20 +743,14 @@ def test_delete_settings_assigned_only_to_archived_or_deleted_projects(
 def test_add_project(
     mock_find: MagicMock, mock_backend_add: MagicMock, mock_owner_errors: MagicMock
 ) -> None:
-    """A project with an unused id and an active owner is stored, with the fields cleaned."""
-    projects.add(
-        project_id=" P123 ",
-        name="n",
-        description=" ",
-        owner_email="a@b.de",
-        allow_fallback=False,
-    )
+    """A project with an unused id and an active owner is stored."""
+    new = NewProject(project_id="P123", name="n", owner_email="a@b.de")
+
+    projects.add(new, allow_fallback=False)
 
     mock_find.assert_called_once_with(ids=["P123"], include_deleted=True)
     mock_owner_errors.assert_called_once_with("a@b.de")
-    mock_backend_add.assert_called_once_with(
-        NewProject(project_id="P123", name="n", owner_email="a@b.de")
-    )
+    mock_backend_add.assert_called_once_with(new)
 
 
 @patch("shared.db.users.owner_errors", return_value=[])
@@ -774,7 +766,7 @@ def test_add_existing_project_names_the_id(
 ) -> None:
     """The error names the project id instead of carrying the driver's message."""
     with pytest.raises(AlreadyExistsError, match=r"^Project 'P123' already exists\.$"):
-        projects.add(project_id="P123", name="n", allow_fallback=False)
+        projects.add(NewProject(project_id="P123", name="n"), allow_fallback=False)
 
 
 @patch("shared.db.users.owner_errors", return_value=[])
@@ -786,25 +778,12 @@ def test_add_project_without_owner(
     mock_owner_errors: MagicMock,
 ) -> None:
     """A project needs no owner."""
-    projects.add(project_id="P123", name="n", owner_email="", allow_fallback=False)
+    projects.add(
+        NewProject(project_id="P123", name="n", owner_email=""), allow_fallback=False
+    )
 
     mock_owner_errors.assert_called_once_with(None)
     mock_backend_add.assert_called_once()
-
-
-@patch("shared.db._mongo.projects.add")
-@patch("shared.db.projects.find")
-def test_add_project_with_invalid_field_raises(
-    mock_find: MagicMock, mock_backend_add: MagicMock
-) -> None:
-    """Invalid fields are a validation error before the database is asked."""
-    with pytest.raises(
-        InvalidInputError, match="project_id: Invalid project id 'p123'"
-    ):
-        projects.add(project_id="p123", name="n", allow_fallback=False)
-
-    mock_find.assert_not_called()
-    mock_backend_add.assert_not_called()
 
 
 @patch("shared.db._mongo.projects.add")
@@ -816,7 +795,10 @@ def test_add_project_with_id_of_deleted_project_raises(
     mock_find.return_value = [factories.project(status=ProjectStatus.DELETED)]
 
     with pytest.raises(InvalidInputError, match="Project id 'P123' is not available"):
-        projects.add(project_id="P123", name="n", description="d", allow_fallback=False)
+        projects.add(
+            NewProject(project_id="P123", name="n", description="d"),
+            allow_fallback=False,
+        )
 
     mock_backend_add.assert_not_called()
 
@@ -834,13 +816,18 @@ def test_add_fallback_project_only_if_allowed(
 ) -> None:
     """Only callers that say they may create the fallback project."""
     if allow_fallback:
-        projects.add(project_id=FALLBACK_PROJECT_ID, name="n", allow_fallback=True)
+        projects.add(
+            NewProject(project_id=FALLBACK_PROJECT_ID, name="n"), allow_fallback=True
+        )
         mock_backend_add.assert_called_once()
     else:
         with pytest.raises(
             InvalidInputError, match="Creating project '_FALLBACK' is not allowed"
         ):
-            projects.add(project_id=FALLBACK_PROJECT_ID, name="n", allow_fallback=False)
+            projects.add(
+                NewProject(project_id=FALLBACK_PROJECT_ID, name="n"),
+                allow_fallback=False,
+            )
         mock_backend_add.assert_not_called()
 
 
@@ -859,7 +846,8 @@ def test_add_project_with_inactive_owner_raises(
         InvalidInputError, match=r"User 'a@b.de' is not active \(status 'inactive'\)"
     ):
         projects.add(
-            project_id="P123", name="n", owner_email="a@b.de", allow_fallback=False
+            NewProject(project_id="P123", name="n", owner_email="a@b.de"),
+            allow_fallback=False,
         )
 
     mock_backend_add.assert_not_called()
@@ -1031,11 +1019,33 @@ def assignable() -> Iterator[dict[str, MagicMock]]:
         }
 
 
+def _assign(  # noqa: PLR0913
+    project_id: str,
+    settings_id: str,
+    *,
+    allow_fallback: bool,
+    scopes: list[str],
+    excluded_scopes: list[str] | None = None,
+    raw_file_id_filter: list[str] | None = None,
+    raw_file_id_exclude_filter: list[str] | None = None,
+) -> ProjectSettings:
+    """Assign with no exclusions and filters unless given."""
+    return project_settings.assign(
+        NewAssignment(
+            project_id=project_id,
+            settings_id=settings_id,
+            scopes=scopes,
+            excluded_scopes=excluded_scopes or [],
+            raw_file_id_filter=raw_file_id_filter or [],
+            raw_file_id_exclude_filter=raw_file_id_exclude_filter or [],
+        ),
+        allow_fallback=allow_fallback,
+    )
+
+
 def test_assign_settings_with_defaults(assignable: dict[str, MagicMock]) -> None:
     """Without exclusions and filters, the assignment applies to all files of its scopes."""
-    result = project_settings.assign(
-        "P1", "fallback_v7", allow_fallback=False, scopes=["*"]
-    )
+    result = _assign("P1", "fallback_v7", allow_fallback=False, scopes=["*"])
 
     assignable["backend_assign"].assert_called_once_with(
         NewAssignment(
@@ -1054,7 +1064,7 @@ def test_assign_settings_default_scope_absorbs_other_scopes(
     assignable: dict[str, MagicMock],
 ) -> None:
     """The default scope matches everything, so other scopes next to it are dropped."""
-    project_settings.assign(
+    _assign(
         "P1",
         "fallback_v7",
         allow_fallback=False,
@@ -1090,7 +1100,7 @@ def test_assign_settings_to_archived_or_deleted_project_raises(
     assignable["find_projects"].return_value = [factories.project(status=status)]
 
     with pytest.raises(InvalidInputError, match=error):
-        project_settings.assign("P1", "fallback_v7", allow_fallback=False, scopes=["*"])
+        _assign("P1", "fallback_v7", allow_fallback=False, scopes=["*"])
 
     assignable["backend_assign"].assert_not_called()
 
@@ -1112,7 +1122,7 @@ def test_assign_archived_or_deleted_settings_raises(
     assignable["get_settings"].return_value = factories.settings(status=status)
 
     with pytest.raises(InvalidInputError, match=error):
-        project_settings.assign("P1", "fallback_v7", allow_fallback=False, scopes=["*"])
+        _assign("P1", "fallback_v7", allow_fallback=False, scopes=["*"])
 
     assignable["backend_assign"].assert_not_called()
 
@@ -1120,7 +1130,7 @@ def test_assign_archived_or_deleted_settings_raises(
 def test_assign_with_invalid_field_raises(assignable: dict[str, MagicMock]) -> None:
     """Invalid fields are a validation error before the database is asked."""
     with pytest.raises(InvalidInputError, match="At least one scope is required"):
-        project_settings.assign("P1", "fallback_v7", allow_fallback=False, scopes=[])
+        _assign("P1", "fallback_v7", allow_fallback=False, scopes=[])
 
     assignable["find_projects"].assert_not_called()
     assignable["backend_assign"].assert_not_called()
@@ -1140,7 +1150,7 @@ def test_assign_with_unknown_scope_raises(
 ) -> None:
     """A scope that is neither an instrument type nor a configured instrument would never match."""
     with pytest.raises(InvalidInputError, match=r"Unknown scopes \['test9'\]"):
-        project_settings.assign("P1", "fallback_v7", allow_fallback=False, **scopes)
+        _assign("P1", "fallback_v7", allow_fallback=False, **scopes)
 
     assignable["backend_assign"].assert_not_called()
 
@@ -1158,7 +1168,7 @@ def test_assign_with_fully_excluded_scope_raises(
             match=r"All instruments of scopes \['test1'\] are excluded",
         ),
     ):
-        project_settings.assign(
+        _assign(
             "P1",
             "fallback_v7",
             allow_fallback=False,
@@ -1178,9 +1188,7 @@ def test_assign_reports_unknown_project_and_settings_as_rule_errors(
     assignable["get_settings"].side_effect = NotFoundError("No settings fallback_v9")
 
     with pytest.raises(InvalidInputError) as e:
-        project_settings.assign(
-            "P9", "fallback_v9", allow_fallback=False, scopes=["test9"]
-        )
+        _assign("P9", "fallback_v9", allow_fallback=False, scopes=["test9"])
 
     assert e.value.errors[0] == "Project 'P9' does not exist."
     assert "Settings 'fallback_v9' do not exist." in e.value.errors
@@ -1198,9 +1206,7 @@ def test_assign_reports_all_rule_errors(assignable: dict[str, MagicMock]) -> Non
     )
 
     with pytest.raises(InvalidInputError) as e:
-        project_settings.assign(
-            "P1", "fallback_v7", allow_fallback=False, scopes=["test9"]
-        )
+        _assign("P1", "fallback_v7", allow_fallback=False, scopes=["test9"])
 
     assert [error.split(",")[0].split(" '")[0] for error in e.value.errors] == [
         "Project",
@@ -1222,7 +1228,7 @@ def test_fallback_assignments_change_only_if_allowed(
         factories.project_settings(project_id=FALLBACK_PROJECT_ID)
     ]
     writes = [
-        lambda: project_settings.assign(
+        lambda: _assign(
             FALLBACK_PROJECT_ID,
             "fallback_v7",
             allow_fallback=allow_fallback,
@@ -1262,7 +1268,7 @@ def test_assign_same_settings_with_same_filters_raises(
     ]
 
     with pytest.raises(InvalidInputError, match="already assigned"):
-        project_settings.assign(
+        _assign(
             "P1",
             "fallback_v7",
             allow_fallback=False,
@@ -1283,7 +1289,7 @@ def test_assign_same_settings_with_different_filters_succeeds(
         factories.project_settings(raw_file_id_filter=["a"])
     ]
 
-    project_settings.assign(
+    _assign(
         "P1",
         "fallback_v7",
         allow_fallback=False,

@@ -5,7 +5,6 @@ import logging
 from shared.db._checks import inactive_errors
 from shared.db._mongo import users as _backend
 from shared.domain.errors import InvalidInputError, NotFoundError
-from shared.domain.inputs import parse
 from shared.domain.users import (
     NewUser,
     User,
@@ -39,14 +38,13 @@ def owner_errors(email: str | None) -> list[str]:
     return inactive_errors(f"User '{email}'", owner.status, UserStatus.ACTIVE)
 
 
-def add(*, email: str, initials: str, messenger_id: str | None = None) -> User:
-    """Add a new active user, cf. `NewUser`.
+def add(new: NewUser) -> User:
+    """Add a new active user.
 
     Raises:
-        InvalidInputError: if a field is invalid, or the email or the initials are taken.
+        InvalidInputError: if the email or the initials are taken.
 
     """
-    new = parse(NewUser, email=email, initials=initials, messenger_id=messenger_id)
     errors = []
     if _backend.email_taken(new.email):
         errors.append(f"A user with email '{new.email}' already exists.")
@@ -60,18 +58,15 @@ def add(*, email: str, initials: str, messenger_id: str | None = None) -> User:
     return user
 
 
-def update(email: str, *, initials: str, messenger_id: str | None) -> None:
-    """Update a user, cf. `UserUpdate`; the email is immutable.
-
-    :param messenger_id: None clears it
+def update(email: str, changes: UserUpdate) -> None:
+    """Update a user; the email is immutable.
 
     Raises:
         NotFoundError: if there is no such user.
-        InvalidInputError: if a field is invalid, or another user has the initials.
+        InvalidInputError: if another user has the initials.
 
     """
     email = normalize_email(email)
-    changes = parse(UserUpdate, initials=initials, messenger_id=messenger_id)
     if _backend.initials_taken(changes.initials, except_email=email):
         raise InvalidInputError([_initials_taken_message(changes.initials)])
 

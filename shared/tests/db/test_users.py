@@ -204,24 +204,16 @@ def taken() -> Iterator[dict[str, MagicMock]]:
         }
 
 
-def test_add_cleans_fields(taken: dict[str, MagicMock]) -> None:
-    """A user with unused email and initials is added with the fields cleaned."""
-    result = users.add(email=" New@B.de ", initials=" NB ", messenger_id=" ")
+def test_add_checks_and_stores_new_user(taken: dict[str, MagicMock]) -> None:
+    """A user with unused email and initials is added."""
+    new = NewUser(email="new@b.de", initials="NB")
 
-    new = NewUser(email="new@b.de", initials="NB", messenger_id=None)
+    result = users.add(new)
+
     taken["email"].assert_called_once_with("new@b.de")
     taken["initials"].assert_called_once_with("NB")
     taken["backend_add"].assert_called_once_with(new)
     assert result == taken["backend_add"].return_value
-
-
-def test_add_rejects_invalid_fields(taken: dict[str, MagicMock]) -> None:
-    """Invalid fields are a validation error before the database is asked."""
-    with pytest.raises(InvalidInputError, match="initials: must be 2 to 8 letters."):
-        users.add(email="new@b.de", initials="N1")
-
-    taken["email"].assert_not_called()
-    taken["backend_add"].assert_not_called()
 
 
 @pytest.mark.parametrize(
@@ -251,17 +243,15 @@ def test_add_rejects_duplicates(
     taken["initials"].return_value = initials_taken
 
     with pytest.raises(InvalidInputError) as excinfo:
-        users.add(email="New@b.de", initials="NB")
+        users.add(NewUser(email="New@b.de", initials="NB"))
 
     assert excinfo.value.errors == errors
     taken["backend_add"].assert_not_called()
 
 
-def test_update_cleans_fields_and_ignores_own_initials(
-    taken: dict[str, MagicMock],
-) -> None:
-    """The fields are cleaned, the user itself is excluded from the uniqueness check."""
-    users.update("a@b.de", initials=" AB ", messenger_id=" U123 ")
+def test_update_ignores_own_initials(taken: dict[str, MagicMock]) -> None:
+    """The user itself is excluded from the uniqueness check."""
+    users.update("a@b.de", UserUpdate(initials="AB", messenger_id="U123"))
 
     taken["initials"].assert_called_once_with("AB", except_email="a@b.de")
     taken["backend_update"].assert_called_once_with(
@@ -274,15 +264,7 @@ def test_update_rejects_initials_of_another_user(taken: dict[str, MagicMock]) ->
     taken["initials"].return_value = True
 
     with pytest.raises(InvalidInputError, match="initials 'CD'"):
-        users.update("a@b.de", initials="CD", messenger_id=None)
-
-    taken["backend_update"].assert_not_called()
-
-
-def test_update_rejects_invalid_initials(taken: dict[str, MagicMock]) -> None:
-    """Invalid initials are a validation error also on update."""
-    with pytest.raises(InvalidInputError, match="initials: must be 2 to 8 letters."):
-        users.update("a@b.de", initials="J1", messenger_id=None)
+        users.update("a@b.de", UserUpdate(initials="CD", messenger_id=None))
 
     taken["backend_update"].assert_not_called()
 
@@ -339,7 +321,7 @@ def test_email_is_normalized_for_lookups(
     mock_get.return_value = user()
 
     users.set_status(" Jane@B.de ", UserStatus.INACTIVE)
-    users.update(" Jane@B.de ", initials="JD", messenger_id=None)
+    users.update(" Jane@B.de ", UserUpdate(initials="JD", messenger_id=None))
 
     mock_get.assert_called_once_with("jane@b.de")
     mock_set_status.assert_called_once_with("jane@b.de", UserStatus.INACTIVE)

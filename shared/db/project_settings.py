@@ -6,7 +6,6 @@ from shared.db import projects, settings
 from shared.db._checks import inactive_errors
 from shared.db._mongo import project_settings as _backend
 from shared.domain.errors import InvalidInputError, NotFoundError
-from shared.domain.inputs import parse
 from shared.domain.projects import NewAssignment, ProjectSettings, ProjectStatus
 from shared.domain.settings import SettingsStatus
 from shared.keys import FALLBACK_PROJECT_ID
@@ -25,41 +24,17 @@ def find(project_ids: list[str] | None = None) -> list[ProjectSettings]:
     return _backend.find(project_ids)
 
 
-def assign(  # noqa: PLR0913
-    project_id: str,
-    settings_id: str,
-    *,
-    allow_fallback: bool,
-    scopes: list[str],
-    excluded_scopes: list[str] | None = None,
-    raw_file_id_filter: list[str] | None = None,
-    raw_file_id_exclude_filter: list[str] | None = None,
-) -> ProjectSettings:
-    """Assign settings to a project, cf. `NewAssignment`.
+def assign(new: NewAssignment, *, allow_fallback: bool) -> ProjectSettings:
+    """Assign settings to a project.
 
-    :param settings_id: the unique name of the settings, e.g. `fallback_v7`
     :param allow_fallback: whether the caller may change the assignments of the fallback project
-    :param scopes: required, so that leaving it out cannot mean all instruments; `['*']` for those
-    :param excluded_scopes: None for none
-    :param raw_file_id_filter: None for all files
-    :param raw_file_id_exclude_filter: None for none
 
     Raises:
-        InvalidInputError: if a field is invalid, a scope is unknown, a scope or file name filter
-            entry would never apply, the fallback project is not allowed, the project or the
-            settings do not exist or are archived or deleted, or the settings are already assigned
-            to the project with the same file name filters.
+        InvalidInputError: if a scope is unknown, a scope would never apply, the fallback project
+            is not allowed, the project or the settings do not exist or are archived or deleted,
+            or the settings are already assigned to the project with the same file name filters.
 
     """
-    new = parse(
-        NewAssignment,
-        project_id=project_id,
-        settings_id=settings_id,
-        scopes=scopes,
-        excluded_scopes=excluded_scopes or [],
-        raw_file_id_filter=raw_file_id_filter or [],
-        raw_file_id_exclude_filter=raw_file_id_exclude_filter or [],
-    )
     errors = _project_errors(new.project_id, allow_fallback=allow_fallback)
     errors += _scope_errors(new)
     # check and write are separate steps; a race between concurrent writes is accepted, cf. `settings.delete`

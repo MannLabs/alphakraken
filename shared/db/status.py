@@ -3,7 +3,6 @@
 import logging
 
 from shared.db._mongo import status as _backend
-from shared.domain.inputs import parse
 from shared.domain.status import KrakenStatus, KrakenStatusEntities, KrakenStatusUpdate
 
 
@@ -31,8 +30,7 @@ def update(
         InvalidInputError: if a value violates the limits of its field.
 
     """
-    new = parse(
-        KrakenStatusUpdate,
+    new = KrakenStatusUpdate(
         id=id_,
         status=status,
         status_details=status_details,

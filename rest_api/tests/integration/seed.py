@@ -3,7 +3,9 @@
 from datetime import UTC, datetime
 
 from shared.db import metrics, project_settings, projects, raw_files, settings
+from shared.domain.projects import NewAssignment, NewProject
 from shared.domain.raw_files import FileInfoItem
+from shared.domain.settings import NewSettings
 from shared.keys import FALLBACK_PROJECT_ID
 
 ACTIVE_PROJECT_ID = "SEEDACTIVE"
@@ -14,6 +16,11 @@ OTHER_INSTRUMENT_ID = "tims1"
 
 BACKUP_DISPLAY_BASE_PATH = "/fs/seed/backup"
 OUTPUT_DISPLAY_BASE_PATH = "/fs/seed/output"
+NO_EXCLUSIONS_AND_FILTERS: dict[str, list[str]] = {
+    "excluded_scopes": [],
+    "raw_file_id_filter": [],
+    "raw_file_id_exclude_filter": [],
+}
 METRICS_SETTINGS_NAME = "seed"
 METRICS_SETTINGS_VERSION = 1
 
@@ -23,12 +30,14 @@ def _create_settings(
 ) -> str:
     """Create the next version of the settings and return its id."""
     return settings.create(
-        name=name,
-        software_type=software_type,
-        software=f"{software_type}-1.0.0",
-        runner_name="slurm",
-        metrics_type=software_type,
-        speclib_file_name=speclib_file_name,
+        NewSettings(
+            name=name,
+            software_type=software_type,
+            software=f"{software_type}-1.0.0",
+            runner_name="slurm",
+            metrics_type=software_type,
+            speclib_file_name=speclib_file_name,
+        )
     ).id
 
 
@@ -80,13 +89,12 @@ def seed() -> None:
     msqc_v1 = _create_settings("seed_msqc", "msqc")
 
     # in a deployment, misc/init-mongo.sh creates the fallback project
-    projects.add(project_id=FALLBACK_PROJECT_ID, name="Fallback", allow_fallback=True)
-    projects.add(
-        project_id=ACTIVE_PROJECT_ID, name="Active project", allow_fallback=True
-    )
-    projects.add(
-        project_id=INACTIVE_PROJECT_ID, name="Inactive project", allow_fallback=True
-    )
+    for project_id, name in (
+        (FALLBACK_PROJECT_ID, "Fallback"),
+        (ACTIVE_PROJECT_ID, "Active project"),
+        (INACTIVE_PROJECT_ID, "Inactive project"),
+    ):
+        projects.add(NewProject(project_id=project_id, name=name), allow_fallback=True)
 
     for project_id, settings_id, scopes, fields in (
         (FALLBACK_PROJECT_ID, msqc_v1, ["*"], {}),
@@ -107,7 +115,13 @@ def seed() -> None:
         (INACTIVE_PROJECT_ID, msqc_v1, ["*"], {}),
     ):
         project_settings.assign(
-            project_id, settings_id, allow_fallback=True, scopes=scopes, **fields
+            NewAssignment(
+                project_id=project_id,
+                settings_id=settings_id,
+                scopes=scopes,
+                **{**NO_EXCLUSIONS_AND_FILTERS, **fields},
+            ),
+            allow_fallback=True,
         )
 
     # after the assignments, which need active projects and settings

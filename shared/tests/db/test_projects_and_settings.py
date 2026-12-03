@@ -1160,15 +1160,6 @@ def test_assign_archived_or_deleted_settings_raises(
     assignable["backend_assign"].assert_not_called()
 
 
-def test_assign_with_invalid_field_raises(assignable: dict[str, MagicMock]) -> None:
-    """Invalid fields are a validation error before the database is asked."""
-    with pytest.raises(InvalidInputError, match="At least one scope is required"):
-        _assign("P1", "fallback_v7", allow_fallback=False, scopes=[])
-
-    assignable["find_projects"].assert_not_called()
-    assignable["backend_assign"].assert_not_called()
-
-
 @pytest.mark.parametrize(
     "scopes",
     [

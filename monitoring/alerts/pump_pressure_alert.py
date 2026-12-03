@@ -1,4 +1,7 @@
-"""Pump pressure alerts: significant increases over a short period, and pressures above an absolute threshold."""
+"""Pump pressure alerts: significant increases over a short period, and pressures above an absolute threshold.
+
+Both need metrics of type msqc: pressure and gradient length are read from them.
+"""
 
 import logging
 from collections import defaultdict

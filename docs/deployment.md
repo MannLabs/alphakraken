@@ -500,6 +500,12 @@ There is a basic monitoring system in place that sends messages via [apprise](ht
 - last heartbeat of a worker is older than 15 minutes
 - a pile up of non-terminal status (e.g. "quanting") is detected
 - the free disk space of an instrument is below 200 GB
+- the pump pressure of an instrument increases over a few raw files, or exceeds an absolute threshold
+
+The pump pressure alerts need metrics of type `msqc`: they read `evosep_pump_hp_pressure_max` and
+`gradient_length` from them. So the raw files must be processed with settings of that metrics type, e.g. the MSQC
+metrics extractor (`msqc-extractor/`). A raw file without the pressure is ignored by both alerts; one without the
+gradient length is not compared with others for an increase.
 
 This component allows to detect issues early and to react before they become critical.
 See the `monitoring` folder for details.

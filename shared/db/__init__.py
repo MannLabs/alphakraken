@@ -17,7 +17,10 @@ for reading.
 #    optional key would fall back to its default (e.g. `excluded_scope` -> none excluded),
 # 2. have a test sending a misspelled key that expects a validation error,
 # 3. derive `allow_fallback` from the caller's authentication (e.g. an admin role), never from
-#    the request, so that a client cannot grant itself the right to change the fallback project.
+#    the request, so that a client cannot grant itself the right to change the fallback project,
+# 4. never make or change an input type with `model_construct` or `model_copy(update=...)`:
+#    both skip every validator, and the write functions trust the type. To set a value on the
+#    server side, build a new instance, e.g. `NewProject(**{**new.model_dump(), "owner_email": x})`.
 
 from shared.db._mongo import connection as _connection
 

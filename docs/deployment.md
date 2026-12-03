@@ -528,7 +528,7 @@ This separation follows the principle of least privilege, ensuring each componen
 
 ## MCP Servers
 
-### Use the hosted MCP server
+### Use a hosted MCP server
 To access the server that is spun up with the infrastructure, use the following configuration:
 ```json
   {
@@ -548,42 +548,15 @@ The service connects to MongoDB as `MONGO_USER_MCP` (cf. [MongoDB User Managemen
 database created before this user existed needs it set up, cf. the
 [upgrade guide](upgrade_guides/upgrade_from_v0.13.0.md#mcp-server-new-mongodb-user-required).
 
-#### Tools
-The server offers what the [REST API](#rest-api) offers, with the same rules:
+The server offers what the [REST API](#rest-api) offers, with the same rules.
+Admin actions (e.g. fallback project edits) are not supported through the MCP server.
 
-| Tools | Offered | Key |
-|---|---|---|
-| `get_raw_files`, `get_projects`, `get_settings`, `get_settings_by_id`, `get_status`, `get_options` | always | no |
-| `get_users` | always | yes |
-| `create_project`, `create_settings`, `create_assignment`, `update_assignment_to_latest`, `delete_assignment` | if `MCP_API_KEY` is set | yes |
-| `archive_project`, `delete_project`, `archive_settings`, `delete_settings` | if also `MCP_ENABLE_DESTRUCTIVE_TOOLS=true` | yes |
-
-- The lists are paged (`limit`, default 20, at most 100, and `offset`). `get_raw_files` takes `created_after`, so a
-  client can ask for the raw files that are new since its last call.
-- To save a language model tokens, a result leaves out the fields without a value, and `get_raw_files` returns
-  four fields per raw file unless more are requested with `fields`.
-- `get_options` lists the software types, metrics types, runners and scopes that new settings and assignments
-  can have.
-- Archiving and deleting are final, which is why these tools have their own switch. A client is told so by the
-  `destructiveHint` of the tools; the reads carry the `readOnlyHint`. `archive_previous` of `create_settings` archives too, so it needs the switch as
-  well.
-- The fallback project and its assignments cannot be changed through the MCP server.
-- Every call of a write tool is logged by the service with its arguments, the address of the client and the outcome
-  (`MCP write: ...`), also a refused one and one of a tool that is switched off. Long arguments are cut, and a call
-  without the key is logged without them. All clients share one key, so the log does not name a person.
-  `client` is the peer of the connection, i.e. nginx for a call through it; `forwarded` is the address nginx
-  reports. A client that reaches the MCP port directly can set `forwarded` itself, then `client` is its address.
-- A failing call is a tool error with the message of the rule that was violated. An invalid argument is reported by
-  field (`new.<field>`).
 
 #### API key of the MCP server
 The keyed tools need the header `Authorization: Bearer <api_key>` with the value of `MCP_API_KEY`
 (`envs/<ENV>.env`, identical on every PC running `mcp-server`); without it they answer `Invalid or missing API key`.
 If `MCP_API_KEY` is not set, the write tools are not offered at all and `get_users` is always refused, i.e. the
-server only reads. Generate a key e.g. with `openssl rand -hex 32`. It is not the key of the REST API.
-
-The key protects the writes and the list of all users. The tools without a key return the `owner_email` of each
-project and settings entry, so anyone who can reach the MCP port can read the emails of the owners.
+server only reads.
 
 With `mcp-remote` (the value is passed through `env`, as some clients mishandle a space in `args`):
 ```json
@@ -624,12 +597,9 @@ Set up a local MCP server using the following configuration:
 }
 ```
 where the variables need to be set according to the `envs/${ENV}.env` file.
-A local server is not asked for the API key: what it may do is decided by its MongoDB user. It offers the write
+A local server does not require the API key: what it may do is decided by its MongoDB user. It offers the write
 tools only if `MCP_API_KEY` is set to any value (`-e MCP_API_KEY=...`), and they work only with a MongoDB user
 that may write, e.g. `MONGO_USER_MCP`.
-The server reads `envs/alphakraken.${ENV_NAME}.yaml` on start (for the display paths of the output folders)
-and fails without it. The image holds the yaml files of the repository at build time, so if your
-`display_paths` differ from those, build the image yourself (see below).
 `MCP_TRANSPORT` can also be set to `streamable-http` to run the server in http mode (default port: 8089, override by `MCP_PORT`).
 
 Alternatively, create the image yourself. First build the `alphakraken-mcp-server` container
@@ -648,19 +618,9 @@ A REST API for programmatic access, available on port 8090: it reads raw files w
 status, and manages projects, settings and their assignments like the webapp does (no admin operations).
 
 - Interactive docs with all endpoints and request bodies: `http://<alphakraken_ip_address>:8090/docs`
-- `GET /raw_files/`: raw files with metrics, e.g. `curl "http://<alphakraken_ip_address>:8090/raw_files/?instrument_id=test1&limit=10"`
-- `GET /projects/`, `GET /projects/{project_id}`: non-deleted projects with their settings assignments (id, settings id, name, version, scopes, filters)
-- `GET /settings/`, `GET /settings/{settings_id}`: non-deleted settings; `settings_id` is `<name>_v<version>`, e.g. `fallback_v7`
-- `GET /status/`: the status of all instruments, file systems and jobs
-- `GET /users/` (needs the API key): email and initials of the active users, i.e. the possible owners.
-  The emails of the owners of projects and settings are readable without the key (`owner_email`).
-- Writes (need the API key):
-  - `POST /projects/`, `POST /projects/{project_id}/archive`, `DELETE /projects/{project_id}`
-  - `POST /settings/` (creates the next version of a name; `?archive_previous=true` archives the latest active one),
-    `POST /settings/{settings_id}/archive`, `DELETE /settings/{settings_id}`
-  - `POST /assignments/`, `DELETE /assignments/{assignment_id}`, `POST /assignments/{assignment_id}/update_to_latest`
+- OpenAPI spec in JSON format, e.g. for generating client code: `http://<alphakraken_ip_address>:8090/openapi.json`.
 
-  The fallback project and its assignments cannot be changed through the REST API.
+Admin actions (e.g. fallback project edits) are not supported through the REST API.
 
 The service is started automatically with the `local` and `infrastructure` profiles. It connects to MongoDB as
 `MONGO_USER_REST_API` (cf. [MongoDB User Management](#mongodb-user-management)); a database created before version 0.2.0
@@ -676,9 +636,6 @@ A missing or wrong key gives `401`. If `REST_API_KEY` is not set, every such req
 The key is needed in addition to the basic auth of nginx (cf. [URL redirect](#url-redirect)), as port 8090 is also published directly.
 Generate one e.g. with `openssl rand -hex 32`.
 
-Errors: `401` (key), `404` (the record in the path does not exist), `409` (the project id is in use), `422` (invalid
-input, `{"detail": ["<field>: <message>", ...]}` with all violations), `503` (database not reachable), `500` (other
-database failure; the cause is in the `rest-api` log).
 
 ## Automated MongoDB Database Backups
 

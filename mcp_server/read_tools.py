@@ -47,13 +47,8 @@ Limit = Annotated[
 Offset = Annotated[int, Field(ge=0, description="Number of entries to skip")]
 
 
-# some thoughts for future improvements:
-# TODO: offer combined queries, like multiple instruments etc
-# TODO: offer a dict of metrics with its description, plus a filter to retrieve only certain metrics
-# TODO: offer regexps
-# TODO: think about pagination, if the number of files is large
-# TODO: make this a rest API?
-# TODO: add raw file location -> to allow other tools to pick up the raw files
+# TODO: some thoughts for future improvements:
+# offer regexps ?
 
 
 # relative tolerance of the gradient length filter
@@ -424,6 +419,8 @@ def get_users() -> dict[str, Any]:
     """List the active users, i.e. the possible owners of projects and settings, on one page.
 
     Needs the API key.
+    Note: The tools without a key return the `owner_email` of each
+        project and settings entry, so anyone who can reach the MCP port can read the emails of the owners.
     """
     return compact(
         Page.of_all([UserResponse.of(user) for user in queries.get_possible_owners()])

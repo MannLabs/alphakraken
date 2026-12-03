@@ -4,7 +4,10 @@ The rules of the data are those of `shared.db`. The fallback project and its ass
 changed through the MCP server.
 """
 
+import os
 from typing import Any
+
+from mcp.server.mcpserver.exceptions import ToolError
 
 from mcp_server.results import compact
 from shared import queries
@@ -18,6 +21,14 @@ from shared.db import projects as project_store
 from shared.db import settings as settings_store
 from shared.domain.projects import NewAssignment, NewProject
 from shared.domain.settings import NewSettings
+
+DESTRUCTIVE_TOOLS_ENV_VAR = "MCP_ENABLE_DESTRUCTIVE_TOOLS"
+ENABLED = "true"
+
+
+def destructive_tools_enabled() -> bool:
+    """Return whether the environment enables what is final: archiving and deleting."""
+    return os.environ.get(DESTRUCTIVE_TOOLS_ENV_VAR, "").lower() == ENABLED
 
 
 def create_project(new: NewProject) -> dict[str, Any]:
@@ -80,10 +91,16 @@ def create_settings(
             Resource parameters left out (`slurm_cpus_per_task`, `slurm_mem`,
             `slurm_time`, `num_threads`) get the defaults of the software type.
         archive_previous: Archive the latest active version of the name after creating the new
-            one. If only that archiving fails, the call fails although the new version exists:
-            check with the tool listing the settings before repeating it.
+            one, which is final. Refused unless the server offers the tool archiving settings.
+            If only that archiving fails, the call fails although the new version exists; the
+            error says so, unless the database failed: then check with the tool listing the
+            settings before repeating the call.
 
     """
+    if archive_previous and not destructive_tools_enabled():
+        raise ToolError(
+            "Archiving settings is not enabled on this server, so `archive_previous` cannot be used."
+        )
     return compact(
         SettingsResponse.of(
             settings_store.create(new, archive_previous=archive_previous)

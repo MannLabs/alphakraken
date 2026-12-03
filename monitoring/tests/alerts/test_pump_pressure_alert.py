@@ -58,10 +58,14 @@ class TestGroupByInstrument:
         ]
         latest_metrics = {
             "file1": {
-                MetricsTypes.ALPHADIA: metrics(values={"gradient_length": 0.5}),
+                # only the gradient length of the msqc metrics counts
+                MetricsTypes.ALPHADIA: metrics(values={"gradient_length": 0.9}),
                 MetricsTypes.MSQC: metrics(
                     type=MetricsTypes.MSQC,
-                    values={"evosep_pump_hp_pressure_max": 100.0},
+                    values={
+                        "gradient_length": 0.5,
+                        "evosep_pump_hp_pressure_max": 100.0,
+                    },
                 ),
             },
             "file2": {
@@ -71,8 +75,9 @@ class TestGroupByInstrument:
                 ),
             },
             "file3": {
-                MetricsTypes.ALPHADIA: metrics(values={"gradient_length": 0.6}),
-                MetricsTypes.MSQC: metrics(type=MetricsTypes.MSQC, values={}),
+                MetricsTypes.MSQC: metrics(
+                    type=MetricsTypes.MSQC, values={"gradient_length": 0.6}
+                ),
             },
         }
 
@@ -195,10 +200,12 @@ class TestLoadPressureData:
         ]
         mock_latest.return_value = {
             "file1": {
-                MetricsTypes.ALPHADIA: metrics(values={"gradient_length": 0.5}),
                 MetricsTypes.MSQC: metrics(
                     type=MetricsTypes.MSQC,
-                    values={"evosep_pump_hp_pressure_max": 100.0},
+                    values={
+                        "gradient_length": 0.5,
+                        "evosep_pump_hp_pressure_max": 100.0,
+                    },
                 ),
             }
         }

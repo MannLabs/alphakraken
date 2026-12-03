@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, status
 
 from rest_api.auth import require_api_key
-from rest_api.dependencies import Pagination
+from rest_api.query_params import Pagination
 from rest_api.schemas import CONFLICT, NOT_FOUND, UNAUTHORIZED
 from shared.api_responses import Page, ProjectResponse
 from shared.db import projects as project_store

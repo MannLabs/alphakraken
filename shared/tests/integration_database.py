@@ -39,17 +39,23 @@ def seeded_database() -> Iterator[None]:
     try:
         client.drop_database(DB_NAME)
     except PyMongoError:
-        mongoengine.disconnect()
+        _disconnect()
         message = f"No MongoDB at {MONGO_HOST}:{port}, cf. rest_api/tests/integration/README.md"
         if os.environ.get(CI_ENV_VAR):
             pytest.fail(message, pytrace=False)
         pytest.skip(message)
 
-    # `shared.db` would connect with the credentials of a deployment
-    with patch.object(connection, "connect_db"):
-        seed()
-        yield
+    try:
+        # `shared.db` would connect with the credentials of a deployment
+        with patch.object(connection, "connect_db"):
+            seed()
+            yield
+    finally:
+        client.drop_database(DB_NAME)
+        _disconnect()
 
-    client.drop_database(DB_NAME)
+
+def _disconnect() -> None:
+    """Disconnect, so that later tests of the process do not run against this database."""
     mongoengine.disconnect()
     connection.ensure_connected.cache_clear()

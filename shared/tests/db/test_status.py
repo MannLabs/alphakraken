@@ -4,28 +4,13 @@ from datetime import datetime
 from unittest.mock import MagicMock, patch
 
 from shared.db._mongo import models
-from shared.db.status import find, instrument_ids, update
+from shared.db.status import find, update
 from shared.domain.status import (
     KrakenStatusEntities,
     KrakenStatusValues,
 )
 from shared.keys import STATUS_DETAILS_MAX_LENGTH
 from shared.tests.factories import kraken_status
-
-
-@patch("shared.db._mongo.status.models")
-def test_instrument_ids(mock_models: MagicMock) -> None:
-    """The ids of the instrument status entries are returned."""
-    mock_models.KrakenStatus.objects.return_value.only.return_value = [
-        models.KrakenStatus(id="inst1"),
-        models.KrakenStatus(id="inst2"),
-    ]
-
-    with patch("shared.db._mongo.connection.ensure_connected"):
-        assert instrument_ids() == ["inst1", "inst2"]
-    mock_models.KrakenStatus.objects.assert_called_once_with(
-        entity_type=KrakenStatusEntities.INSTRUMENT
-    )
 
 
 @patch("shared.db._mongo.status.models")

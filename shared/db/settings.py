@@ -4,7 +4,12 @@ import logging
 
 from shared.db import projects, users
 from shared.db._mongo import settings as _backend
-from shared.domain.errors import AlreadyExistsError, InvalidInputError, NotFoundError
+from shared.domain.errors import (
+    AlreadyExistsError,
+    DatabaseError,
+    InvalidInputError,
+    NotFoundError,
+)
 from shared.domain.projects import ProjectStatus
 from shared.domain.settings import NewSettings, Settings, SettingsStatus
 from shared.runner_checks import check_runner_supports_software_type
@@ -62,8 +67,8 @@ def create(new: NewSettings, *, archive_previous: bool = False) -> Settings:
     """Create new settings, as the next version of the settings with the same name.
 
     :param archive_previous: archive the latest active version of the name afterwards; if that
-        fails, e.g. as it was archived concurrently, the error is raised although the new version
-        exists, and a retry creates yet another version
+        fails, e.g. as it was archived concurrently, an error naming the new version is raised
+        although it exists, and a retry creates yet another version
 
     Raises:
         AlreadyExistsError: if a concurrent create took the same version or number.
@@ -94,7 +99,14 @@ def create(new: NewSettings, *, archive_previous: bool = False) -> Settings:
     logging.info(f"Created settings: {new.name=} {version=}")
 
     if archive_previous and previous:
-        archive(previous.id)
+        try:
+            archive(previous.id)
+        except (NotFoundError, InvalidInputError, DatabaseError) as e:
+            # the new version exists, which a caller must learn: a retry creates yet another one
+            partly = f"Created settings '{settings.id}', but archiving '{previous.id}' failed: {e}"
+            if isinstance(e, DatabaseError):
+                raise type(e)(partly) from e
+            raise InvalidInputError([partly]) from e
     return settings
 
 

@@ -41,6 +41,11 @@ def test_user_update_needs_messenger_id() -> None:
     assert e.value.errors == ["messenger_id: Field required"]
 
 
+def test_new_user_is_no_user_update() -> None:
+    """A new user cannot be passed as an update, where its optional messenger id would clear the stored one."""
+    assert not issubclass(NewUser, UserUpdate)
+
+
 def test_new_user_needs_no_messenger_id() -> None:
     """A new user has no messenger id unless one is given."""
     assert NewUser(email="a@b.de", initials="AB").messenger_id is None

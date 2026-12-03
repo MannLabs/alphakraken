@@ -28,7 +28,6 @@ from shared.api_responses import (
 )
 from shared.db import raw_files as raw_file_store
 from shared.db import status as status_store
-from shared.db import users as user_store
 from shared.domain.errors import InvalidInputError
 from shared.domain.metrics import GRADIENT_LENGTH_KEY
 from shared.domain.settings import selectable_metrics_types
@@ -48,13 +47,8 @@ Limit = Annotated[
 Offset = Annotated[int, Field(ge=0, description="Number of entries to skip")]
 
 
-# some thoughts for future improvements:
-# TODO: offer combined queries, like multiple instruments etc
-# TODO: offer a dict of metrics with its description, plus a filter to retrieve only certain metrics
-# TODO: offer regexps
-# TODO: think about pagination, if the number of files is large
-# TODO: make this a rest API?
-# TODO: add raw file location -> to allow other tools to pick up the raw files
+# TODO: some thoughts for future improvements:
+# offer regexps ?
 
 
 # relative tolerance of the gradient length filter
@@ -99,20 +93,26 @@ def _raw_files_with_gradient_length(
 ) -> tuple[list[queries.RawFileWithMetrics], int]:
     """Return the page of the raw files matching `where` whose metrics have the gradient length, and their number."""
     # the gradient length is a metric, so the database cannot filter and page by it: all matches are read
-    found, _ = queries.get_raw_files_with_metrics(where, limit=None, offset=0)
+    found = raw_file_store.find(where)
+    latest_metrics = queries.get_latest_metrics([raw_file.id for raw_file in found])
     matching = [
-        item
-        for item in found
+        raw_file
+        for raw_file in found
         if any(
             _matches_gradient_length(
                 type_metrics.get(GRADIENT_LENGTH_KEY), gradient_length
             )
-            for type_metrics in item.metrics or []
+            for type_metrics in latest_metrics.get(raw_file.id, [])
         )
     ]
-    page = matching[offset : offset + limit]
-    if not include_metrics:
-        page = [replace(item, metrics=None) for item in page]
+    page = [
+        queries.RawFileWithMetrics(
+            raw_file=raw_file,
+            metrics=latest_metrics[raw_file.id] if include_metrics else None,
+            backup_path=None,
+        )
+        for raw_file in matching[offset : offset + limit]
+    ]
     return page, len(matching)
 
 
@@ -125,12 +125,14 @@ def _returned_raw_file_fields(fields: list[str] | None) -> set[str]:
     """
     if not fields:
         return set(DEFAULT_RAW_FILE_FIELDS)
-    if ALL_FIELDS in fields:
-        return set(RAW_FILE_FIELDS)
-    if unknown := [field for field in fields if field not in RAW_FILE_FIELDS]:
+    if unknown := [
+        field for field in fields if field not in (*RAW_FILE_FIELDS, ALL_FIELDS)
+    ]:
         raise InvalidInputError(
             [f"Unknown fields {unknown}, known are: {list(RAW_FILE_FIELDS)}."]
         )
+    if ALL_FIELDS in fields:
+        return set(RAW_FILE_FIELDS)
     return {ID_FIELD, *fields}
 
 
@@ -266,12 +268,17 @@ def get_raw_files(  # noqa: PLR0913
 
     To watch for new raw files, pass the `created_at` of the newest raw file already seen as
     `created_after`: the bound is inclusive, so that raw file is returned again, together with
-    all newer ones.
+    all newer ones. This can miss raw files: `created_at` is not the time an entry was stored,
+    so an entry can appear later with an earlier `created_at`, e.g. of another instrument, and
+    the `created_at` of an entry can still change after the acquisition. To miss none, let
+    `created_after` reach back further than the newest raw file seen.
 
     Args:
-        created_after: Only raw files created at or after this time (ISO 8601, e.g. `2026-01-05T09:00:00Z`).
+        created_after: Only raw files created at or after this time (ISO 8601, e.g.
+            `2026-01-05T09:00:00Z`). A time without offset is taken as UTC, also for `created_before`.
         created_before: Only raw files created at or before this time (ISO 8601).
-        instrument_ids: Only raw files of these instruments; all instruments if left out.
+        instrument_ids: Only raw files of these instruments; all instruments if left out or
+            empty. An empty list is no filter for `statuses` and `ids` either.
         project_id: Only raw files of this project (exact match).
         name_contains: Only raw files whose name contains this text, case insensitive.
         statuses: Only raw files with one of these statuses (exact match), e.g. `error`,
@@ -307,11 +314,12 @@ def get_raw_files(  # noqa: PLR0913
             created_before or datetime.now(tz=UTC)
         ) - GRADIENT_LENGTH_DEFAULT_MAX_AGE
     where = raw_file_store.RawFileFilter(
-        ids=ids,
-        instrument_ids=instrument_ids,
+        # an empty list would match nothing, where a client means "no filter"
+        ids=ids or None,
+        instrument_ids=instrument_ids or None,
         project_id=project_id,
         name_contains=name_contains,
-        statuses=statuses,
+        statuses=statuses or None,
         created_after=created_after,
         created_before=created_before,
     )
@@ -411,9 +419,9 @@ def get_users() -> dict[str, Any]:
     """List the active users, i.e. the possible owners of projects and settings, on one page.
 
     Needs the API key.
+    Note: The tools without a key return the `owner_email` of each
+        project and settings entry, so anyone who can reach the MCP port can read the emails of the owners.
     """
     return compact(
-        Page.of_all(
-            [UserResponse.of(user) for user in user_store.find(include_inactive=False)]
-        )
+        Page.of_all([UserResponse.of(user) for user in queries.get_possible_owners()])
     )

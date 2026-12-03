@@ -118,6 +118,14 @@ def test_input_type_rejects_unknown_field() -> None:
     assert e.value.errors == ["sise: Extra inputs are not permitted"]
 
 
+def test_input_type_rejects_field_named_self() -> None:
+    """A field named like the first parameter of a method is an unknown field, not a crash."""
+    with pytest.raises(InvalidInputError) as e:
+        _Input(name="abc", self=1)  # ty: ignore[unknown-argument]
+
+    assert e.value.errors == ["self: Extra inputs are not permitted"]
+
+
 def test_input_type_strips_strings() -> None:
     """Strings are stripped before they are validated."""
     assert _Input(name=" abc ").name == "abc"

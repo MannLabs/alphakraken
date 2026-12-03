@@ -305,11 +305,13 @@ def test_get_raw_files_returns_all_fields_on_request(
     assert returned <= set(RAW_FILE_FIELDS)
 
 
+# also next to the wildcard
+@pytest.mark.parametrize("fields", [["id", "nosuch"], [ALL_FIELDS, "nosuch"]])
 def test_get_raw_files_refuses_an_unknown_field(
-    mock_db: dict[str, MagicMock],
+    mock_db: dict[str, MagicMock], fields: list[str]
 ) -> None:
     """Test that an unknown field fails the call and names the known ones, before any query."""
-    failed, error = call_tool("get_raw_files", {"fields": ["id", "nosuch"]})
+    failed, error = call_tool("get_raw_files", {"fields": fields})
 
     assert failed
     assert "Unknown fields ['nosuch']" in error
@@ -335,7 +337,7 @@ def test_get_raw_files_describes_every_field() -> None:
 )
 def test_get_raw_files_filters_by_gradient_length_before_paging(
     mock_db: dict[str, MagicMock],
-    mock_count: MagicMock,  # noqa: ARG001
+    mock_count: MagicMock,
     gradient_length: float,
     expected_ids: list[str],
 ) -> None:
@@ -350,13 +352,13 @@ def test_get_raw_files_filters_by_gradient_length_before_paging(
     assert result["total"] == len(expected_ids)
     # the metrics are read for the filter, but returned only on request
     assert all("metrics" not in raw_file for raw_file in result["data"])
-    # all matches of the other filters are read, of the last 30 days
-    mock_db["find"].assert_called_once()
-    where = mock_db["find"].call_args.args[0]
+    # all matches of the other filters are read, of the last 30 days, and not counted in the database
+    (where,) = mock_db["find"].call_args.args
+    assert mock_db["find"].call_args.kwargs == {}
     assert where == RawFileFilter(
         instrument_ids=["inst1"], created_after=where.created_after
     )
-    assert mock_db["find"].call_args.kwargs["limit"] is None
+    mock_count.assert_not_called()
     # the bound is taken from the clock, so compare with a margin
     age = datetime.now(tz=UTC) - where.created_after
     assert timedelta(0) <= age - GRADIENT_LENGTH_DEFAULT_MAX_AGE < timedelta(minutes=1)
@@ -401,6 +403,19 @@ def test_get_raw_files_pages_after_the_gradient_length_filter(
     assert mock_db["find"].call_args.args[0].created_after == datetime(
         2026, 1, 5, 9, tzinfo=UTC
     )
+
+
+def test_get_raw_files_takes_an_empty_list_as_no_filter(
+    mock_db: dict[str, MagicMock],
+    mock_count: MagicMock,  # noqa: ARG001
+) -> None:
+    """Test that an empty list filters nothing, where the query would match no raw file."""
+    failed, result = call_tool(
+        "get_raw_files", {"instrument_ids": [], "statuses": [], "ids": []}
+    )
+
+    assert not failed, result
+    assert mock_db["find"].call_args.args[0] == RawFileFilter()
 
 
 def test_get_raw_files_passes_filters_and_adds_metrics(

@@ -131,7 +131,9 @@ def test_create_project_with_invalid_fields_names_what_rest_names(  # noqa: PLR0
         field, message = entry.split(": ", 1)
         assert f"new.{field}" in error
         assert message in error
-    assert rest.get(f"/projects/{unique_id}").status_code == httpx.codes.NOT_FOUND
+    assert (
+        rest.get(f"/projects/{new['project_id']}").status_code == httpx.codes.NOT_FOUND
+    )
 
 
 def test_archive_project(

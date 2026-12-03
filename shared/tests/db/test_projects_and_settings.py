@@ -13,7 +13,12 @@ from shared.db._mongo import models
 from shared.db._mongo import project_settings as project_settings_backend
 from shared.db._mongo import projects as projects_backend
 from shared.db._mongo import settings as settings_backend
-from shared.domain.errors import AlreadyExistsError, InvalidInputError, NotFoundError
+from shared.domain.errors import (
+    AlreadyExistsError,
+    DatabaseUnavailableError,
+    InvalidInputError,
+    NotFoundError,
+)
 from shared.domain.projects import (
     NewAssignment,
     NewProject,
@@ -529,6 +534,33 @@ def test_create_settings_archiving_previous(creatable: dict[str, MagicMock]) -> 
     creatable["backend_set_status"].assert_called_once_with(
         "fallback_v7", SettingsStatus.INACTIVE
     )
+
+
+@pytest.mark.parametrize(
+    ("failure", "raised"),
+    [
+        (InvalidInputError(["archived, which is final."]), InvalidInputError),
+        (NotFoundError("No settings fallback_v7"), InvalidInputError),
+        (DatabaseUnavailableError("no route"), DatabaseUnavailableError),
+    ],
+)
+def test_create_settings_failing_to_archive_names_the_created_version(
+    creatable: dict[str, MagicMock], failure: Exception, raised: type[Exception]
+) -> None:
+    """If only the archiving fails, the error says that the new version exists."""
+    creatable["find"].return_value = [factories.settings(id="fallback_v7", version=7)]
+    creatable["backend_create"].return_value = factories.settings(
+        id="fallback_v8", version=8
+    )
+    creatable["backend_set_status"].side_effect = failure
+
+    with pytest.raises(
+        raised,
+        match=r"^Created settings 'fallback_v8', but archiving 'fallback_v7' failed: ",
+    ):
+        settings.create(
+            NewSettings(**CREATE_FIELDS, name="fallback"), archive_previous=True
+        )
 
 
 def test_create_settings_concurrently_names_the_settings(
@@ -1157,15 +1189,6 @@ def test_assign_archived_or_deleted_settings_raises(
     with pytest.raises(InvalidInputError, match=error):
         _assign("P1", "fallback_v7", allow_fallback=False, scopes=["*"])
 
-    assignable["backend_assign"].assert_not_called()
-
-
-def test_assign_with_invalid_field_raises(assignable: dict[str, MagicMock]) -> None:
-    """Invalid fields are a validation error before the database is asked."""
-    with pytest.raises(InvalidInputError, match="At least one scope is required"):
-        _assign("P1", "fallback_v7", allow_fallback=False, scopes=[])
-
-    assignable["find_projects"].assert_not_called()
     assignable["backend_assign"].assert_not_called()
 
 

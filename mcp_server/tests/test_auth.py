@@ -8,7 +8,7 @@ import anyio
 import pytest
 from starlette.datastructures import Headers
 
-from mcp_server.middleware import API_KEY_ENV_VAR, RequireApiKey
+from mcp_server.middleware import API_KEY_ENV_VAR, AuditWrites, RequireApiKey
 from mcp_server.server import KEYED_READ_TOOLS, OPEN_TOOLS
 from mcp_server.tests.protocol_client import (
     call_tool,
@@ -108,7 +108,7 @@ def test_keyed_tool_without_http_request_is_not_refused(
     mock_find.assert_called_once()
 
 
-def _message(method: str, tool: str, headers: dict[str, str]) -> Any:
+def _message(method: str, tool: Any, headers: dict[str, str]) -> Any:
     """A stand-in for the context of an inbound message over HTTP."""
     return SimpleNamespace(
         method=method,
@@ -131,12 +131,29 @@ def test_refusal_does_not_pass_the_message_on(
     assert result.is_error  # ty: ignore[unresolved-attribute]
 
 
+@pytest.mark.parametrize("params", [None, ["keyed"], {"name": ["keyed"]}])
+@pytest.mark.parametrize("middleware", [RequireApiKey, AuditWrites])
+def test_malformed_call_is_passed_on(middleware: Any, params: Any) -> None:
+    """A tool call without well-formed parameters does not crash a middleware: the server answers it."""
+    call_next = AsyncMock(return_value={"passed": True})
+    message = SimpleNamespace(method="tools/call", params=params, request=None)
+
+    result = anyio.run(middleware(["keyed"]), message, call_next)
+
+    call_next.assert_awaited_once_with(message)
+    assert result == {"passed": True}
+
+
 @pytest.mark.parametrize(
     ("method", "tool", "headers"),
     [
         ("tools/call", "keyed", BEARER),
         # the header name is case-insensitive
         ("tools/call", "keyed", {"authorization": f"Bearer {API_KEY}"}),
+        # so is the scheme
+        ("tools/call", "keyed", {"Authorization": f"bearer {API_KEY}"}),
+        # a malformed call is left to the server to answer
+        ("tools/call", ["keyed"], {}),
         ("tools/call", "open", {}),
         # only tool calls are checked, e.g. not the listing of the tools
         ("tools/list", "keyed", {}),
@@ -145,7 +162,7 @@ def test_refusal_does_not_pass_the_message_on(
 def test_other_messages_are_passed_on(
     configured_key: None,  # noqa: ARG001
     method: str,
-    tool: str,
+    tool: Any,
     headers: dict[str, str],
 ) -> None:
     """A keyed call with the key, a call of an open tool and any other message reach the server."""

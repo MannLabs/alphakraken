@@ -221,14 +221,16 @@ def test_create_fallback_project_is_rejected_by_the_write_function(
     mock_backend.add.assert_not_called()
 
 
-def test_create_project_misspelled_key(mock_add: MagicMock) -> None:
-    """A misspelled key is rejected, not dropped."""
+# `self`: the first parameter of the method that builds the input type
+@pytest.mark.parametrize("key", ["descriptio", "self"])
+def test_create_project_unknown_key(mock_add: MagicMock, key: str) -> None:
+    """A misspelled or otherwise unknown key is rejected, not dropped."""
     response = client.post(
-        "/projects/", json={**NEW_PROJECT, "descriptio": "x"}, headers=KEY_HEADERS
+        "/projects/", json={**NEW_PROJECT, key: "x"}, headers=KEY_HEADERS
     )
 
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
-    assert response.json() == {"detail": ["descriptio: Extra inputs are not permitted"]}
+    assert response.json() == {"detail": [f"{key}: Extra inputs are not permitted"]}
     mock_add.assert_not_called()
 
 

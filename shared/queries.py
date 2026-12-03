@@ -9,11 +9,13 @@ from shared.db import project_settings as project_settings_store
 from shared.db import projects as project_store
 from shared.db import raw_files as raw_file_store
 from shared.db import settings as settings_store
+from shared.db import users as user_store
 from shared.display_paths import get_display_backup_path
 from shared.domain.errors import NotFoundError
 from shared.domain.projects import Project, ProjectSettings
 from shared.domain.raw_files import RawFile
 from shared.domain.settings import Settings, SettingsStatus
+from shared.domain.users import User
 
 
 @dataclass(frozen=True)
@@ -52,14 +54,12 @@ def get_latest_metrics(raw_file_ids: list[str]) -> dict[str, list[dict[str, Any]
 def get_raw_files_with_metrics(
     where: raw_file_store.RawFileFilter,
     *,
-    limit: int | None,
+    limit: int,
     offset: int,
     include_metrics: bool = True,
     include_file_info: bool = False,
 ) -> tuple[list[RawFileWithMetrics], int]:
     """Query raw files and return them, optionally with metrics.
-
-    :param limit: the size of the page, None for all raw files from `offset` on
 
     Returns:
         Tuple of (raw files of the page, total count matching the filter). `metrics` is
@@ -152,3 +152,8 @@ def get_settings_by_unique_name(unique_name: str) -> Settings:
     if found.status == SettingsStatus.DELETED:
         raise NotFoundError(f"No settings {unique_name}")
     return found
+
+
+def get_possible_owners() -> list[User]:
+    """Return the users that can own projects and settings: the active ones."""
+    return user_store.find(include_inactive=False)

@@ -16,7 +16,8 @@ class InputModel(pydantic.BaseModel):
         frozen=True, str_strip_whitespace=True, extra="forbid"
     )
 
-    def __init__(self, **data: Any) -> None:
+    # `self` positional-only, as in pydantic: otherwise a field named `self` is a TypeError
+    def __init__(self, /, **data: Any) -> None:
         """Validate the fields.
 
         Raises:

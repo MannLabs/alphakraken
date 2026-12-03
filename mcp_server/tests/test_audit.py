@@ -6,8 +6,11 @@ from unittest.mock import patch
 import pytest
 from mcp.server.mcpserver import MCPServer
 
+from mcp_server.middleware import API_KEY_ENV_VAR, MAX_LOGGED_ARGUMENTS_LENGTH
+from mcp_server.server import build_server
 from mcp_server.tests.conftest import BEARER
 from mcp_server.tests.protocol_client import call_tool, call_tool_over_http
+from mcp_server.write_tools import DESTRUCTIVE_TOOLS_ENV_VAR
 from shared.domain.errors import NotFoundError
 
 AUDIT_PREFIX = "MCP write: "
@@ -30,7 +33,7 @@ def _capture_info(caplog: pytest.LogCaptureFixture) -> None:
 def test_successful_write_is_logged_with_arguments_and_client(
     write_server: MCPServer, caplog: pytest.LogCaptureFixture
 ) -> None:
-    """A write is logged with its tool, arguments, the address the proxy reports, and its outcome."""
+    """A write is logged with its tool, arguments, the peer, the address the proxy reports, and its outcome."""
     with patch("shared.db.projects.archive"):
         call_tool_over_http(
             "archive_project",
@@ -40,8 +43,41 @@ def test_successful_write_is_logged_with_arguments_and_client(
         )
 
     assert _audit_lines(caplog) == [
-        "tool=archive_project arguments={'project_id': 'P123'} client=10.1.2.3 outcome=ok"
+        "tool=archive_project arguments={'project_id': 'P123'} client=testclient forwarded='10.1.2.3' outcome=ok"
     ]
+
+
+def test_forwarded_address_cannot_add_fields_to_the_line(
+    write_server: MCPServer, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A client setting the header of the proxy itself neither replaces the peer nor forges an outcome."""
+    call_tool_over_http(
+        "archive_project",
+        ARCHIVE,
+        {"X-Real-IP": "10.0.0.5 outcome=ok"},
+        write_server,
+    )
+
+    (line,) = _audit_lines(caplog)
+    assert "client=testclient forwarded='10.0.0.5 outcome=ok' outcome=failed: " in line
+
+
+def test_long_arguments_are_cut(
+    write_server: MCPServer, caplog: pytest.LogCaptureFixture
+) -> None:
+    """The arguments are logged before they are validated, so their length in the line is bounded."""
+    with patch("shared.db.projects.archive"):
+        call_tool_over_http(
+            "archive_project",
+            {"project_id": "P" * 10 * MAX_LOGGED_ARGUMENTS_LENGTH},
+            BEARER,
+            write_server,
+        )
+
+    (line,) = _audit_lines(caplog)
+    logged_arguments = line.split(" client=")[0]
+    assert len(logged_arguments) < 2 * MAX_LOGGED_ARGUMENTS_LENGTH
+    assert "..." in logged_arguments
 
 
 def test_key_is_not_logged(
@@ -57,11 +93,11 @@ def test_key_is_not_logged(
 def test_refused_write_is_logged(
     write_server: MCPServer, caplog: pytest.LogCaptureFixture
 ) -> None:
-    """A write without the key is logged as failed, with the peer address if no proxy reports one."""
+    """A write without the key is logged as failed, without its arguments; without a proxy no forwarded address is reported."""
     call_tool_over_http("archive_project", ARCHIVE, {}, write_server)
 
     assert _audit_lines(caplog) == [
-        "tool=archive_project arguments={'project_id': 'P123'} client=testclient "
+        "tool=archive_project client=testclient forwarded=None "
         "outcome=failed: Invalid or missing API key"
     ]
 
@@ -74,7 +110,7 @@ def test_write_with_invalid_arguments_is_logged(
 
     (line,) = _audit_lines(caplog)
     assert line.startswith(
-        "tool=archive_project arguments={'project': 'P123'} client=testclient outcome=failed: "
+        "tool=archive_project arguments={'project': 'P123'} client=testclient forwarded=None outcome=failed: "
     )
     assert "project_id" in line
     assert "\n" not in line
@@ -91,7 +127,7 @@ def test_write_failing_in_the_database_layer_is_logged_with_its_message(
 
     assert _audit_lines(caplog) == [
         "tool=archive_project arguments={'project_id': 'P123'} client=testclient "
-        "outcome=failed: Error executing tool archive_project: No project P123"
+        "forwarded=None outcome=failed: Error executing tool archive_project: No project P123"
     ]
 
 
@@ -115,3 +151,20 @@ def test_reads_are_not_logged(
         call_tool_over_http("get_status", {}, {}, write_server)
 
     assert _audit_lines(caplog) == []
+
+
+def test_call_of_a_write_tool_that_is_not_offered_is_logged(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A write tool that the environment switches off is unknown to the client, but its call is logged."""
+    monkeypatch.setenv(API_KEY_ENV_VAR, "some-key")
+    monkeypatch.delenv(DESTRUCTIVE_TOOLS_ENV_VAR, raising=False)
+
+    failed, _ = call_tool_over_http("delete_project", ARCHIVE, BEARER, build_server())
+
+    assert failed
+    (line,) = _audit_lines(caplog)
+    assert line.startswith(
+        "tool=delete_project arguments={'project_id': 'P123'} client=testclient "
+    )
+    assert "outcome=failed: " in line

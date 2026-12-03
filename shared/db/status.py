@@ -11,11 +11,6 @@ def find() -> list[KrakenStatus]:
     return _backend.find()
 
 
-def instrument_ids() -> list[str]:
-    """Return the ids of all instruments known to the system."""
-    return _backend.instrument_ids()
-
-
 def update(
     id_: str,
     *,

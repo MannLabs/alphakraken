@@ -21,6 +21,19 @@ Without the env variables no `./compose.sh` command works; without the user, `/h
 3. On the PC hosting the infrastructure: `./compose.sh up rest-api --build -d`.
 4. Verify: `curl "http://<alphakraken_ip_address>:8090/projects/?limit=1"` returns a project.
 
+## MCP server: new MongoDB user (required)
+The MCP server connects with its own user, for reads too. `misc/init-mongo.sh` creates it only on a new database.
+Without the env variables no `./compose.sh` command works; without the user, `/health` is green but every tool fails.
+
+1. On every PC (VM): add `MONGO_USER_MCP` and `MONGO_PASSWORD_MCP` to `envs/<ENV>.env`.
+   Optional, enables `get_users`: `MCP_API_KEY`, identical on every PC running `mcp-server`
+   (cf. [API key of the MCP server](../deployment.md#api-key-of-the-mcp-server)).
+2. On the PC hosting the dbs, in a `mongosh` session as for the REST API user above, run
+   `db.createUser({user: "<MONGO_USER_MCP>", pwd: "<MONGO_PASSWORD_MCP>", roles: ["restApiRole"]})`.
+   The role is the one of the REST API user; create it first if it does not exist.
+3. On the PC hosting the infrastructure: `./compose.sh up mcp-server --build -d`.
+4. Verify: the tool `get_available_instruments` returns the instruments.
+
 ## Metric key names
 After deploying, rename the keys of the existing metrics. Until then, `gradient_length` and
 `evosep_pump_hp_pressure_max` are missing for them (pump pressure alert, MCP server).
@@ -36,6 +49,9 @@ REST API and MCP server:
 MCP server:
 - `metrics` of a raw file is a list with one entry per metrics type (key `type`), no longer one flat dict.
   `settings_name`, `settings_version` and `relative_output_path` are gone; the output folder is in `output_path`.
+- New tools `get_projects`, `get_settings`, `get_settings_by_id`, `get_status`, `get_raw_files` (paged, with exact
+  values) and `get_users` (needs the API key, cf. [MCP Servers](../deployment.md#mcp-servers)).
+- The server uses version 2 of the MCP SDK; the docs now point clients to the TLS port.
 - A failing tool call is reported as a tool error (`isError`), no longer as a result `[{"error": "..."}]`.
   A database failure reads `The database is not available.` or `The database request failed.`; any other
   failure names only the tool. Details are in the log of the MCP server.

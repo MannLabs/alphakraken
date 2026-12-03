@@ -14,6 +14,8 @@ q_MONGO_USER_ALERTING=`jq --arg v "$MONGO_USER_ALERTING" -n '$v'`
 q_MONGO_PASSWORD_ALERTING=`jq --arg v "$MONGO_PASSWORD_ALERTING" -n '$v'`
 q_MONGO_USER_REST_API=`jq --arg v "$MONGO_USER_REST_API" -n '$v'`
 q_MONGO_PASSWORD_REST_API=`jq --arg v "$MONGO_PASSWORD_REST_API" -n '$v'`
+q_MONGO_USER_MCP=`jq --arg v "$MONGO_USER_MCP" -n '$v'`
+q_MONGO_PASSWORD_MCP=`jq --arg v "$MONGO_PASSWORD_MCP" -n '$v'`
 
 mongosh -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" admin <<EOF
     use krakendb;
@@ -100,6 +102,12 @@ mongosh -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" admin 
     db.createUser({
         user: $q_MONGO_USER_REST_API,
         pwd: $q_MONGO_PASSWORD_REST_API,
+        roles: ["restApiRole"]
+    });
+    // the MCP server writes what the REST API writes
+    db.createUser({
+        user: $q_MONGO_USER_MCP,
+        pwd: $q_MONGO_PASSWORD_MCP,
         roles: ["restApiRole"]
     });
 

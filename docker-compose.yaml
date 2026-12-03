@@ -339,6 +339,8 @@ services:
       MONGO_PASSWORD_ALERTING: ${MONGO_PASSWORD_ALERTING:?error}
       MONGO_USER_REST_API: ${MONGO_USER_REST_API:?error}
       MONGO_PASSWORD_REST_API: ${MONGO_PASSWORD_REST_API:?error}
+      MONGO_USER_MCP: ${MONGO_USER_MCP:?error}
+      MONGO_PASSWORD_MCP: ${MONGO_PASSWORD_MCP:?error}
     env_file:
       - ./envs/.env-mongo
     healthcheck:
@@ -430,8 +432,10 @@ services:
       ENV_NAME: ${ENV_NAME:?error}
       MONGO_HOST: ${MONGO_HOST:?error}
       MONGO_PORT: ${MONGO_PORT:?error}
-      MONGO_USER: ${MONGO_USER_READ:?error}
-      MONGO_PASSWORD: ${MONGO_PASSWORD_READ:?error}
+      MONGO_USER: ${MONGO_USER_MCP:?error}
+      MONGO_PASSWORD: ${MONGO_PASSWORD_MCP:?error}
+      # without a key the keyed tools are refused
+      MCP_API_KEY: ${MCP_API_KEY:-}
       MCP_TRANSPORT: streamable-http
       MCP_PORT: 8089
     healthcheck:

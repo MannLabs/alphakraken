@@ -7,6 +7,7 @@ from mcp.server.mcpserver import MCPServer
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
+from mcp_server.middleware import RequireApiKey
 from mcp_server.read_tools import (
     get_available_instruments,
     get_projects,
@@ -16,6 +17,7 @@ from mcp_server.read_tools import (
     get_settings,
     get_settings_by_id,
     get_status,
+    get_users,
 )
 from mcp_server.wrapper import reporting_errors
 
@@ -24,12 +26,7 @@ PORT_ENV_VAR = "MCP_PORT"
 
 HEALTH_PATH = "/health"
 
-mcp = MCPServer(
-    name="AlphaKraken",
-    instructions="Get information about acquired files on mass spectrometer instruments.",
-)
-
-for _tool in (
+OPEN_TOOLS = (
     get_available_instruments,
     get_raw_files_by_names,
     get_raw_files_for_instrument,
@@ -38,7 +35,17 @@ for _tool in (
     get_settings_by_id,
     get_status,
     get_raw_files,
-):
+)
+# refused without the API key, cf. `RequireApiKey`
+KEYED_TOOLS = (get_users,)
+
+mcp = MCPServer(
+    name="AlphaKraken",
+    instructions="Get information about acquired files on mass spectrometer instruments.",
+    middleware=[RequireApiKey(tool.__name__ for tool in KEYED_TOOLS)],
+)
+
+for _tool in (*OPEN_TOOLS, *KEYED_TOOLS):
     mcp.add_tool(reporting_errors(_tool))
 
 

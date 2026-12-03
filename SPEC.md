@@ -110,6 +110,16 @@ F2, F4, F5: `BOYSCOUT_2026-11-20.md`, 3–5.
   `ValidationError`. REST behaves as before R1. An invalid field in a write tool's `new`
   reaches the client with field names and messages in pydantic's raw form (F6). A test guards
   the mark: without it, the behaviour falls back to D18.
+- D21 (you, 2026-12-02). The key travels as `Authorization: Bearer <key>` (Q2). Per their
+  documentation `mcp-remote`, Claude Code and the claude.ai connectors can send it; not tried.
+- D22 (you, 2026-12-02). Key check and audit line live in one server middleware of the SDK, not
+  in the tool wrapper. It refuses a keyed tool without the key before the arguments are
+  validated, and sees the outcome of every call, also one rejected at argument validation.
+  This supersedes the drawback accepted in D5 and the blind spot of D13. The SDK marks the
+  middleware hook as provisional: an mcp minor upgrade may require adapting it.
+- Spike results of task 16 (mcp 2.3.0, stateless streamable-http, in-process): a tool reads
+  the request headers through its context, `X-Real-IP` included; a middleware reads them
+  before validation; over stdio and in-process there is no request, so no headers.
 
 ## Slices
 
@@ -169,7 +179,8 @@ Before any change to `mcp_server/`, so that R2–R4 are checked against it.
 |---|---|---|
 | `mcp_server/server.py` | the server instance, registration of the tools, `/health`, `main()` | R4 |
 | `mcp_server/read_tools.py` | the three existing tools; later `get_projects`, `get_settings`, `get_users`, `get_status` | R4, T2 |
-| `mcp_server/wrapper.py` | the one tool wrapper: error mapping, key check, audit line | T1, T3, T4 |
+| `mcp_server/wrapper.py` | the one tool wrapper: error mapping | T1 |
+| `mcp_server/middleware.py` | key check and audit line for every tool call (D22) | T3, T4 |
 | `mcp_server/write_tools.py` | the nine write tools, registered per D9 | T4 |
 
 - Two tool modules, not one per resource as the REST routers: about 600 lines of tools in all.
@@ -200,12 +211,8 @@ Before any change to `mcp_server/`, so that R2–R4 are checked against it.
 
 ### T3. Key check and Mongo user
 
-- `_is_valid` moves from `rest_api/auth.py` to `shared`.
-- Spike first: is the request header readable inside a tool in stateless streamable-http mode
-  (`ctx.request_context.request`)?
-- If the spike fails: stop and ask, D5 cannot hold.
-- If the request is readable: the audit line of the write tools gains the client address (D13).
-- Second spike: which header `mcp-remote` and Claude Desktop can send; then ask (Q2).
+- The key comparison moves from `rest_api/auth.py` to `shared`.
+- A middleware (D22) refuses a keyed tool unless the request carries the key (D21).
 - stdio has no request: the Mongo user is the guard there.
 - One test over all tools, generated from `list_tools()`: exactly the keyed tools refuse a
   missing, wrong or empty key and an unset key variable.
@@ -289,5 +296,4 @@ The e2e stack needs Docker, i.e. it runs outside the sandbox.
 
 ## Open questions
 
-- Q2. How does a client send the key (`Authorization: Bearer` or `X-API-Key`)? Decided after a
-  spike at the start of T3 of what `mcp-remote` and Claude Desktop can send (you, 2026-11-20).
+None.

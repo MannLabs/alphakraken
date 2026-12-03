@@ -21,9 +21,11 @@ from shared.api_responses import (
     RawFileResponse,
     SettingsResponse,
     StatusResponse,
+    UserResponse,
 )
 from shared.db import raw_files as raw_file_store
 from shared.db import status as status_store
+from shared.db import users as user_store
 from shared.domain.metrics import GRADIENT_LENGTH_KEY
 from shared.domain.raw_files import RawFile
 
@@ -351,4 +353,14 @@ def get_raw_files(  # noqa: PLR0913
         offset=offset,
         limit=limit,
         data=[RawFileResponse.of_item(item) for item in data],
+    )
+
+
+def get_users() -> Page[UserResponse]:
+    """List the active users, i.e. the possible owners of projects and settings, on one page.
+
+    Needs the API key.
+    """
+    return Page.of_all(
+        [UserResponse.of(user) for user in user_store.find(include_inactive=False)]
     )

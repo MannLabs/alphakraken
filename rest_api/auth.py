@@ -19,11 +19,6 @@ _SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 _api_key_header = APIKeyHeader(name=API_KEY_HEADER, auto_error=False)
 
 
-def _is_valid(api_key: str | None) -> bool:
-    """Return whether the key is the configured one; never if none is configured."""
-    return is_configured_key(api_key, API_KEY_ENV_VAR)
-
-
 def require_api_key(
     api_key: Annotated[str | None, Security(_api_key_header)] = None,
 ) -> None:
@@ -33,7 +28,7 @@ def require_api_key(
         HTTPException: 401 if the key is missing or wrong, or if no key is configured.
 
     """
-    if not _is_valid(api_key):
+    if not is_configured_key(api_key, API_KEY_ENV_VAR):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, INVALID_API_KEY_MESSAGE)
 
 
@@ -53,7 +48,9 @@ class RejectWritesWithoutApiKey:
         if (
             scope["type"] == "http"
             and scope["method"] not in _SAFE_METHODS
-            and not _is_valid(Headers(scope=scope).get(API_KEY_HEADER))
+            and not is_configured_key(
+                Headers(scope=scope).get(API_KEY_HEADER), API_KEY_ENV_VAR
+            )
         ):
             response = JSONResponse(
                 {"detail": INVALID_API_KEY_MESSAGE}, status.HTTP_401_UNAUTHORIZED

@@ -9,7 +9,7 @@ import pytest
 from starlette.datastructures import Headers
 
 from mcp_server.middleware import API_KEY_ENV_VAR, RequireApiKey
-from mcp_server.server import KEYED_TOOLS, OPEN_TOOLS
+from mcp_server.server import KEYED_READ_TOOLS, OPEN_TOOLS
 from mcp_server.tests.protocol_client import (
     call_tool,
     call_tool_over_http,
@@ -20,7 +20,7 @@ from shared.tests.factories import user
 
 API_KEY = "some-key"
 BEARER = {"Authorization": f"Bearer {API_KEY}"}
-KEYED = sorted(tool.__name__ for tool in KEYED_TOOLS)
+KEYED = sorted(tool.__name__ for tool in KEYED_READ_TOOLS)
 OPEN = sorted(tool.__name__ for tool in OPEN_TOOLS)
 LISTED = sorted(
     tool.name for tool in over_protocol(lambda client: client.list_tools()).tools

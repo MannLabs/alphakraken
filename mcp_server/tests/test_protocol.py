@@ -73,7 +73,7 @@ def test_get_raw_files_by_names(mock_db: dict[str, MagicMock]) -> None:
         "instrument_id": "inst1",
         "status": "done",
         "size": 1024,
-        "created_at": "2025-01-02T03:04:00+00:00",
+        "created_at": "2025-01-02T03:04:05+00:00",
         "name": "f1",
     }
     assert [m["type"] for m in result[0]["metrics"]] == ["alphadia", "msqc"]

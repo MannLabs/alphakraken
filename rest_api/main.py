@@ -2,6 +2,8 @@
 
 import logging
 import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Any
 
 import uvicorn
@@ -14,6 +16,7 @@ from rest_api.auth import RejectWritesWithoutApiKey
 from rest_api.routers import assignments, projects, raw_files, settings, users
 from rest_api.routers import status as status_router
 from rest_api.schemas import INVALID_INPUT
+from shared.api_logging import log_from_info_level
 from shared.api_responses import DATABASE_ERROR_DETAIL, DATABASE_UNAVAILABLE_DETAIL
 from shared.domain.errors import (
     AlreadyExistsError,
@@ -31,6 +34,14 @@ _INVALID_JSON_ERROR_TYPE = "json_invalid"
 
 REST_API_PORT = int(os.getenv("REST_API_PORT", "8090"))
 
+
+@asynccontextmanager
+async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    # at startup, not at import: however the app is served, and not when it is only imported
+    log_from_info_level()
+    yield
+
+
 app = FastAPI(
     title="AlphaKraken REST API",
     description=(
@@ -38,6 +49,7 @@ app = FastAPI(
         "their assignments."
     ),
     version=__version__,
+    lifespan=_lifespan,
 )
 
 app.add_middleware(RejectWritesWithoutApiKey)

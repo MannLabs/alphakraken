@@ -1,5 +1,6 @@
 """Tests for the MCP server."""
 
+import logging
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from unittest.mock import MagicMock, patch
@@ -24,6 +25,14 @@ from mcp_server.server import (
 from shared.db.raw_files import RawFileFilter
 
 CREATED_AT = datetime(2025, 1, 2, 3, 4, 5, 678, tzinfo=UTC)
+
+
+@pytest.fixture(autouse=True)
+def _keep_root_logger(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Undo after each test what `main` sets up on the root logger."""
+    root = logging.getLogger()
+    monkeypatch.setattr(root, "handlers", list(root.handlers))
+    monkeypatch.setattr(root, "level", root.level)
 
 
 def test_health() -> None:
@@ -82,6 +91,16 @@ def test_main_does_not_start_a_disabled_server(
     mock_run.assert_not_called()
 
 
+def test_main_logs_at_info_level(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Test that the audit lines of the writes, logged at INFO, are not dropped."""
+    monkeypatch.setenv(TRANSPORT_ENV_VAR, "disabled")
+    logging.getLogger().setLevel(logging.WARNING)
+
+    main()
+
+    assert logging.getLogger().getEffectiveLevel() == logging.INFO
+
+
 @patch.object(mcp, "run")
 def test_main_rejects_unknown_transport(
     mock_run: MagicMock, monkeypatch: pytest.MonkeyPatch
@@ -107,11 +126,11 @@ def test_main_rejects_unknown_transport(
         (21.123456, 21.123),
         (0.000123456789, 0.00012346),
         (-21.123456, -21.123),
-        (CREATED_AT, "2025-01-02T03:04:00+00:00"),
+        (CREATED_AT, "2025-01-02T03:04:05+00:00"),
     ],
 )
 def test_format(value: Any, expected: Any) -> None:
-    """Test that numbers are rounded to five significant digits and datetimes to the minute."""
+    """Test that numbers are rounded to five significant digits and datetimes to the second."""
     assert _format(value) == expected
 
 
@@ -158,7 +177,7 @@ def test_get_raw_files_by_names(mock_db: dict[str, MagicMock]) -> None:
                 "instrument_id": "inst1",
                 "status": "done",
                 "size": 1024,
-                "created_at": "2025-01-02T03:04:00+00:00",
+                "created_at": "2025-01-02T03:04:05+00:00",
                 "name": "f1",
             },
             "metrics": [
@@ -178,7 +197,7 @@ def test_get_raw_files_by_names(mock_db: dict[str, MagicMock]) -> None:
                 "status": "done",
                 "status_details": "oops",
                 "size": 1024,
-                "created_at": "2025-01-02T03:04:00+00:00",
+                "created_at": "2025-01-02T03:04:05+00:00",
                 "name": "f2",
             },
             "metrics": [],

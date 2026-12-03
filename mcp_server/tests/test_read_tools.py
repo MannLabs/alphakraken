@@ -219,7 +219,7 @@ def test_get_raw_files_returns_a_page_without_metrics_and_file_info(
     )
     first = result["data"][0]
     assert (first["id"], first["instrument_id"], first["size"]) == ("f1", "inst1", 1024)
-    # not cut to the minute, unlike the older raw file tools
+    # not cut to the second, unlike the older raw file tools
     assert first["created_at"] == "2025-01-02T03:04:05.000678Z"
     assert (first["metrics"], first["file_info"], first["backup_path"]) == (
         None,

@@ -2,12 +2,14 @@
 
 import logging
 import os
+from types import FunctionType
 
 from mcp.server.mcpserver import MCPServer
+from mcp_types import ToolAnnotations
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-from mcp_server.middleware import RequireApiKey
+from mcp_server.middleware import API_KEY_ENV_VAR, AuditWrites, RequireApiKey
 from mcp_server.read_tools import (
     get_available_instruments,
     get_projects,
@@ -20,9 +22,29 @@ from mcp_server.read_tools import (
     get_users,
 )
 from mcp_server.wrapper import reporting_errors
+from mcp_server.write_tools import (
+    archive_project,
+    archive_settings,
+    create_assignment,
+    create_project,
+    create_settings,
+    delete_assignment,
+    delete_project,
+    delete_settings,
+    update_assignment_to_latest,
+)
+from shared.api_logging import log_from_info_level
 
 TRANSPORT_ENV_VAR = "MCP_TRANSPORT"
 PORT_ENV_VAR = "MCP_PORT"
+DESTRUCTIVE_TOOLS_ENV_VAR = "MCP_ENABLE_DESTRUCTIVE_TOOLS"
+ENABLED = "true"
+
+INSTRUCTIONS = (
+    "Get information about raw files acquired on mass spectrometer instruments, their metrics, "
+    "and the projects and settings they are processed with. If write tools are offered: create "
+    "projects and settings and assign settings to projects."
+)
 
 HEALTH_PATH = "/health"
 
@@ -37,22 +59,71 @@ OPEN_TOOLS = (
     get_raw_files,
 )
 # refused without the API key, cf. `RequireApiKey`
-KEYED_TOOLS = (get_users,)
-
-mcp = MCPServer(
-    name="AlphaKraken",
-    instructions="Get information about acquired files on mass spectrometer instruments.",
-    middleware=[RequireApiKey(tool.__name__ for tool in KEYED_TOOLS)],
+KEYED_READ_TOOLS = (get_users,)
+# keyed, and registered only if a key is configured
+WRITE_TOOLS = (
+    create_project,
+    create_settings,
+    create_assignment,
+    update_assignment_to_latest,
+    delete_assignment,
 )
+# what they do is final: registered only if the switch is set, too
+DESTRUCTIVE_TOOLS = (
+    archive_project,
+    delete_project,
+    archive_settings,
+    delete_settings,
+)
+# what a client is told may destroy data
+_HINTED_AS_DESTRUCTIVE = (*DESTRUCTIVE_TOOLS, delete_assignment)
 
-for _tool in (*OPEN_TOOLS, *KEYED_TOOLS):
-    mcp.add_tool(reporting_errors(_tool))
+
+def _enabled_write_tools() -> tuple[FunctionType, ...]:
+    """Return the write tools that the environment enables."""
+    if not os.environ.get(API_KEY_ENV_VAR):
+        return ()
+    if os.environ.get(DESTRUCTIVE_TOOLS_ENV_VAR, "").lower() != ENABLED:
+        return WRITE_TOOLS
+    return (*WRITE_TOOLS, *DESTRUCTIVE_TOOLS)
 
 
-# only served by the streamable-http transport
-@mcp.custom_route(HEALTH_PATH, methods=["GET"])
 async def _health(_request: Request) -> JSONResponse:
     return JSONResponse({"status": "ok"})
+
+
+def build_server() -> MCPServer:
+    """Build the server with the tools that the environment enables."""
+    write_tools = _enabled_write_tools()
+    write_tool_names = [tool.__name__ for tool in write_tools]
+    server = MCPServer(
+        name="AlphaKraken",
+        instructions=INSTRUCTIONS,
+        # outermost first: the audit sees also the calls that the key check refuses
+        middleware=[
+            AuditWrites(write_tool_names),
+            RequireApiKey(
+                [*(tool.__name__ for tool in KEYED_READ_TOOLS), *write_tool_names]
+            ),
+        ],
+    )
+
+    for tool in (*OPEN_TOOLS, *KEYED_READ_TOOLS):
+        server.add_tool(reporting_errors(tool))
+    for tool in write_tools:
+        server.add_tool(
+            reporting_errors(tool),
+            annotations=ToolAnnotations(
+                destructive_hint=tool in _HINTED_AS_DESTRUCTIVE
+            ),
+        )
+
+    # only served by the streamable-http transport
+    server.custom_route(HEALTH_PATH, methods=["GET"])(_health)
+    return server
+
+
+mcp = build_server()
 
 
 def main() -> None:
@@ -62,6 +133,9 @@ def main() -> None:
         ValueError: if the transport is not supported.
 
     """
+    # without this, the audit lines of the write tools would be dropped
+    log_from_info_level()
+
     mcp_transport = os.getenv(TRANSPORT_ENV_VAR, "stdio")
 
     if mcp_transport == "stdio":

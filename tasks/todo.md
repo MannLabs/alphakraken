@@ -290,15 +290,15 @@ Each of 19–21: protocol tests per tool (happy path, a misspelled key, each dom
 wrong key, audit line also when refused) and differential e2e tests (effect read through REST;
 each invalid payload sent to both, REST 404/409/422 ⇔ `isError` with the same field and message).
 
-- [ ] **19: registration, audit line, project writes**
+- [x] **19: registration, audit line, project writes** (`45352073`)
   - Acceptance:
     - `mcp_server/write_tools.py`; without a configured key no write tool is listed (SC4);
       `archive_*` and `delete_*` only with `MCP_ENABLE_DESTRUCTIVE_TOOLS`.
-    - The wrapper logs tool name, arguments and outcome per write call, with the client address
-      if task 16 allows (D13).
+    - A middleware logs tool name, arguments, client address and outcome per write call (D13,
+      D22); `main` sets the root logger to INFO, as `shared` leaves it at WARNING.
     - `create_project(new: NewProject)` returns `ProjectResponse`; `archive_project`,
       `delete_project` return a confirmation; `allow_fallback=False`.
-    - `destructiveHint` on the destructive tools; if mcp 1.13.0 has none: stop and ask.
+    - `destructiveHint` on the tools that archive or delete, `delete_assignment` included.
     - Parity table test added, with the six missing tools as expected failures.
   - Verify: `$PY -m pytest mcp_server`; `$PY -m pytest e2e/mcp` after a restart (user)
   - Depends on: 3, 18
@@ -307,7 +307,7 @@ each invalid payload sent to both, REST 404/409/422 ⇔ `isError` with the same 
     `e2e/mcp/test_e2e_mcp_projects.py`
   - Size: M
 
-- [ ] **20: settings writes**
+- [x] **20: settings writes** (`ec558209`)
   - Acceptance:
     - `create_settings(new: NewSettings, archive_previous=False)` returns `SettingsResponse`;
       `archive_settings`, `delete_settings`.
@@ -319,7 +319,7 @@ each invalid payload sent to both, REST 404/409/422 ⇔ `isError` with the same 
     `mcp_server/tests/test_parity.py`, `e2e/mcp/test_e2e_mcp_settings.py`
   - Size: M
 
-- [ ] **21: assignment writes**
+- [x] **21: assignment writes** (`f418d4f5`)
   - Acceptance:
     - `create_assignment(new: NewAssignment)` and `update_assignment_to_latest` return
       `SettingsAssignmentResponse`; `delete_assignment` a confirmation.
@@ -331,7 +331,7 @@ each invalid payload sent to both, REST 404/409/422 ⇔ `isError` with the same 
     `mcp_server/tests/test_parity.py`, `e2e/mcp/test_e2e_mcp_assignments.py`
   - Size: M
 
-- [ ] **22: parity complete, docs**
+- [x] **22: parity complete, docs**
   - Acceptance:
     - Parity table test without expected failures: every non-GET REST route has a tool, each
       `new` schema equals the JSON schema of its input type (SC2).
@@ -344,7 +344,11 @@ each invalid payload sent to both, REST 404/409/422 ⇔ `isError` with the same 
 
 ### Checkpoint F: complete
 
-- [ ] SC1–SC6 met; CI set green; full e2e green on a fresh stack (user)
+- [x] SC1–SC6 met; CI set green (2026-12-02: 1658 passed, 75 skipped); full e2e green on a fresh
+      stack (155 passed, 73 of them MCP; no traceback in the MCP log)
+- [x] `rest_api` integration tests green (2026-12-02: 72 passed against a fresh MongoDB)
+- [ ] Not run: `docker compose config` of the main compose file; a real `mcp-remote` or Claude
+      Desktop sending the key; the built image in stdio mode
 - [ ] By hand with a real client: create a project and settings, assign, update to latest,
       delete the assignment; without the switch no archive or delete tool is offered
 - [ ] D12: decide what becomes of the differential harness

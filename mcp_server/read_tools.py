@@ -50,7 +50,7 @@ def _format(x: Any, n_digits: int = 5) -> Any:
     if isinstance(x, str):
         return x
     if isinstance(x, datetime):
-        return x.replace(microsecond=0).replace(second=0).isoformat()
+        return x.replace(microsecond=0).isoformat()
     if not isinstance(x, (int, float)):
         return x
 
@@ -244,6 +244,8 @@ def get_projects(
     (instrument types or instrument IDs, "*" for all) and file name filters. Its `id` identifies
     the assignment, its `settings_id` the settings.
 
+    The `status` of a project is `active` or `inactive`; `inactive` means archived.
+
     `total` is the number of projects matching the filter; request further pages with `offset`.
 
     Args:
@@ -270,6 +272,8 @@ def get_settings(
 
     Settings describe how raw files are processed. Each change of settings is a new version
     with the same name; the `id` of settings is `<name>_v<version>`.
+
+    The `status` of settings is `active` or `inactive`; `inactive` means archived.
 
     `total` is the number of settings matching the filter; request further pages with `offset`.
 

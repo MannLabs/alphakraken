@@ -13,7 +13,7 @@ for reading.
 # The validated write functions take the built input type (`shared.domain`), which rejects
 # unknown keys. A REST route or MCP tool calling them must:
 # 1. take the input type itself as its body or argument, never its fields as flat parameters:
-#    FastMCP drops an unknown flat argument silently (checked with mcp 1.13.0), so a misspelled
+#    MCPServer drops an unknown flat argument silently (checked with mcp 2.3.0), so a misspelled
 #    optional key would fall back to its default (e.g. `excluded_scope` -> none excluded),
 # 2. have a test sending a misspelled key that expects a validation error,
 # 3. derive `allow_fallback` from the caller's authentication (e.g. an admin role), never from

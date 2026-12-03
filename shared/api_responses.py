@@ -8,12 +8,15 @@ from pydantic import BaseModel
 from shared.display_paths import get_display_output_path
 from shared.domain.metrics import Metrics
 from shared.domain.projects import ProjectSettings
+from shared.domain.settings import unique_settings_name
 
 if TYPE_CHECKING:
     # `shared.queries` imports this module
     from shared.queries import ProjectWithAssignments, RawFileWithMetrics
 
 OUTPUT_PATH_KEY = "output_path"
+SETTINGS_ID_KEY = "settings_id"
+CREATED_AT_KEY = "created_at"
 
 # what a client is told about a database failure: the driver's message is not for clients
 DATABASE_UNAVAILABLE_DETAIL = "The database is not available."
@@ -22,8 +25,19 @@ METRICS_TYPE_KEY = "type"
 
 
 def to_metrics_dict(metrics: Metrics) -> dict[str, Any]:
-    """Build a metrics response dict: the type, the values and the output folder as users see it."""
-    data = {METRICS_TYPE_KEY: metrics.type, **metrics.values}
+    """Build a metrics response dict.
+
+    It holds the type, the id of the settings the metrics were calculated with, the time they
+    were stored, the values, and the output folder as users see it.
+    """
+    data = {
+        METRICS_TYPE_KEY: metrics.type,
+        SETTINGS_ID_KEY: unique_settings_name(
+            metrics.settings_name, metrics.settings_version
+        ),
+        CREATED_AT_KEY: metrics.created_at,
+        **metrics.values,
+    }
     if (output_path := get_display_output_path(metrics)) is not None:
         data[OUTPUT_PATH_KEY] = output_path
     return data

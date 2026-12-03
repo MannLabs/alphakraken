@@ -25,8 +25,8 @@ from shared.domain.projects import (
 from shared.domain.raw_files import InstrumentFileStatus
 from shared.domain.settings import (
     SETTINGS_NAME_REGEX,
-    SETTINGS_VERSION_SEPARATOR,
     SettingsStatus,
+    unique_settings_name,
 )
 from shared.domain.slurm_jobs import SLURM_JOB_EXPIRY_S
 from shared.domain.status import KrakenStatusEntities
@@ -290,7 +290,7 @@ class Settings(Document):
     @property
     def unique_name(self) -> str:
         """Human-readable unique identifier, e.g. `fallback_v7`."""
-        return f"{self.name}{SETTINGS_VERSION_SEPARATOR}{self.version}"
+        return unique_settings_name(self.name, self.version)
 
 
 class ProjectSettings(Document):

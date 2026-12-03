@@ -368,9 +368,7 @@ def test_update_assignment_of_archived_project_raises(
         factories.project(status=ProjectStatus.INACTIVE)
     ]
 
-    with pytest.raises(
-        InvalidInputError, match=r"Project 'P1' is not active \(status 'inactive'\)"
-    ):
+    with pytest.raises(InvalidInputError, match=r"Project 'P1' is archived"):
         project_settings.update_to_latest("assignment1", allow_fallback=False)
 
     updatable["backend_set_settings"].assert_not_called()
@@ -476,6 +474,41 @@ def test_create_settings_reports_all_rule_errors(
         "Unknown runner 'slurm'",
         "User 'a@b.de' is not active (status 'inactive').",
     ]
+
+
+def test_create_settings_changing_the_software_type_raises(
+    creatable: dict[str, MagicMock],
+) -> None:
+    """A new version cannot have another software type than the latest version of its name."""
+    creatable["find"].return_value = [
+        factories.settings(version=7, software_type="msqc"),
+        factories.settings(version=6),
+    ]
+
+    with pytest.raises(InvalidInputError, match="have software type 'msqc'"):
+        settings.create(NewSettings(**CREATE_FIELDS, name="fallback"))
+
+    creatable["backend_create"].assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "latest",
+    [
+        # deleted settings are not revealed
+        {"software_type": "msqc", "status": SettingsStatus.DELETED},
+        # legacy settings
+        {"software_type": None},
+    ],
+)
+def test_create_settings_after_version_without_visible_software_type(
+    creatable: dict[str, MagicMock], latest: dict[str, Any]
+) -> None:
+    """A deleted version and a legacy one without software type do not restrict the new version."""
+    creatable["find"].return_value = [factories.settings(version=7, **latest)]
+
+    settings.create(NewSettings(**CREATE_FIELDS, name="fallback"))
+
+    creatable["backend_create"].assert_called_once()
 
 
 def test_create_settings_archiving_previous(creatable: dict[str, MagicMock]) -> None:
@@ -1089,7 +1122,7 @@ def test_assign_settings_default_scope_absorbs_other_scopes(
 @pytest.mark.parametrize(
     ("status", "error"),
     [
-        (ProjectStatus.INACTIVE, r"Project 'P1' is not active \(status 'inactive'\)"),
+        (ProjectStatus.INACTIVE, r"Project 'P1' is archived"),
         (ProjectStatus.DELETED, "Project 'P1' does not exist"),
     ],
 )
@@ -1110,7 +1143,7 @@ def test_assign_settings_to_archived_or_deleted_project_raises(
     [
         (
             SettingsStatus.INACTIVE,
-            r"Settings 'fallback' version 7 is not active \(status 'inactive'\)",
+            r"Settings 'fallback' version 7 are archived",
         ),
         (SettingsStatus.DELETED, "Settings 'fallback_v7' do not exist"),
     ],
@@ -1317,9 +1350,7 @@ def test_unassign_settings_from_archived_project_raises(
         factories.project(status=ProjectStatus.INACTIVE)
     ]
 
-    with pytest.raises(
-        InvalidInputError, match=r"Project 'P1' is not active \(status 'inactive'\)"
-    ):
+    with pytest.raises(InvalidInputError, match=r"Project 'P1' is archived"):
         project_settings.unassign("assignment1", allow_fallback=False)
 
     assignable["backend_unassign"].assert_not_called()
@@ -1438,8 +1469,18 @@ def test_backend_get_project_id_of_unknown_assignment_raises(
     """An unknown assignment id is an error."""
     mock_models.ProjectSettings.objects.return_value.first.return_value = None
 
-    with pytest.raises(NotFoundError, match="some_id"):
+    with pytest.raises(NotFoundError, match=str(ASSIGNMENT_OBJECT_ID)):
+        project_settings_backend.get_project_id(str(ASSIGNMENT_OBJECT_ID))
+
+
+def test_backend_get_project_id_of_malformed_assignment_id_raises(
+    mock_models: MagicMock,
+) -> None:
+    """An id that cannot be a database id is not found, without a query that the driver would refuse."""
+    with pytest.raises(NotFoundError, match="No settings assignment some_id"):
         project_settings_backend.get_project_id("some_id")
+
+    mock_models.ProjectSettings.objects.assert_not_called()
 
 
 def test_backend_assigned_project_ids(mock_models: MagicMock) -> None:

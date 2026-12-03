@@ -2,6 +2,8 @@
 
 import logging
 
+from bson import ObjectId
+
 from shared.db._mongo import models
 from shared.db._mongo.connection import db_backend_function
 from shared.db._mongo.mappers import reference_id, to_project_settings, to_settings
@@ -41,6 +43,9 @@ def get_project_id(assignment_id: str) -> str:
 
     The settings are not loaded, so this also works for an assignment whose settings no longer exist.
     """
+    # an id of another form cannot exist; querying it would fail with the driver's wording
+    if not ObjectId.is_valid(assignment_id):
+        raise NotFoundError(f"No settings assignment {assignment_id}")
     doc = models.ProjectSettings.objects(id=assignment_id).first()
     if doc is None:
         raise NotFoundError(f"No settings assignment {assignment_id}")

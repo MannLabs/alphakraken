@@ -6,6 +6,8 @@ from typing import Any
 import httpx
 import pytest
 
+from mcp_server.tests.reference import without_nulls
+
 ToolCall = Callable[[str, dict[str, Any]], tuple[bool, Any]]
 
 # of shared/tests/integration_seed.py
@@ -17,7 +19,8 @@ MCP_MAX_LIMIT = 100
 def _rest_page(rest: httpx.Client, path: str, **params: Any) -> dict[str, Any]:
     response = rest.get(path, params=params)
     response.raise_for_status()
-    return response.json()
+    # a tool leaves out the fields without a value
+    return without_nulls(response.json())
 
 
 @pytest.mark.parametrize(

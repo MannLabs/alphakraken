@@ -261,15 +261,14 @@ def test_writes_of_unknown_assignment_are_404(
         assert UNKNOWN_ASSIGNMENT_ID in response.json()["detail"]
 
 
-def test_writes_of_malformed_assignment_id_are_422(
+def test_writes_of_malformed_assignment_id_are_404(
     client: TestClient, key_headers: dict[str, str]
 ) -> None:
-    """An id that cannot be a database id is an invalid input, not "not found"."""
-    # the message comes from the database driver
+    """An id that cannot be a database id is not found, like any other unknown id."""
     response = client.delete("/assignments/not-an-id", headers=key_headers)
 
-    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
-    assert any("not-an-id" in message for message in response.json()["detail"])
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+    assert "not-an-id" in response.json()["detail"]
 
 
 def test_writes_of_fallback_assignment_are_422(

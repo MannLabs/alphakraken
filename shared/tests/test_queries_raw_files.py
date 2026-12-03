@@ -9,7 +9,7 @@ import pytest
 from shared.db.raw_files import RawFileFilter
 from shared.keys import MetricsTypes
 from shared.queries import RawFileWithMetrics, get_raw_files_with_metrics
-from shared.tests.factories import metrics, raw_file
+from shared.tests.factories import SOME_TIME, metrics, raw_file
 
 CREATED_AT = datetime(2025, 1, 2, 3, 4, 5, tzinfo=UTC)
 RAW_FILE = raw_file(id="f1", file_info={"a.raw": (1.0, "hash")})
@@ -60,8 +60,19 @@ def test_get_raw_files_with_metrics(mock_db: dict[str, MagicMock]) -> None:
         RawFileWithMetrics(
             raw_file=RAW_FILE,
             metrics=[
-                {"type": "alphadia", "proteins": 5000, "output_path": "/output/f1"},
-                {"type": "msqc", "pressure": 100.0},
+                {
+                    "type": "alphadia",
+                    "settings_id": "fallback_v1",
+                    "created_at": SOME_TIME,
+                    "proteins": 5000,
+                    "output_path": "/output/f1",
+                },
+                {
+                    "type": "msqc",
+                    "settings_id": "fallback_v1",
+                    "created_at": SOME_TIME,
+                    "pressure": 100.0,
+                },
             ],
             backup_path=None,
         )

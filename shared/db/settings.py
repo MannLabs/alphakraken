@@ -67,16 +67,18 @@ def create(new: NewSettings, *, archive_previous: bool = False) -> Settings:
 
     Raises:
         AlreadyExistsError: if a concurrent create took the same version or number.
-        InvalidInputError: if the runner is unknown or cannot run the software type, or the owner
-            does not exist or is not active.
+        InvalidInputError: if the runner is unknown or cannot run the software type, the owner
+            does not exist or is not active, or the software type differs from that of the
+            latest version of the name.
 
     """
+    existing = find(name=new.name, include_deleted=True)
     errors = check_runner_supports_software_type(new.runner_name, new.software_type)
     errors += users.owner_errors(new.owner_email)
+    errors += _software_type_errors(new, existing)
     if errors:
         raise InvalidInputError(errors)
 
-    existing = find(name=new.name, include_deleted=True)
     version = max((s.version for s in existing), default=0) + 1
     active = [s for s in existing if s.status == SettingsStatus.ACTIVE]
     previous = max(active, key=lambda s: s.version, default=None)
@@ -94,6 +96,20 @@ def create(new: NewSettings, *, archive_previous: bool = False) -> Settings:
     if archive_previous and previous:
         archive(previous.id)
     return settings
+
+
+def _software_type_errors(new: NewSettings, existing: list[Settings]) -> list[str]:
+    """Return an error if the new version would change the software type of its name."""
+    # deleted settings are gone for every client, so they are not revealed by an error
+    visible = [s for s in existing if s.status != SettingsStatus.DELETED]
+    latest = max(visible, key=lambda s: s.version, default=None)
+    # legacy settings have no software type
+    if latest is None or latest.software_type in (None, new.software_type):
+        return []
+    return [
+        f"Settings '{new.name}' have software type '{latest.software_type}', which a new "
+        "version cannot change. Use another name."
+    ]
 
 
 def archive(unique_name: str) -> None:

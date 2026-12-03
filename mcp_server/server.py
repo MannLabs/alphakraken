@@ -11,11 +11,9 @@ from starlette.responses import JSONResponse
 
 from mcp_server.middleware import API_KEY_ENV_VAR, AuditWrites, RequireApiKey
 from mcp_server.read_tools import (
-    get_available_instruments,
+    get_options,
     get_projects,
     get_raw_files,
-    get_raw_files_by_names,
-    get_raw_files_for_instrument,
     get_settings,
     get_settings_by_id,
     get_status,
@@ -43,20 +41,23 @@ ENABLED = "true"
 INSTRUCTIONS = (
     "Get information about raw files acquired on mass spectrometer instruments, their metrics, "
     "and the projects and settings they are processed with. If write tools are offered: create "
-    "projects and settings and assign settings to projects."
+    "projects and settings and assign settings to projects. A field without a value is left "
+    "out of a result."
 )
 
 HEALTH_PATH = "/health"
 
+# read by pydantic: whether a validation error ends each violation with a link to its documentation
+PYDANTIC_ERROR_URLS_ENV_VAR = "PYDANTIC_ERRORS_INCLUDE_URL"
+DISABLED = "0"
+
 OPEN_TOOLS = (
-    get_available_instruments,
-    get_raw_files_by_names,
-    get_raw_files_for_instrument,
     get_projects,
     get_settings,
     get_settings_by_id,
     get_status,
     get_raw_files,
+    get_options,
 )
 # refused without the API key, cf. `RequireApiKey`
 KEYED_READ_TOOLS = (get_users,)
@@ -94,6 +95,9 @@ async def _health(_request: Request) -> JSONResponse:
 
 def build_server() -> MCPServer:
     """Build the server with the tools that the environment enables."""
+    # the SDK reports a validation error of the tool arguments to the client as pydantic words it
+    os.environ[PYDANTIC_ERROR_URLS_ENV_VAR] = DISABLED
+
     write_tools = _enabled_write_tools()
     write_tool_names = [tool.__name__ for tool in write_tools]
     server = MCPServer(

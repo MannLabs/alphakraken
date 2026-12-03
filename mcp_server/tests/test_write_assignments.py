@@ -154,8 +154,8 @@ def test_delete_assignment(write_server: MCPServer) -> None:
     [
         (NotFoundError("No assignment assignment1"), "No assignment assignment1"),
         (
-            InvalidInputError(["Project 'P1' is not active (status 'inactive')."]),
-            "Project 'P1' is not active (status 'inactive').",
+            InvalidInputError(["Project 'P1' is archived."]),
+            "Project 'P1' is archived.",
         ),
     ],
 )

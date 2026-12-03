@@ -2,7 +2,6 @@
 
 import logging
 
-from shared.db._checks import inactive_errors
 from shared.db._mongo import users as _backend
 from shared.domain.errors import InvalidInputError, NotFoundError
 from shared.domain.users import (
@@ -35,7 +34,9 @@ def owner_errors(email: str | None) -> list[str]:
         owner = _backend.get(email)
     except NotFoundError:
         return [f"User '{email}' does not exist."]
-    return inactive_errors(f"User '{email}'", owner.status, UserStatus.ACTIVE)
+    if owner.status != UserStatus.ACTIVE:
+        return [f"User '{email}' is not active (status '{owner.status}')."]
+    return []
 
 
 def add(new: NewUser) -> User:

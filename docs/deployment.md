@@ -93,6 +93,8 @@ Only the `local` configuration is part of the repository. For `sandbox`/`product
 cp envs/env.template envs/${ENV}.env
 cp envs/alphakraken.yaml.template envs/alphakraken.${ENV}.yaml
 ```
+`envs/alphakraken.${ENV}.yaml` and `envs/alerts.yaml` are mounted read-only into the containers: after a change,
+restart the services (no rebuild needed).
 
 The different services can be distributed over several machines. The only important thing is that there
 it exactly one instance of each of the 'central components': `postgres-service`, `redis-service`, and `mongodb-service`.

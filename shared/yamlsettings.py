@@ -37,11 +37,6 @@ class YamlKeys:
     DEBUG_MESSENGER_ID = "debug_messenger_id"
     WEBAPP_URL = "webapp_url"
     INSTRUMENT_STALL_INSTRUMENT_IDS = "instrument_stall_instrument_ids"
-    FREE_SPACE_THRESHOLD_GB = "free_space_threshold_gb"
-    FILE_SYSTEM_FREE_SPACE_THRESHOLDS_GB = "file_system_free_space_thresholds_gb"
-    LOCAL_FREE_SPACE_THRESHOLD_GB = "local_free_space_threshold_gb"
-    PUMP_PRESSURE_THRESHOLD_BAR = "pump_pressure_threshold_bar"
-    PUMP_PRESSURE_ABSOLUTE_THRESHOLD_BAR = "pump_pressure_absolute_threshold_bar"
 
     class Backup:
         """Keys for accessing backup configuration in the yaml config."""

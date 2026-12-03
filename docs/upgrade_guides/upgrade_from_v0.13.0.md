@@ -42,6 +42,18 @@ After deploying, rename the keys of the existing metrics. Until then, `gradient_
 ./compose.sh exec -w /opt/airflow -e PYTHONPATH=/opt/airflow airflow-worker-file-mover python shared/_migrations/from_0.12.0/_migrate_legacy_metrics_keys.py --dry-run
 ```
 
+## Alert settings in `envs/alerts.yaml`
+
+The alert thresholds, tuning parameters, and the destinations and cooldowns of each alert are the
+same for all environments and live in `envs/alerts.yaml` (template in the repository, with the
+values that were hardcoded before).
+
+1. Create `envs/alerts.yaml` from the template on every machine running the monitoring.
+2. Remove `free_space_threshold_gb`, `file_system_free_space_thresholds_gb`,
+   `local_free_space_threshold_gb`, `pump_pressure_threshold_bar` and
+   `pump_pressure_absolute_threshold_bar` from `general.notifications` in `envs/alphakraken.${ENV}.yaml`
+   if present, and set them under `thresholds` in `envs/alerts.yaml` instead.
+
 ## Changes for clients
 REST API and MCP server:
 - Datetimes carry their UTC offset (`2024-01-02T03:04:05Z`); the values are unchanged.
@@ -72,3 +84,9 @@ REST API (0.2.0):
 - `422` is `{"detail": ["<location>: <message>", ...]}`, e.g. `["query.limit: Input should be greater than or equal to 1"]`.
 - The `detail` of a `404` changed, e.g. `No project P1`.
 - OpenAPI: the list schemas are named `Page_<Model>_`.
+
+## Configuration files are mounted
+`envs/alphakraken.${ENV}.yaml` and `envs/alerts.yaml` are no longer copied into the images but mounted read-only
+(cf. `docker-compose.yaml`). Both must exist on every machine and be readable by the container users.
+A change needs a restart of the services, no rebuild. The `username` entries are no longer stripped:
+they are visible inside the containers.

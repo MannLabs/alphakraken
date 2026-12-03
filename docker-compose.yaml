@@ -29,6 +29,20 @@ x-logging: &default-logging
     max-size: "100m"
     max-file: "5"
 
+# The configuration files are mounted, not baked into the images: a change needs a restart, no rebuild.
+# Long syntax, as the short one would create a folder in place of a missing file.
+x-alphakraken-yaml: &alphakraken-yaml
+  type: bind
+  source: ./envs/alphakraken.${ENV_NAME:?error}.yaml
+  target: /opt/airflow/envs/alphakraken.${ENV_NAME:?error}.yaml
+  read_only: true
+
+x-alerts-yaml: &alerts-yaml
+  type: bind
+  source: ./envs/alerts.yaml
+  target: /opt/airflow/envs/alerts.yaml
+  read_only: true
+
 x-airflow-common: &airflow-common
   build:
     context: .
@@ -86,6 +100,7 @@ x-airflow-common: &airflow-common
   volumes:
     # all mounts (backup pool folders, results pool folders, instruments, logs) need to be available in $MOUNTS_PATH
     - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
+    - *alphakraken-yaml
     #    # Uncomment for local development so that changes to DAGs and Tasks are immediately active
     #    # Note that this part is defined another time for the airflow-worker-test1
     #- ./airflow_src/dags:/opt/airflow/dags
@@ -280,6 +295,7 @@ services:
     user: "0:0"
     volumes:
       - ./airflow_src:/sources
+      - *alphakraken-yaml
     depends_on:
       postgres-service:
         condition: service_healthy
@@ -382,10 +398,11 @@ services:
       start_period: 30s
     logging: *default-logging
     restart: always
-  # Uncomment for local development so that changes to webapp are immediately active
-  #    volumes:
-  #      - ./webapp:/app/webapp
-  #      - ./shared:/app/webapp/shared
+    volumes:
+      - *alphakraken-yaml
+      # Uncomment for local development so that changes to webapp are immediately active
+      # - ./webapp:/app/webapp
+      # - ./shared:/app/webapp/shared
 
   nginx:
     image: nginx:latest
@@ -417,6 +434,9 @@ services:
       MONGO_PORT: ${MONGO_PORT:?error}
       MONGO_USER: ${MONGO_USER_ALERTING:?error}
       MONGO_PASSWORD: ${MONGO_PASSWORD_ALERTING:?error}
+    volumes:
+      - *alphakraken-yaml
+      - *alerts-yaml
     logging: *default-logging
     restart: always
 
@@ -440,6 +460,8 @@ services:
       MCP_ENABLE_DESTRUCTIVE_TOOLS: ${MCP_ENABLE_DESTRUCTIVE_TOOLS:-}
       MCP_TRANSPORT: streamable-http
       MCP_PORT: 8089
+    volumes:
+      - *alphakraken-yaml
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://localhost:8089/health"]
       interval: 30s
@@ -471,6 +493,8 @@ services:
       # without a key the writes and `GET /users/` answer 401
       REST_API_KEY: ${REST_API_KEY:-}
       REST_API_PORT: 8090
+    volumes:
+      - *alphakraken-yaml
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://localhost:8090/health"]
       interval: 30s
@@ -495,6 +519,7 @@ services:
       # the following four mounts are required for a worker:
       # to write the airflow logs:
       - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
+      - *alphakraken-yaml
       # to read the output for metrics calculation, write access for creating folders:
       - ${MOUNTS_PATH:?error}/output:/opt/airflow/mounts/output:rw
       # to start quanting containers on this host with the `docker` job engine (cf. DockerJobHandler):
@@ -518,6 +543,7 @@ services:
     command: celery worker -q kraken_queue_file_mover
     volumes:
       - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
+      - *alphakraken-yaml
       # to write (move) from instrument to instrument Backup folder:
       - ${MOUNTS_PATH:?error}/instruments:/opt/airflow/mounts/instruments:rw
 
@@ -528,6 +554,7 @@ services:
     command: celery worker -q kraken_queue_file_remover
     volumes:
       - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
+      - *alphakraken-yaml
       # to read from pool backup (for file comparison):
       - ${MOUNTS_PATH:?error}/backup:/opt/airflow/mounts/backup:ro
       # to read from the pool backup before a cutover (for file comparison), cf. docs/deployment.md:
@@ -542,6 +569,7 @@ services:
     command: celery worker -q kraken_queue_cluster_job_poller
     volumes:
       - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
+      - *alphakraken-yaml
 
   # s3 uploader: uploads files to s3
   airflow-worker-s3-uploader:
@@ -550,6 +578,7 @@ services:
     command: celery worker -q kraken_queue_s3_uploader
     volumes:
       - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
+      - *alphakraken-yaml
       # to read files to upload
       - ${MOUNTS_PATH:?error}/backup:/opt/airflow/mounts/backup:ro
 
@@ -567,6 +596,7 @@ services:
     group_add: ["${DOCKER_GID:-0}"]
     volumes:
       - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
+      - *alphakraken-yaml
       - ${MOUNTS_PATH:?error}/output:/opt/airflow/mounts/output:rw
       # to start quanting containers on this host with the `docker` job engine (cf. DockerJobHandler):
       - /var/run/docker.sock:/var/run/docker.sock
@@ -584,6 +614,7 @@ services:
     group_add: ["${DOCKER_GID:-0}"]
     volumes:
       - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
+      - *alphakraken-yaml
       - ${MOUNTS_PATH:?error}/output:/opt/airflow/mounts/output:rw
       # to start quanting containers on this host with the `docker` job engine (cf. DockerJobHandler):
       - /var/run/docker.sock:/var/run/docker.sock

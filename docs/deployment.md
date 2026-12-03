@@ -572,6 +572,9 @@ The keyed tools need the header `Authorization: Bearer <api_key>` with the value
 If `MCP_API_KEY` is not set, the write tools are not offered at all and `get_users` is always refused, i.e. the
 server only reads. Generate a key e.g. with `openssl rand -hex 32`. It is not the key of the REST API.
 
+The key protects the writes and the list of all users. The tools without a key return the `owner_email` of each
+project and settings entry, so anyone who can reach the MCP port can read the emails of the owners.
+
 With `mcp-remote` (the value is passed through `env`, as some clients mishandle a space in `args`):
 ```json
   {
@@ -639,7 +642,8 @@ status, and manages projects, settings and their assignments like the webapp doe
 - `GET /projects/`, `GET /projects/{project_id}`: non-deleted projects with their settings assignments (id, settings id, name, version, scopes, filters)
 - `GET /settings/`, `GET /settings/{settings_id}`: non-deleted settings; `settings_id` is `<name>_v<version>`, e.g. `fallback_v7`
 - `GET /status/`: the status of all instruments, file systems and jobs
-- `GET /users/` (needs the API key): email and initials of the active users, i.e. the possible owners
+- `GET /users/` (needs the API key): email and initials of the active users, i.e. the possible owners.
+  The emails of the owners of projects and settings are readable without the key (`owner_email`).
 - Writes (need the API key):
   - `POST /projects/`, `POST /projects/{project_id}/archive`, `DELETE /projects/{project_id}`
   - `POST /settings/` (creates the next version of a name; `?archive_previous=true` archives the latest active one),

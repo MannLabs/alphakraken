@@ -97,7 +97,7 @@ def migrate(*, dry_run: bool) -> None:
             continue
 
         n_documents += 1
-        renamed_keys.update(renames)
+        renamed_keys.update(renames.keys())
         dropped_keys.update(drops)
         if not dry_run:
             collection.update_one(

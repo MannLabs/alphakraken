@@ -266,7 +266,10 @@ def get_raw_files(  # noqa: PLR0913
 
     To watch for new raw files, pass the `created_at` of the newest raw file already seen as
     `created_after`: the bound is inclusive, so that raw file is returned again, together with
-    all newer ones.
+    all newer ones. This can miss raw files: `created_at` is not the time an entry was stored,
+    so an entry can appear later with an earlier `created_at`, e.g. of another instrument, and
+    the `created_at` of an entry can still change after the acquisition. To miss none, let
+    `created_after` reach back further than the newest raw file seen.
 
     Args:
         created_after: Only raw files created at or after this time (ISO 8601, e.g. `2026-01-05T09:00:00Z`).

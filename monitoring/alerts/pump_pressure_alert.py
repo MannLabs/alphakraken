@@ -95,7 +95,7 @@ def _group_by_instrument(
     pressure_data = defaultdict(list)
     for raw_file in recent_files:
         by_type = latest_metrics.get(raw_file.id, {})
-        gradient_length = _value(by_type, MetricsTypes.ALPHADIA, GRADIENT_LENGTH_KEY)
+        gradient_length = _value(by_type, MetricsTypes.MSQC, GRADIENT_LENGTH_KEY)
         pressure = _value(by_type, MetricsTypes.MSQC, PRESSURE_KEY)
 
         if pressure is not None:

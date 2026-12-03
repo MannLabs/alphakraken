@@ -13,7 +13,8 @@ Today: REST has 16 routes, MCP has 3 read tools (`get_available_instruments`,
 
 ## Findings that shape the work
 
-Checked on mcp 1.13.0 unless stated.
+Checked on mcp 1.13.0 unless stated. The server runs mcp 2.3.0 since 2026-12-02 (D19): F1 and
+F12 hold there (re-run), F6 and F8 changed as noted, the others were not re-run.
 
 - F1. A tool with flat parameters silently drops an unknown argument (`descriptio="x"` is
   ignored). A tool taking the input type (`new: NewProject`) rejects it (`extra_forbidden`) and
@@ -29,15 +30,15 @@ Checked on mcp 1.13.0 unless stated.
   including the driver message that `rest_api/main.py` logs instead of returning. A raised
   domain error arrives as `isError` true with `str(error)`.
 - F5. Compose polls `/health` on 8089; the server serves only `/mcp`.
-- F6. FastMCP reports an invalid argument in pydantic's raw multi-line form, not as
-  `<field>: <message>`. It is raised before the tool function runs, so the tool cannot reformat it.
-  Since task 1 (D18) this holds only for a missing or non-object `new`; an invalid field inside
-  `new` reads `Error executing tool <name>: project_id: ...; name: is required.`
+- F6. The SDK reports an invalid argument in pydantic's raw multi-line form, not as
+  `<field>: <message>`. It is raised before the tool function runs, so the tool cannot reformat
+  it. On mcp 2.3.0 only pydantic's `ValidationError` and the SDK's `ToolError` reach the client
+  with their text; any other exception reads `Error executing tool <name>` (cf. D19, D20).
 
 - F7. A list sent as a JSON string is accepted (`scopes='["*"]'` becomes `["*"]`). Harmless;
   tests send real lists. (From `ignore/MCP_WRITES_LEARNINGS.md` 4.6, not re-run.)
-- F8. In stateless mode each request logged a `ClosedResourceError` traceback in a probe
-  (learnings 4.7, not re-run). Check the e2e logs in T0.
+- F8. On mcp 1.13.0, in stateless mode, every request logged a `ClosedResourceError` traceback
+  (32 of 32 on the e2e stack, `BOYSCOUT_2026-12-02.md`, 1). Gone with mcp 2.3.0 (0 of 18).
 - F9. Known `shared.db` gaps that MCP will surface, not fixed here: a malformed assignment id
   gives `InvalidInputError` with an ObjectId message (`BOYSCOUT_2026-11-19.md`, 4);
   `update_to_latest` gives `NotFoundError` for an assignment whose settings are gone.
@@ -92,10 +93,23 @@ F2, F4, F5: `BOYSCOUT_2026-11-20.md`, 3–5.
 - D17 (you, 2026-11-20). Token efficiency is not a goal of this spec; it is tuned later
   against real data. D14–D16 are the only measures here. Deferred: F12, a compact result
   mode, the length of docstrings and schemas.
-- D18 (you, 2026-11-26). `InputModel.__init__` is overridden plainly. pydantic then calls it on
-  every validation (the design doc assumed otherwise), so a REST body and a tool argument of
-  an input type fail with `InvalidInputError` too. Accepted, client-visible: a REST write with
-  an invalid body and an invalid query parameter reports only the errors of the body.
+- D18 (you, 2026-11-26). Superseded by D20. `InputModel.__init__` was overridden plainly;
+  pydantic then calls it on every validation, so a REST body and a tool argument failed with
+  `InvalidInputError` too.
+- D19 (you, 2026-12-02). The MCP server uses mcp 2.3.0 (`MCPServer`, formerly `FastMCP`).
+  Consequences for the later slices:
+  - A tool reports an anticipated failure by raising the SDK's `ToolError`; its message
+    reaches the client. Any other exception is logged with its traceback and the client gets
+    only `Error executing tool <name>`. So the wrapper of T1 turns the domain errors into
+    `ToolError`, and a database failure can no longer leak the driver message.
+  - `tool(annotations=...)` exists, so `destructiveHint` is available (T4).
+  - Tests connect with `Client(mcp)` in-process and `Client(url)` over HTTP, both public API.
+- D20 (you, 2026-12-02). The `__init__` override of `InputModel` carries pydantic's internal
+  `__pydantic_base_init__` mark. Building an input type directly raises `InvalidInputError`;
+  a REST body or tool argument validated by the framework fails with pydantic's
+  `ValidationError`. REST behaves as before R1. An invalid field in a write tool's `new`
+  reaches the client with field names and messages in pydantic's raw form (F6). A test guards
+  the mark: without it, the behaviour falls back to D18.
 
 ## Slices
 
@@ -114,7 +128,7 @@ As in `design_docs/WRITE_INPUT_TYPES_DESIGN.md`, sections 1–3, in its order of
 | `settings.create` | `create(new: NewSettings, *, archive_previous: bool = False)` |
 | `project_settings.assign` | `assign(new: NewAssignment, *, allow_fallback: bool)` |
 
-- `InputModel.__init__` raises `InvalidInputError` (D18); `parse` goes away.
+- `InputModel.__init__` raises `InvalidInputError` (D20); `parse` goes away.
 - The catches of the design doc apply: `UserUpdate.messenger_id` required again,
   `NewUser.messenger_id` with a default; `raw_files.update` builds `RawFileUpdate` itself.
 - ❗ Deviation from the design doc: `NewAssignment` gets no defaults for its lists. REST requires
@@ -123,8 +137,7 @@ As in `design_docs/WRITE_INPUT_TYPES_DESIGN.md`, sections 1–3, in its order of
 - `shared/tests/db/test_write_signatures.py` goes; rule 1 of the caller note in
   `shared/db/__init__.py` goes, rule 2 states F1.
 
-Done when: CI set green, e2e REST suite green, no client-visible change in REST or webapp
-but the one of D18.
+Done when: CI set green, e2e REST suite green, no client-visible change in REST or webapp.
 
 ### T0. Harness and health route
 
@@ -163,11 +176,11 @@ Before any change to `mcp_server/`, so that R2–R4 are checked against it.
 
 ### T1. One error mapping
 
-- One wrapper for all tools: domain errors propagate; `DatabaseError` and
-  `DatabaseUnavailableError` are logged and replaced by the fixed texts of `rest_api/main.py`,
-  which move to `shared`.
-- The text of a domain error is `str(error)`, i.e. the `<field>: <message>` entries of
-  `shared.domain.inputs.message`; tested once at the wrapper, not per tool.
+- One wrapper for all tools: `NotFoundError`, `AlreadyExistsError` and `InvalidInputError`
+  become the SDK's `ToolError` with `str(error)`, i.e. the `<field>: <message>` entries of
+  `shared.domain.inputs.message`; `DatabaseError` and `DatabaseUnavailableError` become a
+  `ToolError` with the fixed texts of `rest_api/main.py`, which move to `shared` (D19).
+  Tested once at the wrapper, not per tool.
 - ❗ Client-visible (D8): the three existing tools report an error as `isError` true, no longer
   as `[{"error": ...}]`. Into the upgrade guide in this slice.
 
@@ -215,8 +228,7 @@ Before any change to `mcp_server/`, so that R2–R4 are checked against it.
 | `archive_settings(settings_id)`, `delete_settings(settings_id)` | `settings.archive`, `.delete` |
 
 - Creating tools return the response model, the others a confirmation.
-- Registration per D9; destructive tools carry the `destructiveHint` annotation (support in
-  1.13.0 not verified).
+- Registration per D9; destructive tools carry the `destructiveHint` annotation.
 - The docstring is what the LLM reads: each states its conditions (e.g. "active only"), that
   archive and delete are final, what `archive_previous` does if it fails after the create, and
   that repeating `create_settings` creates another version (F10).
@@ -230,7 +242,7 @@ Before any change to `mcp_server/`, so that R2–R4 are checked against it.
 - `mcp-server` service in `e2e/compose.yaml` (streamable-http, own host port, key from `e2e.env`).
 - `e2e/mcp/`: tests using the `mcp` client, with the cases of `e2e/rest_api/test_e2e_*.py`.
 - Oracle: after each MCP write the result is read through REST. Each invalid payload is sent to
-  both: REST 404/409/422 ⇔ `isError`, with the same `<field>: <message>` entries (D18).
+  both: REST 404/409/422 ⇔ `is_error`, naming the same field and message (substring, cf. F6).
 - Arguments are sent as real lists and objects, not JSON strings (F7).
 - Its fate is decided after T4 (D12).
 
@@ -261,13 +273,13 @@ The e2e stack needs Docker, i.e. it runs outside the sandbox.
 
 - Always: tools pass the input type on unchanged; `allow_fallback=False`; a misspelled-key test
   per write tool.
-- Ask first: any change of a rule in `shared.db`; new dependencies; a `mcp` version bump.
+- Ask first: any change of a rule in `shared.db`; new dependencies; another `mcp` version bump.
 - Never: flat parameters on a write tool; a driver message in a tool result; user management
   (`users.add`, `users.update`) or pipeline writes as tools.
 
 ## Success criteria
 
-- SC1. R1–R4 change no response of REST, webapp or the three existing tools, but for D18.
+- SC1. R1–R4 change no response of REST, webapp or the three existing tools.
 - SC2. Every non-GET REST route has a tool; the parity table test passes.
 - SC3. The differential e2e suite passes on a fresh stack.
 - SC4. Without a configured key no write tool is listed; with a wrong key a write is refused.

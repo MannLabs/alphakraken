@@ -20,9 +20,8 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
   - Acceptance:
     - `InputModel.__init__` turns a `pydantic.ValidationError` into `InvalidInputError` with the
       messages of today's `parse`; a test shows it with `frozen=True`.
-    - A REST body that fails still gives 422 with `<field>: <message>`. Changed by spec D18: the
-      error is raised inside FastAPI's validation, so an invalid query parameter next to an
-      invalid body is no longer reported; pinned by a test, in the upgrade guide.
+    - A REST body that fails still gives 422 with `<field>: <message>`, together with the errors
+      of the other parameters (spec D20, which superseded D18 on 2026-12-02).
     - `add_suppression(new: NewSuppression)`; `webapp/pages_/admin.py` builds the type inside
       its `toast_result`.
   - Verify: `$PY -m pytest shared/tests/domain shared/tests/db/test_alerts.py webapp rest_api`
@@ -89,20 +88,20 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
 - [x] CI set green (2026-11-26: 1527 passed, 75 skipped; `monitoring` 202 passed);
       e2e REST suite green on a fresh stack (2026-12-02: seed exited 0, 74 passed)
 - [x] `rest_api` integration tests green (2026-12-02: 72 passed against a fresh MongoDB)
-- [ ] Webapp by hand: add a user, a project, settings, an assignment, a suppression; an invalid
-      input shows its toast
-- [ ] Review with human
+- [x] Webapp by hand: add a user, a project, settings, an assignment, a suppression; an invalid
+      input shows its toast (you, 2026-12-02)
+- [x] Review with human (2026-12-02)
 
 ## Phase 2: T0, harness before touching `mcp_server/`
 
-- [ ] **7: `/health` route**
+- [x] **7: `/health` route** (`4e4af58a`)
   - Acceptance: `GET /health` on the streamable-http app gives 200; `/mcp` unchanged.
   - Verify: a unit test on `mcp.streamable_http_app()`
   - Depends on: none
   - Files: `mcp_server/server.py`, `mcp_server/tests/test_server.py`
   - Size: XS
 
-- [ ] **8: protocol tests of the three existing tools**
+- [x] **8: protocol tests of the three existing tools** (`cd1dd047`)
   - Acceptance:
     - A fixture gives an in-process client session; `shared.db` patched.
     - Per tool: the listed input schema, one happy path, the present error result
@@ -110,10 +109,11 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
     - A test documents F1: an unknown argument on a flat tool is ignored.
   - Verify: `$PY -m pytest mcp_server`
   - Depends on: none
-  - Files: `mcp_server/tests/conftest.py`, `mcp_server/tests/test_protocol.py`
+  - Files: `mcp_server/tests/conftest.py`, `mcp_server/tests/protocol_client.py`,
+    `mcp_server/tests/test_protocol.py`
   - Size: S
 
-- [ ] **9: `mcp-server` in the e2e stack, the three tools pinned**
+- [x] **9: `mcp-server` in the e2e stack, the three tools pinned** (untracked, in no commit)
   - Acceptance:
     - Service `mcp-server` in `e2e/compose.yaml`: streamable-http, own host port, sources
       mounted, healthy through `/health` (SC5).
@@ -128,10 +128,18 @@ MCP tests go through the protocol (plan P2), never by calling the tool function.
     `e2e/mcp/test_e2e_mcp_reads.py`
   - Size: M
 
+- [x] **9b: mcp 2.3.0** (added 2026-12-02, spec D19)
+  - Acceptance:
+    - `mcp==2.3.0`; `MCPServer` instead of `FastMCP`; host, port and stateless mode passed to `run`.
+    - Protocol tests and e2e fixture use the public `Client`.
+    - e2e: no `ClosedResourceError` traceback per request any more (0 of 18).
+  - Verify: `pytest mcp_server` and `pytest e2e/mcp` in an environment with mcp 2.3.0
+  - Size: S
+
 ### Checkpoint B: harness
 
-- [ ] Fresh stack: all services healthy, e2e REST and MCP green (user)
-- [ ] Review with human
+- [x] Fresh stack: all services healthy, e2e REST and MCP green (2026-12-02: 80 passed)
+- [x] Review with human (2026-12-02)
 
 ## Phase 3: R2–R4, moves without behaviour change
 

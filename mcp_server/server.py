@@ -14,7 +14,9 @@ import sys
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 
 from shared.api_responses import METRICS_TYPE_KEY, to_metrics_dict
 from shared.db import metrics as metrics_store
@@ -23,11 +25,19 @@ from shared.db import status as status_store
 from shared.domain.metrics import GRADIENT_LENGTH_KEY
 from shared.domain.raw_files import RawFile
 
-mcp = FastMCP(
+mcp = MCPServer(
     name="AlphaKraken",
     instructions="Get information about acquired files on mass spectrometer instruments.",
 )
 logger = logging.getLogger(__name__)
+
+HEALTH_PATH = "/health"
+
+
+# only served by the streamable-http transport
+@mcp.custom_route(HEALTH_PATH, methods=["GET"])
+async def _health(_request: Request) -> JSONResponse:
+    return JSONResponse({"status": "ok"})
 
 
 def _format(x: Any, n_digits: int = 5) -> Any:
@@ -265,14 +275,15 @@ mcp_transport = os.getenv("MCP_TRANSPORT", "stdio")
 if mcp_transport == "stdio":
     mcp.run()
 elif mcp_transport == "streamable-http":
-    # https://github.com/jlowin/fastmcp/issues/873#issuecomment-2997928922
-    # Intentionally binding to all interfaces for container deployment
-    mcp.settings.host = "0.0.0.0"  # noqa: S104
-    mcp.settings.port = int(os.getenv("MCP_PORT", None))
-    # Stateless mode: no per-backend session state, so requests can be load-balanced
-    # across hosts and survive server restarts without a "Missing session ID" 400.
-    mcp.settings.stateless_http = True
-    mcp.run(transport="streamable-http")
+    mcp.run(
+        transport="streamable-http",
+        # Intentionally binding to all interfaces for container deployment
+        host="0.0.0.0",  # noqa: S104
+        port=int(os.getenv("MCP_PORT", None)),
+        # Stateless mode: no per-backend session state, so requests can be load-balanced
+        # across hosts and survive server restarts without a "Missing session ID" 400.
+        stateless_http=True,
+    )
 elif mcp_transport == "disabled":
     logging.info("MCP server disabled, not starting.")
 else:

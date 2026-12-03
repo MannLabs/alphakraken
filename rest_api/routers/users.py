@@ -3,7 +3,8 @@
 from fastapi import APIRouter, Depends
 
 from rest_api.auth import require_api_key
-from rest_api.schemas import UNAUTHORIZED, Page, UserResponse
+from rest_api.schemas import UNAUTHORIZED
+from shared.api_responses import Page, UserResponse
 from shared.db import users as user_store
 
 router = APIRouter(prefix="/users")

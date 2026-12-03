@@ -9,10 +9,10 @@ from fastapi.testclient import TestClient
 
 from rest_api.auth import API_KEY_ENV_VAR, API_KEY_HEADER
 from rest_api.main import app
-from rest_api.service import ProjectWithAssignments
 from shared.domain.errors import AlreadyExistsError, InvalidInputError, NotFoundError
 from shared.domain.projects import NewProject
 from shared.keys import FALLBACK_PROJECT_ID
+from shared.queries import ProjectWithAssignments
 from shared.tests.factories import project
 
 client = TestClient(app)

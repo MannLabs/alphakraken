@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter
 
-from rest_api.schemas import Page, StatusResponse
+from shared.api_responses import Page, StatusResponse
 from shared.db import status as status_store
 
 router = APIRouter(prefix="/status")

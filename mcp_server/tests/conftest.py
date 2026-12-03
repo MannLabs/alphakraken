@@ -11,8 +11,6 @@ from shared.keys import MetricsTypes
 from shared.tests.factories import metrics, raw_file
 
 os.environ["ENV_NAME"] = "_test_"
-# importing the server module must not start the server
-os.environ["MCP_TRANSPORT"] = "disabled"
 
 CREATED_AT = datetime(2025, 1, 2, 3, 4, 5, 678, tzinfo=UTC)
 

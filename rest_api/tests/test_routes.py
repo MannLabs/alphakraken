@@ -7,11 +7,10 @@ import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 
-from rest_api.dependencies import Pagination
 from rest_api.main import DATABASE_ERROR_DETAIL, DATABASE_UNAVAILABLE_DETAIL, app
-from rest_api.service import ProjectWithAssignments, RawFileWithMetrics
 from shared.db.raw_files import RawFileFilter
 from shared.domain.errors import DatabaseError, DatabaseUnavailableError, NotFoundError
+from shared.queries import ProjectWithAssignments, RawFileWithMetrics
 from shared.tests.factories import project, project_settings, raw_file, settings
 
 client = TestClient(app)
@@ -124,7 +123,8 @@ def test_list_raw_files_without_joined_data(mock_get_raw_files: MagicMock) -> No
             created_after=datetime(2025, 1, 2, 3, 4, 5, tzinfo=UTC),
             created_before=datetime(2025, 1, 3, 3, 4, 5, tzinfo=UTC),
         ),
-        Pagination(limit=10, offset=20),
+        limit=10,
+        offset=20,
         include_metrics=False,
         include_file_info=False,
     )

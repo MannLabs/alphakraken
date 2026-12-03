@@ -5,8 +5,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query
 
 from rest_api.dependencies import Pagination, RawFileQuery
-from rest_api.schemas import Page, RawFileResponse
-from rest_api.service import get_raw_files_with_metrics
+from shared.api_responses import Page, RawFileResponse
+from shared.queries import get_raw_files_with_metrics
 
 router = APIRouter(prefix="/raw_files")
 
@@ -29,7 +29,8 @@ def list_raw_files(
     """List raw files with optional filtering, including flattened metrics."""
     data, total = get_raw_files_with_metrics(
         where,
-        page,
+        limit=page.limit,
+        offset=page.offset,
         include_metrics=include_metrics,
         include_file_info=include_file_info,
     )

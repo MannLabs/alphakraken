@@ -6,16 +6,11 @@ from fastapi import APIRouter, Depends, Query, status
 
 from rest_api.auth import require_api_key
 from rest_api.dependencies import Pagination
-from rest_api.schemas import (
-    CONFLICT,
-    NOT_FOUND,
-    UNAUTHORIZED,
-    Page,
-    SettingsResponse,
-)
-from rest_api.service import get_settings, get_settings_by_unique_name
+from rest_api.schemas import CONFLICT, NOT_FOUND, UNAUTHORIZED
+from shared.api_responses import Page, SettingsResponse
 from shared.db import settings as settings_store
 from shared.domain.settings import NewSettings
+from shared.queries import get_settings, get_settings_by_unique_name
 
 router = APIRouter(prefix="/settings")
 

@@ -1,18 +1,18 @@
-"""Tests for the project and settings queries of the REST API service."""
+"""Tests for the composed project and settings queries."""
 
 from unittest.mock import MagicMock, patch
 
 import pytest
 
-from rest_api.service import (
+from shared.domain.errors import NotFoundError
+from shared.domain.settings import SettingsStatus
+from shared.queries import (
     ProjectWithAssignments,
     get_project,
     get_projects,
     get_settings,
     get_settings_by_unique_name,
 )
-from shared.domain.errors import NotFoundError
-from shared.domain.settings import SettingsStatus
 from shared.tests.factories import project, project_settings, settings
 
 
@@ -59,7 +59,7 @@ def test_get_projects_filters_by_id(
     mock_count.assert_called_once_with(ids=["P1"])
 
 
-@patch("rest_api.service.get_projects")
+@patch("shared.queries.get_projects")
 def test_get_project_returns_first_match(mock_get_projects: MagicMock) -> None:
     """A single project is looked up by ID."""
     found = ProjectWithAssignments(project(), [])
@@ -69,7 +69,7 @@ def test_get_project_returns_first_match(mock_get_projects: MagicMock) -> None:
     mock_get_projects.assert_called_once_with(project_id="P1", limit=1)
 
 
-@patch("rest_api.service.get_projects")
+@patch("shared.queries.get_projects")
 def test_get_project_raises_if_missing(mock_get_projects: MagicMock) -> None:
     """Unknown IDs, and deleted projects, which the query leaves out, are not found."""
     mock_get_projects.return_value = ([], 0)

@@ -1,4 +1,6 @@
 # requirements for the MCP server
 mcp==2.3.0
+# imported directly (health route, test client); otherwise only a dependency of mcp
+starlette==1.6.0
 # for shared.yamlsettings
 pyyaml==6.0.3

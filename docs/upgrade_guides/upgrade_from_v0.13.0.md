@@ -46,7 +46,7 @@ After deploying, rename the keys of the existing metrics. Until then, `gradient_
 REST API and MCP server:
 - Datetimes carry their UTC offset (`2024-01-02T03:04:05Z`); the values are unchanged.
 - `metrics` entries also carry `settings_id` and `created_at`.
-- `GET /raw_files/` takes `status`; a malformed assignment id is answered with 404, no longer 422.
+- `GET /raw_files/` takes `status`, which can be repeated; a malformed assignment id is answered with 404, no longer 422.
 
 MCP server:
 - `metrics` of a raw file is a list with one entry per metrics type (key `type`), no longer one flat dict.

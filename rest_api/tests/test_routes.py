@@ -88,6 +88,17 @@ RAW_FILE_JSON = {
 }
 
 
+@patch("rest_api.routers.raw_files.get_raw_files_with_metrics", return_value=([], 0))
+def test_list_raw_files_with_empty_status_is_not_filtered(
+    mock_get_raw_files: MagicMock,
+) -> None:
+    """An empty status is no filter, where it would match no raw file."""
+    response = client.get("/raw_files/?status=")
+
+    assert response.status_code == status.HTTP_200_OK
+    assert mock_get_raw_files.call_args.args[0] == RawFileFilter()
+
+
 @patch("rest_api.routers.raw_files.get_raw_files_with_metrics")
 def test_list_raw_files_without_joined_data(mock_get_raw_files: MagicMock) -> None:
     """The query parameters become filter and page; every declared field is present, null when unset or not requested."""
@@ -102,7 +113,7 @@ def test_list_raw_files_without_joined_data(mock_get_raw_files: MagicMock) -> No
             "instrument_id": "inst1",
             "name_contains": "F",
             "project_id": "P1",
-            "status": "error",
+            "status": ["error", "quanting_failed"],
             "date_from": "2025-01-02T03:04:05Z",
             "date_to": "2025-01-03T03:04:05Z",
             "limit": 10,
@@ -123,7 +134,7 @@ def test_list_raw_files_without_joined_data(mock_get_raw_files: MagicMock) -> No
             instrument_id="inst1",
             name_contains="F",
             project_id="P1",
-            status="error",
+            statuses=["error", "quanting_failed"],
             created_after=datetime(2025, 1, 2, 3, 4, 5, tzinfo=UTC),
             created_before=datetime(2025, 1, 3, 3, 4, 5, tzinfo=UTC),
         ),

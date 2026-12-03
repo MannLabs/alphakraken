@@ -184,16 +184,17 @@ def test_raw_files_filters_equal_rest(rest: httpx.Client, call_tool: ToolCall) -
 
 
 def test_raw_files_of_several_statuses(rest: httpx.Client, call_tool: ToolCall) -> None:
-    """One call covers several statuses, which REST needs one call each for."""
+    """Several statuses select the raw files that the repeated `status` of REST selects."""
     statuses = [RawFileStatus.QUANTING_FAILED, RawFileStatus.DONE]
 
-    failed, result = call_tool("get_raw_files", {"statuses": statuses, "limit": 100})
+    failed, result = call_tool(
+        "get_raw_files", {"statuses": statuses, "fields": ["*"], "limit": 100}
+    )
 
     assert not failed, result
-    expected_total = sum(
-        _rest_raw_files(rest, status=status, limit=1)["total"] for status in statuses
+    assert result == _rest_raw_files(
+        rest, status=statuses, limit=100, include_metrics=False
     )
-    assert result["total"] == expected_total
     assert {raw_file["status"] for raw_file in result["data"]} == set(statuses)
 
 

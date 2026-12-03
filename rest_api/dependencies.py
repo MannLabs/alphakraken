@@ -34,7 +34,8 @@ def _raw_file_filter(  # noqa: PLR0913
         str | None, Query(description="Filter by project ID (exact match)")
     ] = None,
     status: Annotated[
-        str | None, Query(description="Filter by status (exact match)")
+        list[str] | None,
+        Query(description="Filter by status (exact match); repeat it for several"),
     ] = None,
     date_from: Annotated[
         datetime | None, Query(description="Filter: created_at >= date_from (ISO 8601)")
@@ -47,7 +48,8 @@ def _raw_file_filter(  # noqa: PLR0913
         instrument_id=instrument_id,
         name_contains=name_contains,
         project_id=project_id,
-        status=status,
+        # `?status=` means no filter, as for the other parameters an empty value matches nothing
+        statuses=[s for s in status or [] if s] or None,
         created_after=date_from,
         created_before=date_to,
     )

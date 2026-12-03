@@ -9,6 +9,7 @@ from mcp.server.mcpserver import MCPServer
 
 from mcp_server.tests.conftest import BEARER
 from mcp_server.tests.protocol_client import call_tool_over_http
+from mcp_server.write_tools import DESTRUCTIVE_TOOLS_ENV_VAR
 from shared.api_keys import INVALID_API_KEY_MESSAGE
 from shared.domain.errors import AlreadyExistsError, InvalidInputError, NotFoundError
 from shared.domain.settings import NewSettings
@@ -59,6 +60,30 @@ def test_create_settings_archiving_the_previous_version(
 
     assert not failed, result
     assert mock_create.call_args.kwargs == {"archive_previous": True}
+
+
+def test_create_settings_archiving_needs_the_destructive_tools(
+    write_server: MCPServer, mock_create: MagicMock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Without the switch of the destructive tools, the flag is refused and nothing is created."""
+    monkeypatch.delenv(DESTRUCTIVE_TOOLS_ENV_VAR)
+
+    failed, error = call_tool_over_http(
+        "create_settings",
+        {"new": MINIMAL_SETTINGS, "archive_previous": True},
+        BEARER,
+        write_server,
+    )
+
+    assert failed
+    assert "archive_previous" in error
+    mock_create.assert_not_called()
+
+    failed, result = call_tool_over_http(
+        "create_settings", {"new": MINIMAL_SETTINGS}, BEARER, write_server
+    )
+
+    assert not failed, result
 
 
 @pytest.mark.parametrize(

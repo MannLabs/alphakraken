@@ -30,14 +30,13 @@ from mcp_server.write_tools import (
     delete_assignment,
     delete_project,
     delete_settings,
+    destructive_tools_enabled,
     update_assignment_to_latest,
 )
 from shared.api_logging import log_from_info_level
 
 TRANSPORT_ENV_VAR = "MCP_TRANSPORT"
 PORT_ENV_VAR = "MCP_PORT"
-DESTRUCTIVE_TOOLS_ENV_VAR = "MCP_ENABLE_DESTRUCTIVE_TOOLS"
-ENABLED = "true"
 
 INSTRUCTIONS = (
     "Get information about raw files acquired on mass spectrometer instruments, their metrics, "
@@ -86,7 +85,7 @@ DESTRUCTIVE_TOOLS = (
     archive_settings,
     delete_settings,
 )
-# what a client is told may destroy data
+# what a client is always told may destroy data, cf. `_hinted_as_destructive`
 _HINTED_AS_DESTRUCTIVE = (*DESTRUCTIVE_TOOLS, delete_assignment)
 
 
@@ -94,9 +93,17 @@ def _enabled_write_tools() -> tuple[FunctionType, ...]:
     """Return the write tools that the environment enables."""
     if not os.environ.get(API_KEY_ENV_VAR):
         return ()
-    if os.environ.get(DESTRUCTIVE_TOOLS_ENV_VAR, "").lower() != ENABLED:
+    if not destructive_tools_enabled():
         return WRITE_TOOLS
     return (*WRITE_TOOLS, *DESTRUCTIVE_TOOLS)
+
+
+def _hinted_as_destructive() -> tuple[FunctionType, ...]:
+    """Return the tools that a client is told may destroy data."""
+    if not destructive_tools_enabled():
+        return _HINTED_AS_DESTRUCTIVE
+    # with the switch, it can archive the previous version
+    return (*_HINTED_AS_DESTRUCTIVE, create_settings)
 
 
 async def _health(_request: Request) -> JSONResponse:
@@ -128,7 +135,7 @@ def build_server() -> MCPServer:
         server.add_tool(
             reporting_errors(tool),
             annotations=ToolAnnotations(
-                destructive_hint=tool in _HINTED_AS_DESTRUCTIVE
+                destructive_hint=tool in _hinted_as_destructive()
             ),
         )
 

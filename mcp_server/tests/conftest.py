@@ -13,7 +13,8 @@ import pytest
 from mcp.server.mcpserver import MCPServer
 
 from mcp_server.middleware import API_KEY_ENV_VAR
-from mcp_server.server import DESTRUCTIVE_TOOLS_ENV_VAR, ENABLED, build_server
+from mcp_server.server import build_server
+from mcp_server.write_tools import DESTRUCTIVE_TOOLS_ENV_VAR, ENABLED
 from shared.keys import MetricsTypes
 from shared.tests.factories import metrics, raw_file
 

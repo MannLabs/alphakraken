@@ -12,8 +12,9 @@ from fastapi.testclient import TestClient
 from mcp.server.mcpserver import MCPServer
 
 from mcp_server.middleware import API_KEY_ENV_VAR as MCP_API_KEY_ENV_VAR
-from mcp_server.server import DESTRUCTIVE_TOOLS_ENV_VAR, ENABLED, build_server
+from mcp_server.server import build_server
 from mcp_server.tests.protocol_client import call_tool_over_http
+from mcp_server.write_tools import DESTRUCTIVE_TOOLS_ENV_VAR, ENABLED
 from rest_api.auth import API_KEY_ENV_VAR as REST_API_KEY_ENV_VAR
 from rest_api.auth import API_KEY_HEADER as REST_API_KEY_HEADER
 from rest_api.main import app

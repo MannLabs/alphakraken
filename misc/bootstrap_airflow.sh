@@ -7,7 +7,7 @@
 #
 #   --init  additionally initialize the airflow database and create the UI user before bootstrapping
 #
-# Values mirror docs/maintenance.md#airflow-variables and constants.py:Pools.
+# Values mirror docs/maintenance.md#airflow-variables and common/constants.py:Pools.
 
 set -e -u
 
@@ -38,8 +38,8 @@ fi
 # key|value
 VARIABLES=(
   "consider_old_files_acquired|False"
-  "checksum_overwrite_file_id|"
-  "backup_overwrite_file_id|"
+  "force_overwrite_for_raw_file_id|"
+  "accept_missing_files_for_raw_file_id|"
   "output_exists_mode|raise"
   "min_free_space_gb|-1"
   "min_file_age_to_remove_in_days|14"

@@ -39,9 +39,10 @@ Not every machine holds every folder: the data directories exist only on the db 
 ```
 /home/<user>/alphakraken/<env>/           # e.g. /home/kraken-user/alphakraken/production
 ├── alphakraken/                          # the git clone, all commands are run from here
-│   ├── envs/                             # <env>.env, alphakraken.<env>.yaml, .env-airflow
+│   ├── envs/                             # <env>.env, alphakraken.<env>.yaml, alerts.yaml, .env-airflow
 │   ├── airflowdb_data_<env>/             # Airflow postgres data
 │   ├── mongodb_data_<env>/               # MongoDB data
+│   ├── misc/.htpasswd                    # basic auth users for nginx
 │   └── certs/                            # fullchain.pem, privkey.pem for nginx
 └── mounts/                               # = MOUNTS_PATH, all cifs mounts live below (cf. mount.sh)
     ├── airflow_logs/                     # -> pool, on every airflow machine
@@ -362,8 +363,8 @@ Pass `--init` to initialize the airflow database beforehand. Afterwards, review 
 under "Admin" -> "Pools" and "Admin" -> "Variables": the defaults are deliberately conservative and at least
 `cluster_slots_pool` needs to match the capacity of your cluster.
 
-Alternatively, create them manually in the Airflow UI, one for each entry in `constants.py:Pools`
-and `keys.py:AirflowVars`.
+Alternatively, create them manually in the Airflow UI, one for each entry in `common/constants.py:Pools`
+and `common/keys.py:AirflowVars`.
 
 ### Setup AlphaDIA on the cluster
 For details on how to install AlphaDIA on the Slurm cluster, follow the AlphaDIA
@@ -388,12 +389,12 @@ the AlphaDIA jobs.
 Also, don't forget to install `mono` (cf. AlphaDIA Readme).
 
 ### Setup a custom software on the cluster
-Any software with a CLI can be used for quanting. `submit_job.sh` runs every software type except `alphadia` as
+Any software with a CLI can be used for quanting. `submit_slurm_job.sh` runs every software type except `alphadia` as
 ```
 <software location>/<software> <config_params>
 ```
 where `<software location>` is the runner's `view.software` (`runners:` block in `envs/alphakraken.${ENV}.yaml`),
-and `software` and `config_params` come from the settings entry (the webapp lists the available `{PLACEHOLDER}`s).
+and `software` and `config_params` come from the settings entry (the webapp lists the available `{{PLACEHOLDER}}`s).
 
 Your job as an administrator is to provide the executable in the `software` location. Anything that is not a single
 binary needs a wrapper script there. Example for the MSQC metrics extractor (`msqc-extractor/`, whose CLI is
@@ -414,13 +415,14 @@ conda run -n msqc python "$(dirname "$0")/main.py" "$@"
 ```
 
 4. In the webapp, create a settings entry with software type `msqc`, metrics type `msqc`,
-`software` set to `msqc/run_msqc.sh` and `config_params` set to `{RAW_FILE_PATH} {OUTPUT_PATH} {NUM_THREADS}`.
+`software` set to `msqc/run_msqc.sh` and `config_params` set to `{{RAW_FILE_PATH}} {{OUTPUT_PATH}} {{NUM_THREADS}}`.
 
 MSQC is a good first software to configure on a new deployment: it needs no spectral library, fasta or config file,
-and its resource defaults are small (cf. `keys.py:SOFTWARE_TYPE_TO_DEFAULT_RESOURCE_PARAMS`), so a failing job points at
+and its resource defaults are small (cf. `shared/keys.py:SOFTWARE_TYPE_TO_DEFAULT_RESOURCE_PARAMS`), so a failing job points at
 the cluster connection rather than at the analysis.
 
 For a runner with the `docker` engine, `software` is an image name instead, see [below](#standalone-deployment-without-a-cluster).
+The `docker`, `simple_ssh` and `pueue_ssh` engines accept software type `custom` only.
 If AlphaKraken has no metrics calculation for your software, let it report its own metrics, see
 [below](#metrics-reported-by-the-quanting-software).
 

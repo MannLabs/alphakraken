@@ -62,12 +62,13 @@ class RequireApiKey:
 
 
 def _client(request: Any) -> str:
-    """Return the address the request came from: the one the proxy reports, else the peer."""
+    """Return where the request came from, as fields of the audit line."""
     if request is None:
-        return NO_HTTP_REQUEST
-    return request.headers.get(FORWARDED_ADDRESS_HEADER) or (
-        request.client.host if request.client else UNKNOWN_CLIENT
-    )
+        return f"client={NO_HTTP_REQUEST}"
+    peer = request.client.host if request.client else UNKNOWN_CLIENT
+    # any client reaching the port directly can set the header, so it is logged next to the
+    # peer, never instead of it, and quoted, so that it cannot add fields to the line
+    return f"client={peer} forwarded={request.headers.get(FORWARDED_ADDRESS_HEADER)!r}"
 
 
 def _failure(result: HandlerResult) -> str | None:
@@ -100,7 +101,7 @@ class AuditWrites:
         if tool not in self._write_tools:
             return await call_next(ctx)
 
-        call = f"tool={tool} arguments={ctx.params.get('arguments')!r} client={_client(ctx.request)}"
+        call = f"tool={tool} arguments={ctx.params.get('arguments')!r} {_client(ctx.request)}"
         try:
             result = await call_next(ctx)
         except Exception as e:

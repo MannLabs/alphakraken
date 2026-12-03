@@ -559,10 +559,13 @@ The server offers what the [REST API](#rest-api) offers, with the same rules:
 - `get_options` lists the software types, metrics types, runners and scopes that new settings and assignments
   can have.
 - Archiving and deleting are final, which is why these tools have their own switch. A client is told so by the
-  `destructiveHint` of the tools.
+  `destructiveHint` of the tools. `archive_previous` of `create_settings` archives too, so it needs the switch as
+  well.
 - The fallback project and its assignments cannot be changed through the MCP server.
 - Every call of a write tool is logged by the service with its arguments, the address of the client and the outcome
   (`MCP write: ...`), also a refused one. All clients share one key, so the log does not name a person.
+  `client` is the peer of the connection, i.e. nginx for a call through it; `forwarded` is the address nginx
+  reports. A client that reaches the MCP port directly can set `forwarded` itself, then `client` is its address.
 - A failing call is a tool error with the message of the rule that was violated. An invalid argument is reported by
   field (`new.<field>`).
 

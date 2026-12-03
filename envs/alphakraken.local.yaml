@@ -1,63 +1,33 @@
-# Configuration file for alphakraken: instruments and mounts (environment: local)
-# Setup-related settings only; alert thresholds and destinations are in alerts.yaml.
+# Configuration file for alphakraken (environment: local), see `alphakraken.yaml.template` for a commented version.
 instruments:
   test1:
-    type: thermo # Needs to match one of the values defined in common.keys.InstrumentTypes (thermo, bruker, sciex).
-    # the following is required for mounting only (read by mount.sh):
+    type: thermo
     username: user
     mount_src: //0.0.0.0/test1/
-    # skip_processing: true  # optional, default: false
-    # min_free_space_gb: 100  # optional, default: taken from Airflow variable MIN_FREE_SPACE_GB. Set to -1 to exclude from file removing.
-    # min_file_age_days: 14  # optional, default: taken from Airflow variable MIN_FILE_AGE_TO_REMOVE_IN_DAYS
-    # file_move_delay_m: 60  # optional, default: 15. Set to -1 to disable file moving.
   test2:
     type: bruker
   test3:
     type: sciex
 
-# the folders mounted into the containers, read by mount.sh: an entry `xxx` is mounted at
-# MOUNTS_PATH/xxx (cf. <env>.env), an instrument at MOUNTS_PATH/instruments/<instrument id>.
-# DO NOT CHANGE the entry names, they are the file structure within the containers, cf. docker-compose.yaml
 mounts:
-  # the entry name is a path_views.Locations value: the folder name below MOUNTS_PATH (on host), and below /opt/airflow/mounts (in airflow containers).
-  # A runner's `view` must use the same words as keys (checked at import); the folder names behind mount_src and behind a view entry are free.
-  # Exception: airflow_logs is bound to /opt/airflow/logs and is no location.
-  backup: # -> path_views.Locations.BACKUP
-    # username for mounting, password will be prompted for
+  backup:
     username: user
-    # source path for mounting, as seen from host of airflow containers
     mount_src: //mount_src/backup
-  output: # -> path_views.Locations.OUTPUT
+  output:
     username: user
     mount_src: //mount_src/output
-  airflow_logs: # -> /opt/airflow/logs
+  airflow_logs:
     username: user
     mount_src: //mount_src/airflow_logs
 
 general:
-  # IANA name of the timezone the webapp displays all timestamps in, e.g. 'Europe/Berlin'.
-  # Optional, default: UTC. The database always stores UTC.
   timezone: UTC
   notifications:
-    # any apprise URL (https://github.com/caronc/apprise#supported-notifications), e.g. a MS Teams Power Automate
-    # workflow URL. For Slack, "slacktext://<bot token>/<channel id>" posts full-width messages through the bot
-    # (invite it to the channel); apprise's own Slack service (slack://, https://hooks.slack.com/...) posts attachments.
     ops_alerts_url: "slacktext://xoxb-.../<channel id> or https://...api.powerplatform.com:443/powerautomate/automations/<something>"
     business_alerts_url: "slacktext://xoxb-.../<channel id> or https://...api.powerplatform.com:443/powerautomate/automations/<something>"
-    # optional, for direct messages to users: apprise URL with {{ALPHAKRAKEN_MESSENGER_ID}} replaced by the messenger id of the user, e.g.
-    # "slacktext://xoxb-.../@{{ALPHAKRAKEN_MESSENGER_ID}}" (bot token from api.slack.com/apps → your app → OAuth & Permissions,
-    # needs `chat:write` scope; `slack://` instead of `slacktext://` uses apprise's own Slack service)
     user_alerts_url: "slacktext://xoxb-.../@{{ALPHAKRAKEN_MESSENGER_ID}}"
-    # optional: messenger id that gets a copy of every direct message
-    # debug_messenger_id: "<messenger id>"
     webapp_url: "http://localhost:8501"
-    # optional: instruments to alert on if no new file is acquired for a while
-    # instrument_stall_instrument_ids: [test1]
-    # alert thresholds and destinations: see alerts.yaml
 
-# absolute paths (posix or windows) of the data directories as users see them on the shared file system, cf. path_views.Locations.
-# Not used for the pipeline file operations: only prepended to the location-relative paths for display (webapp, REST API),
-# and shown as the folders to upload settings files to and to place software in.
 display_paths:
   backup: /fs/pool/pool-0/alphakraken_sandbox/backup
   output: /fs/pool/pool-0/alphakraken_sandbox/output
@@ -65,54 +35,33 @@ display_paths:
   software: /fs/home/kraken-read/software
 
 backup:
-  backup_type: local # or 's3'
-  purging_verification_type: local # 'local', 's3', or 'force_local'
+  backup_type: local
+  purging_verification_type: local
   s3:
     region: eu-central-1
     bucket_prefix: alphakraken
     auto_create_buckets: false
 
-# the places where quanting jobs execute, referenced by name from a settings entry (`runner_name`)
 runners:
-  # #################### #
-  # slurm runner example #
-  # #################### #
-  - name: slurm # unique within the list; the order here is the display order in the webapp
-    engine: slurm # one of shared.keys.JobEngines
-    os: linux # linux | macos | windows, determines the path flavour of `view`
-    # prefix of the Airflow connections this runner uses, required for engines that use SSH.
-    # Credentials stay in Airflow connections: they are encrypted there, can be rotated without a
-    # restart, and only the workers need them. A prefix instead of a list, so head nodes can be
-    # added or removed in Airflow alone.
+  - name: slurm
+    engine: slurm
+    os: linux
     ssh_connection_id_prefix: cluster_ssh_connection
-    # the data directories as seen from this runner, cf. path_views.Locations
-    # These depend on how the central file system is mounted on the compute node fed by the runner, and are used to resolve the paths for the analysis jobs.
     view:
-      # location where the raw file will be read from
       backup: /fs/pool/pool-0/alphakraken_sandbox/backup
-      # location where the output files will be written to
       output: /fs/pool/pool-0/alphakraken_sandbox/output
-      # location of additional input files for settings, looked up in subfolders '<settings_name>'
       settings: /fs/pool/pool-0/alphakraken_sandbox/settings
-      # location of custom executables for quanting software and of the slurm submit script
       software: /fs/home/kraken-read/software
-  # ###################### #
-  # docker runner example #
-  # ###################### #
   - name: docker
     engine: docker
-    os: linux # do not change
-    # no ssh_connection_id_prefix: docker engine does not use SSH
-    view: # paths inside the job container: those can be set arbitrarily, so just leave them like this:
+    os: linux
+    view:
       backup: /kraken/backup
       output: /kraken/output
       settings: /kraken/settings
       software: /kraken/software
-  # ########################### #
-  # simple ssh runners examples #
-  # ########################### #
   - name: simple_ssh_linux_pc1
-    engine: simple_ssh # runs the custom executable as a background process on a plain machine
+    engine: simple_ssh
     os: linux
     ssh_connection_id_prefix: simple_ssh_linux_pc1_connection
     view:
@@ -129,11 +78,8 @@ runners:
       output: D:\kraken-test\output
       settings: D:\kraken-test\settings
       software: D:\kraken-test\software
-  # ###################### #
-  # pueue runners examples #
-  # ###################### #
   - name: pueue_ssh_linux_pc1
-    engine: pueue_ssh # queues the custom executable with `pueued` running on a plain machine
+    engine: pueue_ssh
     os: linux
     ssh_connection_id_prefix: pueue_ssh_linux_pc1_connection
     view:

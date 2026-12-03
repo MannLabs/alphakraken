@@ -11,7 +11,7 @@ from shared.api_keys import INVALID_API_KEY_MESSAGE, is_configured_key
 
 API_KEY_ENV_VAR = "MCP_API_KEY"
 AUTHORIZATION_HEADER = "Authorization"
-BEARER_PREFIX = "Bearer "
+BEARER_SCHEME = "bearer"
 # set by nginx, cf. misc/nginx.conf
 FORWARDED_ADDRESS_HEADER = "X-Real-IP"
 NO_HTTP_REQUEST = "no HTTP request"
@@ -22,10 +22,18 @@ _CALL_TOOL_METHOD = "tools/call"
 
 def _bearer_key(request: Any) -> str | None:
     """Return the key of the request's bearer authorization, None if it has none."""
-    authorization = request.headers.get(AUTHORIZATION_HEADER)
-    if authorization is None or not authorization.startswith(BEARER_PREFIX):
+    scheme, _, key = request.headers.get(AUTHORIZATION_HEADER, "").partition(" ")
+    # the scheme is case-insensitive (RFC 9110)
+    return key if scheme.lower() == BEARER_SCHEME else None
+
+
+def _called_tool(ctx: ServerRequestContext[Any, Any]) -> str | None:
+    """Return the name of the tool that the message calls, None if it is no well-formed tool call."""
+    # the message is not validated yet: the server answers a malformed one, e.g. with a list as name
+    if ctx.method != _CALL_TOOL_METHOD or not isinstance(ctx.params, dict):
         return None
-    return authorization.removeprefix(BEARER_PREFIX)
+    name = ctx.params.get("name")
+    return name if isinstance(name, str) else None
 
 
 class RequireApiKey:
@@ -40,8 +48,7 @@ class RequireApiKey:
     ) -> HandlerResult:
         """Pass on the message, or answer the call of a keyed tool without the key with a tool error."""
         if (
-            ctx.method == _CALL_TOOL_METHOD
-            and (ctx.params or {}).get("name") in self._keyed_tools
+            _called_tool(ctx) in self._keyed_tools
             # only HTTP transports carry a request: over stdio the caller holds the database
             # credentials itself, so the database user is the guard there
             and ctx.request is not None
@@ -89,14 +96,11 @@ class AuditWrites:
         self, ctx: ServerRequestContext[Any, Any], call_next: CallNext
     ) -> HandlerResult:
         """Pass on the message; log it with the outcome if it is the call of a write tool."""
-        params = ctx.params or {}
-        if (
-            ctx.method != _CALL_TOOL_METHOD
-            or params.get("name") not in self._write_tools
-        ):
+        tool = _called_tool(ctx)
+        if tool not in self._write_tools:
             return await call_next(ctx)
 
-        call = f"tool={params['name']} arguments={params.get('arguments')!r} client={_client(ctx.request)}"
+        call = f"tool={tool} arguments={ctx.params.get('arguments')!r} client={_client(ctx.request)}"
         try:
             result = await call_next(ctx)
         except Exception as e:

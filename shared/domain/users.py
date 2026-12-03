@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Any
 
 import pydantic
 from pydantic import (
@@ -74,24 +74,37 @@ class User:
     created_at_: datetime
 
 
-class UserUpdate(InputModel):
-    """The changeable fields of a user, cf. `User`."""
+MESSENGER_ID_MAX_LENGTH = 512
 
-    initials: Annotated[
-        RequiredStr,
-        AfterValidator(matching(USER_INITIALS_REGEX, "must be 2 to 8 letters.")),
-    ] = Field(
+_Initials = Annotated[
+    RequiredStr,
+    AfterValidator(matching(USER_INITIALS_REGEX, "must be 2 to 8 letters.")),
+]
+
+
+def _initials_field() -> Any:
+    """Return the limits of the initials, for each input type that has them."""
+    # not in `_Initials`: there pydantic would apply the length after the validators, with another message
+    return Field(
         max_length=USER_INITIALS_MAX_LENGTH,
         json_schema_extra={"pattern": USER_INITIALS_REGEX},
     )
+
+
+class UserUpdate(InputModel):
+    """The changeable fields of a user, cf. `User`."""
+
+    initials: _Initials = _initials_field()
     # required, so that leaving it out cannot clear the stored one; None clears it
-    messenger_id: OptionalStr = Field(max_length=512)
+    messenger_id: OptionalStr = Field(max_length=MESSENGER_ID_MAX_LENGTH)
 
 
-class NewUser(UserUpdate):
+# not a `UserUpdate`: with its optional messenger id it could clear the stored one in an update
+class NewUser(InputModel):
     """A user to add, cf. `User`. The email is lower-cased."""
 
-    messenger_id: OptionalStr = Field(default=None, max_length=512)
+    initials: _Initials = _initials_field()
+    messenger_id: OptionalStr = Field(default=None, max_length=MESSENGER_ID_MAX_LENGTH)
 
     email: Annotated[
         LowerCasedEmail,

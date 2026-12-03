@@ -92,8 +92,9 @@ def create_settings(
             `slurm_time`, `num_threads`) get the defaults of the software type.
         archive_previous: Archive the latest active version of the name after creating the new
             one, which is final. Refused unless the server offers the tool archiving settings.
-            If only that archiving fails, the call fails although the new version exists:
-            check with the tool listing the settings before repeating it.
+            If only that archiving fails, the call fails although the new version exists; the
+            error says so, unless the database failed: then check with the tool listing the
+            settings before repeating the call.
 
     """
     if archive_previous and not destructive_tools_enabled():

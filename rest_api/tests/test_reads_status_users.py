@@ -46,7 +46,7 @@ def test_list_status(mock_find: MagicMock) -> None:
     }
 
 
-@patch("rest_api.routers.users.user_store.find")
+@patch("shared.db.users.find")
 def test_list_users(mock_find: MagicMock) -> None:
     """Only email and initials of the active users are returned."""
     mock_find.return_value = [user()]

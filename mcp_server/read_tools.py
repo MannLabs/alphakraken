@@ -28,7 +28,6 @@ from shared.api_responses import (
 )
 from shared.db import raw_files as raw_file_store
 from shared.db import status as status_store
-from shared.db import users as user_store
 from shared.domain.errors import InvalidInputError
 from shared.domain.metrics import GRADIENT_LENGTH_KEY
 from shared.domain.settings import selectable_metrics_types
@@ -419,7 +418,5 @@ def get_users() -> dict[str, Any]:
     Needs the API key.
     """
     return compact(
-        Page.of_all(
-            [UserResponse.of(user) for user in user_store.find(include_inactive=False)]
-        )
+        Page.of_all([UserResponse.of(user) for user in queries.get_possible_owners()])
     )

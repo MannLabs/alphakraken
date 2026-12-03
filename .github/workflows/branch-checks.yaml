@@ -40,7 +40,7 @@ jobs:
           pip install -r monitoring/requirements_monitoring.txt
           airflow db migrate
           pip freeze
-          python -m pytest shared webapp airflow_src rest_api mcp_server --ignore=rest_api/tests/integration
+          python -m pytest shared webapp airflow_src rest_api mcp_server --ignore=rest_api/tests/integration --ignore=mcp_server/tests/integration
           # separate run: the monitoring puts its own top-level modules on the path
           python -m pytest monitoring
 
@@ -65,7 +65,8 @@ jobs:
           pip install -r misc/requirements_development.txt
           pip install -r shared/requirements_shared.txt
           pip install -r rest_api/requirements_rest_api.txt
-          python -m pytest rest_api/tests/integration
+          pip install -r mcp_server/requirements_mcp.txt
+          python -m pytest rest_api/tests/integration mcp_server/tests/integration
 
   docker-compose-test:
     runs-on: ubuntu-latest

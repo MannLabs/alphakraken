@@ -351,5 +351,7 @@ each invalid payload sent to both, REST 404/409/422 ⇔ `isError` with the same 
       Desktop sending the key; the built image in stdio mode
 - [ ] By hand with a real client: create a project and settings, assign, update to latest,
       delete the assignment; without the switch no archive or delete tool is offered
-- [ ] D12: decide what becomes of the differential harness
+- [x] D12: the differential harness is ported to `mcp_server/tests/integration` (79 tests, in the
+      CI integration job); database setup and seed are shared with the REST suite
+      (`shared/tests/integration_database.py`, `integration_seed.py`)
 - [ ] Review with human

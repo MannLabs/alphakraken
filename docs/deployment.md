@@ -87,6 +87,13 @@ The main differences between the `local` and the `sandbox`/`production` deployme
 whereas `sandbox`/`production` is per default distributed over two machines
 - `sandbox`/`production` needs additional steps to configure the cluster and the network bind mounts
 
+Only the `local` configuration is part of the repository. For `sandbox`/`production`, create it from the templates
+(on every machine) and replace every `<placeholder>`, see the comments there. The copies are ignored by git.
+```bash
+cp envs/env.template envs/${ENV}.env
+cp envs/alphakraken.yaml.template envs/alphakraken.${ENV}.yaml
+```
+
 The different services can be distributed over several machines. The only important thing is that there
 it exactly one instance of each of the 'central components': `postgres-service`, `redis-service`, and `mongodb-service`.
 One reasonable setup is to have the central components on one machine,
@@ -204,7 +211,7 @@ The DB stores paths relative to these locations. The `display_paths` section of 
 holds the absolute paths users see, which the webapp and the REST API prepend for display (and show as upload
 and software folders on the settings page).
 
-All paths are configured in the `locations` section of the `envs/alphakraken.${ENV}.yaml` file (see comments in `alphakraken.local.yaml`
+All paths are configured in the `locations` section of the `envs/alphakraken.${ENV}.yaml` file (see comments in `alphakraken.yaml.template`
 for details).
 
 ### Set up pool bind mounts
@@ -474,8 +481,8 @@ AlphaKraken calculates nothing at all for that software.
 The following files need to be edited to customize your deployment:
 - `envs/.env-airflow`: set the current user as the user within the airflow containers
 - `envs/.env-mongo`: set the MongoDB root password
-- `envs/${ENV}.env`: set the environment variables for the basic wiring of components
-- `envs/alphakraken.${ENV}.yaml`: set up the paths and add a configuration for each instrument
+- `envs/${ENV}.env` (copy of `envs/env.template`): set the environment variables for the basic wiring of components
+- `envs/alphakraken.${ENV}.yaml` (copy of `envs/alphakraken.yaml.template`): set up the paths and add a configuration for each instrument
 - `docker-compose.yaml`: add a worker for each instrument
 - `misc/software/submit_slurm_job.sh` make a cluster-local copy and configure partition and nodelist
 

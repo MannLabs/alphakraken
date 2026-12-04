@@ -41,13 +41,13 @@ coverage-badge > misc/coverage.svg
 ```
 
 ### Local testing
-This allows testing most of the functionality on your local machine. The SSH connection is cut off, and a
+This allows testing most of the functionality on your local machine. A
 special worker ("test1") is used that has the `local_test/mounts` folder mounted (instead of the pool folders).
 
 1. Run the `docker compose` (`./compose.sh`) command for the local setup (cf. above) and log into the Airflow UI.
-2. (one-time setup) To decouple from the Slurm cluster, set the Airflow variable `debug_no_cluster_ssh=True` (see above).
-Also, create the `cluster_slots_pool` and the `file_copy_pool` (cf. [here](#setup-required-pools)) in the Airflow UI.
-In the webapp, create a project with the name `P123`, and add some fake settings to it.
+2. (one-time setup) Create the `file_copy_pool` (cf. the deployment guide, "Setup required pools") in the Airflow UI.
+In the webapp, create a project with the name `P123`, and add settings to it that use a runner reachable from
+your machine, e.g. the `docker` runner (cf. the deployment guide, "Standalone deployment without a cluster").
 
 3. Unpause all `*.test*` DAGs. The `instrument_watcher`s should start running.
 

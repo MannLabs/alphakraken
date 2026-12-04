@@ -17,19 +17,6 @@ def test_parse_squeue_output() -> None:
     assert _parse_squeue_output("") == {}
 
 
-@patch("dags.impl.poller_impl.get_airflow_variable", return_value="true")
-@patch("dags.impl.poller_impl.get_cluster_ssh_hook")
-def test_poll_slurm_job_states_skips_in_debug_mode(
-    mock_get_cluster_ssh_hook: MagicMock,
-    mock_get_airflow_variable: MagicMock,  # noqa: ARG001
-) -> None:
-    """Test that the cluster is not polled if the debug variable is set."""
-    poll_slurm_job_states(SSH_PREFIX)
-
-    mock_get_cluster_ssh_hook.assert_not_called()
-
-
-@patch("dags.impl.poller_impl.get_airflow_variable", return_value="false")
 @patch("dags.impl.poller_impl.monotonic")
 @patch("dags.impl.poller_impl.sleep")
 @patch("shared.db.slurm_jobs.upsert_states")
@@ -39,7 +26,6 @@ def test_poll_slurm_job_states_writes_states_and_reuses_hook(
     mock_update_slurm_jobs: MagicMock,
     mock_sleep: MagicMock,  # noqa: ARG001
     mock_monotonic: MagicMock,
-    mock_get_airflow_variable: MagicMock,  # noqa: ARG001
 ) -> None:
     """Test that every iteration writes the parsed states, using the same hook."""
     # start time, then two iterations within and one after the loop duration
@@ -59,7 +45,6 @@ def test_poll_slurm_job_states_writes_states_and_reuses_hook(
     mock_hook.client.close.assert_called_once()
 
 
-@patch("dags.impl.poller_impl.get_airflow_variable", return_value="false")
 @patch("dags.impl.poller_impl.monotonic")
 @patch("dags.impl.poller_impl.sleep")
 @patch("shared.db.slurm_jobs.upsert_states")
@@ -69,7 +54,6 @@ def test_poll_slurm_job_states_reconnects_after_error(
     mock_update_slurm_jobs: MagicMock,
     mock_sleep: MagicMock,  # noqa: ARG001
     mock_monotonic: MagicMock,
-    mock_get_airflow_variable: MagicMock,  # noqa: ARG001
 ) -> None:
     """Test that after an SSH error, a new hook for the next connection is used."""
     mock_monotonic.side_effect = [0, 1, 2, 10_000]

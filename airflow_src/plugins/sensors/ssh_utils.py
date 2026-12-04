@@ -1,7 +1,5 @@
 """Utility functions for SSH operations."""
 
-import base64
-import json
 import logging
 from time import sleep
 
@@ -17,15 +15,9 @@ from common.constants import (
     CLUSTER_SSH_EXIT_STATUSES_RETRY_IMMEDIATELY,
     CLUSTER_SSH_MAX_CONNECTIONS,
     CLUSTER_SSH_RETRY_DELAY_S,
-    EXIT_CODE_FILE_NAME,
-    LAUNCHER_SCRIPT_STEM,
 )
-from common.keys import AirflowVars, JobStates
-from common.utils import get_airflow_variable, truncate_string
+from common.utils import truncate_string
 from paramiko.ssh_exception import SSHException
-
-# both the simple_ssh and the pueue engine hide their windows script behind this powershell flag
-_ENCODED_COMMAND_FLAG = "-EncodedCommand "
 
 
 def ssh_execute(
@@ -41,14 +33,6 @@ def ssh_execute(
     Each retry uses the next connection. Exit status 254 retries right away, as the
     next connection usually works; other failures wait increasingly long.
     """
-    # This is a hack to prevent jobs to be run on the cluster, useful for debugging and initial setup.
-    # To get rid of this, e.g. set up a container with a fake ssh server
-    if (
-        get_airflow_variable(AirflowVars.DEBUG_NO_CLUSTER_SSH, "false").lower()
-        == "true"
-    ):
-        return _get_fake_ssh_response(command)
-
     call_count = 0
     retry_delay_s = 0
     str_stdout = None
@@ -120,61 +104,6 @@ def _byte_to_string(input_: bytes | None) -> str | None:
     return input_.decode("utf-8").strip()
 
 
-def _get_fake_ssh_response(command: str) -> str:
-    """Fake an ssh response for the given `command`.
-
-    Only for testing and debugging.
-    """
-    logging.warning(
-        f"Variable {AirflowVars.DEBUG_NO_CLUSTER_SSH} set: Not running SSH command on cluster:\n{command}"
-    )
-    # very heuristic way to decide which fake response to return
-    script = _decode_powershell_command(command)
-    if "sbatch" in script:  # run job
-        response = "something\nsomething\n123"
-    elif "TIME_ELAPSED" in script:  # get job info
-        response = f"00:00:01\nsomething\n{JobStates.COMPLETED}"
-    elif LAUNCHER_SCRIPT_STEM in script:  # simple_ssh: run job
-        response = "123"
-    elif EXIT_CODE_FILE_NAME in script:  # simple_ssh: get job info
-        response = f"{JobStates.COMPLETED} 1"
-    elif "pueue add" in script:  # pueue: run job
-        response = "123"
-    elif "pueue status" in script:  # pueue: get job info
-        response = json.dumps(
-            {
-                "tasks": {
-                    "123": {
-                        "status": {
-                            "Done": {
-                                "start": "1970-01-01T00:00:00+00:00",
-                                "end": "1970-01-01T00:00:01+00:00",
-                                "result": "Success",
-                            }
-                        }
-                    }
-                }
-            }
-        )
-    else:
-        response = JobStates.COMPLETED  # monitor job
-
-    logging.warning(f"Returning fake response: {response}")
-    return response
-
-
-def _decode_powershell_command(command: str) -> str:
-    """Get the script a windows command carries, so the heuristics above match on its content.
-
-    Without this, every `-EncodedCommand` looks alike: the payload is base64 of UTF-16LE.
-    """
-    if _ENCODED_COMMAND_FLAG not in command:
-        return command
-
-    encoded = command.split(_ENCODED_COMMAND_FLAG)[-1]
-    return base64.b64decode(encoded).decode("utf-16-le")
-
-
 def get_cluster_ssh_hook(
     ssh_connection_id_prefix: str,
     attempt_no: int,
@@ -207,8 +136,7 @@ def get_cluster_ssh_hook(
     if not hooks:
         raise AirflowFailException(
             f"No SSH connections found.\n"
-            f"Please set up a connection '{ssh_connection_id_prefix}_1' in the Airflow UI ('Admin -> Connections') "
-            "or set the Airflow Variable 'debug_no_cluster_ssh=True'."
+            f"Please set up a connection '{ssh_connection_id_prefix}_1' in the Airflow UI ('Admin -> Connections')."
         )
 
     ssh_hook = hooks[attempt_no % len(hooks)]

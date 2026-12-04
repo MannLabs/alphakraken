@@ -147,9 +147,6 @@ class AirflowVars(metaclass=ConstantsClass):
     # Minimum free space that should be left after file removal.
     MIN_FREE_SPACE_GB: str = "min_free_space_gb"
 
-    # some flags that can be used for debugging and/or to simplify the local setup
-    DEBUG_NO_CLUSTER_SSH = "debug_no_cluster_ssh"
-
     # maximum file age in hours to be picked up by the quanting handler. Older files get status 'ignored'
     # and will not be backed up or quanted.
     DEBUG_MAX_FILE_AGE_IN_HOURS: str = "debug_max_file_age_in_hours"

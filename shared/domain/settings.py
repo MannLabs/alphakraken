@@ -3,7 +3,7 @@
 import re
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Annotated, Any, Self
+from typing import Annotated, Any
 
 from pydantic import (
     AfterValidator,
@@ -270,17 +270,3 @@ class NewSettings(InputModel):
         if value and (errors := check_config_params(value)):
             raise ValueError("; ".join(errors))
         return value
-
-    # TODO: remove this rule
-    @model_validator(mode="after")
-    def _alphadia_needs_fasta_or_speclib(self) -> Self:
-        """Reject alphadia settings with neither a fasta nor a speclib file name."""
-        if (
-            self.software_type == SoftwareTypes.ALPHADIA
-            and not self.fasta_file_name
-            and not self.speclib_file_name
-        ):
-            raise ValueError(
-                "At least one of the fasta and speclib file names must be given."
-            )
-        return self

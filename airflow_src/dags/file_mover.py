@@ -23,13 +23,11 @@ from common.settings import (
 from impl.mover_impl import get_files_to_move, move_files
 
 
-def create_file_mover_dag(instrument_id: str | None) -> None:
+def create_file_mover_dag(instrument_id: str) -> None:
     """Create file_mover dag."""
     with (
         DAG(
-            f"{Dags.FILE_MOVER}{DAG_DELIMITER}{instrument_id}"
-            if instrument_id is not None
-            else Dags.FILE_MOVER,  # TODO: remove the legacy DAG name
+            f"{Dags.FILE_MOVER}{DAG_DELIMITER}{instrument_id}",
             schedule=None,
             catchup=False,
             # these are the default arguments for each TASK
@@ -42,9 +40,7 @@ def create_file_mover_dag(instrument_id: str | None) -> None:
                 "queue": f"{AIRFLOW_QUEUE_PREFIX}file_mover",  # no instrument-specific queue for file mover, they all share the same worker(s)
             },
             description="Move file from acquisition folder to backup folder on instrument.",
-            tags={"mover", instrument_id}
-            if instrument_id is not None
-            else {"mover"},  # TODO: remove with legacy DAG name
+            tags={"mover", instrument_id},
             params=ParamsDict(
                 {DagParams.RAW_FILE_ID: Param(type="string", minLength=3)}
             ),
@@ -69,5 +65,5 @@ def create_file_mover_dag(instrument_id: str | None) -> None:
     get_files_to_move_ >> move_raw_files_
 
 
-for instrument_id in [*get_instrument_ids(), None]:  # TODO: remove the legacy DAG name
+for instrument_id in get_instrument_ids():
     create_file_mover_dag(instrument_id)

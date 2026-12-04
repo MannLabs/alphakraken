@@ -54,13 +54,13 @@ def build_form_items(software_type: str) -> dict[str, dict[str, Any]]:
     if software_type == SoftwareTypes.ALPHADIA:
         form_items |= {
             "fasta_file_name": {
-                "label": "Fasta file name**",
+                "label": "Fasta file name",
                 "max_chars": max_length(NewSettings, "fasta_file_name"),
                 "placeholder": "e.g. 'human.fasta'",
                 "help": "Name of the fasta file.",
             },
             "speclib_file_name": {
-                "label": "Speclib file name**",
+                "label": "Speclib file name",
                 "max_chars": max_length(NewSettings, "speclib_file_name"),
                 "placeholder": "e.g. 'human_plasma.speclib'",
                 "help": "Name of the speclib file.",

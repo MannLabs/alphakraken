@@ -377,8 +377,6 @@ if software_type == SoftwareTypes.CUSTOM:
     show_software_examples(c1)
 
 c1.write(r"\* Required fields")
-if software_type == SoftwareTypes.ALPHADIA:
-    c1.write(r"\** At least one of the two must be given")
 
 with c1.expander("Resource parameters"):
     st.info(

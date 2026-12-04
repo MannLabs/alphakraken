@@ -144,10 +144,6 @@ def test_new_settings_accepts_custom_software_with_resources() -> None:
         ({"slurm_exclude": "n01;id"}, "slurm_exclude: Excluded node list may only"),
         ({"slurm_cpus_per_task": 0}, "slurm_cpus_per_task: Input should be greater"),
         ({"num_threads": 0}, "num_threads: Input should be greater"),
-        (
-            {"fasta_file_name": ""},
-            "^At least one of the fasta and speclib file names must be given.$",
-        ),
     ],
 )
 def test_new_settings_rejects_invalid_fields(
@@ -211,13 +207,6 @@ def test_new_settings_reports_all_invalid_fields() -> None:
         "software: Cannot be an absolute path",
         "slurm_time: SLURM time must be in HH:MM:SS format.",
     ]
-
-
-def test_new_settings_alphadia_accepts_speclib_only() -> None:
-    """A speclib alone satisfies the alphadia input rule."""
-    fields = {**ALPHADIA, "fasta_file_name": None, "speclib_file_name": "lib.speclib"}
-
-    assert _new(**fields).speclib_file_name == "lib.speclib"
 
 
 @pytest.mark.parametrize(

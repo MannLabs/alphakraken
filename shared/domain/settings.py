@@ -45,6 +45,10 @@ SETTINGS_NAME_REGEX = r"^[a-zA-Z0-9_]+$"
 # `[0-9]`, as `\d` also matches non-ASCII digits
 SLURM_MEM_REGEX = r"^[0-9]+[KMGT]$"
 SLURM_TIME_REGEX = r"^[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+# comma: a job may be offered to several partitions
+SLURM_PARTITION_REGEX = r"^[a-zA-Z0-9_.,-]+$"
+# brackets: node ranges, e.g. `node[01-03],node07`
+SLURM_NODELIST_REGEX = r"^[a-zA-Z0-9_.,\[\]-]+$"
 
 SETTINGS_VERSION_SEPARATOR = "_v"
 _UNIQUE_SETTINGS_NAME_REGEX = re.compile(
@@ -94,6 +98,10 @@ class Settings:
     slurm_cpus_per_task: int
     slurm_mem: str
     slurm_time: str
+    # None: left to the submit script or the cluster default
+    slurm_partition: str | None
+    slurm_nodelist: str | None
+    slurm_exclude: str | None
     num_threads: int
     status: str
     owner_email: str | None
@@ -117,6 +125,7 @@ class NewSettings(InputModel):
     """Settings to create, cf. `Settings`.
 
     Empty optional strings are None; missing resource parameters are the defaults of the software type.
+    Without `slurm_partition`, `slurm_nodelist` or `slurm_exclude`, the submit script or the cluster decides.
     """
 
     name: Annotated[
@@ -155,6 +164,45 @@ class NewSettings(InputModel):
         ),
     ] = Field(
         default=None, max_length=16, json_schema_extra={"pattern": SLURM_TIME_REGEX}
+    )
+    slurm_partition: Annotated[
+        OptionalStr,
+        AfterValidator(
+            matching(
+                SLURM_PARTITION_REGEX,
+                "Partition may only contain letters, digits, '_', '.', '-' and ','.",
+            )
+        ),
+    ] = Field(
+        default=None,
+        max_length=64,
+        json_schema_extra={"pattern": SLURM_PARTITION_REGEX},
+    )
+    slurm_nodelist: Annotated[
+        OptionalStr,
+        AfterValidator(
+            matching(
+                SLURM_NODELIST_REGEX,
+                "Node list may only contain letters, digits, '_', '.', '-', ',', '[' and ']'.",
+            )
+        ),
+    ] = Field(
+        default=None,
+        max_length=256,
+        json_schema_extra={"pattern": SLURM_NODELIST_REGEX},
+    )
+    slurm_exclude: Annotated[
+        OptionalStr,
+        AfterValidator(
+            matching(
+                SLURM_NODELIST_REGEX,
+                "Excluded node list may only contain letters, digits, '_', '.', '-', ',', '[' and ']'.",
+            )
+        ),
+    ] = Field(
+        default=None,
+        max_length=256,
+        json_schema_extra={"pattern": SLURM_NODELIST_REGEX},
     )
     num_threads: int | None = Field(default=None, ge=1)
     owner_email: OptionalLowerCasedEmail = None

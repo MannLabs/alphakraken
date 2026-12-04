@@ -188,6 +188,7 @@ docker compose exec nginx nginx -s reload      # or: ./compose.sh restart nginx
 2. Copy the cluster run script `submit_slurm_job.sh` to the `software` location of the `slurm` runner
 (`view.software` in the `runners:` block of `envs/alphakraken.${ENV}.yaml`)
 and adapt the `partition` (and optionally `nodelist`) directives.
+These are the defaults: settings with a partition, node list or excluded nodes ("Resource parameters") override them per job.
 Make sure to update also this file when deploying a new version of the AlphaKraken.
 Keep it writable by administrators only: anyone who can edit it can execute arbitrary code as the cluster user.
 

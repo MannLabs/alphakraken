@@ -90,6 +90,7 @@ def create_settings(
             administrator if in doubt; the tool listing the settings shows the software in use.
             Resource parameters left out (`slurm_cpus_per_task`, `slurm_mem`,
             `slurm_time`, `num_threads`) get the defaults of the software type.
+            Without `slurm_partition`, `slurm_nodelist` or `slurm_exclude`, the cluster setup decides.
         archive_previous: Archive the latest active version of the name after creating the new
             one, which is final. Refused unless the server offers the tool archiving settings.
             If only that archiving fails, the call fails although the new version exists; the

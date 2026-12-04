@@ -201,6 +201,9 @@ def _create_quanting_env(
         slurm_cpus_per_task=settings.slurm_cpus_per_task,
         slurm_mem=settings.slurm_mem,
         slurm_time=settings.slurm_time,
+        slurm_partition=settings.slurm_partition,
+        slurm_nodelist=settings.slurm_nodelist,
+        slurm_exclude=settings.slurm_exclude,
         num_threads=settings.num_threads,
         # not required for slurm script:
         raw_file_id=raw_file.id,
@@ -281,6 +284,10 @@ _UNCHECKED_FIELDS = (
     "custom_command",
     "config_params",
     "slurm_time",  # contains ":", validated at creation, cf. `NewSettings`
+    # contain "," and "[]", validated at creation and quoted by the slurm job handler
+    "slurm_partition",
+    "slurm_nodelist",
+    "slurm_exclude",
 )
 
 

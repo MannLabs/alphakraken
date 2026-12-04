@@ -33,6 +33,9 @@ class QuantingEnv(BaseModel):
     slurm_cpus_per_task: int = Field(alias="_SLURM_CPUS_PER_TASK")
     slurm_mem: str = Field(alias="_SLURM_MEM")
     slurm_time: str = Field(alias="_SLURM_TIME")
+    slurm_partition: str | None = Field(default=None, alias="_SLURM_PARTITION")
+    slurm_nodelist: str | None = Field(default=None, alias="_SLURM_NODELIST")
+    slurm_exclude: str | None = Field(default=None, alias="_SLURM_EXCLUDE")
     num_threads: int
 
     raw_file_id: str

@@ -87,6 +87,9 @@ def test_create_quanting_env(
     mock_settings.slurm_cpus_per_task = 8
     mock_settings.slurm_mem = "62G"
     mock_settings.slurm_time = "02:00:00"
+    mock_settings.slurm_partition = None
+    mock_settings.slurm_nodelist = None
+    mock_settings.slurm_exclude = None
     mock_settings.num_threads = 8
     mock_settings.runner_name = "slurm"
 
@@ -112,6 +115,9 @@ def test_create_quanting_env(
         "_SLURM_CPUS_PER_TASK": 8,
         "_SLURM_MEM": "62G",
         "_SLURM_TIME": "02:00:00",
+        "_SLURM_PARTITION": None,
+        "_SLURM_NODELIST": None,
+        "_SLURM_EXCLUDE": None,
         "NUM_THREADS": 8,
         "RAW_FILE_ID": "test_file.raw",
         "PROJECT_ID": "some_project_id",
@@ -155,6 +161,9 @@ def test_create_quanting_env_custom_software(
     mock_settings.slurm_cpus_per_task = 8
     mock_settings.slurm_mem = "62G"
     mock_settings.slurm_time = "02:00:00"
+    mock_settings.slurm_partition = None
+    mock_settings.slurm_nodelist = None
+    mock_settings.slurm_exclude = None
     mock_settings.num_threads = 8
     mock_settings.runner_name = "slurm"
 
@@ -190,6 +199,9 @@ def test_create_quanting_env_custom_software(
         "_SLURM_CPUS_PER_TASK": 8,
         "_SLURM_MEM": "62G",
         "_SLURM_TIME": "02:00:00",
+        "_SLURM_PARTITION": None,
+        "_SLURM_NODELIST": None,
+        "_SLURM_EXCLUDE": None,
         "NUM_THREADS": 8,
         "RAW_FILE_ID": "test_file.raw",
         "PROJECT_ID": "some_project_id",
@@ -352,6 +364,9 @@ def test_prepare_job_windows_runner_yields_windows_paths(
         slurm_cpus_per_task=8,
         slurm_mem="62G",
         slurm_time="02:00:00",
+        slurm_partition=None,
+        slurm_nodelist=None,
+        slurm_exclude=None,
         runner_name="win_box",
     )
     mock_settings.name = "test_settings"
@@ -797,6 +812,9 @@ def test_create_quanting_env_with_suffix(
         slurm_cpus_per_task=8,
         slurm_mem="62G",
         slurm_time="02:00:00",
+        slurm_partition=None,
+        slurm_nodelist=None,
+        slurm_exclude=None,
         runner_name="slurm",
     )
     mock_settings.name = "test_settings"

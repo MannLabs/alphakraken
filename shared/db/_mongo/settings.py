@@ -105,6 +105,9 @@ def create(new: NewSettings, *, number: int, version: int) -> Settings:
         slurm_cpus_per_task=new.slurm_cpus_per_task,
         slurm_mem=new.slurm_mem,
         slurm_time=new.slurm_time,
+        slurm_partition=new.slurm_partition,
+        slurm_nodelist=new.slurm_nodelist,
+        slurm_exclude=new.slurm_exclude,
         num_threads=new.num_threads,
     )
     settings.save(force_insert=True)

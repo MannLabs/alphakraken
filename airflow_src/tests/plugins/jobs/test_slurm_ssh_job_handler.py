@@ -59,6 +59,28 @@ def test_start_job_returns_valid_job_id(
 
 
 @patch("jobs.slurm_ssh_job_handler.ssh_execute")
+def test_start_job_passes_partition_and_node_lists(
+    mock_ssh_execute: MagicMock,
+    make_quanting_env: Callable[..., QuantingEnv],
+) -> None:
+    """Test that partition and node lists are passed to sbatch, quoted where the shell needs it."""
+    mock_ssh_execute.return_value = "12345"
+    quanting_env = make_quanting_env(
+        slurm_partition="p.a,p.b",
+        slurm_nodelist="n[01-03],n07",
+        slurm_exclude="n[04-05]",
+    )
+
+    # when
+    SlurmSSHJobHandler(SLURM_BASE_DIR, SSH_PREFIX).start_job(quanting_env)
+
+    assert (
+        "JID=$(sbatch --cpus-per-task=8 --mem=62G --time=02:00:00 --partition=p.a,p.b "
+        "--nodelist='n[01-03],n07' --exclude='n[04-05]' /path/to/slurm_base_path/submit_slurm_job.sh)\n"
+    ) in mock_ssh_execute.call_args.args[0]
+
+
+@patch("jobs.slurm_ssh_job_handler.ssh_execute")
 def test_start_job_handles_invalid_job_id(
     mock_ssh_execute: MagicMock,
     make_quanting_env: Callable[..., QuantingEnv],

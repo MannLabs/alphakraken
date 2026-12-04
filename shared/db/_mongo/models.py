@@ -279,6 +279,9 @@ class Settings(Document):
     slurm_cpus_per_task = IntField(required=True, min_value=1, default=1)
     slurm_mem = StringField(required=True, max_length=16, default="")
     slurm_time = StringField(required=True, max_length=16, default="")
+    slurm_partition = StringField(max_length=64, default=None)
+    slurm_nodelist = StringField(max_length=256, default=None)
+    slurm_exclude = StringField(max_length=256, default=None)
     num_threads = IntField(required=True, min_value=1, default=1)
 
     status = StringField(max_length=64, default=SettingsStatus.ACTIVE)

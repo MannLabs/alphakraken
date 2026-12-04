@@ -28,6 +28,7 @@ from shared.api_responses import (
 )
 from shared.db import raw_files as raw_file_store
 from shared.db import status as status_store
+from shared.display_paths import get_display_backup_path
 from shared.domain.errors import InvalidInputError
 from shared.domain.metrics import GRADIENT_LENGTH_KEY
 from shared.domain.settings import selectable_metrics_types
@@ -58,11 +59,11 @@ GRADIENT_LENGTH_DEFAULT_MAX_AGE = timedelta(days=30)
 
 METRICS_FIELD = "metrics"
 ID_FIELD = "id"
-# the fields of a raw file that `get_raw_files` can return; `file_info` and `backup_path` are never loaded
+# the fields of a raw file that `get_raw_files` can return; `file_info` is never loaded
 RAW_FILE_FIELDS = tuple(
     field
     for field in RawFileResponse.model_fields
-    if field not in (METRICS_FIELD, "file_info", "backup_path")
+    if field not in (METRICS_FIELD, "file_info")
 )
 DEFAULT_RAW_FILE_FIELDS = (ID_FIELD, "instrument_id", "status", "created_at")
 ALL_FIELDS = "*"
@@ -109,7 +110,7 @@ def _raw_files_with_gradient_length(
         queries.RawFileWithMetrics(
             raw_file=raw_file,
             metrics=latest_metrics[raw_file.id] if include_metrics else None,
-            backup_path=None,
+            backup_path=get_display_backup_path(raw_file),
         )
         for raw_file in matching[offset : offset + limit]
     ]
@@ -296,7 +297,9 @@ def get_raw_files(  # noqa: PLR0913
             not have all fields yet. The fields are `id`, `collision_flag`,
             `original_name`, `instrument_id`, `project_id`, `status`, `status_details`, `size`,
             `backup_status`, `backup_display_base_path`, `s3_upload_path`,
-            `instrument_file_status`, `created_at`, `finalized_at` and `updated_at_`.
+            `instrument_file_status`, `created_at`, `finalized_at`, `updated_at_` and
+            `backup_path`: the folder holding the backup of the raw file, as users see it on
+            the shared file system; `backup_status` says whether the backup is there yet.
         limit: Number of raw files per page.
         offset: Number of raw files to skip.
         metrics_fields: The fields to return of each metrics entry, next to `type`, `settings_id`

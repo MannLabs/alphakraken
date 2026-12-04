@@ -301,7 +301,7 @@ def test_get_raw_files_returns_all_fields_on_request(
 
     assert not failed, result
     returned = set(result["data"][1])
-    assert {"original_name", "status_details", "updated_at_"} <= returned
+    assert {"original_name", "status_details", "updated_at_", "backup_path"} <= returned
     assert returned <= set(RAW_FILE_FIELDS)
 
 

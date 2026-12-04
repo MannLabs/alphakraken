@@ -299,7 +299,9 @@ def get_raw_files(  # noqa: PLR0913
             `backup_status`, `backup_display_base_path`, `s3_upload_path`,
             `instrument_file_status`, `created_at`, `finalized_at`, `updated_at_` and
             `backup_path`: the folder holding the backup of the raw file, as users see it on
-            the shared file system; `backup_status` says whether the backup is there yet.
+            the shared file system; `backup_status` says whether the backup is there yet. The
+            raw file is `<backup_path>/<id>`: a file, or a folder if the `id` ends with `.d`;
+            next to a `.wiff` file are further files with the same stem, e.g. `.wiff.scan`.
         limit: Number of raw files per page.
         offset: Number of raw files to skip.
         metrics_fields: The fields to return of each metrics entry, next to `type`, `settings_id`

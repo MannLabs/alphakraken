@@ -41,7 +41,6 @@ from shared.keys import (
     DEFAULT_SCOPE,
     FALLBACK_PROJECT_ID,
     MetricsTypes,
-    SoftwareTypes,
 )
 
 _MICROSECONDS_PER_MILLISECOND = 1000
@@ -262,11 +261,7 @@ class Settings(Document):
     config_file_name = StringField(required=False, max_length=128)
     config_params = StringField(required=False, max_length=2048)
 
-    software_type = StringField(
-        required=True,
-        max_length=128,
-        default=SoftwareTypes.ALPHADIA,  # TODO: remove, default is just for backwards compatibility
-    )
+    software_type = StringField(required=True, max_length=128)
     software = StringField(required=True, max_length=128)
 
     runner_name = StringField(
@@ -275,11 +270,13 @@ class Settings(Document):
 
     metrics_type = StringField(required=True, max_length=128)
 
-    # TODO: remove defaults after migration
-    slurm_cpus_per_task = IntField(required=True, min_value=1, default=1)
-    slurm_mem = StringField(required=True, max_length=16, default="")
-    slurm_time = StringField(required=True, max_length=16, default="")
-    num_threads = IntField(required=True, min_value=1, default=1)
+    slurm_cpus_per_task = IntField(required=True, min_value=1)
+    slurm_mem = StringField(required=True, max_length=16)
+    slurm_time = StringField(required=True, max_length=16)
+    slurm_partition = StringField(max_length=64, default=None)
+    slurm_nodelist = StringField(max_length=256, default=None)
+    slurm_exclude = StringField(max_length=256, default=None)
+    num_threads = IntField(required=True, min_value=1)
 
     status = StringField(max_length=64, default=SettingsStatus.ACTIVE)
 

@@ -56,6 +56,10 @@ def _settings_document() -> models.Settings:
         software="alphadia-1.0",
         runner_name="slurm",
         metrics_type="alphadia",
+        slurm_cpus_per_task=1,
+        slurm_mem="",
+        slurm_time="",
+        num_threads=1,
         created_at_=NAIVE_TIME,
     )
 

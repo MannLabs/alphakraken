@@ -2,8 +2,8 @@
 #SBATCH --job-name=alphakraken
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --partition=p.<node>
-####SBATCH --nodelist=<node>02,<node>03
+#SBATCH --partition=p.<node>  # default, overridden by settings with a partition
+####SBATCH --nodelist=<node>02,<node>03  # default, overridden by settings with a node list
 ####SBATCH --nice=9001
 ####SBATCH --cpus-per-task=8  # set by calling command
 ####SBATCH --mem=62G  # set by calling command

@@ -55,9 +55,8 @@ e.g. to spin up another instance hosting workers only.
 ```
 
 2. In the Airflow UI, set up the SSH connection to the cluster (see [below](#setup-ssh-connection)).
-If you don't want to connect to the cluster, just create the connection of type
-"ssh" and name "cluster_ssh_connection_1" with some dummy values for host, username, and password.
-In this case, make sure to set the Airflow variable `debug_no_cluster_ssh=True` (see below).
+If you don't want to connect to the cluster, skip this and use a runner that needs none, e.g. the
+[docker engine](#standalone-deployment-without-a-cluster).
 
 3. In the Airflow UI, set up the required Pools (see [below](#setup-required-pools)).
 
@@ -188,6 +187,7 @@ docker compose exec nginx nginx -s reload      # or: ./compose.sh restart nginx
 2. Copy the cluster run script `submit_slurm_job.sh` to the `software` location of the `slurm` runner
 (`view.software` in the `runners:` block of `envs/alphakraken.${ENV}.yaml`)
 and adapt the `partition` (and optionally `nodelist`) directives.
+These are the defaults: settings with a partition, node list or excluded nodes ("Resource parameters") override them per job.
 Make sure to update also this file when deploying a new version of the AlphaKraken.
 Keep it writable by administrators only: anyone who can edit it can execute arbitrary code as the cluster user.
 
@@ -380,11 +380,7 @@ the host. This is acceptable for a single-machine standalone deployment (`compos
 `docker compose` with `sudo`), but it should not be enabled on a multi-machine production setup.
 3. Make sure `MOUNTS_PATH` in `envs/${ENV}.env` is absolute: the docker daemon resolves the job containers'
 bind mounts on the host and rejects relative sources.
-4. As no cluster is available, set up a dummy `cluster_ssh_connection_1` and set the Airflow variable
-`debug_no_cluster_ssh` to `true`, cf. [Setup SSH connection](#setup-ssh-connection).
-5. Size the `cluster_slots_pool` to the local machine's capacity: it gates the `submit_job` and job
-monitoring tasks for all runners, not only for Slurm.
-6. In the webapp, create a settings entry with
+4. In the webapp, create a settings entry with
     - software type `custom` (the only type the `docker` engine is allowed for) and the metrics type
       you want, e.g. `msqc`,
     - runner `docker` (or any runner declared with the `docker` engine),
@@ -416,8 +412,8 @@ shell may be `cmd.exe`, PowerShell or git-bash.
 pointing to the executable as reachable from the machine via the path configured in the `software` view.
 
 Limitations:
-   - no concurrency or resource control: the `slurm_*` resource parameters are ignored, concurrency is bounded by the
-`cluster_slots_pool` only.
+   - no concurrency or resource control: the `slurm_*` resource parameters are ignored, and the number of
+concurrent jobs is not limited.
 - on Windows, the reported `time_elapsed` is always 0.
 
 To smoke-test the setup before pointing it at real software, put `misc/software/run_dummy.sh` (executable,
@@ -454,8 +450,7 @@ described in the [pueue docs](https://github.com/Nukesor/pueue#installation), pl
 Verify from the AlphaKraken host with `ssh <user>@<host> pueue status`.
 
 Operation:
-- `pueue parallel <n>` on the machine sets its number of parallel jobs. The `cluster_slots_pool` still gates job
-submission globally.
+- `pueue parallel <n>` on the machine sets its number of parallel jobs.
 - Tasks are labeled with the raw file id, so `pueue status` shows which job is which.
 - Finished tasks stay in pueue until `pueue clean`; a job whose task has been cleaned is reported as `UNKNOWN`.
 - The `slurm_*` resource parameters are ignored, pueue limits parallelism only.

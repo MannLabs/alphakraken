@@ -1,6 +1,7 @@
 """Implementation of a job handler that runs jobs on a Slurm cluster via SSH."""
 
 import logging
+import shlex
 from datetime import datetime
 from pathlib import PurePath
 
@@ -97,20 +98,25 @@ class SlurmSSHJobHandler(JobHandler):
         cluster_job_script_path = self._job_script_dir / job_script_name
         output_path = quanting_env.output_path
 
-        params = " ".join(
-            [
-                f"--cpus-per-task={quanting_env.slurm_cpus_per_task}",
-                f"--mem={quanting_env.slurm_mem}",
-                f"--time={quanting_env.slurm_time}",
-            ]
-        )
+        params = [
+            f"--cpus-per-task={quanting_env.slurm_cpus_per_task}",
+            f"--mem={quanting_env.slurm_mem}",
+            f"--time={quanting_env.slurm_time}",
+        ]
+        # quoted: a node list may contain brackets, which the shell would expand
+        if quanting_env.slurm_partition:
+            params.append(f"--partition={shlex.quote(quanting_env.slurm_partition)}")
+        if quanting_env.slurm_nodelist:
+            params.append(f"--nodelist={shlex.quote(quanting_env.slurm_nodelist)}")
+        if quanting_env.slurm_exclude:
+            params.append(f"--exclude={shlex.quote(quanting_env.slurm_exclude)}")
 
         return "\n".join(
             [
                 f"mkdir -p {output_path}",
                 f"cd {output_path}",
                 f"cat {cluster_job_script_path}",
-                f"JID=$(sbatch {params} {cluster_job_script_path})",
+                f"JID=$(sbatch {' '.join(params)} {cluster_job_script_path})",
                 "echo ${JID##* }",
             ]
         )

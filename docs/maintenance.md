@@ -102,12 +102,6 @@ The minimum file age in days for files to be removed by the file_remover.
 Recommended setting in production: `14` (default)
 
 
-### debug_no_cluster_ssh (default: False)
-`debug_no_cluster_ssh` If set to `True`, the system will not connect to the Slurm cluster. This is useful for
-testing, debugging and to avoid flooding the cluster at the initial setup.
-
-Recommended setting in production: False (default)
-
 ### debug_max_file_age_in_hours (default: -1)
 If set, files that are older will not be processed by the acquisition handler, i.e. not be backed up nor quanted.
 They will nevertheless be added to the DB, with status="ignored".
@@ -253,13 +247,6 @@ docker kill --signal=SIGTERM $ID
 
 Once all tasks are finished (hint: find them with e.g. `ps aux | grep airflow-worker-test1 |  grep task`), it will stop.
 To start it again, simply restart the container with the usual `./compose.sh ..` command.
-
-
-## Cluster load management
-For each acquired file, a processing job on the Slurm cluster will be scheduled. If, for any reason, the number of
-concurrently submitted jobs should be limited, set the size of the `cluster_slots_pool`
-(in the Airflow UI under "Admin" -> "Pools") accordingly. Note that this setting does not affect
-jobs that have already been submitted and thus may take a while to take effect.
 
 
 ## Airflow maintenance

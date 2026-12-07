@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 from airflow.sdk import DAG, Param, ParamsDict, task, task_group
 from airflow.task.trigger_rule import TriggerRule
 from callbacks import on_failure_callback
-from common.constants import AIRFLOW_QUEUE_PREFIX, Pools
+from common.constants import AIRFLOW_QUEUE_PREFIX
 from common.keys import (
     DAG_DELIMITER,
     DagParams,
@@ -59,7 +59,6 @@ def create_acquisition_processor_dag(instrument_id: str) -> None:
             # this callback is executed when tasks fail
             "on_failure_callback": on_failure_callback,
             # make sure that downstream tasks are executed before any upstream tasks
-            # to make sure the cluster_slots_pool works correctly ("submit_job" should only run if all "monitoring" tasks are done)
             # cf. https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/priority-weight.html
             "weight_rule": "upstream",
         },
@@ -95,9 +94,7 @@ def create_acquisition_processor_dag(instrument_id: str) -> None:
                     settings_id=settings_id,
                 )
 
-            @task(
-                task_id=Tasks.SUBMIT_JOB, pool=Pools.CLUSTER_SLOTS_POOL
-            )  # known limitation: this pool gates all engines, also non-slurm ones
+            @task(task_id=Tasks.SUBMIT_JOB)
             def submit_job_task(quanting_env: dict) -> str:
                 """Run quanting and return the job ID."""
                 return submit_job(quanting_env_dict=quanting_env)
@@ -108,7 +105,6 @@ def create_acquisition_processor_dag(instrument_id: str) -> None:
                 quanting_env_source_task_id=f"{TaskGroups.PROCESSING}.{Tasks.PREPARE_JOB}",
                 poke_interval=Timings.JOB_MONITOR_POKE_INTERVAL_S,
                 max_active_tis_per_dag=Concurrency.MAXNO_JOB_MONITOR_TASKS_PER_DAG,
-                pool=Pools.CLUSTER_SLOTS_POOL,
             )
 
             monitor_ = WaitForJobFinishSensor(
@@ -117,9 +113,6 @@ def create_acquisition_processor_dag(instrument_id: str) -> None:
                 quanting_env_source_task_id=f"{TaskGroups.PROCESSING}.{Tasks.PREPARE_JOB}",
                 poke_interval=Timings.JOB_MONITOR_POKE_INTERVAL_S,
                 max_active_tis_per_dag=Concurrency.MAXNO_JOB_MONITOR_TASKS_PER_DAG,
-                # Note: if we decouple this task from cluster_slots_pool, then this setting would steer only the
-                #  number of 'pending' jobs, which might be more desirable in some cases.
-                pool=Pools.CLUSTER_SLOTS_POOL,
             )
 
             @task(task_id=Tasks.CHECK_JOB_RESULT)

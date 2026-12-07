@@ -166,6 +166,9 @@ class SettingsResponse(DomainResponse):
     slurm_cpus_per_task: int | None = None
     slurm_mem: str | None = None
     slurm_time: str | None = None
+    slurm_partition: str | None = None
+    slurm_nodelist: str | None = None
+    slurm_exclude: str | None = None
     num_threads: int | None = None
     status: str
     owner_email: str | None = None

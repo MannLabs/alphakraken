@@ -8,6 +8,8 @@ from shared.domain.errors import InvalidInputError
 from shared.domain.settings import (
     SETTINGS_NAME_REGEX,
     SLURM_MEM_REGEX,
+    SLURM_NODELIST_REGEX,
+    SLURM_PARTITION_REGEX,
     SLURM_TIME_REGEX,
     NewSettings,
     selectable_metrics_types,
@@ -51,6 +53,9 @@ def test_new_settings_cleans_fields() -> None:
         "slurm_cpus_per_task": 8,
         "slurm_mem": "62G",
         "slurm_time": "02:00:00",
+        "slurm_partition": None,
+        "slurm_nodelist": None,
+        "slurm_exclude": None,
         "num_threads": 8,
         "owner_email": None,
     }
@@ -132,12 +137,13 @@ def test_new_settings_accepts_custom_software_with_resources() -> None:
             {"slurm_time": "\u0660\u0661:\u0660\u0662:\u0660\u0663"},
             "slurm_time: SLURM time must be in HH:MM:SS format.",
         ),
+        ({"slurm_partition": "p.a b"}, "slurm_partition: Partition may only contain"),
+        ({"slurm_partition": "p;id"}, "slurm_partition: Partition may only contain"),
+        ({"slurm_nodelist": "n01 $(id)"}, "slurm_nodelist: Node list may only contain"),
+        ({"slurm_nodelist": "n'01"}, "slurm_nodelist: Node list may only contain"),
+        ({"slurm_exclude": "n01;id"}, "slurm_exclude: Excluded node list may only"),
         ({"slurm_cpus_per_task": 0}, "slurm_cpus_per_task: Input should be greater"),
         ({"num_threads": 0}, "num_threads: Input should be greater"),
-        (
-            {"fasta_file_name": ""},
-            "^At least one of the fasta and speclib file names must be given.$",
-        ),
     ],
 )
 def test_new_settings_rejects_invalid_fields(
@@ -203,21 +209,34 @@ def test_new_settings_reports_all_invalid_fields() -> None:
     ]
 
 
-def test_new_settings_alphadia_accepts_speclib_only() -> None:
-    """A speclib alone satisfies the alphadia input rule."""
-    fields = {**ALPHADIA, "fasta_file_name": None, "speclib_file_name": "lib.speclib"}
-
-    assert _new(**fields).speclib_file_name == "lib.speclib"
-
-
 @pytest.mark.parametrize(
     ("field", "pattern"),
     [
         ("name", SETTINGS_NAME_REGEX),
         ("slurm_mem", SLURM_MEM_REGEX),
         ("slurm_time", SLURM_TIME_REGEX),
+        ("slurm_partition", SLURM_PARTITION_REGEX),
+        ("slurm_nodelist", SLURM_NODELIST_REGEX),
+        ("slurm_exclude", SLURM_NODELIST_REGEX),
     ],
 )
 def test_new_settings_schema_shows_pattern(field: str, pattern: str) -> None:
     """The JSON schema shows the pattern that the field is checked against."""
     assert NewSettings.model_json_schema()["properties"][field]["pattern"] == pattern
+
+
+def test_new_settings_accepts_slurm_partition_and_node_lists() -> None:
+    """Partition lists and node ranges are accepted, empty values become None."""
+    new = _new(
+        **ALPHADIA,
+        slurm_partition="p.a,p.b",
+        slurm_nodelist="n[01-03],n07",
+        slurm_exclude="n[04-05]",
+    )
+
+    assert (new.slurm_partition, new.slurm_nodelist, new.slurm_exclude) == (
+        "p.a,p.b",
+        "n[01-03],n07",
+        "n[04-05]",
+    )
+    assert _new(**ALPHADIA, slurm_partition=" ").slurm_partition is None

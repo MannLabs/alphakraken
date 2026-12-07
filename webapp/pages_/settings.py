@@ -210,6 +210,9 @@ if selected_name_option != CREATE_NEW_OPTION:
         ),
         "slurm_mem": _text(latest_settings.get("slurm_mem")),
         "slurm_time": _text(latest_settings.get("slurm_time")),
+        "slurm_partition": _text(latest_settings.get("slurm_partition")),
+        "slurm_nodelist": _text(latest_settings.get("slurm_nodelist")),
+        "slurm_exclude": _text(latest_settings.get("slurm_exclude")),
         "num_threads": _integer_text(latest_settings.get("num_threads")),
     }
     owner = latest_settings.get("owner")
@@ -374,8 +377,6 @@ if software_type == SoftwareTypes.CUSTOM:
     show_software_examples(c1)
 
 c1.write(r"\* Required fields")
-if software_type == SoftwareTypes.ALPHADIA:
-    c1.write(r"\** At least one of the two must be given")
 
 with c1.expander("Resource parameters"):
     st.info(
@@ -403,6 +404,24 @@ with c1.expander("Resource parameters"):
         max_chars=max_length(NewSettings, "slurm_time"),
         value=prefill_data["slurm_time"] or resource_params_defaults.slurm_time,
         help="Mapped to --time",
+    )
+    slurm_partition = st.text_input(
+        label="Partition (optional) [Slurm only]",
+        max_chars=max_length(NewSettings, "slurm_partition"),
+        value=prefill_data["slurm_partition"],
+        help="Mapped to --partition. If empty, the submit script or the cluster decides.",
+    )
+    slurm_nodelist = st.text_input(
+        label="Node list (optional, e.g. 'node[01-03],node07') [Slurm only]",
+        max_chars=max_length(NewSettings, "slurm_nodelist"),
+        value=prefill_data["slurm_nodelist"],
+        help="Mapped to --nodelist. If empty, the submit script or the cluster decides.",
+    )
+    slurm_exclude = st.text_input(
+        label="Excluded nodes (optional, e.g. 'node[01-03],node07') [Slurm only]",
+        max_chars=max_length(NewSettings, "slurm_exclude"),
+        value=prefill_data["slurm_exclude"],
+        help="Mapped to --exclude. If empty, the submit script or the cluster decides.",
     )
     num_threads = st.number_input(
         label="Number of threads [alphadia and custom only]",
@@ -498,6 +517,9 @@ if submit:
                     slurm_cpus_per_task=slurm_cpus_per_task,
                     slurm_mem=slurm_mem,
                     slurm_time=slurm_time,
+                    slurm_partition=slurm_partition,
+                    slurm_nodelist=slurm_nodelist,
+                    slurm_exclude=slurm_exclude,
                     num_threads=num_threads,
                     owner_email=owner_email,
                 ),

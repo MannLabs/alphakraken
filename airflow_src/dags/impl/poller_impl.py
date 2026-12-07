@@ -8,9 +8,7 @@ from typing import TYPE_CHECKING
 
 from airflow.sdk.exceptions import AirflowException
 from common.constants import CLUSTER_SSH_COMMAND_TIMEOUT, SLURM_QUEUE_STATES_CMD
-from common.keys import AirflowVars
 from common.settings import Timings
-from common.utils import get_airflow_variable
 from paramiko.ssh_exception import SSHException
 from sensors.ssh_utils import get_cluster_ssh_hook
 
@@ -25,15 +23,6 @@ def poll_slurm_job_states(ssh_connection_id_prefix: str) -> None:
 
     One SSH connection is reused for all queries, a new one is only opened after an error.
     """
-    if (
-        get_airflow_variable(AirflowVars.DEBUG_NO_CLUSTER_SSH, "false").lower()
-        == "true"
-    ):
-        logging.warning(
-            f"Variable {AirflowVars.DEBUG_NO_CLUSTER_SSH} set: not polling cluster."
-        )
-        return
-
     end = monotonic() + Timings.CLUSTER_POLLER_LOOP_DURATION_M * 60
     attempt_no = 0
     ssh_hook: SSHHook | None = None

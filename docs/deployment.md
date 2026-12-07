@@ -400,22 +400,20 @@ Your job as an administrator is to provide the executable in the `software` loca
 binary needs a wrapper script there. Example for the MSQC metrics extractor (`msqc-extractor/`, whose CLI is
 `main.py <raw_file_path> <output_path> <num_threads>`), assuming `<software location>` is `/fs/home/kraken-read/software`:
 
-1. Copy `msqc-extractor/main.py` and `msqc-extractor/requirements.txt` to `/fs/home/kraken-read/software/msqc/`.
+1. Copy the `msqc-extractor` folder to `/fs/home/kraken-read/software/alphakraken/`.
 
 2. Create the environment
 ```bash
-conda create --name msqc python=3.11 -y
-conda run -n msqc pip install -r /fs/home/kraken-read/software/msqc/requirements.txt
+conda create --name msqc-extractor python=3.11 -y
+conda run -n msqc-extractor pip install -r /fs/home/kraken-read/software/alphakraken/msqc-extractor/requirements.txt
 ```
 
-3. Add the wrapper `/fs/home/kraken-read/software/msqc/run_msqc.sh` and `chmod +x` it
-```bash
-#!/usr/bin/env bash
-conda run -n msqc python "$(dirname "$0")/main.py" "$@"
-```
+3. Copy the wrapper `misc/software/run_msqc.sh` to `/fs/home/kraken-read/software/`, `chmod +x` it and
+adapt `SOFTWARE_DIR` and `CONDA_ENV` in it, if they differ from the above.
 
 4. In the webapp, create a settings entry with software type `msqc`, metrics type `msqc`,
-`software` set to `msqc/run_msqc.sh` and `config_params` set to `{{RAW_FILE_PATH}} {{OUTPUT_PATH}} {{NUM_THREADS}}`.
+`software` set to `run_msqc.sh` and empty `config_params`: the wrapper reads the environment variables
+`RAW_FILE_PATH`, `OUTPUT_PATH` and `NUM_THREADS` that are set for every job.
 
 MSQC is a good first software to configure on a new deployment: it needs no spectral library, fasta or config file,
 and its resource defaults are small (cf. `shared/keys.py:SOFTWARE_TYPE_TO_DEFAULT_RESOURCE_PARAMS`), so a failing job points at
@@ -491,6 +489,8 @@ concurrent jobs is not limited.
 To smoke-test the setup before pointing it at real software, put `misc/software/run_dummy.sh` (executable,
 `misc/software/run_dummy.cmd` on Windows) into the runner's `software` folder and use it as the `software` of
 a settings entry: it logs the arguments, the environment and the mounted paths, sleeps, and writes a `metrics.csv`.
+For the bare minimum, use `misc/software/hello_world.sh` instead (on Windows `hello_world.cmd`, with `hello_world.ps1`
+next to it): it prints all variables available to the job and writes a `hello_world.log` into the output folder.
 
 
 ### Standalone deployment with pueue on a machine reachable via SSH

@@ -91,7 +91,7 @@ the operator start a phase before the previous checkpoint holds.
 | 0 | Prerequisites, accounts, per-host env wiring, config edits | `compose.sh ps` and the db ports answer from every machine |
 | 1 | `dbs` → `infrastructure` → `workers` for **one** instrument, all its mounts. Unpause `instrument_watcher.<id>` only | **File discovery**: the watcher logs list real files and they appear in the webapp |
 | 2 | Unpause `acquisition_handler.<id>` | **Backup**: a file is copied to the backup location and its checksum matches |
-| 3 | The first quanting software: **MSQC**, then unpause `acquisition_processor.<id>` (and `cluster_job_poller` for a Slurm runner) | **Compute reachable**: one job runs on the cluster and `msqc__*` metrics appear in the webapp |
+| 3 | The first quanting software: **MSQC**, then unpause `acquisition_processor.<id>` | **Compute reachable**: one job runs on the cluster and `msqc__*` metrics appear in the webapp |
 | 4 | AlphaDIA (or the real analysis software), then the remaining instruments | metrics for the real software; each new instrument reaches checkpoint 2 |
 | 5 | File mover, then file remover — the write operations on the instruments | files move, then old files are purged, with free space as expected |
 | 6 | nginx, alerting, S3, db backups, anything else from Batch C | each component's own check |
@@ -102,7 +102,9 @@ exercises everything the wiring needs: the SSH connection, `submit_slurm_job.sh`
 paths, the pool being visible from the compute node, the output write-back and metrics ingestion.
 Recipe in `#setup-a-custom-software-on-the-cluster`; for a runner with the `docker` engine use
 `#standalone-deployment-without-a-cluster` instead. On a `simple_ssh`/`pueue_ssh` runner, run
-`misc/software/run_dummy.sh` (`.cmd` on Windows) first: it only logs what it was given.
+`misc/software/hello_world.sh` first (on Windows `hello_world.cmd`, with `hello_world.ps1` next to
+it): it prints the job's variables and writes `hello_world.log` into the output folder. Then
+`misc/software/run_dummy.sh` (`.cmd` on Windows), which also checks the paths and reports a metric.
 
 ### Partial deployments
 
@@ -137,7 +139,7 @@ Conditional:
 | ≥2 machines | per-host env wiring (see below); bring-up in dependency order (dbs → infrastructure → workers); NTP time sync (`#additional-steps-required-for-initial-sandboxproduction-deployment`) |
 | CIFS shares | `sudo apt install cifs-utils`; `MOUNTS_PATH` **absolute**; create the mount targets first (`mount.sh` will not mount into a missing folder); one `./mount.sh <entity> fstab` per entity, pasted into `/etc/fstab` with passwords (`#set-up-pool-bind-mounts`). `airflow_logs` on every machine that runs an airflow container; `backup`, `output` and the skeleton instrument on worker machines. All of them in phase 1 — a missing bind mount target is silently created as an empty local folder, so never defer one. `mount.sh` guards each target with a sentinel file and `chattr +i` (asks for `sudo`), `#protect-against-lost-mounts` |
 | debugging / first try | offer `./mount.sh <entity> mount` instead (`#alternative-non-persistent-mounts`) |
-| Slurm | `submit_slurm_job.sh` copied to the runner's `software` view, with adapted `partition`/`nodelist`, writable by administrators only; `runners[].view` paths = *runner view* (phase 1); msqc wrapper in the `software` view (phase 3, `#setup-a-custom-software-on-the-cluster`); AlphaDIA env named `alphadia-<version>` + `mono` (phase 4) (`#on-the-cluster`, `#setup-alphadia-on-the-cluster`) |
+| Slurm | `submit_slurm_job.sh` copied to the runner's `software` view, with adapted `partition`/`nodelist`, writable by administrators only; `runners[].view` paths = *runner view* (phase 1); `misc/software/run_msqc.sh` in the `software` view (phase 3, `#setup-a-custom-software-on-the-cluster`); optionally unpause `cluster_job_poller`, it reduces the polling load on the cluster (phase 6); AlphaDIA env named `alphadia-<version>` + `mono` (phase 4) (`#on-the-cluster`, `#setup-alphadia-on-the-cluster`) |
 | `docker` engine | `INSTALL_DOCKER_ENGINE=true` + `DOCKER_GID`; `docker build -t alphakraken-msqc msqc-extractor`; dummy ssh connection + Airflow var `debug_no_cluster_ssh=true`; size `cluster_slots_pool` to the host; settings entry in the webapp with software type `custom` (`#standalone-deployment-without-a-cluster`) |
 | `simple_ssh` / `pueue_ssh` | SSH connections `<prefix>_1`, …; the `view` folders mounted on that machine; software type `custom`; for pueue the `pueued` daemon (`#standalone-deployment-on-a-machine-reachable-via-ssh`, `#standalone-deployment-with-pueue-on-a-machine-reachable-via-ssh`) |
 | no quanting yet | `skip_processing: true` per instrument in the yaml; stop after phase 2 |

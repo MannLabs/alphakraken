@@ -87,7 +87,7 @@ RAW_FILE_JSON = {
     "updated_at_": SOME_TIME_JSON,
     "metrics": None,
     "file_info": None,
-    "backup_path": None,
+    "backup_path": "/backup/f1",
 }
 
 
@@ -106,7 +106,7 @@ def test_list_raw_files_with_empty_status_is_not_filtered(
 def test_list_raw_files_without_joined_data(mock_get_raw_files: MagicMock) -> None:
     """The query parameters become filter and page; every declared field is present, null when unset or not requested."""
     mock_get_raw_files.return_value = (
-        [RawFileWithMetrics(raw_file(), metrics=None, backup_path=None)],
+        [RawFileWithMetrics(raw_file(), metrics=None, backup_path="/backup/f1")],
         1,
     )
 

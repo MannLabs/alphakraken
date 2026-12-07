@@ -22,7 +22,7 @@ def list_raw_files(
     include_file_info: Annotated[
         bool,
         Query(
-            description="Include the file_info mapping and backup_path for each raw file"
+            description="Include the file_info mapping for each raw file; its paths are relative to backup_path"
         ),
     ] = False,
 ) -> Page[RawFileResponse]:

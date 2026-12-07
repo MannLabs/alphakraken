@@ -24,8 +24,8 @@ class RawFileWithMetrics:
 
     raw_file: RawFile
     metrics: list[dict[str, Any]] | None
-    # file_info paths are relative to this folder, so the two are returned together
-    backup_path: str | None
+    # the folder holding the backup, as users see it; file_info paths are relative to it
+    backup_path: str
 
 
 @dataclass(frozen=True)
@@ -63,9 +63,8 @@ def get_raw_files_with_metrics(
 
     Returns:
         Tuple of (raw files of the page, total count matching the filter). `metrics` is
-        None unless include_metrics is True. The `file_info` of the raw file and
-        `backup_path`, the folder its paths are relative to, are None unless
-        include_file_info is True.
+        None unless include_metrics is True. The `file_info` of the raw file is None unless
+        include_file_info is True; its paths are relative to `backup_path`.
 
     """
     found = raw_file_store.find(
@@ -85,9 +84,7 @@ def get_raw_files_with_metrics(
         RawFileWithMetrics(
             raw_file=raw_file,
             metrics=latest_metrics.get(raw_file.id, []) if include_metrics else None,
-            backup_path=get_display_backup_path(raw_file)
-            if include_file_info
-            else None,
+            backup_path=get_display_backup_path(raw_file),
         )
         for raw_file in found
     ]

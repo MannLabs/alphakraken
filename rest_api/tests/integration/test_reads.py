@@ -204,12 +204,12 @@ def test_raw_files_without_metrics(client: TestClient) -> None:
 
 
 def test_raw_files_file_info_only_on_request(client: TestClient) -> None:
-    """File info and backup path are returned only when requested."""
+    """File info is returned only when requested, the backup path always."""
     without = _all(client, "/raw_files/")["data"]
     with_info = _all(client, "/raw_files/", include_file_info=True)["data"]
 
-    assert all(r["file_info"] is None and r["backup_path"] is None for r in without)
-    assert all(r["backup_path"] for r in with_info)
+    assert all(r["file_info"] is None for r in without)
+    assert all(r["backup_path"] for r in [*without, *with_info])
     assert any(r.get("file_info") for r in with_info)
 
 

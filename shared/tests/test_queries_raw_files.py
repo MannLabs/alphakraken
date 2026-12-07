@@ -43,7 +43,7 @@ def mock_db() -> Iterator[dict[str, MagicMock]]:
 
 
 def test_get_raw_files_with_metrics(mock_db: dict[str, MagicMock]) -> None:
-    """The filter and the page are passed on; each raw file carries its metrics as a list of dicts, and no backup path."""
+    """The filter and the page are passed on; each raw file carries its metrics as a list of dicts and its backup path."""
     where = RawFileFilter(instrument_id="inst1", created_after=CREATED_AT)
 
     # when
@@ -74,7 +74,7 @@ def test_get_raw_files_with_metrics(mock_db: dict[str, MagicMock]) -> None:
                     "pressure": 100.0,
                 },
             ],
-            backup_path=None,
+            backup_path="/backup/f1",
         )
     ]
 
@@ -90,10 +90,9 @@ def test_get_raw_files_without_metrics(mock_db: dict[str, MagicMock]) -> None:
 
 
 def test_get_raw_files_with_file_info(mock_db: dict[str, MagicMock]) -> None:
-    """With file info, it is loaded and the folder its paths are relative to is included."""
-    results, _ = get_raw_files_with_metrics(
+    """With file info, it is loaded."""
+    get_raw_files_with_metrics(
         RawFileFilter(), limit=100, offset=0, include_file_info=True
     )
 
     assert mock_db["find"].call_args.kwargs["include_file_info"] is True
-    assert results[0].backup_path == "/backup/f1"

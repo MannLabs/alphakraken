@@ -29,12 +29,6 @@ fi
 echo "Make sure you run this on the machine hosting the Airflow postgres DB (Ctrl-C to cancel)"
 read -r -p "Press Enter to continue .. "
 
-# the local setup has no cluster to connect to
-DEBUG_NO_CLUSTER_SSH=False
-if [ "${ENV}" == "local" ]; then
-  DEBUG_NO_CLUSTER_SSH=True
-fi
-
 # key|value
 VARIABLES=(
   "consider_old_files_acquired|False"
@@ -43,14 +37,12 @@ VARIABLES=(
   "output_exists_mode|raise"
   "min_free_space_gb|-1"
   "min_file_age_to_remove_in_days|14"
-  "debug_no_cluster_ssh|${DEBUG_NO_CLUSTER_SSH}"
   "debug_max_file_age_in_hours|-1"
 )
 
 # name|slots|description
 POOLS=(
   "file_copy_pool|3|limits file copying across all instruments"
-  "cluster_slots_pool|30|limits the number of concurrent jobs on the cluster"
   "s3_upload_pool|2|limits S3 uploads across all instruments"
 )
 
@@ -80,5 +72,4 @@ echo "$remote_script" | "${REPO_ROOT}/compose.sh" run --rm -T airflow-cli bash -
 
 echo
 echo "Done. Review the values in the Airflow UI, they are deliberately conservative:"
-echo " - cluster_slots_pool must match the capacity of your cluster or standalone host"
 echo " - min_free_space_gb=-1 disables file removal; production should use e.g. 300"

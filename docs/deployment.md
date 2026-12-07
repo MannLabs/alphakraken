@@ -358,10 +358,10 @@ Create them with defaults using
 ```bash
 ./misc/bootstrap_airflow.sh
 ```
-The script only adds what is missing, so it is safe to re-run. With `ENV=local` it sets `debug_no_cluster_ssh=True`.
+The script only adds what is missing, so it is safe to re-run.
 Pass `--init` to initialize the airflow database beforehand. Afterwards, review the values in the Airflow UI
-under "Admin" -> "Pools" and "Admin" -> "Variables": the defaults are deliberately conservative and at least
-`cluster_slots_pool` needs to match the capacity of your cluster.
+under "Admin" -> "Pools" and "Admin" -> "Variables": the defaults are deliberately conservative, e.g.
+`min_free_space_gb=-1` disables file removal.
 
 Alternatively, create them manually in the Airflow UI, one for each entry in `common/constants.py:Pools`
 and `common/keys.py:AirflowVars`.

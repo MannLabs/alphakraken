@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, patch
 
 _SCRIPT = (
     Path(__file__).parents[3]
-    / "_migrations/from_0.12.0/_migrate_legacy_metrics_keys.py"
+    / "_migrations/from_0.13.0/_migrate_legacy_metrics_keys.py"
 )
 
 # the migrations folder is no package, so the script is loaded by path
@@ -77,3 +77,20 @@ def test_migrate_renames_and_drops_in_one_update() -> None:
     collection.update_one.assert_called_once_with(
         {"_id": 1}, {"$rename": {"msqc_a": "a"}, "$unset": {"msqc_b": ""}}
     )
+
+
+def test_migrate_handles_renames_in_several_documents() -> None:
+    """Documents with different legacy keys are all renamed."""
+    collection = MagicMock()
+    collection.find.return_value = [
+        {"_id": 1, "msqc_a": 1},
+        {"_id": 2, "msqc_b": 2},
+    ]
+
+    with (
+        patch.object(migration, "connect_db"),
+        patch.object(migration.Metrics, "_get_collection", return_value=collection),
+    ):
+        migration.migrate(dry_run=False)
+
+    assert collection.update_one.call_count == 2

@@ -74,6 +74,7 @@ class AlertsYamlKeys:
     MAX_FILE_AGE_HOURS = "max_file_age_hours"
 
     ALERTS = "alerts"
+    ENABLED = "enabled"
     DESTINATIONS = "destinations"
     COOLDOWN_MINUTES = "cooldown_minutes"
     FILE_REMOVER_COOLDOWN_MINUTES = "file_remover_cooldown_minutes"
@@ -182,6 +183,13 @@ PUMP_PRESSURE_ABSOLUTE_THRESHOLD_BAR: float = _threshold(
 )
 
 _alerts: dict[str, dict[str, Any]] = ALERTSETTINGS[AlertsYamlKeys.ALERTS]
+
+# alert class names that are not checked
+DISABLED_ALERTS: frozenset[str] = frozenset(
+    alert_name
+    for alert_name, settings in _alerts.items()
+    if not settings.get(AlertsYamlKeys.ENABLED, True)
+)
 
 # alert class name -> destinations of its issues; none for the DB-free alerts, they always go to ops
 ALERT_DESTINATIONS: dict[str, frozenset[str]] = {

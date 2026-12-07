@@ -99,6 +99,20 @@ class TestInit:
         with pytest.raises(KeyError, match="StaleStatusAlert"):
             AlertManager()
 
+    @patch(
+        "monitoring.alert_manager.config.DISABLED_ALERTS",
+        frozenset({"WebAppHealthAlert", "QueueStopAlert"}),
+    )
+    def test_disabled_alerts_are_not_checked(self) -> None:
+        """Test that alerts disabled in alerts.yaml are left out of both tiers."""
+        manager = AlertManager()
+
+        names = {a.name for a in manager.db_free_alerts + manager.alerts}
+        assert "WebAppHealthAlert" not in names
+        assert "QueueStopAlert" not in names
+        assert "LocalDiskSpaceAlert" in names
+        assert "StaleStatusAlert" in names
+
     @patch("monitoring.alert_manager.config.ALERT_COOLDOWNS_MINUTES", {})
     def test_raises_on_db_free_alert_without_cooldown(self) -> None:
         """The DB-free alerts need a cooldown in the yaml mapping, too."""

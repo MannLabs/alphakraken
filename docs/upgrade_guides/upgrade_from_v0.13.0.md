@@ -39,20 +39,19 @@ Without the env variables no `./compose.sh` command works; without the user, `/h
 After deploying, rename the keys of the existing metrics. Until then, `gradient_length` and
 `evosep_pump_hp_pressure_max` are missing for them (pump pressure alert, MCP server).
 ```
-./compose.sh exec -w /opt/airflow -e PYTHONPATH=/opt/airflow airflow-worker-file-mover python shared/_migrations/from_0.12.0/_migrate_legacy_metrics_keys.py --dry-run
+./compose.sh exec -w /opt/airflow -e PYTHONPATH=/opt/airflow airflow-worker-file-mover python shared/_migrations/from_0.13.0/_migrate_legacy_metrics_keys.py --dry-run
 ```
 
 ## Alert settings in `envs/alerts.yaml`
 
 The alert thresholds, tuning parameters, and the destinations and cooldowns of each alert are the
-same for all environments and live in `envs/alerts.yaml` (template in the repository, with the
+same for all environments and live in `envs/alerts.yaml` (part of the repository, with the
 values that were hardcoded before).
 
-1. Create `envs/alerts.yaml` from the template on every machine running the monitoring.
-2. Remove `free_space_threshold_gb`, `file_system_free_space_thresholds_gb`,
-   `local_free_space_threshold_gb`, `pump_pressure_threshold_bar` and
-   `pump_pressure_absolute_threshold_bar` from `general.notifications` in `envs/alphakraken.${ENV}.yaml`
-   if present, and set them under `thresholds` in `envs/alerts.yaml` instead.
+Remove `free_space_threshold_gb`, `file_system_free_space_thresholds_gb`,
+`local_free_space_threshold_gb`, `pump_pressure_threshold_bar` and
+`pump_pressure_absolute_threshold_bar` from `general.notifications` in `envs/alphakraken.${ENV}.yaml`
+if present, and set them under `thresholds` in `envs/alerts.yaml` instead.
 
 ## Changes for clients
 REST API and MCP server:

@@ -8,8 +8,8 @@ If the current name already exists in the same document, the legacy key is dropp
 hold the same value, and otherwise left alone and reported.
 
 # Usage (export DB credentials as env vars first):
-    PYTHONPATH=. python shared/_migrations/from_0.12.0/_migrate_legacy_metrics_keys.py --dry-run
-    PYTHONPATH=. python shared/_migrations/from_0.12.0/_migrate_legacy_metrics_keys.py
+    PYTHONPATH=. python shared/_migrations/from_0.13.0/_migrate_legacy_metrics_keys.py --dry-run
+    PYTHONPATH=. python shared/_migrations/from_0.13.0/_migrate_legacy_metrics_keys.py
 """
 
 import argparse

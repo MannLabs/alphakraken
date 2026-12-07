@@ -39,7 +39,7 @@ Without the env variables no `./compose.sh` command works; without the user, `/h
 After deploying, rename the keys of the existing metrics. Until then, `gradient_length` and
 `evosep_pump_hp_pressure_max` are missing for them (pump pressure alert, MCP server).
 ```
-./compose.sh exec -w /opt/airflow -e PYTHONPATH=/opt/airflow airflow-worker-file-mover python shared/_migrations/from_0.12.0/_migrate_legacy_metrics_keys.py --dry-run
+./compose.sh exec -w /opt/airflow -e PYTHONPATH=/opt/airflow airflow-worker-file-mover python shared/_migrations/from_0.13.0/_migrate_legacy_metrics_keys.py --dry-run
 ```
 
 ## Alert settings in `envs/alerts.yaml`

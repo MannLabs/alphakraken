@@ -126,7 +126,7 @@ and Airflow infrastructure (scheduler, dag-processor & api-server), workers and 
 This is the current setup in the docker-compose, which is reflected by the
 profiles `dbs`, and `infrastructure`/`workers`/`webapp`, respectively. If you move one of the stateful components
 to another pipeline node, you might need to adjust the `*_HOST` variables in the
-`./env/${ENV}.env` files (see comments there). Of course, one pipeline node could also host them all.
+`envs/${ENV}.env` files (see comments there). Of course, one pipeline node could also host them all.
 Every task needs the api-server: `AIRFLOW_APISERVER_HOST`/`AIRFLOW_APISERVER_PORT` must be reachable from all pipeline nodes
 running workers, and `AIRFLOW_BASE_URL` is the URL of the UI as seen from the browser. `AIRFLOW_JWT_SECRET` must be
 identical on all pipeline nodes.
@@ -134,7 +134,7 @@ identical on all pipeline nodes.
 Make sure that the time is in sync between all pipeline nodes, e.g. by using the same NTP time server.
 
 For production: set strong passwords for `AIRFLOW_PASSWORD`, `MONGO_PASSWORD`, `POSTGRES_PASSWORD` and `AIRFLOW_JWT_SECRET`
-in `./env/production.env` and `MONGO_INITDB_ROOT_PASSWORD` in `./env/.env-mongo`.
+in `envs/production.env` and `MONGO_INITDB_ROOT_PASSWORD` in `envs/.env-mongo`.
 Make sure they don't contain special characters (e.g. '\', '#', '@', '$', ..) as they might interfere with name resolution in `docker-compose.yaml`.
 Optionally set `ADMIN_PASSWORD_WEBAPP` to enable the WebApp's admin login (sidebar), which unlocks admin-only actions (e.g. assigning the fallback project on the Projects page).
 
@@ -142,7 +142,7 @@ Optionally set `ADMIN_PASSWORD_WEBAPP` to enable the WebApp's admin login (sideb
 Two different users are recommended for the deployment:
 one ("`kraken-write`") that has write access to the `backup` folder on the central file system,
 and one  ("`kraken-read`") that has only _read_ access.
-Both users should be able to write to the `logs` and `output` directories, and to read from `settings`.
+Both users should be able to write to the `airflow_logs` and `output` directories, and to read from `settings`.
 
 #### On the pipeline node hosting the databases (MongoDB, Airflow Postgres, Redis)
 
@@ -171,7 +171,7 @@ for display in the Airflow UI.
 #### On the pipeline node hosting the workers
 1. `ssh` into the pipeline node, `cd` to the alphakraken source directory, and set `export ENV=sandbox` (`export ENV=production`).
 
-2. Set up the [network bind mounts](#set-up-network-bind-mounts) for all instruments and `logs`, `backup` and `output`.
+2. Set up the [network bind mounts](#set-up-network-bind-mounts) for all instruments and `airflow_logs`, `backup` and `output`.
 
 3. Run the worker and/or infrastructure containers
 ```bash
@@ -262,7 +262,7 @@ sudo apt install cifs-utils
 2. Make sure `MOUNTS_PATH` in the `envs/${ENV}.env` file is set correctly: `mount.sh` creates mounts below it and the
 containers bind from it. Must be absolute in order to make the docker job engine and fstab mounting work properlt (can be relative in local test setups).
 
-3. Create `fstab` entries for the backup, output, and logs folders, and all  instruments (here: `test1`).
+3. Create `fstab` entries for the `backup`, `output`, and `airflow_logs` folders, and all  instruments (here: `test1`).
 This also protects the target folders against a lost mount (see [below](#protect-against-lost-mounts)):
 ```bash
 ./mount.sh backup fstab
@@ -274,8 +274,8 @@ This also protects the target folders against a lost mount (see [below](#protect
 4. Add the created entries to the `/etc/fstab` file and set the correct password for each entry.
 
 
-Note: for now, user `kraken-write` should only have read access to the `backup` folder on the central file system, but needs `read/write` on the `output`
-folder.
+Note: user `kraken-write` needs `read/write` access to the `backup` and the `output` folder on the central file system
+(cf. [Required users](#required-users)).
 
 
 
@@ -294,7 +294,7 @@ This is required, as an automated restart without mounts would leave the system 
 
 2. Set up all mounts for all instruments (`test1`, ..) and the other folders (you will be asked for passwords):
 ```bash
-for entity in test1 backup output logs; do
+for entity in test1 backup output airflow_logs; do
   ./mount.sh $entity mount
 done
 ```
@@ -368,7 +368,7 @@ and `common/keys.py:AirflowVars`.
 
 ### Setup AlphaDIA on the cluster
 For details on how to install AlphaDIA on the Slurm cluster, follow the AlphaDIA
-[https://github.com/MannLabs/alphadia/blob/main/docs/installation.md#slurm-cluster-installation](Readme).
+[Readme](https://github.com/MannLabs/alphadia/blob/main/docs/installation.md#slurm-cluster-installation).
 
 In a nutshell, to install a certain version, e.g. `VERSION=1.7.0`:
 

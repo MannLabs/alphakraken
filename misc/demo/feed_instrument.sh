@@ -1,8 +1,8 @@
 #!/bin/bash
 
 # Fakes an instrument acquiring one raw file every INTERVAL_S seconds: sleeps, then copies the next
-# source file into the demo instrument folder with a timestamp appended to its name. Cycles through
-# the source files forever.
+# source file into the demo instrument folder with the project token and a timestamp appended to its
+# name. Cycles through the source files forever.
 #
 # Note that an acquisition is considered finished once the *next* file shows up in the instrument
 # folder (cf. AcquisitionMonitor), so this interval is what paces the whole pipeline.
@@ -19,8 +19,9 @@ DEMO_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 SOURCE_DIR=${SOURCE_DIR:-${DEMO_DIR}/raw_files}
 TARGET_DIR=${TARGET_DIR:-${DEMO_DIR}/mounts/instruments/demo1}
-# 21 minutes, matching the gradient length of the demo files
-INTERVAL_S=${INTERVAL_S:-1260}
+INTERVAL_S=${INTERVAL_S:-$((43 * 4))}
+# as an underscore-separated token it associates the files with the project seeded by seed_db.py
+PROJECT_ID=ADIAMA
 # a file that gets acquired is also copied to the pool backup, hence twice its size, plus 10% headroom
 REQUIRED_SPACE_PERCENT=${REQUIRED_SPACE_PERCENT:-220}
 BYTES_PER_KIB=1024
@@ -60,7 +61,7 @@ while true; do
 
   stem=$(basename "$source_file" .raw)
   # ':' is not allowed in raw file names, cf. shared/validation.py
-  target_file="${TARGET_DIR}/${stem}_$(date +%Y%m%d-%H%M%S).raw"
+  target_file="${TARGET_DIR}/${stem}_${PROJECT_ID}_$(date +%Y%m%d-%H%M%S).raw"
 
   echo "$(date +%Y-%m-%dT%H:%M:%S) acquiring $(basename "$target_file")"
   # copied in place rather than written to a temp file and moved: a partially written file is what a

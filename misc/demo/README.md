@@ -1,8 +1,8 @@
 # Self-contained AlphaKraken demo
 
 Runs the whole pipeline on a single Linux host, with no acquisition PC, no Slurm cluster and no
-shared file system: a feeder script fakes an instrument acquiring one Thermo `.raw` file every 21
-minutes, the `docker` job engine runs the [msqc-extractor](../../msqc-extractor) in a container, and
+shared file system: a feeder script fakes an instrument acquiring one Thermo `.raw` file about every
+3 minutes, the `docker` job engine runs the [msqc-extractor](../../msqc-extractor) in a container, and
 all four components are served behind one nginx under a single UUID path prefix.
 
 The design rationale is in [design_docs/DEMO_SETUP_PLAN.md](../../design_docs/DEMO_SETUP_PLAN.md).
@@ -20,7 +20,7 @@ The design rationale is in [design_docs/DEMO_SETUP_PLAN.md](../../design_docs/DE
 ## Starting the demo
 
 ```bash
-python misc/demo/download_raw_files.py     # ~3 x 1 GB from MPIB datashare, once
+python misc/demo/download_raw_files.py     # 12 files from MPIB datashare, once; NUM_FILES=3 for fewer
 misc/demo/setup_demo.sh
 ```
 
@@ -65,8 +65,8 @@ treat it as a share link, not as a secret — it shows up in nginx logs and brow
 
 ## What to expect
 
-The feeder copies the next raw file into `mounts/instruments/demo1/` every 21 minutes, appending a
-timestamp to the name. Per file:
+The feeder copies the next raw file into `mounts/instruments/demo1/` every 172 seconds, appending
+the project token and a timestamp to the name. Per file:
 
 1. `instrument_watcher.demo1` picks it up and starts `acquisition_handler.demo1`.
 2. Monitoring finishes when the **next** file appears — an acquisition counts as done once exactly
@@ -78,10 +78,8 @@ timestamp to the name. Per file:
    `mounts/output/ADIAMA/out_<raw file>/demo_msqc_v1/`.
 5. Metrics appear in the webapp, the REST API and the MCP server.
 
-The raw files carry `ADIAMA` as an underscore-separated token, which is what associates them with
-the seeded project of that name.
-
-To watch a first run without waiting 21 minutes, start the feeder with `INTERVAL_S=120`.
+The feeder adds `ADIAMA` as an underscore-separated token to the file names, which is what
+associates them with the seeded project of that name.
 
 ## Housekeeping
 
@@ -96,7 +94,7 @@ lags one prune cycle behind and can carry a few GB more than `KEEP_LAST` suggest
 pool copy from vanishing while the instrument copy is still there, which is the order the remover
 expects.
 
-Without the cron job, `mounts/{backup,output}` grow by roughly 68 runs per day. Check with
+Without the cron job, `mounts/{backup,output}` grow by roughly 500 runs per day. Check with
 `du -sh misc/demo/mounts/*`.
 
 As a backstop, the feeder skips an acquisition when less than `REQUIRED_SPACE_PERCENT=220` of the
@@ -124,8 +122,8 @@ misc/demo/setup_demo.sh
 
 ## Known limitations
 
-- **Only three source files exist**, and cycling re-feeds the same bytes, so every metric repeats
-  with a period of three: the QC trend plots are a flat sawtooth, not realistic instrument drift.
+- **Only twelve source files exist**, and cycling re-feeds the same bytes, so every metric repeats
+  with a period of twelve: the QC trend plots are a flat sawtooth, not realistic instrument drift.
   Add more varied `.raw` files to `misc/demo/raw_files/` to fix that.
 
 ## Generated files

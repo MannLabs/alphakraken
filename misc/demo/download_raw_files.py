@@ -1,21 +1,22 @@
 """Download the demo raw files from MPIB datashare into misc/demo/raw_files.
 
 Requires `pip install alphabase progressbar2`. Runs on the host, not in a container.
+
+Set NUM_FILES to download only the first files.
 """
 
+import os
 from pathlib import Path
 
 from alphabase.tools.data_downloader import DataShareDownloader
 
-_SHARE_URL = "https://datashare.biochem.mpg.de/public.php/dav/files/WTu3rFZHNeb3uG2"
+_SHARE_URL = "https://datashare.biochem.mpg.de/public.php/dav/files/XHPBc9nRAo2Wfd2"
 
-# The file names contain 'ADIAMA' as an underscore-separated token, which is what associates them
-# with the demo project seeded by seed_db.py.
-RAW_FILE_NAMES = [
-    "20231024_OA3_TiHe_ADIAMA_HeLa_200ng_Evo01_21min_F-40_iO_before_01.raw",
-    "20231024_OA3_TiHe_ADIAMA_HeLa_200ng_Evo01_21min_F-40_iO_before_02.raw",
-    "20231024_OA3_TiHe_ADIAMA_HeLa_200ng_Evo01_21min_F-40_iO_before_03.raw",
-]
+NUM_FILES_AVAILABLE = 12
+NUM_FILES_ENV_VAR = "NUM_FILES"
+
+# The names lack the token of the demo project, which feed_instrument.sh adds when copying.
+RAW_FILE_NAME_TEMPLATE = "20261202_OA2_Eno07_2p3min_JBMR_HeLa_200ng_F-40_HT_{:02d}.raw"
 
 OUTPUT_DIR = Path(__file__).parent / "raw_files"
 
@@ -24,7 +25,12 @@ def main() -> None:
     """Download all demo raw files that are not present yet."""
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    for file_name in RAW_FILE_NAMES:
+    num_files = int(os.getenv(NUM_FILES_ENV_VAR, str(NUM_FILES_AVAILABLE)))
+    if not 1 <= num_files <= NUM_FILES_AVAILABLE:
+        raise ValueError(f"{NUM_FILES_ENV_VAR} must be 1..{NUM_FILES_AVAILABLE}.")
+
+    for file_number in range(1, num_files + 1):
+        file_name = RAW_FILE_NAME_TEMPLATE.format(file_number)
         if (OUTPUT_DIR / file_name).exists():
             print(f"Already present, skipping: {file_name}")  # noqa: T201
             continue

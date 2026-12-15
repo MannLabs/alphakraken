@@ -112,7 +112,7 @@
       </p>
       <p class="lead">
         This instance runs the whole pipeline on a single machine. A simulated instrument
-        acquires a Thermo raw file about every 21 minutes; each file is backed up, analysed in a
+        acquires a Thermo raw file about every 3 minutes; each file is backed up, analysed in a
         container, and its metrics show up in the components below.
       </p>
 

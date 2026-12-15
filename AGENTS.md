@@ -103,4 +103,9 @@ So Airflow code imports `from common.keys ...`, `from impl.handler_impl ...`, `f
 - Version is managed by bumpversion (`.bumpversion.toml`); do not edit version strings by hand.
 
 ## Design principles
-- all operations supported by the WebApp should be available via the REST API and the MCP server, and vice versa (with the exception of the admin-only operations that are exposed only in the WebApp).
+
+- All operations supported by the WebApp should be available via the REST API and the MCP server, and vice versa (with the exception of the admin-only operations that are exposed only in the WebApp).
+
+## Notes
+
+- A agent skill for setting up the deployment is in `misc/skills/deploying-alphakraken`. If deployment docs change, check if it needs updating.

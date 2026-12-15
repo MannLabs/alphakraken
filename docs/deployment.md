@@ -31,13 +31,38 @@ All commands in this Readme assume you are in the root folder of the repository.
 Please note that running and developing the alphakraken is only tested for MacOS and Linux
 (the UI can be accessed from any OS, of course).
 
+#### Folder layout on the host
+Each environment lives in its own folder, so `sandbox` and `production` can coexist on one machine.
+Not every machine holds every folder: the data directories exist only on the db host, and the
+`backup`, `output` and `instruments` mounts only on worker machines.
+
+```
+/home/<user>/alphakraken/<env>/           # e.g. /home/kraken-user/alphakraken/production
+├── alphakraken/                          # the git clone, all commands are run from here
+│   ├── envs/                             # <env>.env, alphakraken.<env>.yaml, alerts.yaml, .env-airflow
+│   ├── airflowdb_data_<env>/             # Airflow postgres data
+│   ├── mongodb_data_<env>/               # MongoDB data
+│   ├── misc/.htpasswd                    # basic auth users for nginx
+│   └── certs/                            # fullchain.pem, privkey.pem for nginx
+└── mounts/                               # = MOUNTS_PATH, all cifs mounts live below (cf. mount.sh)
+    ├── airflow_logs/                     # -> pool, on every airflow machine
+    ├── backup/                           # -> pool
+    ├── output/                           # -> pool
+    ├── instruments/
+    │   └── <instrument_id>/              # -> instrument PC, one per instrument
+    └── db_backups/                       # target of misc/backup_db.sh, created manually
+```
+
+The `mounts` folder must match `MOUNTS_PATH` in `envs/${ENV}.env`, the folder names below it are
+fixed by `docker-compose.yaml` and the `mounts` section of `envs/alphakraken.${ENV}.yaml`.
+
 #### Setting up new AlphaKraken instance (workers and/or infrastructure)
 The following steps are required for both the `local` and the `sandbox`/`production` deployments.
 For the latter, additional steps are required, see [here](#additional-steps-required-for-initial-sandboxproduction-deployment).
 
 1. Install [Docker](https://docs.docker.com/engine/install/ubuntu/) and `python3`.
 
-2. Clone the repository into a folder and `cd` into it.
+2. Clone the repository into a folder (cf. [above](#folder-layout-on-the-host)) and `cd` into it.
 
 3. Set the current user as the user within the airflow containers and get the correct permissions on the "logs"
 directory (otherwise, `root` would be used)
@@ -49,16 +74,15 @@ echo -e "AIRFLOW_UID=$(id -u)" > envs/.env-airflow
 This needs to be done only once for a brand-new installation. It is not required
 e.g. to spin up another instance hosting workers only.
 
-1. On the PC that will host the internal Airflow database (this is not the MongoDB!) run
+1. On the PC that will host the internal Airflow database (this is not the MongoDB!), initialize it and create
+the required Pools and Variables (see [below](#setup-required-pools))
 ```bash
-./compose.sh --profile dbs up airflow-init
+./misc/bootstrap_airflow.sh --init
 ```
 
 2. In the Airflow UI, set up the SSH connection to the cluster (see [below](#setup-ssh-connection)).
 If you don't want to connect to the cluster, skip this and use a runner that needs none, e.g. the
 [docker engine](#standalone-deployment-without-a-cluster).
-
-3. In the Airflow UI, set up the required Pools (see [below](#setup-required-pools)).
 
 #### Run the containers (local version)
 Start all docker containers required for local testing with
@@ -327,10 +351,20 @@ retries. Numbering must start at 1 and have no gaps: connections after a gap are
 
 
 ### Setup required pools
-Pools are used to limit the number of parallel tasks for certain operations. They are managed via the Airflow UI
-and need to be created manually once.
-1. Open the Airflow UI, navigate to "Admin" -> "Pools".
-2. For each pool defined in `settings.py:Pools`, create a new pool with a sensible value (see suggestions in the `Pools` class).
+Pools are used to limit the number of parallel tasks for certain operations, Variables steer the behavior of the
+whole system (cf. [maintenance.md](maintenance.md#airflow-variables)). Both need to be created once.
+
+Create them with defaults using
+```bash
+./misc/bootstrap_airflow.sh
+```
+The script only adds what is missing, so it is safe to re-run.
+Pass `--init` to initialize the airflow database beforehand. Afterwards, review the values in the Airflow UI
+under "Admin" -> "Pools" and "Admin" -> "Variables": the defaults are deliberately conservative, e.g.
+`min_free_space_gb=-1` disables file removal.
+
+Alternatively, create them manually in the Airflow UI, one for each entry in `common/constants.py:Pools`
+and `common/keys.py:AirflowVars`.
 
 ### Setup AlphaDIA on the cluster
 For details on how to install AlphaDIA on the Slurm cluster, follow the AlphaDIA
@@ -353,6 +387,42 @@ pip install "alphadia[stable]==${VERSION}"
 Make sure the environment is named `alphadia-${VERSION}`, as this is the scheme that is expected by the module starting
 the AlphaDIA jobs.
 Also, don't forget to install `mono` (cf. AlphaDIA Readme).
+
+### Setup a custom software on the cluster
+Any software with a CLI can be used for quanting. `submit_slurm_job.sh` runs every software type except `alphadia` as
+```
+<software location>/<software> <config_params>
+```
+where `<software location>` is the runner's `view.software` (`runners:` block in `envs/alphakraken.${ENV}.yaml`),
+and `software` and `config_params` come from the settings entry (the webapp lists the available `{{PLACEHOLDER}}`s).
+
+Your job as an administrator is to provide the executable in the `software` location. Anything that is not a single
+binary needs a wrapper script there. Example for the MSQC metrics extractor (`msqc-extractor/`, whose CLI is
+`main.py <raw_file_path> <output_path> <num_threads>`), assuming `<software location>` is `/fs/home/kraken-read/software`:
+
+1. Copy the `msqc-extractor` folder to `/fs/home/kraken-read/software/alphakraken/`.
+
+2. Create the environment
+```bash
+conda create --name msqc-extractor python=3.11 -y
+conda run -n msqc-extractor pip install -r /fs/home/kraken-read/software/alphakraken/msqc-extractor/requirements.txt
+```
+
+3. Copy the wrapper `misc/software/run_msqc.sh` to `/fs/home/kraken-read/software/`, `chmod +x` it and
+adapt `SOFTWARE_DIR` and `CONDA_ENV` in it, if they differ from the above.
+
+4. In the webapp, create a settings entry with software type `msqc`, metrics type `msqc`,
+`software` set to `run_msqc.sh` and empty `config_params`: the wrapper reads the environment variables
+`RAW_FILE_PATH`, `OUTPUT_PATH` and `NUM_THREADS` that are set for every job.
+
+MSQC is a good first software to configure on a new deployment: it needs no spectral library, fasta or config file,
+and its resource defaults are small (cf. `shared/keys.py:SOFTWARE_TYPE_TO_DEFAULT_RESOURCE_PARAMS`), so a failing job points at
+the cluster connection rather than at the analysis.
+
+For a runner with the `docker` engine, `software` is an image name instead, see [below](#standalone-deployment-without-a-cluster).
+The `docker`, `simple_ssh` and `pueue_ssh` engines accept software type `custom` only.
+If AlphaKraken has no metrics calculation for your software, let it report its own metrics, see
+[below](#metrics-reported-by-the-quanting-software).
 
 ### Standalone deployment without a cluster
 For deployments that have no external compute resources, quanting jobs can be run in containers on the
@@ -419,6 +489,8 @@ concurrent jobs is not limited.
 To smoke-test the setup before pointing it at real software, put `misc/software/run_dummy.sh` (executable,
 `misc/software/run_dummy.cmd` on Windows) into the runner's `software` folder and use it as the `software` of
 a settings entry: it logs the arguments, the environment and the mounted paths, sleeps, and writes a `metrics.csv`.
+For the bare minimum, use `misc/software/hello_world.sh` instead (on Windows `hello_world.cmd`, with `hello_world.ps1`
+next to it): it prints all variables available to the job and writes a `hello_world.log` into the output folder.
 
 
 ### Standalone deployment with pueue on a machine reachable via SSH

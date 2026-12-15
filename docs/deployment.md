@@ -378,7 +378,7 @@ ssh kraken-read@<cluster_head_node>
 ```
 2. create a new conda environment and activate it
 ```bash
-conda create --name alphadia-${VERSION} python=3.11 -y && conda activate alphadia-${VERSION}
+conda create --name alphadia-${VERSION} python=3.13 -y && conda activate alphadia-${VERSION}
 ```
 3. Install desired version
 ```bash
@@ -404,7 +404,7 @@ binary needs a wrapper script there. Example for the MSQC metrics extractor (`ms
 
 2. Create the environment
 ```bash
-conda create --name msqc-extractor python=3.11 -y
+conda create --name msqc-extractor python=3.13 -y
 conda run -n msqc-extractor pip install -r /fs/home/kraken-read/software/alphakraken/msqc-extractor/requirements.txt
 ```
 

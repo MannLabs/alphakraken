@@ -1,21 +1,21 @@
 ## Add a new instrument
 Each instrument is identified by a unique `<INSTRUMENT_ID>`,
 which should be lowercase and contain only letters and numbers but is otherwise arbitrary (e.g. "newinst1").
-Note that some parts of the system rely on convention, so make sure to use exactly
+Note that some parts of the pipeline rely on convention, so make sure to use exactly
 `<INSTRUMENT_ID>` (case-sensitive!) in the below steps.
 
-1. On the instrument, create a folder named `Backup` (capital B!) in the folder where the acquired files are saved.
+1. On the acquisition PC, create a folder named `Backup` (capital B!) in the acquisition directory.
 
 2. Add the following block to the end of the `instruments` section in `envs/alphakraken.${ENV}.yaml` (mind the correct indentation!):
 ```bash
    <INSTRUMENT_ID>:
     type: <INSTRUMENT_TYPE>
-    username: <username for instrument>
-    mount_src: //<ip address of instrument>/<INSTRUMENT_ID>
+    username: <username for acquisition PC>
+    mount_src: //<ip address of acquisition PC>/<INSTRUMENT_ID>
 ```
 Here, `<INSTRUMENT_TYPE>` is one of the keys defined in the `InstrumentKeys` class (`thermo`, `bruker`, `sciex`) and determines
-what output is expected from the instrument:
-`thermo` -> one `.raw` file, `bruker` -> one `.d` folder, `sciex` -> one `.wiff` file plus more files with the same stem.
+what raw file is expected from the instrument:
+`thermo` (Thermo Fisher) -> one `.raw` file, `bruker` (Bruker) -> one `.d` folder, `sciex` (SCIEX) -> one `.wiff` file plus more files with the same stem.
 
 3. In `docker-compose.yaml`, add a new worker service, by copying an existing one and adapting it like:
 ```
@@ -32,15 +32,15 @@ what output is expected from the instrument:
 Make sure to replace each instance of `<INSTRUMENT_ID>` with the correct instrument ID
 and to not accidentally drop the `ro` and `rw` flags as they limit file access rights.
 
-4. Transfer the changes in `2.` and `3.` to all AlphaKraken PCs/VMs.
+4. Transfer the changes in `2.` and `3.` to all pipeline nodes.
 
-5. On the backup pool, create the folder `backup/<INSTRUMENT_ID>`.
+5. On the central file system, create the folder `backup/<INSTRUMENT_ID>`.
 
-6. On the PC hosting the workers execute
+6. On the pipeline node hosting the workers execute
 ```
 ./mount.sh <INSTRUMENT_ID> mount
 ```
-to mount the instrument folder. If you want to create a persistent mount, additionally use
+to mount the acquisition directory. If you want to create a persistent mount, additionally use
 ```
 ./mount.sh <INSTRUMENT_ID> fstab
 ```

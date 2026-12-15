@@ -42,26 +42,26 @@ coverage-badge > misc/coverage.svg
 
 ### Local testing
 This allows testing most of the functionality on your local machine. A
-special worker ("test1") is used that has the `local_test/mounts` folder mounted (instead of the pool folders).
+special worker ("test1") is used that has the `local_test/mounts` folder mounted (instead of the acquisition directory and the central file system).
 
 1. Run the `docker compose` (`./compose.sh`) command for the local setup (cf. above) and log into the Airflow UI.
 2. (one-time setup) Create the required pools and variables with `./misc/bootstrap_airflow.sh`
 (cf. [here](deployment.md#setup-required-pools)).
-In the webapp, create a project with the name `P123`, and add settings to it that use a runner reachable from
-your machine, e.g. the `docker` runner (cf. the deployment guide, "Standalone deployment without a cluster").
+In the WebApp, create a project with the name `P123`, and add settings to it that use a runner reachable from
+your machine, e.g. the `docker` runner (cf. the deployment guide, "Single-machine deployment without compute nodes").
 
 3. Unpause all `*.test*` DAGs. The `instrument_watcher`s should start running.
 
-4. Create a test raw file in the backup pool folder to fake the acquisition and data processing
+4. Create a test raw file in the acquisition directory to fake the acquisition
 ```bash
 local_test/create_test_run.sh test1
 ```
-here, `test1` is a "Thermo"-type instrument. For other instruments, use `test2` (Bruker) or `test3` (Sciex).
+here, `test1` is a Thermo Fisher instrument. For other vendors, use `test2` (Bruker) or `test3` (SCIEX).
 
 5. Wait until the `instrument_watcher` picks up the file (you may mark the `wait_for_new_files` task as "success" to speed up the process)
 and triggers an `acquisition_handler` DAG. Here again, you can mark the `monitor_acquisition` task as "success" to speed up the process.
 
-6. Wait until DAG run finished and check results in the webapp.
+6. Wait until DAG run finished and check results in the WebApp.
 
 ### Connect to the DB
 Use e.g. MongoDB Compass to connect to the MongoDB running in Docker using the url `<hostname>:27017` (e.g. `localhost:27017`),
@@ -102,10 +102,10 @@ uvx ty==0.0.1-alpha.25 check
 ### A note on importing and PYTHONPATH
 Airflow adds the folders `dags` and `plugins` to the `PYTHONPATH`
 by default (cf. [here](https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/modules_management.html#built-in-pythonpath-entries-in-airflow)).
-To enable a consistent importing of modules, we need to do the same for the Streamlit webapp (done in the Dockerfile) and for `pytest` (done in `pyproject.toml`).
+To enable a consistent importing of modules, we need to do the same for the WebApp (done in the Dockerfile) and for `pytest` (done in `pyproject.toml`).
 
 In addition, in order to import the `shared` module consistently, we need to add the root directory to the `PYTHONPATH`,
-for Airflow (done in the Dockerfile), the Streamlit webapp (done in the Dockerfile), and for `pytest` (done in `pyproject.toml`).
+for Airflow (done in the Dockerfile), the WebApp (done in the Dockerfile), and for `pytest` (done in `pyproject.toml`).
 Note: beware of name clashes when introducing new top-level packages in addition to `shared`, cf.
 [here](https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/modules_management.html#best-practices-for-your-code-naming).
 

@@ -587,17 +587,6 @@ services:
   ########################################## INSTRUMENT WORKERS ##########################################
   # cf. comments in airflow-worker-test1
 
-  # INSTRUMENT: astral1
-  airflow-worker-astral1:
-    <<: *airflow-worker
-    command: celery worker -q kraken_queue_astral1
-    volumes:
-      - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
-      - *alphakraken-yaml
-      - ${MOUNTS_PATH:?error}/output:/opt/airflow/mounts/output:rw
-      - ${MOUNTS_PATH:?error}/instruments/astral1:/opt/airflow/mounts/instruments/astral1:ro
-      - ${MOUNTS_PATH:?error}/backup/astral1:/opt/airflow/mounts/backup/astral1:rw
-
   # INSTRUMENT: Test2
   airflow-worker-test2:
     profiles: ["local"]

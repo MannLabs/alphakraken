@@ -11,7 +11,7 @@ and **how to tell each step worked**.
 
 "Machine" here always means a *pipeline node* of the docs: a PC, VM or cloud instance that runs
 AlphaKraken containers. Machines that run analysis jobs are *compute nodes*, the PC at an
-instrument is the *acquisition PC* (cf. `README.md`, Terminology).
+instrument is the *acquisition PC* (cf. `docs/terminology.md`).
 
 Scope: `sandbox` and `production` only. A `local` setup is development, not deployment — point at
 `docs/development.md#local-testing` and stop.

@@ -5,9 +5,9 @@
 
 There are two ways to get metrics for a raw file into AlphaKraken. Both store them under the
 metrics type configured in the settings, so they show up as `<metrics_type>__<metric_name>`
-columns in the webapp.
+columns in the WebApp.
 
-#### 1. Let the quanting software report them (no code change)
+#### 1. Let the analysis software report them (no code change)
 
 Have the software write a `metrics.csv` into its output folder, with one header row of metric
 names and one row of values:
@@ -18,9 +18,9 @@ proteins,precursors,my_own_metric
 ```
 
 AlphaKraken reads that file after the job finished. Set the metrics type of the settings entry to
-whatever labels the metrics best, e.g. `msqc` for an msqc extractor image, or `custom` if
+whatever labels the metrics best, e.g. `msqc` for an MSQC-extractor image, or `custom` if
 AlphaKraken should calculate nothing at all on its own. See
-[deployment.md](deployment.md#metrics-reported-by-the-quanting-software) for the details.
+[deployment.md](deployment.md#metrics-reported-by-the-analysis-software) for the details.
 
 Prefer this way: it needs no deployment of new AlphaKraken code, and it keeps the knowledge about
 a software's output inside that software.
@@ -43,6 +43,6 @@ leaves its own output files behind. Look for "dummy code for adding new metrics"
 
 Notes:
 - Metrics are stored in a `DynamicDocument`, so no database migration is needed for new metrics.
-- New metrics show up in the webapp table on their own, appended after the configured columns. Add
+- New metrics show up in the WebApp table on their own, appended after the configured columns. Add
   them to `webapp/columns_config.yaml` to control their position and to give them a color gradient
   and/or a plot.

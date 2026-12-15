@@ -12,7 +12,7 @@ A robust and scalable pipeline for fully automated proteomics raw data analysis:
 - copies it to a central file system (optionally also to cloud storage), with checksum verification
 - purges copied files from the acquisition PC to free its disk
 - runs any analysis software that has a command-line interface (CLI) and stores quality metrics in a database
-- serves the results through a web application, a REST API and an MCP server, and sends alerts
+- serves the results through a WebApp, a REST API and an MCP server, and sends alerts
 
 <img src="docs/overview.jpg" alt="overview" style="max-width: 600px;"/>
 
@@ -23,7 +23,7 @@ the same with a [pueue](https://github.com/Nukesor/pueue) queue (`pueue_ssh`), D
 - instrument vendors: Thermo Fisher (`.raw` file), Bruker (`.d` folder), SCIEX (`.wiff` files)
 
 
-Users find all required documentation in the AlphaKraken web application.
+Users find all required documentation in the AlphaKraken WebApp.
 The documentation in [docs](docs/) is relevant only for developers and operators.
 
 ## Terminology
@@ -52,7 +52,7 @@ The documentation uses these terms. Identifiers in code and configuration partly
 | AcquisitionProcessor | DAG: collects the settings, starts and monitors the analysis jobs, computes and stores the metrics | `acquisition_processor` |
 | FileRemover | DAG (optional): purges raw files from the acquisition PC after verifying the copy | `file_remover` |
 | FileUploader | DAG (optional): uploads raw files to a cloud storage with an AWS S3 interface | `s3_uploader` |
-| web application | Streamlit application for users | `webapp` |
+| WebApp | Streamlit application for users ("web application" in the manuscript) | `webapp` |
 | alerting server | sends alerts to users and operators | `monitoring` |
 
 Two more DAGs exist: `file_mover` moves copied raw files to the `Backup` folder of the acquisition directory, from where the FileRemover purges them,
@@ -86,7 +86,7 @@ ENV=local && export ENV=$ENV
 ./compose.sh --profile dbs up airflow-init
 ./compose.sh --profile local up --build -d
 ```
-After startup, the Airflow UI runs on http://localhost:8080/ (default credentials: airflow/airflow), the web application on http://localhost:8501/ .
+After startup, the Airflow UI runs on http://localhost:8080/ (default credentials: airflow/airflow), the WebApp on http://localhost:8501/ .
 See [here](docs/development.md#local-testing) on how to test the pipeline locally.
 
 See the [deployment.md](docs/deployment.md) for detailed instructions.
@@ -106,7 +106,7 @@ For detailed information, please refer to the following documentation files:
 
 ## Customization
 The `alphakraken.yaml` file offers some options regarding the behavior of the pipeline,
-and `webapp/columns_config.yaml` allows to customize the columns and plots shown in the web application.
+and `webapp/columns_config.yaml` allows to customize the columns and plots shown in the WebApp.
 
 Currently, other customizations require changes to the source code.
 However, many components (e.g. around raw file analysis, metrics calculation) are already designed to be easily customizable,

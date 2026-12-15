@@ -1,6 +1,6 @@
 
 ## Deployment
-This guide is both valid for a local setup (without connection to pool or cluster), and for sandbox/production setups.
+This guide is both valid for a local setup (without connection to a central file system or compute nodes), and for sandbox/production setups.
 
 Upfront, set an environment variable `ENV`, which is either `local`, `sandbox`, or `production`, e.g.
 ```bash
@@ -19,7 +19,7 @@ There, depending on the scope of the feature, and of the likeliness of breaking 
 another test with real data might be necessary.
 
 Use common sense when deciding the scope of testing:
-- Cosmetic changes (e.g. webapp text/styling): test on local should suffice
+- Cosmetic changes (e.g. WebApp text/styling): test on local should suffice
 - Infrastructure changes (e.g. new DB fields) or data handling changes (e.g. file operations): test on local and sandbox
 
 Only a well-tested feature should be deployed to production. Make sure a pull request is always self-contained
@@ -31,10 +31,10 @@ All commands in this Readme assume you are in the root folder of the repository.
 Please note that running and developing the alphakraken is only tested for MacOS and Linux
 (the UI can be accessed from any OS, of course).
 
-#### Folder layout on the host
-Each environment lives in its own folder, so `sandbox` and `production` can coexist on one machine.
-Not every machine holds every folder: the data directories exist only on the db host, and the
-`backup`, `output` and `instruments` mounts only on worker machines.
+#### Folder layout on a pipeline node
+Each environment lives in its own folder, so `sandbox` and `production` can coexist on one pipeline node.
+Not every pipeline node holds every folder: the data directories exist only on the node hosting the databases, and the
+`backup`, `output` and `instruments` mounts only on the nodes running the workers.
 
 ```
 /home/<user>/alphakraken/<env>/           # e.g. /home/kraken-user/alphakraken/production
@@ -45,24 +45,24 @@ Not every machine holds every folder: the data directories exist only on the db 
 │   ├── misc/.htpasswd                    # basic auth users for nginx
 │   └── certs/                            # fullchain.pem, privkey.pem for nginx
 └── mounts/                               # = MOUNTS_PATH, all cifs mounts live below (cf. mount.sh)
-    ├── airflow_logs/                     # -> pool, on every airflow machine
-    ├── backup/                           # -> pool
-    ├── output/                           # -> pool
+    ├── airflow_logs/                     # -> central file system, on every node running Airflow
+    ├── backup/                           # -> central file system
+    ├── output/                           # -> central file system
     ├── instruments/
-    │   └── <instrument_id>/              # -> instrument PC, one per instrument
+    │   └── <instrument_id>/              # -> acquisition PC, one per instrument
     └── db_backups/                       # target of misc/backup_db.sh, created manually
 ```
 
 The `mounts` folder must match `MOUNTS_PATH` in `envs/${ENV}.env`, the folder names below it are
 fixed by `docker-compose.yaml` and the `mounts` section of `envs/alphakraken.${ENV}.yaml`.
 
-#### Setting up new AlphaKraken instance (workers and/or infrastructure)
+#### Setting up a new pipeline node (workers and/or infrastructure)
 The following steps are required for both the `local` and the `sandbox`/`production` deployments.
 For the latter, additional steps are required, see [here](#additional-steps-required-for-initial-sandboxproduction-deployment).
 
 1. Install [Docker](https://docs.docker.com/engine/install/ubuntu/) and `python3`.
 
-2. Clone the repository into a folder (cf. [above](#folder-layout-on-the-host)) and `cd` into it.
+2. Clone the repository into a folder (cf. [above](#folder-layout-on-a-pipeline-node)) and `cd` into it.
 
 3. Set the current user as the user within the airflow containers and get the correct permissions on the "logs"
 directory (otherwise, `root` would be used)
@@ -72,24 +72,24 @@ echo -e "AIRFLOW_UID=$(id -u)" > envs/.env-airflow
 
 #### One-time initialization of Airflow infrastructure
 This needs to be done only once for a brand-new installation. It is not required
-e.g. to spin up another instance hosting workers only.
+e.g. to spin up another pipeline node hosting workers only.
 
-1. On the PC that will host the internal Airflow database (this is not the MongoDB!), initialize it and create
+1. On the pipeline node that will host the Airflow-internal database (this is not the MongoDB!), initialize it and create
 the required Pools and Variables (see [below](#setup-required-pools))
 ```bash
 ./misc/bootstrap_airflow.sh --init
 ```
 
-2. In the Airflow UI, set up the SSH connection to the cluster (see [below](#setup-ssh-connection)).
-If you don't want to connect to the cluster, skip this and use a runner that needs none, e.g. the
-[docker engine](#standalone-deployment-without-a-cluster).
+2. In the Airflow UI, set up the SSH connection to the compute nodes (see [below](#setup-ssh-connection)).
+If you have no compute nodes, skip this and use a runner that needs none, e.g. the
+[docker engine](#single-machine-deployment-without-compute-nodes).
 
 #### Run the containers (local version)
 Start all docker containers required for local testing with
 ```bash
 ./compose.sh --profile local up --build -d
 ```
-After startup, the Airflow UI runs on http://localhost:8080/ (default credentials: `airflow`/`airflow`), the Streamlit webapp on http://localhost:8501/ .
+After startup, the Airflow UI runs on http://localhost:8080/ (default credentials: `airflow`/`airflow`), the WebApp on http://localhost:8501/ .
 
 To spin all containers down again, use
 ```bash
@@ -106,12 +106,12 @@ See below for [some useful Docker commands](maintenance.md/#some-useful-docker-c
 ### Additional steps required for initial sandbox/production deployment
 
 The main differences between the `local` and the `sandbox`/`production` deployments are:
-- `local` has all services running on the same machine within the same docker-compose network,
-whereas `sandbox`/`production` is per default distributed over two machines
-- `sandbox`/`production` needs additional steps to configure the cluster and the network bind mounts
+- `local` has all pipeline components running on the same pipeline node within the same docker-compose network,
+whereas `sandbox`/`production` is per default distributed over two pipeline nodes
+- `sandbox`/`production` needs additional steps to configure the compute nodes and the network bind mounts
 
 Only the `local` configuration is part of the repository. For `sandbox`/`production`, create it from the templates
-(on every machine) and replace every `<placeholder>`, see the comments there. The copies are ignored by git.
+(on every pipeline node) and replace every `<placeholder>`, see the comments there. The copies are ignored by git.
 ```bash
 cp envs/env.template envs/${ENV}.env
 cp envs/alphakraken.yaml.template envs/alphakraken.${ENV}.yaml
@@ -119,45 +119,45 @@ cp envs/alphakraken.yaml.template envs/alphakraken.${ENV}.yaml
 `envs/alphakraken.${ENV}.yaml` and `envs/alerts.yaml` are mounted read-only into the containers: after a change,
 restart the services (no rebuild needed).
 
-The different services can be distributed over several machines. The only important thing is that there
-it exactly one instance of each of the 'central components': `postgres-service`, `redis-service`, and `mongodb-service`.
-One reasonable setup is to have the central components on one machine,
+The pipeline components can be distributed over several pipeline nodes. The only important thing is that there
+is exactly one instance of each of the stateful components: `postgres-service`, `redis-service`, and `mongodb-service`.
+One reasonable setup is to have the stateful components on one pipeline node,
 and Airflow infrastructure (scheduler, dag-processor & api-server), workers and WebApp on another.
 This is the current setup in the docker-compose, which is reflected by the
-profiles `dbs`, and `infrastructure`/`workers`/`webapp`, respectively. If you move one of the central components
-to another machine, you might need to adjust the `*_HOST` variables in the
-`./env/${ENV}.env` files (see comments there). Of course, one machine could also host them all.
-Every task needs the api-server: `AIRFLOW_APISERVER_HOST`/`AIRFLOW_APISERVER_PORT` must be reachable from all worker
-machines, and `AIRFLOW_BASE_URL` is the URL of the UI as seen from the browser. `AIRFLOW_JWT_SECRET` must be
-identical on all machines.
+profiles `dbs`, and `infrastructure`/`workers`/`webapp`, respectively. If you move one of the stateful components
+to another pipeline node, you might need to adjust the `*_HOST` variables in the
+`./env/${ENV}.env` files (see comments there). Of course, one pipeline node could also host them all.
+Every task needs the api-server: `AIRFLOW_APISERVER_HOST`/`AIRFLOW_APISERVER_PORT` must be reachable from all pipeline nodes
+running workers, and `AIRFLOW_BASE_URL` is the URL of the UI as seen from the browser. `AIRFLOW_JWT_SECRET` must be
+identical on all pipeline nodes.
 
-Make sure that the time is in sync between all machines, e.g. by using the same NTP time server.
+Make sure that the time is in sync between all pipeline nodes, e.g. by using the same NTP time server.
 
 For production: set strong passwords for `AIRFLOW_PASSWORD`, `MONGO_PASSWORD`, `POSTGRES_PASSWORD` and `AIRFLOW_JWT_SECRET`
 in `./env/production.env` and `MONGO_INITDB_ROOT_PASSWORD` in `./env/.env-mongo`.
 Make sure they don't contain special characters (e.g. '\', '#', '@', '$', ..) as they might interfere with name resolution in `docker-compose.yaml`.
-Optionally set `ADMIN_PASSWORD_WEBAPP` to enable the webapp's admin login (sidebar), which unlocks admin-only actions (e.g. assigning the fallback project on the Projects page).
+Optionally set `ADMIN_PASSWORD_WEBAPP` to enable the WebApp's admin login (sidebar), which unlocks admin-only actions (e.g. assigning the fallback project on the Projects page).
 
 #### Required users
 Two different users are recommended for the deployment:
-one ("`kraken-write`") that has write access to the `backup` pool folder,
+one ("`kraken-write`") that has write access to the `backup` folder on the central file system,
 and one  ("`kraken-read`") that has only _read_ access.
 Both users should be able to write to the `logs` and `output` directories, and to read from `settings`.
 
-#### On the PC (VM) hosting the dbs (MongoDB, Airflow Postgres, Redis)
+#### On the pipeline node hosting the databases (MongoDB, Airflow Postgres, Redis)
 
-1. `ssh` into the PC/VM, `cd` to the alphakraken source directory, and set `export ENV=sandbox` (`export ENV=production`).
+1. `ssh` into the pipeline node, `cd` to the alphakraken source directory, and set `export ENV=sandbox` (`export ENV=production`).
 
 2. Run the MongoDB, airflow db & redis services
 ```bash
 ./compose.sh --profile dbs up --build -d
 ```
 
-#### On the PC (VM) hosting the airflow infrastructure (scheduler, dag-processor, api-server)
+#### On the pipeline node hosting the Airflow infrastructure (scheduler, dag-processor, api-server)
 
-1. `ssh` into the PC/VM, `cd` to the alphakraken source directory, and set `export ENV=sandbox` (`export ENV=production`).
+1. `ssh` into the pipeline node, `cd` to the alphakraken source directory, and set `export ENV=sandbox` (`export ENV=production`).
 
-1. Set up the [pool bind mounts](#set-up-pool-bind-mounts) for `airflow_logs` only. Here, the logs of the individual task runs will be stored
+1. Set up the [network bind mounts](#set-up-network-bind-mounts) for `airflow_logs` only. Here, the logs of the individual task runs will be stored
 for display in the Airflow UI.
 
 2. Run the worker and/or infrastructure containers
@@ -168,10 +168,10 @@ for display in the Airflow UI.
 
 
 
-#### On the PC (VM) hosting the workers
-1. `ssh` into the PC/VM, `cd` to the alphakraken source directory, and set `export ENV=sandbox` (`export ENV=production`).
+#### On the pipeline node hosting the workers
+1. `ssh` into the pipeline node, `cd` to the alphakraken source directory, and set `export ENV=sandbox` (`export ENV=production`).
 
-2. Set up the [pool bind mounts](#set-up-pool-bind-mounts) for all instruments and `logs`, `backup` and `output`.
+2. Set up the [network bind mounts](#set-up-network-bind-mounts) for all instruments and `logs`, `backup` and `output`.
 
 3. Run the worker and/or infrastructure containers
 ```bash
@@ -180,9 +180,9 @@ for display in the Airflow UI.
 
 
 #### URL redirect
-In case you want to set up a URL redirect from one PC to one or multiple others, do the following on the redirecting PC:
+In case you want to set up a URL redirect from one pipeline node to one or multiple others, do the following on the redirecting node:
 1. Edit `misc/nginx.conf`: substitute the placeholder IP addresses (e.g. `255.255.0.1`) with the correct ones.
-2. Create the basic auth credentials file `misc/.htpasswd` (gitignored). The webapp is served behind HTTP basic auth with two users, `admin` and `kraken`:
+2. Create the basic auth credentials file `misc/.htpasswd` (gitignored). The WebApp is served behind HTTP basic auth with two users, `admin` and `kraken`:
    ```bash
    htpasswd -cB misc/.htpasswd admin     # -c creates the file, -B uses bcrypt; prompts for password
    htpasswd -B  misc/.htpasswd kraken    # add the second user (no -c, appends)
@@ -193,12 +193,12 @@ In case you want to set up a URL redirect from one PC to one or multiple others,
    ```
    The REST API's `/health` endpoint is exempted from auth so liveness probes can poll it.
 
-   Note: the file must exist before starting nginx, otherwise docker will auto-create it as an empty directory and nginx will fail to start. Basic auth covers the webapp (ports 443/8501) and the REST API (8090). Airflow (8080) has its own login. The MCP server (8089) has no login: its reads are open, only its keyed tools need an API key (cf. [MCP Servers](#mcp-servers)).
+   Note: the file must exist before starting nginx, otherwise docker will auto-create it as an empty directory and nginx will fail to start. Basic auth covers the WebApp (ports 443/8501) and the REST API (8090). Airflow (8080) has its own login. The MCP server (8089) has no login: its reads are open, only its keyed tools need an API key (cf. [MCP Servers](#mcp-servers)).
 3. Provide a TLS certificate. `misc/nginx.conf` serves all endpoints over HTTPS and mounts the certificate via the `certs` volume in `docker-compose.yaml`, expecting:
-   - `certs/fullchain.pem` — the server certificate followed by the intermediate chain (leaf first). A bare leaf certificate will fail verification in strict clients such as the monitoring service.
+   - `certs/fullchain.pem` — the server certificate followed by the intermediate chain (leaf first). A bare leaf certificate will fail verification in strict clients such as the alerting server.
    - `certs/privkey.pem` — the private key.
 
-   If you do not have a certificate, use the plaintext variant instead: point the nginx config mount in `docker-compose.yaml` at `misc/nginx_no_ssl.conf`. With the no-SSL config the webapp is served on ports 80/8501 instead of 443, and the `certs` volume is not needed.
+   If you do not have a certificate, use the plaintext variant instead: point the nginx config mount in `docker-compose.yaml` at `misc/nginx_no_ssl.conf`. With the no-SSL config the WebApp is served on ports 80/8501 instead of 443, and the `certs` volume is not needed.
 4. Start the respective container `./compose.sh up nginx --build --force-recreate -d`, view logs with `./compose.sh logs nginx`
 
 To **deactivate** basic auth (e.g. for debugging), comment out the two `auth_basic*` lines in `misc/nginx.conf` and reload nginx:
@@ -206,14 +206,14 @@ To **deactivate** basic auth (e.g. for debugging), comment out the two `auth_bas
 docker compose exec nginx nginx -s reload      # or: ./compose.sh restart nginx
 ```
 
-#### On the cluster
+#### On the compute nodes (Slurm cluster)
 1. Log into the cluster using the `kraken-read` user.
 2. Copy the cluster run script `submit_slurm_job.sh` to the `software` location of the `slurm` runner
 (`view.software` in the `runners:` block of `envs/alphakraken.${ENV}.yaml`)
 and adapt the `partition` (and optionally `nodelist`) directives.
 These are the defaults: settings with a partition, node list or excluded nodes ("Resource parameters") override them per job.
 Make sure to update also this file when deploying a new version of the AlphaKraken.
-Keep it writable by administrators only: anyone who can edit it can execute arbitrary code as the cluster user.
+Keep it writable by operators only: anyone who can edit it can execute arbitrary code as the cluster user.
 
 3. Set up AlphaDIA (see [below](#setup-alphadia-on-the-cluster)).
 
@@ -221,29 +221,29 @@ Keep it writable by administrators only: anyone who can edit it can execute arbi
 
 Each worker needs two 'views' on the raw and output data.
 
-The first view ("worker PC view") enables read/write access from the worker containers.
-This is achieved by mounting on the AlphaKraken host PC a specific network folder (e.g. `\\pool-backup\pool-backup` or `\\pool-output\pool-output`)
+The first view ("pipeline node view") enables read/write access from the worker containers.
+This is achieved by mounting on the pipeline node a specific network folder of the central file system (e.g. `\\pool-backup\pool-backup` or `\\pool-output\pool-output`)
 using `cifs` mounts (wrapped by `mount.sh`) to a local target folder and then mapping this target folder to a worker container
 in `docker-compose.yaml`, such that it can be accessed in a unified manner from within the containers (cf. the `AIRFLOW_CONTAINER_VIEW` view in `shared/path_views.py`).
 
-The second view ("runner view") is the location of the data on the shared filesystem as seen from the respective runners
-which is required to set the paths for the compute jobs correctly.
-E.g. from a slurm cluster, the output location could be seen under `/fs/pool/output`, whereas on a Windows PC fed by a certain runner, the same location could be
+The second view ("runner view") is the location of the data on the central file system as seen from the compute nodes of the respective runner
+which is required to set the paths for the analysis jobs correctly.
+E.g. from a Slurm cluster, the output location could be seen under `/fs/pool/output`, whereas on a Windows compute node, the same location could be
 references as "X:\pool-output" or "\\pool-output\pool-output".
 
-For instruments, only the first type of view is required, as the runners do never see the instruments directly.
+For acquisition PCs, only the first type of view is required, as the compute nodes never see them directly.
 
 The DB stores paths relative to these locations. The `display_paths` section of `envs/alphakraken.${ENV}.yaml`
-holds the absolute paths users see, which the webapp and the REST API prepend for display (and show as upload
+holds the absolute paths users see, which the WebApp and the REST API prepend for display (and show as upload
 and software folders on the settings page).
 
 All paths are configured in the `locations` section of the `envs/alphakraken.${ENV}.yaml` file (see comments in `alphakraken.yaml.template`
 for details).
 
-### Set up pool bind mounts
-All airflow components (api-server, scheduler, dag-processor and workers) need a bind mount to a pool folder to read and write `airflow_logs`.
-The workers need in addition bind mounts set up to the pool filesystems for `backup` and reading AlphaDIA `output` data,
-and to the instrument PCs.
+### Set up network bind mounts
+All airflow components (api-server, scheduler, dag-processor and workers) need a bind mount to a folder on the central file system to read and write `airflow_logs`.
+The workers need in addition bind mounts to the central file system for `backup` and for reading the `output` data of the analysis software,
+and to the acquisition PCs.
 
 This section describes the setup of the bind mounts via `/etc/fstab`, see [below](#alternative-non-persistent-mounts)
 for an alternative.
@@ -257,7 +257,7 @@ as the workers operate only on docker-internal paths and cannot verify the corre
 sudo apt install cifs-utils
 ```
 
-1. Create folders `settings`, `output`, and `airflow_logs` in the desired pool location(s), e.g. under `/fs/pool/pool-alphakraken`.
+1. Create folders `settings`, `output`, and `airflow_logs` in the desired location(s) on the central file system, e.g. under `/fs/pool/pool-alphakraken`.
 
 2. Make sure `MOUNTS_PATH` in the `envs/${ENV}.env` file is set correctly: `mount.sh` creates mounts below it and the
 containers bind from it. Must be absolute in order to make the docker job engine and fstab mounting work properlt (can be relative in local test setups).
@@ -274,7 +274,7 @@ This also protects the target folders against a lost mount (see [below](#protect
 4. Add the created entries to the `/etc/fstab` file and set the correct password for each entry.
 
 
-Note: for now, user `kraken-write` should only have read access to the backup pool folder, but needs `read/write` on the `output`
+Note: for now, user `kraken-write` should only have read access to the `backup` folder on the central file system, but needs `read/write` on the `output`
 folder.
 
 
@@ -310,7 +310,7 @@ sudo systemctl start docker
 #### Protect against lost mounts
 Docker bind-mounts the host folder `${MOUNTS_PATH}/<mount_target>` into the containers.
 If the network share is not mounted on the host when a container starts, Docker silently binds the empty local folder instead.
-A worker would then e.g. copy raw files to the local disk instead of the backup pool.
+A worker would then e.g. copy raw files to the local disk instead of the central file system.
 
 `mount.sh` configures the local folders to prevent this:
 - It creates an empty `alphakraken_local_dir_sentinel` file in the target folder, which is hidden by the share while mounted.
@@ -324,11 +324,11 @@ Note: a running container keeps its own reference to a share. Unmounting or remo
 is not visible inside running containers (they keep using the old mount), so restart the affected workers after remounting.
 
 #### Backup file system cutover
-When the backup file system changes, the file remover needs to verify older files against the previous backup.
+When the backup file system changes, the FileRemover needs to verify older files against the previous backup.
 This is supported, but needs code changes:
 1. mount the previous backup file system to `${MOUNTS_PATH}/backup_previous`.
 2. In `docker-compose.yaml`, uncomment the `backup_previous` volume of `airflow-worker-file-remover`.
-3. Uncomment and activate the respective code in `remover_impl.py:_is_file_on_backup()`, rebuild the file-remover image, and restart the file remover worker.
+3. Uncomment and activate the respective code in `remover_impl.py:_is_file_on_backup()`, rebuild the file-remover image, and restart the FileRemover worker.
 Once the previous backup is not needed anymore, revert these steps.
 
 
@@ -344,7 +344,7 @@ At least one connection is required to interact with the Slurm cluster.
     - Password: `<password of user kraken-read>`
 3. (optional) Click "Test" to verify the connection.
 4. Click "Save".
-Note: make sure to use the `kraken-read` user with read-only access to the backup pool folder.
+Note: make sure to use the `kraken-read` user with read-only access to the `backup` folder on the central file system.
 
 A runner uses the connections `<ssh_connection_id_prefix>_1`, `<ssh_connection_id_prefix>_2`, ... cycling through them on
 retries. Numbering must start at 1 and have no gaps: connections after a gap are silently ignored.
@@ -352,7 +352,7 @@ retries. Numbering must start at 1 and have no gaps: connections after a gap are
 
 ### Setup required pools
 Pools are used to limit the number of parallel tasks for certain operations, Variables steer the behavior of the
-whole system (cf. [maintenance.md](maintenance.md#airflow-variables)). Both need to be created once.
+whole pipeline (cf. [maintenance.md](maintenance.md#airflow-variables)). Both need to be created once.
 
 Create them with defaults using
 ```bash
@@ -361,7 +361,7 @@ Create them with defaults using
 The script only adds what is missing, so it is safe to re-run.
 Pass `--init` to initialize the airflow database beforehand. Afterwards, review the values in the Airflow UI
 under "Admin" -> "Pools" and "Admin" -> "Variables": the defaults are deliberately conservative, e.g.
-`min_free_space_gb=-1` disables file removal.
+`min_free_space_gb=-1` disables the purging of files from the acquisition PCs.
 
 Alternatively, create them manually in the Airflow UI, one for each entry in `common/constants.py:Pools`
 and `common/keys.py:AirflowVars`.
@@ -389,15 +389,15 @@ the AlphaDIA jobs.
 Also, don't forget to install `mono` (cf. AlphaDIA Readme).
 
 ### Setup a custom software on the cluster
-Any software with a CLI can be used for quanting. `submit_slurm_job.sh` runs every software type except `alphadia` as
+Any software with a CLI can be used as analysis software. `submit_slurm_job.sh` runs every software type except `alphadia` as
 ```
 <software location>/<software> <config_params>
 ```
 where `<software location>` is the runner's `view.software` (`runners:` block in `envs/alphakraken.${ENV}.yaml`),
-and `software` and `config_params` come from the settings entry (the webapp lists the available `{{PLACEHOLDER}}`s).
+and `software` and `config_params` come from the settings entry (the WebApp lists the available `{{PLACEHOLDER}}`s).
 
-Your job as an administrator is to provide the executable in the `software` location. Anything that is not a single
-binary needs a wrapper script there. Example for the MSQC metrics extractor (`msqc-extractor/`, whose CLI is
+Your job as an operator is to provide the executable in the `software` location. Anything that is not a single
+binary needs a wrapper script there. Example for the MSQC-extractor (`msqc-extractor/`, whose CLI is
 `main.py <raw_file_path> <output_path> <num_threads>`), assuming `<software location>` is `/fs/home/kraken-read/software`:
 
 1. Copy the `msqc-extractor` folder to `/fs/home/kraken-read/software/alphakraken/`.
@@ -411,29 +411,29 @@ conda run -n msqc-extractor pip install -r /fs/home/kraken-read/software/alphakr
 3. Copy the wrapper `misc/software/run_msqc.sh` to `/fs/home/kraken-read/software/`, `chmod +x` it and
 adapt `SOFTWARE_DIR` and `CONDA_ENV` in it, if they differ from the above.
 
-4. In the webapp, create a settings entry with software type `msqc`, metrics type `msqc`,
+4. In the WebApp, create a settings entry with software type `msqc`, metrics type `msqc`,
 `software` set to `run_msqc.sh` and empty `config_params`: the wrapper reads the environment variables
 `RAW_FILE_PATH`, `OUTPUT_PATH` and `NUM_THREADS` that are set for every job.
 
-MSQC is a good first software to configure on a new deployment: it needs no spectral library, fasta or config file,
+The MSQC-extractor is a good first analysis software to configure on a new deployment: it needs no spectral library, fasta or config file,
 and its resource defaults are small (cf. `shared/keys.py:SOFTWARE_TYPE_TO_DEFAULT_RESOURCE_PARAMS`), so a failing job points at
-the cluster connection rather than at the analysis.
+the connection to the compute nodes rather than at the analysis.
 
-For a runner with the `docker` engine, `software` is an image name instead, see [below](#standalone-deployment-without-a-cluster).
+For a runner with the `docker` engine, `software` is an image name instead, see [below](#single-machine-deployment-without-compute-nodes).
 The `docker`, `simple_ssh` and `pueue_ssh` engines accept software type `custom` only.
 If AlphaKraken has no metrics calculation for your software, let it report its own metrics, see
-[below](#metrics-reported-by-the-quanting-software).
+[below](#metrics-reported-by-the-analysis-software).
 
-### Standalone deployment without a cluster
-For deployments that have no external compute resources, quanting jobs can be run in containers on the
-AlphaKraken host itself, using a runner with the `docker` engine (`runners:` block in `envs/alphakraken.${ENV}.yaml`,
+### Single-machine deployment without compute nodes
+For deployments without compute nodes, analysis jobs can be run in Docker containers on a
+pipeline node, using a runner with the `docker` engine (`runners:` block in `envs/alphakraken.${ENV}.yaml`,
 cf. `airflow_src/plugins/jobs/docker_job_handler.py`).
-Currently the MSQC metrics extractor (`msqc-extractor/`) is available for this.
+Currently the MSQC-extractor (`msqc-extractor/`) is available for this.
 
 0. The engine needs the optional requirements in `airflow_src/requirements_docker_job_engine.txt`, which
 the airflow image does not install unless the build argument `INSTALL_DOCKER_ENGINE=true`. Set it in
 `envs/${ENV}.env` and rebuild the airflow image (e.g. `./compose.sh up --build ...`).
-1. Build the image on the machine that runs the workers. The name is free to choose, it just has to
+1. Build the image on the pipeline node that runs the workers. The name is free to choose, it just has to
 match the `software` field of the settings that use the image (see below):
 ```bash
 docker build -t alphakraken-msqc msqc-extractor
@@ -445,12 +445,12 @@ stat -c '%g' /var/run/docker.sock
 ```
 On Docker Desktop (macOS/Windows) this is not needed: the socket appears as `root:root` inside the
 container, so the default `DOCKER_GID=0` already grants access.
-Note that the docker socket is mounted into the quanting workers, which is equivalent to root access on
-the host. This is acceptable for a single-machine standalone deployment (`compose.sh` already runs
-`docker compose` with `sudo`), but it should not be enabled on a multi-machine production setup.
+Note that the docker socket is mounted into the workers that start the analysis jobs, which is equivalent to root access on
+the pipeline node. This is acceptable for a single-machine deployment (`compose.sh` already runs
+`docker compose` with `sudo`), but it should not be enabled on a production setup with several pipeline nodes.
 3. Make sure `MOUNTS_PATH` in `envs/${ENV}.env` is absolute: the docker daemon resolves the job containers'
 bind mounts on the host and rejects relative sources.
-4. In the webapp, create a settings entry with
+4. In the WebApp, create a settings entry with
     - software type `custom` (the only type the `docker` engine is allowed for) and the metrics type
       you want, e.g. `msqc`,
     - runner `docker` (or any runner declared with the `docker` engine),
@@ -462,24 +462,24 @@ bind mounts on the host and rejects relative sources.
 
 Notes:
 - Images are never pulled: the image named in the `software` field must already be present on the
-worker host, otherwise the job fails.
+pipeline node running the workers, otherwise the job fails.
 - Unlike Slurm, docker has no wall clock limit, so the `slurm_time` resource parameter is ignored and a
 hanging container is monitored indefinitely.
 - Containers are kept after they exited so that their logs and exit code can be read. Clean them up
 occasionally with `docker container prune --filter label=alphakraken.job`.
 
-### Standalone deployment on a machine reachable via SSH
-For a plain machine without Slurm and without Docker, use a runner with the `simple_ssh` engine.
-The executable named in the `software` field is run directly on that machine as a background process; its output goes to `log.txt` in the job's output folder,
+### Compute node reachable via SSH
+For a compute node without Slurm, use a runner with the `simple_ssh` engine.
+The executable named in the `software` field is run directly on that compute node as a background process; its output goes to `log.txt` in the job's output folder,
 its exit code to `.alphakraken_exit_code` next to it.
 
 Prerequisites:
-1. Airflow SSH connections to the machine, named `<ssh_connection_id_prefix>_1`, `_2`, ... of the runner,
+1. Airflow SSH connections to the compute node, named `<ssh_connection_id_prefix>_1`, `_2`, ... of the runner,
 cf. [Setup SSH connection](#setup-ssh-connection). On Windows, the OpenSSH server is required; its default
 shell may be `cmd.exe`, PowerShell or git-bash.
-2. The `output` and `backup` folders mounted on the machine at the paths given in the runner's `view`.
+2. The `output` and `backup` folders mounted on the compute node at the paths given in the runner's `view`.
 3. Settings entries on this runner use software type `custom`, with `software`
-pointing to the executable as reachable from the machine via the path configured in the `software` view.
+pointing to the executable as reachable from the compute node via the path configured in the `software` view.
 
 Limitations:
    - no concurrency or resource control: the `slurm_*` resource parameters are ignored, and the number of
@@ -493,19 +493,19 @@ For the bare minimum, use `misc/software/hello_world.sh` instead (on Windows `he
 next to it): it prints all variables available to the job and writes a `hello_world.log` into the output folder.
 
 
-### Standalone deployment with pueue on a machine reachable via SSH
+### Compute node with pueue reachable via SSH
 Like `simple_ssh`, but jobs are queued with [pueue](https://github.com/Nukesor/pueue) instead of being started as
 plain background processes.
-This adds a per-machine queue with a configurable number of parallel jobs, a `PENDING` state, and reliable
-process tracking, at the price of a daemon that has to run on the machine.
+This adds a queue per compute node with a configurable number of parallel jobs, a `PENDING` state, and reliable
+process tracking, at the price of a daemon that has to run on the compute node.
 
 Prerequisites:
-1. Airflow SSH connections to the machine, named `<ssh_connection_id_prefix>_1`, `_2`, ... of the runner,
+1. Airflow SSH connections to the compute node, named `<ssh_connection_id_prefix>_1`, `_2`, ... of the runner,
 cf. [Setup SSH connection](#setup-ssh-connection).
-2. The folders of the runner's `view` mounted on the machine at the given paths. `output` must be the same folder
+2. The folders of the runner's `view` mounted on the compute node at the given paths. `output` must be the same folder
 the workers see as their output mount: the job runs in the folder the worker created there.
 3. Settings entries on this runner use software type `custom`, with `software` pointing to the executable as reachable
-from the machine.
+from the compute node.
 4. `pueue` and `pueued` 4.x from the [release page](https://github.com/Nukesor/pueue/releases), installed as
 described in the [pueue docs](https://github.com/Nukesor/pueue#installation), plus:
    - Linux: put the binaries into `/usr/local/bin` to make them accessible in a non-interactive SSH session,
@@ -519,19 +519,19 @@ described in the [pueue docs](https://github.com/Nukesor/pueue#installation), pl
      Restart-Service sshd
      ```
 
-Verify from the AlphaKraken host with `ssh <user>@<host> pueue status`.
+Verify from a pipeline node with `ssh <user>@<host> pueue status`.
 
 Operation:
-- `pueue parallel <n>` on the machine sets its number of parallel jobs.
+- `pueue parallel <n>` on the compute node sets its number of parallel jobs.
 - Tasks are labeled with the raw file id, so `pueue status` shows which job is which.
 - Finished tasks stay in pueue until `pueue clean`; a job whose task has been cleaned is reported as `UNKNOWN`.
 - The `slurm_*` resource parameters are ignored, pueue limits parallelism only.
 
-### Metrics reported by the quanting software
-Independently of the software type and runner, the quanting software can report metrics itself
+### Metrics reported by the analysis software
+Independently of the software type and runner, the analysis software can report metrics itself
 by writing a `metrics.csv` file into its output folder. AlphaKraken reads that file after the job finished and
 stores its content together with the metrics it calculated itself, under the metrics type configured in
-the settings. So an image configured with metrics type `msqc` produces `msqc__*` columns in the webapp,
+the settings. So an image configured with metrics type `msqc` produces `msqc__*` columns in the WebApp,
 no matter whether AlphaKraken or the image itself computed the numbers.
 
 The file is expected to have one header row with the metric names and one row with the values:
@@ -556,22 +556,22 @@ The following files need to be edited to customize your deployment:
 - `misc/software/submit_slurm_job.sh` make a cluster-local copy and configure partition and nodelist
 
 ### Deploying new code versions
-These steps need to be done on all machines that run alphakraken services.
-Make sure the code is always consistent across all machines!
-0. If in doubt that something could break, create a backup copy of the `mongodb_data_${ENV}` and `airflowdb_data_${ENV}` folders (on the machine that hosts the DBs).
-1. On each machine, pull the most recent version of the code from the repository using `git pull`.
+These steps need to be done on all pipeline nodes.
+Make sure the code is always consistent across all pipeline nodes!
+0. If in doubt that something could break, create a backup copy of the `mongodb_data_${ENV}` and `airflowdb_data_${ENV}` folders (on the pipeline node that hosts the databases).
+1. On each pipeline node, pull the most recent version of the code from the repository using `git pull`.
 2. Check if there are any special changes to be done (e.g. updating `submit_slurm_job.sh` on the cluster,
 new mounts, new environment variables, manual database interventions, ..) and apply them.
 3. (when deploying workers) To avoid copying processes being interrupted, in the Airflow UI set the size of the `file_copy_pool` to 0 and wait until all `copy_raw_file` tasks are finished.
-4. Stop all docker compose services that need to be updated across all machines using the `./compose.sh --profile $PROFILE stop` command, once with `$PROFILE` set to `workers`,
+4. Stop all docker compose services that need to be updated across all pipeline nodes using the `./compose.sh --profile $PROFILE stop` command, once with `$PROFILE` set to `workers`,
 and once to `infrastructure`.
 5. Restart all docker compose services again, first the `workers` services, then the `infrastructure` services (with the `--build` flag).
 6. Set the size of `file_copy_pool` to the number it was before.
 7. Normal operation should be resumed after about 5 minutes. Depending on when they were shut down, some tasks
 could be in an `error` state though. Check after a few hours if some files are stuck and resolve the issues with the Airflow UI.
 
-## Monitoring & alerting
-There is a basic monitoring system in place that sends messages via [apprise](https://github.com/caronc/apprise) (e.g. to a Slack or MS Teams channel) in the following cases
+## Alerting
+The alerting server (`monitoring` service) sends alerts to users and operators via [apprise](https://github.com/caronc/apprise) (e.g. to a Slack or MS Teams channel), among others in the following cases
 - MongoDB is not reachable
 - last heartbeat of a worker is older than 15 minutes
 - a pile up of non-terminal status (e.g. "quanting") is detected
@@ -579,8 +579,8 @@ There is a basic monitoring system in place that sends messages via [apprise](ht
 - the pump pressure of an instrument increases over a few raw files, or exceeds an absolute threshold
 
 The pump pressure alerts need metrics of type `msqc`: they read `evosep_pump_hp_pressure_max` and
-`gradient_length` from them. So the raw files must be processed with settings of that metrics type, e.g. the MSQC
-metrics extractor (`msqc-extractor/`). A raw file without the pressure is ignored by both alerts; one without the
+`gradient_length` from them. So the raw files must be processed with settings of that metrics type, e.g. the
+MSQC-extractor (`msqc-extractor/`). A raw file without the pressure is ignored by both alerts; one without the
 gradient length is not compared with others for an increase.
 
 This component allows to detect issues early and to react before they become critical.
@@ -593,10 +593,10 @@ AlphaKraken implements a role-based access control system for MongoDB with six u
 2. `MONGO_USER_READ`: Read-only access to all collections, used by no service; for read-only clients, e.g. a local MCP server
 3. `MONGO_USER_WEBAPP`: Custom role with read access to all collections, but write access only to project, settings and user collections
 4. `MONGO_USER_ALERTING`: Custom role with read access to all collections, but write access only to the `alert_issue` and
-`alerting_active_instance` collections, used by the monitoring service to record the issues it found and notified and to elect
+`alerting_active_instance` collections, used by the alerting server to record the issues it found and notified and to elect
 the one instance that runs the checks
 5. `MONGO_USER_REST_API`: Custom role with read access to all collections, but write access only to the `project`, `settings`
-and `project_settings` collections, used by the REST API. Unlike the webapp role, it cannot write users or alert suppressions.
+and `project_settings` collections, used by the REST API. Unlike the role of the WebApp, it cannot write users or alert suppressions.
 6. `MONGO_USER_MCP`: The same role as `MONGO_USER_REST_API`, used by the hosted MCP server.
 
 This separation follows the principle of least privilege, ensuring each component has only the permissions it needs.
@@ -617,8 +617,8 @@ To access the server that is spun up with the infrastructure, use the following 
   }
 ```
 where `<alphakraken_address>` is the address that nginx serves with TLS (cf. [URL redirect](#url-redirect)).
-Without nginx, use `"http://<alphakraken_ip_address>:8089/mcp", "--allow-http"`, with the IP address of the PC hosting
-the airflow infrastructure (api-server, scheduler): the connection is not encrypted then.
+Without nginx, use `"http://<alphakraken_ip_address>:8089/mcp", "--allow-http"`, with the IP address of the pipeline node hosting
+the Airflow infrastructure (api-server, scheduler): the connection is not encrypted then.
 
 The service connects to MongoDB as `MONGO_USER_MCP` (cf. [MongoDB User Management](#mongodb-user-management)); a
 database created before this user existed needs it set up, cf. the
@@ -630,7 +630,7 @@ Admin actions (e.g. fallback project edits) are not supported through the MCP se
 
 #### API key of the MCP server
 The keyed tools need the header `Authorization: Bearer <api_key>` with the value of `MCP_API_KEY`
-(`envs/<ENV>.env`, identical on every PC running `mcp-server`); without it they answer `Invalid or missing API key`.
+(`envs/<ENV>.env`, identical on every pipeline node running `mcp-server`); without it they answer `Invalid or missing API key`.
 If `MCP_API_KEY` is not set, the write tools are not offered at all and `get_users` is always refused, i.e. the
 server only reads.
 
@@ -691,7 +691,7 @@ Finally, substitute `mannlabs/alphakraken-mcp-server:latest` -> `alphakraken-mcp
 
 ## REST API
 A REST API for programmatic access, available on port 8090: it reads raw files with metrics, projects, settings and the
-status, and manages projects, settings and their assignments like the webapp does (no admin operations).
+status, and manages projects, settings and their assignments like the WebApp does (no admin operations).
 
 - Interactive docs with all endpoints and request bodies: `http://<alphakraken_ip_address>:8090/docs`
 - OpenAPI spec in JSON format, e.g. for generating client code: `http://<alphakraken_ip_address>:8090/openapi.json`.
@@ -734,7 +734,7 @@ The script creates rotating daily backups (named by weekday) and maintains an ho
 To restore a backup, stop the MongoDB service and replace the contents of the MongoDB data directory with the contents of the desired backup folder. Then restart the MongoDB service.
 
 ## S3 Configuration (Optional)
-AlphaKraken supports uploading raw files to S3-compatible object storage as an alternative to local backup. When enabled, files are uploaded in a separate DAG after the file is available on the pool backup.
+AlphaKraken supports uploading raw files to a cloud storage with an AWS S3 interface as an alternative to local backup. When enabled, files are uploaded by the FileUploader DAG (`s3_uploader`) after the file is available on the central file system.
 
 ### Configuration
 
@@ -764,7 +764,7 @@ backup:
    - Slots: `2` (max concurrent S3 uploads)
    - Click "Save"
 
-4. **Deploy S3 uploader worker**:
+4. **Deploy the FileUploader worker**:
    The S3 jobs run as a dedicated Celery workers. Start it using:
    ```bash
    ./compose.sh --profile s3 up --build -d

@@ -28,10 +28,8 @@ commit = true
 message = "Bump version: {current_version} → {new_version}"
 commit_args = ""
 setup_hooks = []
-# CITATION.cff must name the latest release, so it is updated only on bumps to a final version
-pre_commit_hooks = ["case $BVHOOK_NEW_VERSION in *-*) ;; *) perl -pi -e 's/^version: .*/version: '$BVHOOK_NEW_VERSION'/' CITATION.cff && git add CITATION.cff ;; esac"]
+pre_commit_hooks = []
 post_commit_hooks = []
-allow_shell_hooks = true
 
 
 [tool.bumpversion.parts.pre_l]
@@ -40,8 +38,3 @@ optional_value = "final"
 
 [[tool.bumpversion.files]]
 filename = "./airflow_src/__init__.py"
-
-[[tool.bumpversion.files]]
-filename = "./CITATION.cff"
-search = "version: {current_version}"
-replace = "version: {new_version}"

@@ -6,7 +6,6 @@ abstract: >-
   A fully automated data processing and analysis system for mass spectrometry experiments.
 authors:
   - name: Mann Labs
-version: 0.13.0
 license: Apache-2.0
 repository-code: "https://github.com/MannLabs/alphakraken"
 keywords:

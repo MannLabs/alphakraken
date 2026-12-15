@@ -549,6 +549,7 @@ services:
     group_add: ["${DOCKER_GID:-0}"]
     volumes:
       - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
+      - *alphakraken-yaml
       - ${MOUNTS_PATH:?error}/output:/opt/airflow/mounts/output:rw
       # to start quanting containers on this host with the `docker` job engine (cf. DockerJobHandler):
       - /var/run/docker.sock:/var/run/docker.sock

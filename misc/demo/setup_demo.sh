@@ -24,9 +24,6 @@ DEMO_SCHEME=${DEMO_SCHEME:-http}
 
 MSQC_IMAGE=alphakraken-msqc
 
-# mirrors compose.sh, which also assumes docker needs elevated privileges
-DOCKER="sudo docker"
-
 cd "$REPO_DIR"
 
 # ########################################### PREFLIGHT
@@ -69,10 +66,6 @@ else
   DOCKER_GID=$(stat -c '%g' /var/run/docker.sock)
 fi
 
-# compose.sh needs sudo, and the retry loops below run it with their output suppressed, where a
-# password prompt would not be visible. Ask for it once, up front.
-sudo -v
-
 # ########################################### RENDER CONFIGURATION
 
 mkdir -p "$STATE_DIR"
@@ -113,7 +106,7 @@ mkdir -p "${MOUNTS_DIR}/instruments/${INSTRUMENT}/Backup" \
 # ########################################### BUILD AND START
 
 echo "Building the ${MSQC_IMAGE} image .."
-$DOCKER build -t "$MSQC_IMAGE" msqc-extractor
+docker build -t "$MSQC_IMAGE" msqc-extractor
 
 export ENV=demo
 
@@ -153,9 +146,7 @@ airflow_cli() {
 }
 
 echo "Configuring Airflow .."
-airflow_cli "airflow pools set cluster_slots_pool 4 'concurrent quanting jobs on the demo host'"
 airflow_cli "airflow pools set file_copy_pool 3 'concurrent file transfers'"
-airflow_cli "airflow variables set debug_no_cluster_ssh True"
 
 for dag_id in "instrument_watcher.${INSTRUMENT}" \
   "acquisition_handler.${INSTRUMENT}" \

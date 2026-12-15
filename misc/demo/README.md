@@ -32,7 +32,7 @@ DEMO_HOST=my-host.example.org DEMO_SCHEME=https misc/demo/setup_demo.sh
 ```
 
 `setup_demo.sh` renders the configuration, builds the images, starts the stack, configures Airflow
-(pools, `debug_no_cluster_ssh`, unpausing the demo DAGs), seeds the project and settings, and prints
+(pool, unpausing the demo DAGs), seeds the project and settings, and prints
 the URLs. It is safe to re-run — the demo UUID is generated once and kept.
 
 Then start the feeder and install the pruner:

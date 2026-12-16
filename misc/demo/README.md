@@ -1,52 +1,43 @@
 # Self-contained AlphaKraken demo
 
-Runs the whole pipeline on a single Linux host, with no acquisition PC, no Slurm cluster and no
-shared file system: a feeder script fakes an instrument acquiring one Thermo `.raw` file about every
+Runs the whole pipeline on a single Linux or macOS host. A feeder script simulates an instrument acquiring one Thermo `.raw` file about every
 3 minutes, the `docker` job engine runs the [msqc-extractor](../../msqc-extractor) in a container, and
 all four components are served behind one nginx under a single UUID path prefix.
 
-The design rationale is in [design_docs/DEMO_SETUP_PLAN.md](../../design_docs/DEMO_SETUP_PLAN.md).
 
 ## Prerequisites
 
-- A Linux host with docker, at least 16 GB RAM and 4 CPU cores.
+- A Linux/macOS host with docker, at least 16 GB RAM and 4 CPU cores.
+
+Optional:
+- `pip install alphabase progressbar2` on the host, for the automated raw file download only.
 - Only for serving with TLS (see below): a certificate in `certs/` (`fullchain.pem` +
   `privkey.pem`) valid for the demo host.
-- `envs/.env-airflow`, created once with `echo "AIRFLOW_UID=$(id -u)" > envs/.env-airflow`.
-- `pip install alphabase progressbar2` on the host, for the raw file download only.
-- No other AlphaKraken environment running: the demo reuses the fixed postgres, redis and MongoDB
-  host ports, so `ENV=local` must be stopped first.
+
 
 ## Starting the demo
 
+1. download data files from https://datashare.biochem.mpg.de/s/XHPBc9nRAo2Wfd2 or use
 ```bash
-python misc/demo/download_raw_files.py     # 12 files from MPIB datashare, once; NUM_FILES=3 for fewer
+NUM_FILES=12 python misc/demo/download_raw_files.py     # 12 files from MPIB datashare, once; adapt NUM_FILES as you like
+```
+2. start the demo stack and seed the project:
+```bash
 misc/demo/setup_demo.sh
 ```
 
-By default the demo is served at `http://localhost`, for a browser on the same machine. To serve it
-to others, set the host name and switch on TLS:
-
-```bash
-DEMO_HOST=my-host.example.org DEMO_SCHEME=https misc/demo/setup_demo.sh
-```
+The open `http://localhost`.
 
 `setup_demo.sh` renders the configuration, builds the images, starts the stack, configures Airflow
 (pool, unpausing the demo DAGs), seeds the project and settings, and prints
 the URLs. It is safe to re-run — the demo UUID is generated once and kept.
 
-Then start the feeder and install the pruner:
+Then start the feeder and install the pruner that regularly cleans the "backup" folder of the demo data:
 
 ```bash
 nohup misc/demo/feed_instrument.sh > misc/demo/.state/feeder.log 2>&1 &
 crontab -e   # 0 * * * * <repo>/misc/demo/prune_demo_data.sh >> <repo>/misc/demo/.state/prune.log 2>&1
 ```
-
-With the default `DEMO_SCHEME=http`, nginx serves plain http on port 80: the UUID and the Airflow
-login travel unencrypted, so use `https` outside a trusted network.
-
-`DEMO_HOST` has to be the name the browser uses, because Airflow generates absolute URLs from it;
-re-run `setup_demo.sh` if it changes.
 
 ## URLs
 
@@ -104,6 +95,7 @@ pauses the demo instead of breaking it.
 
 Airflow logs under `mounts/airflow_logs` are not pruned (see `misc/archive_airflow_logs.sh`).
 
+
 ## Stopping and resetting
 
 ```bash
@@ -126,12 +118,13 @@ misc/demo/setup_demo.sh
   with a period of twelve: the QC trend plots are a flat sawtooth, not realistic instrument drift.
   Add more varied `.raw` files to `misc/demo/raw_files/` to fix that.
 
-## Generated files
+## Advanced hosting
 
-Rendered by `setup_demo.sh` from `templates/`, all gitignored — edit the templates, not these:
+By default the demo is served at `http://localhost`, for a browser on the same machine. To serve it
+to others, set the host name and switch on TLS:
 
-- `envs/demo.env`
-- `envs/alphakraken.demo.yaml`
-- `misc/demo/.state/nginx.conf`
-- `misc/demo/.state/landing.html`
-- `misc/demo/.state/uuid` (generated once)
+```bash
+DEMO_HOST=my-host.example.org DEMO_SCHEME=https misc/demo/setup_demo.sh
+```
+`DEMO_HOST` has to be the name the browser uses, because Airflow generates absolute URLs from it;
+re-run `setup_demo.sh` if it changes.

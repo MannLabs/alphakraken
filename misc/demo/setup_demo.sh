@@ -51,8 +51,8 @@ case "$DEMO_SCHEME" in
 esac
 
 if [ ! -f envs/.env-airflow ]; then
-  echo "Missing envs/.env-airflow. Create it with: echo \"AIRFLOW_UID=\$(id -u)\" > envs/.env-airflow"
-  exit 1
+  echo "AIRFLOW_UID=$(id -u)" > envs/.env-airflow
+  echo "Created envs/.env-airflow."
 fi
 
 if [ ! -S /var/run/docker.sock ]; then

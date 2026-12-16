@@ -17,20 +17,30 @@ Optional:
 
 ## Starting the demo
 
-1. download data files from https://datashare.biochem.mpg.de/s/XHPBc9nRAo2Wfd2 or use
+1. Clone the repository. All commands below are run from its root folder:
+```bash
+git clone https://github.com/MannLabs/alphakraken.git && cd alphakraken
+```
+2. Get the raw files, either with the download script:
 ```bash
 NUM_FILES=12 python misc/demo/download_raw_files.py     # 12 files from MPIB datashare, once; adapt NUM_FILES as you like
 ```
-2. start the demo stack and seed the project:
+or manually: download them from https://datashare.biochem.mpg.de/s/XHPBc9nRAo2Wfd2 and put the
+`.raw` files directly into `misc/demo/raw_files/` (create the folder if missing, no subfolders).
+Any Thermo `.raw` file works; the feeder adds the project token and a timestamp to the name.
+3. Start the demo stack and seed the project:
 ```bash
 misc/demo/setup_demo.sh
 ```
-
-The open `http://localhost`.
+Depending on whether your user is in the `docker` group, you may need to prepend `sudo` to the command.
 
 `setup_demo.sh` renders the configuration, builds the images, starts the stack, configures Airflow
 (pool, unpausing the demo DAGs), seeds the project and settings, and prints
-the URLs. It is safe to re-run — the demo UUID is generated once and kept.
+the URLs. It might take some minutes to complete. It is safe to re-run — the demo UUID is generated once and kept.
+
+Then open `http://localhost/demo`.
+
+
 
 Then start the feeder and install the pruner that regularly cleans the "backup" folder of the demo data:
 

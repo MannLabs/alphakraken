@@ -108,20 +108,18 @@ mkdir -p "${MOUNTS_DIR}/instruments/${INSTRUMENT}/Backup" \
 echo "Building the ${MSQC_IMAGE} image .."
 docker build -t "$MSQC_IMAGE" msqc-extractor
 
-export ENV=demo
-
 # Also the one-off services (airflow-init, airflow-cli), which `up --build` below would not cover:
 # a stale image of another Airflow version would migrate the database to the wrong schema.
 echo "Building the images .."
-./compose.sh --profile demo --profile airflow-init --profile debug build
+"${DEMO_DIR}/compose_demo.sh" --profile demo --profile airflow-init --profile debug build
 
 # `run --rm` rather than `up`: it fails this script if the initialization fails, and leaves no
 # container behind that would refer to a network removed by `compose down`.
 echo "Initializing the Airflow database .."
-./compose.sh --profile dbs run --rm airflow-init
+"${DEMO_DIR}/compose_demo.sh" --profile dbs run --rm airflow-init
 
 echo "Starting the demo .."
-./compose.sh --profile demo up -d
+"${DEMO_DIR}/compose_demo.sh" --profile demo up -d
 
 # ########################################### CONFIGURE
 
@@ -142,7 +140,7 @@ echo "Waiting for the Airflow api-server .."
 retry "airflow api-server" curl -sf "http://127.0.0.1:28080/${UUID}/airflow/api/v2/monitor/health"
 
 airflow_cli() {
-  ./compose.sh --profile debug run --rm airflow-cli bash -c "$1"
+  "${DEMO_DIR}/compose_demo.sh" --profile debug run --rm airflow-cli bash -c "$1"
 }
 
 echo "Configuring Airflow .."
@@ -161,7 +159,7 @@ done
 # output is worth seeing
 echo "Seeding the database .."
 for _ in $(seq 30); do
-  if ./compose.sh --profile demo exec -T webapp python - < "${DEMO_DIR}/seed_db.py"; then
+  if "${DEMO_DIR}/compose_demo.sh" --profile demo exec -T webapp python - < "${DEMO_DIR}/seed_db.py"; then
     seeded=true
     break
   fi

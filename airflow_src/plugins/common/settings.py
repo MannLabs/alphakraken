@@ -49,6 +49,15 @@ class Timings:
     JOB_MONITOR_POKE_INTERVAL_S: int = _TIMINGS_YAML[
         TimingsYamlKeys.JOB_MONITOR_POKE_INTERVAL_S
     ]
+
+    RAW_DATA_COPY_TASK_TIMEOUT_M: int = _TIMINGS_YAML[
+        TimingsYamlKeys.RAW_DATA_COPY_TASK_TIMEOUT_M
+    ]
+
+    DEFAULT_FILE_MOVE_DELAY_M: int = _TIMINGS_YAML[
+        TimingsYamlKeys.DEFAULT_FILE_MOVE_DELAY_M
+    ]
+
     CLUSTER_POLLER_INTERVAL_S: int = _TIMINGS_YAML[
         TimingsYamlKeys.CLUSTER_POLLER_INTERVAL_S
     ]
@@ -61,10 +70,8 @@ class Timings:
     CLUSTER_POLLER_MAX_STALENESS_S: int = _TIMINGS_YAML[
         TimingsYamlKeys.CLUSTER_POLLER_MAX_STALENESS_S
     ]
-    RAW_DATA_COPY_TASK_TIMEOUT_M: int = _TIMINGS_YAML[
-        TimingsYamlKeys.RAW_DATA_COPY_TASK_TIMEOUT_M
-    ]
 
+    # TODO: check if those can be moved to yaml
     # must exceed FINALIZATION_TIMEOUT_M in AcquisitionMonitor + max length of acquisition, otherwise that fallback can never fire
     ACQUISITION_MONITOR_TIMEOUT_M: int = (24 + 2) * 60
 
@@ -75,10 +82,6 @@ class Timings:
     REMOVE_RAW_FILE_TASK_TIMEOUT_M: int = (
         6 * 60
     )  # may run long due to hashsum calculation
-
-    DEFAULT_FILE_MOVE_DELAY_M: int = _TIMINGS_YAML[
-        TimingsYamlKeys.DEFAULT_FILE_MOVE_DELAY_M
-    ]
 
     FILE_MOVE_RETRY_DELAY_M: int = 30
 

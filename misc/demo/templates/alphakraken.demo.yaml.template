@@ -1,0 +1,44 @@
+# Configuration file for alphakraken (environment: demo), see `envs/alphakraken.yaml.template`
+# for a commented version.
+#
+# GENERATED FILE -- do not edit, it is overwritten by misc/demo/setup_demo.sh.
+# Edit misc/demo/templates/alphakraken.demo.yaml.template instead.
+instruments:
+  demo1:
+    type: thermo
+    # -1 excludes the instrument from file removing: the demo's disk bound is
+    # misc/demo/prune_demo_data.sh, not the file_remover DAG.
+    min_free_space_gb: -1
+    file_move_delay_m: 15
+
+# empty: nothing is mounted by mount.sh, the data lives in local folders below MOUNTS_PATH
+mounts: {}
+
+general:
+  notifications:
+    # empty: the demo sends no alerts
+    ops_alerts_url: ""
+    business_alerts_url: ""
+    webapp_url: "__SCHEME__://__DEMO_HOST__/__UUID__/"
+
+display_paths:
+  backup: __ABS_MOUNTS_PATH__/backup
+  output: __ABS_MOUNTS_PATH__/output
+  # unused by the `docker` runner, which takes no settings files and a container image instead of an executable
+  settings: __ABS_MOUNTS_PATH__/settings
+  software: __ABS_MOUNTS_PATH__/software
+
+backup:
+  backup_type: local
+  purging_verification_type: local
+
+runners:
+  # the name is referenced by the seeded settings, cf. misc/demo/seed_db.py
+  - name: docker
+    engine: docker
+    os: linux
+    view: # paths inside the job container
+      backup: /kraken/backup
+      output: /kraken/output
+      settings: /kraken/settings
+      software: /kraken/software

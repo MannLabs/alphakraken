@@ -46,8 +46,10 @@ Without compute nodes, the MSQC-extractor can run in a Docker container on a pip
 
 
 ## Quick start
-For the impatient:
+To see the whole pipeline running without any setup (simulated instrument, quanting in a container),
+start the [self-contained demo](misc/demo/README.md).
 
+For local development and testing, this gets you started quickly:
 ```bash
 git clone https://github.com/MannLabs/alphakraken.git && cd alphakraken
 echo -e "AIRFLOW_UID=$(id -u)" > envs/.env-airflow
@@ -55,11 +57,10 @@ ENV=local && export ENV=$ENV
 ./compose.sh --profile dbs up airflow-init
 ./compose.sh --profile local up --build -d
 ```
-After startup, the Airflow UI runs on http://localhost:8080/ (default credentials: airflow/airflow), the WebApp on http://localhost:8501/ .
-See [here](docs/development.md#local-testing) on how to test the pipeline locally.
+After startup, the Airflow UI runs on http://localhost:8080/ (default credentials: airflow/airflow), the Streamlit webapp on http://localhost:8501/ .
+See [here](docs/development.md#local-testing) on how to test and develop the system locally.
 
 See the [deployment.md](docs/deployment.md) for detailed instructions.
-
 
 
 ## Documentation Structure
@@ -74,11 +75,12 @@ For detailed information, please refer to the following documentation files:
 
 
 ## Customization
-The `alphakraken.yaml` file offers some options regarding the behavior of the pipeline,
-and `webapp/columns_config.yaml` allows to customize the columns and plots shown in the WebApp.
+The `alphakraken.yaml` file offers some options regarding the behavior of the system,
+`alerts.yaml` allows to customize the alerting behavior,
+and `webapp/columns_config.yaml` allows to customize the columns and plots shown in the web application.
 
-Currently, other customizations require changes to the source code.
-However, many components (e.g. around raw file analysis, metrics calculation) are already designed to be easily customizable,
+Currently, some customizations require changes to the source code.
+However, many components (e.g. around quanting, metrics calculation) are already designed to be easily customizable,
 cf. [customization.md](docs/customization.md).
 
 ---

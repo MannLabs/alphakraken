@@ -6,6 +6,7 @@ from unittest.mock import patch
 import pytest
 from airflow.models import DagBag
 from airflow.sdk import Connection
+from common.settings import Timings
 
 DAG_FOLDER = Path(__file__).parent / Path("../../dags")
 
@@ -102,6 +103,7 @@ def test_dag_load_file_remover(dagbag: DagBag) -> None:
     assert dagbag.import_errors == {}
     assert dag is not None
     assert len(dag.tasks) == 2
+    assert dag.timetable.expression == Timings.FILE_REMOVER_SCHEDULE
 
 
 def test_dag_load_cluster_job_poller(dagbag: DagBag) -> None:

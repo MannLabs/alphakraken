@@ -39,7 +39,7 @@ Not every pipeline node holds every folder: the data directories exist only on t
 ```
 /home/<user>/alphakraken/<env>/           # e.g. /home/kraken-user/alphakraken/production
 ├── alphakraken/                          # the git clone, all commands are run from here
-│   ├── envs/                             # <env>.env, alphakraken.<env>.yaml, alerts.yaml, .env-airflow
+│   ├── envs/                             # <env>.env, alphakraken.<env>.yaml, alerts.yaml, timings.yaml, .env-airflow
 │   ├── airflowdb_data_<env>/             # Airflow postgres data
 │   ├── mongodb_data_<env>/               # MongoDB data
 │   ├── misc/.htpasswd                    # basic auth users for nginx
@@ -116,7 +116,7 @@ Only the `local` configuration is part of the repository. For `sandbox`/`product
 cp envs/env.template envs/${ENV}.env
 cp envs/alphakraken.yaml.template envs/alphakraken.${ENV}.yaml
 ```
-`envs/alphakraken.${ENV}.yaml` and `envs/alerts.yaml` are mounted read-only into the containers: after a change,
+`envs/alphakraken.${ENV}.yaml`, `envs/alerts.yaml` and `envs/timings.yaml` are mounted read-only into the containers: after a change,
 restart the services (no rebuild needed).
 
 The pipeline components can be distributed over several pipeline nodes. The only important thing is that there

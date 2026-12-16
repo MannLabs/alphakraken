@@ -25,7 +25,7 @@ def create_file_remover_dag() -> None:
     """Create file_remover dag."""
     with DAG(
         Dags.FILE_REMOVER,
-        schedule="0 */12 * * *",  # run twice a day
+        schedule=Timings.FILE_REMOVER_SCHEDULE,
         start_date=pendulum.datetime(2000, 1, 1, tz="UTC"),
         max_active_runs=1,
         catchup=False,

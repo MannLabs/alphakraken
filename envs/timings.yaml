@@ -1,0 +1,35 @@
+# Timings of the pipeline (Airflow DAGs), the same for all environments.
+# All keys are required. Units are given by the suffix: _s seconds, _m minutes.
+# Mounted read-only into the Airflow containers: after a change, restart them (no rebuild needed).
+
+# when the file_remover runs: cron expression (UTC)
+file_remover_schedule: "0 */12 * * *"
+
+# how often the instrument_watcher looks for new raw files
+# TODO fix: if you update this, you might also want to update the coloring in the webapp (components.py:_get_color())
+file_sensor_poke_interval_s: 15
+
+# how often the acquisition_handler checks whether an acquisition has finished
+# should be larger than the cache of the cifs mount (typically 1s)
+acquisition_monitor_poke_interval_s: 1
+
+# how often the acquisition_processor checks the state of a quanting job
+job_monitor_poke_interval_s: 2
+
+# timeout of the checksum and of the copy task of the acquisition_handler, each
+# large enough to not time out on big files, small enough to not block other tasks
+raw_data_copy_task_timeout_m: 30
+
+# delay between copying a raw file to the pool backup and moving it to the instrument's Backup folder
+# applies to instruments without `file_move_delay_m` in alphakraken.<env>.yaml
+default_file_move_delay_m: 60
+
+# cluster_job_poller (optional DAG)
+# how often the cluster_job_poller writes the states of the Slurm jobs to the DB
+cluster_poller_interval_s: 2
+# how long the cluster_job_poller waits before reconnecting after a failed poll
+cluster_poller_reconnect_delay_s: 30
+# the poller task ends after this time, the next DAG run takes over
+cluster_poller_loop_duration_m: 10
+# older job states in the DB are ignored, the job status is then queried directly
+cluster_poller_max_staleness_s: 300

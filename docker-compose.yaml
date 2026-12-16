@@ -43,6 +43,12 @@ x-alerts-yaml: &alerts-yaml
   target: /opt/airflow/envs/alerts.yaml
   read_only: true
 
+x-timings-yaml: &timings-yaml
+  type: bind
+  source: ./envs/timings.yaml
+  target: /opt/airflow/envs/timings.yaml
+  read_only: true
+
 x-airflow-common: &airflow-common
   build:
     context: .
@@ -103,6 +109,7 @@ x-airflow-common: &airflow-common
     # all mounts (backup pool folders, results pool folders, instruments, logs) need to be available in $MOUNTS_PATH
     - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
     - *alphakraken-yaml
+    - *timings-yaml
     #    # Uncomment for local development so that changes to DAGs and Tasks are immediately active
     #    # Note that this part is defined another time for the airflow-worker-test1
     #- ./airflow_src/dags:/opt/airflow/dags
@@ -301,6 +308,7 @@ services:
     volumes:
       - ./airflow_src:/sources
       - *alphakraken-yaml
+      - *timings-yaml
     depends_on:
       postgres-service:
         condition: service_healthy
@@ -552,6 +560,7 @@ services:
     volumes:
       - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
       - *alphakraken-yaml
+      - *timings-yaml
       - ${MOUNTS_PATH:?error}/output:/opt/airflow/mounts/output:rw
       # to start quanting containers on this host with the `docker` job engine (cf. DockerJobHandler):
       - /var/run/docker.sock:/var/run/docker.sock
@@ -574,6 +583,7 @@ services:
       # to write the airflow logs:
       - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
       - *alphakraken-yaml
+      - *timings-yaml
       # to read the output for metrics calculation, write access for creating folders:
       - ${MOUNTS_PATH:?error}/output:/opt/airflow/mounts/output:rw
       # to start quanting containers on this host with the `docker` job engine (cf. DockerJobHandler):
@@ -598,6 +608,7 @@ services:
     volumes:
       - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
       - *alphakraken-yaml
+      - *timings-yaml
       # to write (move) from instrument to instrument Backup folder:
       - ${MOUNTS_PATH:?error}/instruments:/opt/airflow/mounts/instruments:rw
 
@@ -609,6 +620,7 @@ services:
     volumes:
       - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
       - *alphakraken-yaml
+      - *timings-yaml
       # to read from pool backup (for file comparison):
       - ${MOUNTS_PATH:?error}/backup:/opt/airflow/mounts/backup:ro
       # to read from the pool backup before a cutover (for file comparison), cf. docs/deployment.md:
@@ -624,6 +636,7 @@ services:
     volumes:
       - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
       - *alphakraken-yaml
+      - *timings-yaml
 
   # s3 uploader: uploads files to s3
   airflow-worker-s3-uploader:
@@ -633,6 +646,7 @@ services:
     volumes:
       - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
       - *alphakraken-yaml
+      - *timings-yaml
       # to read files to upload
       - ${MOUNTS_PATH:?error}/backup:/opt/airflow/mounts/backup:ro
 
@@ -651,6 +665,7 @@ services:
     volumes:
       - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
       - *alphakraken-yaml
+      - *timings-yaml
       - ${MOUNTS_PATH:?error}/output:/opt/airflow/mounts/output:rw
       # to start quanting containers on this host with the `docker` job engine (cf. DockerJobHandler):
       - /var/run/docker.sock:/var/run/docker.sock
@@ -669,6 +684,7 @@ services:
     volumes:
       - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
       - *alphakraken-yaml
+      - *timings-yaml
       - ${MOUNTS_PATH:?error}/output:/opt/airflow/mounts/output:rw
       # to start quanting containers on this host with the `docker` job engine (cf. DockerJobHandler):
       - /var/run/docker.sock:/var/run/docker.sock

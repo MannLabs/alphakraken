@@ -1,14 +1,35 @@
 """Module to access constant and dynamic settings (given by the alphakraken.yaml file)."""
 
+import os
+from pathlib import Path
 from typing import Any
 
+import yaml
 from common.keys import InstrumentKeys
 
+from shared.keys import EnvVars, InternalPaths
 from shared.yamlsettings import YAMLSETTINGS, YamlKeys
 
 
+class TimingsYamlKeys:
+    """Keys for accessing the timings.yaml settings."""
+
+    FILE_REMOVER_SCHEDULE = "file_remover_schedule"
+
+
+TIMINGS_YAML_PATH = Path(InternalPaths.ENVS_PATH) / "timings.yaml"
+if os.getenv(EnvVars.ENV_NAME) == "_test_":
+    # tests run outside the container: read the repository's file
+    TIMINGS_YAML_PATH = Path(__file__).parents[3] / "envs" / "timings.yaml"
+
+with TIMINGS_YAML_PATH.open() as _file:
+    _TIMINGS_YAML: dict[str, Any] = yaml.safe_load(_file)
+
+
 class Timings:
-    """Timing constants."""
+    """Timing constants and settings (given by the timings.yaml file)."""
+
+    FILE_REMOVER_SCHEDULE: str = _TIMINGS_YAML[TimingsYamlKeys.FILE_REMOVER_SCHEDULE]
 
     # if you update this, you might also want to update the coloring in the webapp (components.py:_get_color())
     FILE_SENSOR_POKE_INTERVAL_S: int = 15

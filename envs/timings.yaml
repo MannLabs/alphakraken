@@ -1,0 +1,4 @@
+# Timings of the pipeline, the same for all environments.
+
+# cron expression (UTC): when the file_remover runs
+file_remover_schedule: "0 */12 * * *"

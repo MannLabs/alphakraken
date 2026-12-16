@@ -100,18 +100,25 @@ pauses the demo instead of breaking it.
 Airflow logs under `mounts/airflow_logs` are not pruned (see `misc/archive_airflow_logs.sh`).
 
 
+## Compose
+
+The demo's services and overrides live in `misc/demo/docker-compose.demo.yaml`, not in the main
+`docker-compose.yaml`. Use `misc/demo/compose_demo.sh` instead of `compose.sh` for every compose
+command on the demo, e.g. `misc/demo/compose_demo.sh --profile demo ps`: it adds that file and
+sets `ENV=demo`. Needs Docker Compose 2.24 or newer.
+
 ## Stopping and resetting
 
 ```bash
 pkill -f feed_instrument.sh
-ENV=demo ./compose.sh --profile demo down
+misc/demo/compose_demo.sh --profile demo down
 ```
 
 Full reset, which also drops the accumulated history:
 
 ```bash
 pkill -f feed_instrument.sh
-ENV=demo ./compose.sh --profile demo down -v
+misc/demo/compose_demo.sh --profile demo down -v
 sudo rm -rf misc/demo/mounts mongodb_data_demo airflowdb_data_demo
 misc/demo/setup_demo.sh
 ```

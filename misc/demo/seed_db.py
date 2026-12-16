@@ -3,7 +3,7 @@
 Meant to be piped into the running webapp container, which has the Mongo credentials and the write
 rights for exactly these three collections:
 
-    ./compose.sh --profile demo exec -T webapp python - < misc/demo/seed_db.py
+    misc/demo/compose_demo.sh --profile demo exec -T webapp python - < misc/demo/seed_db.py
 
 Idempotent: anything that already exists is left alone.
 """

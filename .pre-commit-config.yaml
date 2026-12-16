@@ -6,6 +6,8 @@ repos:
     rev: v4.5.0
     hooks:
       - id: check-yaml # checks yaml files for parseable syntax.
+        # uses the compose merge tag `!override`, which the yaml loader rejects
+        exclude: ^misc/demo/docker-compose\.demo\.yaml$
       - id: end-of-file-fixer #ensures that a file is either empty, or ends with one newline.
       - id: trailing-whitespace #trims trailing whitespace.
       - id: check-ast # simply checks whether the files parse as valid python.

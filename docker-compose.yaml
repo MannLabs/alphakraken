@@ -143,7 +143,8 @@ services:
     # cf. https://stackoverflow.com/questions/51487740/airflow-psycopg2-operationalerror-fatal-sorry-too-many-clients-already
     command: -c 'max_connections=500'
     ports:
-      - 5432:5432
+      # the *_PUBLISH variables override the host side only, cf. AIRFLOW_APISERVER_PUBLISH
+      - ${POSTGRES_PUBLISH:-5432}:5432
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?error}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?error}
@@ -164,7 +165,7 @@ services:
     # https://redis.io/blog/redis-adopts-dual-source-available-licensing/
     image: redis:7.2-bookworm
     ports:
-      - 6379:6379
+      - ${REDIS_PUBLISH:-6379}:6379
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -340,7 +341,8 @@ services:
     # cf. https://www.mongodb.com/resources/products/compatibilities/docker
     image: mongo:8.0-noble
     ports:
-      - ${MONGO_PORT:?error}:27017
+      # MONGO_PORT is also the port the services connect to, so it cannot carry the host side alone
+      - ${MONGO_PUBLISH:-${MONGO_PORT:?error}}:27017
     volumes:
       - ./mongodb_data_${ENV_NAME:?error}:/data/db
       # init the DB: https://stackoverflow.com/a/53522699

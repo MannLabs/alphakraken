@@ -139,7 +139,7 @@ retry() {
 }
 
 echo "Waiting for the Airflow api-server .."
-retry "airflow api-server" curl -sf "http://127.0.0.1:8080/${UUID}/airflow/api/v2/monitor/health"
+retry "airflow api-server" curl -sf "http://127.0.0.1:28080/${UUID}/airflow/api/v2/monitor/health"
 
 airflow_cli() {
   ./compose.sh --profile debug run --rm airflow-cli bash -c "$1"

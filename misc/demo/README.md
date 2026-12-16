@@ -4,15 +4,12 @@ Runs the whole pipeline on a single Linux or macOS host. A feeder script simulat
 3 minutes, the `docker` job engine runs the [msqc-extractor](../../msqc-extractor) in a container, and
 all four components are served behind one nginx under a single UUID path prefix.
 
-
 ## Prerequisites
 
 - A Linux/macOS host with docker, at least 16 GB RAM and 4 CPU cores.
 
 Optional:
-- `pip install alphabase progressbar2` on the host, for the automated raw file download only.
-- Only for serving with TLS (see below): a certificate in `certs/` (`fullchain.pem` +
-  `privkey.pem`) valid for the demo host.
+- python environment with `alphabase` installed on the host, for the automated raw file download only.
 
 
 ## Starting the demo
@@ -23,7 +20,7 @@ git clone https://github.com/MannLabs/alphakraken.git && cd alphakraken
 ```
 2. Get the raw files, either with the download script:
 ```bash
-NUM_FILES=12 python misc/demo/download_raw_files.py     # 12 files from MPIB datashare, once; adapt NUM_FILES as you like
+NUM_FILES=12 python misc/demo/download_raw_files.py     # max. 12 files from MPIB datashare (7.3 GB in total); adapt NUM_FILES as you like
 ```
 or manually: download them from https://datashare.biochem.mpg.de/s/XHPBc9nRAo2Wfd2 and put the
 `.raw` files directly into `misc/demo/raw_files/` (create the folder if missing, no subfolders).
@@ -38,16 +35,13 @@ Depending on whether your user is in the `docker` group, you may need to prepend
 (pool, unpausing the demo DAGs), seeds the project and settings, and prints
 the URLs. It might take some minutes to complete. It is safe to re-run — the demo UUID is generated once and kept.
 
-Then open `http://localhost/demo`.
+When the setup is done, open the shown link `http://localhost/<UUID>/demo`.
 
-
-
-Then start the feeder and install the pruner that regularly cleans the "backup" folder of the demo data:
-
+Then start the feeder that simulates an instrument:
 ```bash
 nohup misc/demo/feed_instrument.sh > misc/demo/.state/feeder.log 2>&1 &
-crontab -e   # 0 * * * * <repo>/misc/demo/prune_demo_data.sh >> <repo>/misc/demo/.state/prune.log 2>&1
 ```
+
 
 ## URLs
 
@@ -137,4 +131,11 @@ to others, set the host name and switch on TLS:
 DEMO_HOST=my-host.example.org DEMO_SCHEME=https misc/demo/setup_demo.sh
 ```
 `DEMO_HOST` has to be the name the browser uses, because Airflow generates absolute URLs from it;
-re-run `setup_demo.sh` if it changes.
+re-run `setup_demo.sh` if it changes. This requires a certificate in `certs/` (`fullchain.pem` +
+  `privkey.pem`) valid for the demo host.
+
+
+For extended demo runtime, install the pruner that regularly cleans the "backup" folder of the demo data:
+```
+crontab -e   # 0 * * * * <repo>/misc/demo/prune_demo_data.sh >> <repo>/misc/demo/.state/prune.log 2>&1
+```

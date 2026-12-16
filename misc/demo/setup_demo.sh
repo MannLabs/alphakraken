@@ -188,7 +188,7 @@ Start the acquisition feeder (once misc/demo/raw_files is populated by download_
 
   nohup misc/demo/feed_instrument.sh > ${STATE_DIR}/feeder.log 2>&1 &
 
-Bound the disk usage by adding this to your crontab (\`crontab -e\`):
+For a long-running demo, bound the disk usage out the backup dir by adding this to your crontab (\`crontab -e\`):
 
   0 * * * * ${DEMO_DIR}/prune_demo_data.sh >> ${STATE_DIR}/prune.log 2>&1
 EOF

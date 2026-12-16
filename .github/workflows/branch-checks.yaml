@@ -38,6 +38,8 @@ jobs:
           pip install -r rest_api/requirements_rest_api.txt
           pip install -r mcp_server/requirements_mcp.txt
           pip install -r monitoring/requirements_monitoring.txt
+          # a later requirements file must not break the dependencies of an earlier one
+          pip check
           airflow db migrate
           pip freeze
           python -m pytest shared webapp airflow_src rest_api mcp_server --ignore=rest_api/tests/integration --ignore=mcp_server/tests/integration

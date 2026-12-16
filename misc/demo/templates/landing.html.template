@@ -58,6 +58,9 @@
       .lead {
         color: var(--muted);
       }
+      p a {
+        color: var(--accent);
+      }
       ul.components {
         list-style: none;
         margin: 28px 0;
@@ -144,6 +147,12 @@
           </span>
         </li>
       </ul>
+
+      <p>
+        Source code: <a href="https://github.com/MannLabs/alphakraken">github.com/MannLabs/alphakraken</a>.
+        Run this demo yourself:
+        <a href="https://github.com/MannLabs/alphakraken/blob/main/misc/demo/README.md">demo README</a>.
+      </p>
 
       <footer>
         This address is the only access protection of the demo: share it deliberately.

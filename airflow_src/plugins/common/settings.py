@@ -15,6 +15,15 @@ class TimingsYamlKeys:
     """Keys for accessing the timings.yaml settings."""
 
     FILE_REMOVER_SCHEDULE = "file_remover_schedule"
+    FILE_SENSOR_POKE_INTERVAL_S = "file_sensor_poke_interval_s"
+    ACQUISITION_MONITOR_POKE_INTERVAL_S = "acquisition_monitor_poke_interval_s"
+    JOB_MONITOR_POKE_INTERVAL_S = "job_monitor_poke_interval_s"
+    CLUSTER_POLLER_INTERVAL_S = "cluster_poller_interval_s"
+    CLUSTER_POLLER_RECONNECT_DELAY_S = "cluster_poller_reconnect_delay_s"
+    CLUSTER_POLLER_LOOP_DURATION_M = "cluster_poller_loop_duration_m"
+    CLUSTER_POLLER_MAX_STALENESS_S = "cluster_poller_max_staleness_s"
+    RAW_DATA_COPY_TASK_TIMEOUT_M = "raw_data_copy_task_timeout_m"
+    DEFAULT_FILE_MOVE_DELAY_M = "default_file_move_delay_m"
 
 
 TIMINGS_YAML_PATH = Path(InternalPaths.ENVS_PATH) / "timings.yaml"
@@ -31,22 +40,30 @@ class Timings:
 
     FILE_REMOVER_SCHEDULE: str = _TIMINGS_YAML[TimingsYamlKeys.FILE_REMOVER_SCHEDULE]
 
-    # if you update this, you might also want to update the coloring in the webapp (components.py:_get_color())
-    FILE_SENSOR_POKE_INTERVAL_S: int = 15
-
-    # should be larger than the cache of the cifs mount (typically 1s)
-    ACQUISITION_MONITOR_POKE_INTERVAL_S: int = 1
-
-    JOB_MONITOR_POKE_INTERVAL_S: int = 2
-
-    CLUSTER_POLLER_INTERVAL_S: int = 2
-    CLUSTER_POLLER_RECONNECT_DELAY_S: int = 30
-    # the poller task ends after this time, the next DAG run takes over
-    CLUSTER_POLLER_LOOP_DURATION_M: int = 10
-    # older job states in the DB are ignored, the job status is then queried directly
-    CLUSTER_POLLER_MAX_STALENESS_S: int = 300
-
-    RAW_DATA_COPY_TASK_TIMEOUT_M: int = 30  # large enough to not time out on big files, small enough to not block other tasks
+    FILE_SENSOR_POKE_INTERVAL_S: int = _TIMINGS_YAML[
+        TimingsYamlKeys.FILE_SENSOR_POKE_INTERVAL_S
+    ]
+    ACQUISITION_MONITOR_POKE_INTERVAL_S: int = _TIMINGS_YAML[
+        TimingsYamlKeys.ACQUISITION_MONITOR_POKE_INTERVAL_S
+    ]
+    JOB_MONITOR_POKE_INTERVAL_S: int = _TIMINGS_YAML[
+        TimingsYamlKeys.JOB_MONITOR_POKE_INTERVAL_S
+    ]
+    CLUSTER_POLLER_INTERVAL_S: int = _TIMINGS_YAML[
+        TimingsYamlKeys.CLUSTER_POLLER_INTERVAL_S
+    ]
+    CLUSTER_POLLER_RECONNECT_DELAY_S: int = _TIMINGS_YAML[
+        TimingsYamlKeys.CLUSTER_POLLER_RECONNECT_DELAY_S
+    ]
+    CLUSTER_POLLER_LOOP_DURATION_M: int = _TIMINGS_YAML[
+        TimingsYamlKeys.CLUSTER_POLLER_LOOP_DURATION_M
+    ]
+    CLUSTER_POLLER_MAX_STALENESS_S: int = _TIMINGS_YAML[
+        TimingsYamlKeys.CLUSTER_POLLER_MAX_STALENESS_S
+    ]
+    RAW_DATA_COPY_TASK_TIMEOUT_M: int = _TIMINGS_YAML[
+        TimingsYamlKeys.RAW_DATA_COPY_TASK_TIMEOUT_M
+    ]
 
     # must exceed FINALIZATION_TIMEOUT_M in AcquisitionMonitor + max length of acquisition, otherwise that fallback can never fire
     ACQUISITION_MONITOR_TIMEOUT_M: int = (24 + 2) * 60
@@ -59,7 +76,9 @@ class Timings:
         6 * 60
     )  # may run long due to hashsum calculation
 
-    DEFAULT_FILE_MOVE_DELAY_M: int = 60
+    DEFAULT_FILE_MOVE_DELAY_M: int = _TIMINGS_YAML[
+        TimingsYamlKeys.DEFAULT_FILE_MOVE_DELAY_M
+    ]
 
     FILE_MOVE_RETRY_DELAY_M: int = 30
 

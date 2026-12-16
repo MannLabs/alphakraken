@@ -2,3 +2,24 @@
 
 # cron expression (UTC): when the file_remover runs
 file_remover_schedule: "0 */12 * * *"
+
+# if you update this, you might also want to update the coloring in the webapp (components.py:_get_color())
+file_sensor_poke_interval_s: 15
+
+# should be larger than the cache of the cifs mount (typically 1s)
+acquisition_monitor_poke_interval_s: 1
+
+job_monitor_poke_interval_s: 2
+
+cluster_poller_interval_s: 2
+cluster_poller_reconnect_delay_s: 30
+# the poller task ends after this time, the next DAG run takes over
+cluster_poller_loop_duration_m: 10
+# older job states in the DB are ignored, the job status is then queried directly
+cluster_poller_max_staleness_s: 300
+
+# large enough to not time out on big files, small enough to not block other tasks
+raw_data_copy_task_timeout_m: 30
+
+# applies to instruments without `file_move_delay_m` in alphakraken.<env>.yaml
+default_file_move_delay_m: 60

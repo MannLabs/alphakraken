@@ -1,11 +1,11 @@
 # extra requirements for the webapp container
 # versions of packages also in the airflow constraint file must equal the ones there (cf. airflow_src/requirements_airflow.txt)
 humanize==4.16.0
-pandas==3.0.5
+pandas==3.1.2
 streamlit==1.66.0
 pyarrow==25.0.1
 matplotlib==3.10.9
 plotly-express==0.4.1
 plotly==6.9.0 # 7 drops kaleido 0.x, which display_plotly_chart() relies on
-pyyaml==6.0.3
+pyyaml==6.0.4
 kaleido==0.2.1

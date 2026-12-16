@@ -1,41 +1,41 @@
 
 ## A note on 'state', fallback & catchup
-AlphaKraken is designed to be robust against interruptions, and built to be distributed easily across several machines.
+AlphaKraken is designed to be robust against interruptions, and built to be distributed easily across several pipeline nodes.
 One main design principle is that all relevant state of AlphaKraken is stored in the MongoDB database.
-Together with the raw data on the instrument and in the backup, this defines the state of the system.
-All other components can, in principle, be shut down, restarted and/or deleted any time without loss of information,
+Together with the raw files on the acquisition PCs and on the central file system, this defines the state of the pipeline.
+All other pipeline components can, in principle, be shut down, restarted and/or deleted any time without loss of information,
 in particular:
 
-- The Airflow scheduler, dag-processor and api-server, and the Webapp can be restarted at any point.
+- The Airflow scheduler, dag-processor and api-server, and the WebApp can be restarted at any point.
 
 - The Airflow workers can be restarted at any point, with a little caveat: if this happens while the `copy_file`
 task is being run, the file copy operation can be interrupted mid-way. Once the worker is restarted, the task will
 then report a hashsum mismatch, which needs to be resolved (e.g. using the `force_overwrite_for_raw_file_id` variable).
 
 - The Airflow DB can in principle be deleted and rebuilt from scratch, as all information is stored in the MongoDB database.
-Under certain circumstances, files will stay in non-final states, which can be detected easily in the Webapp.
+Under certain circumstances, files will stay in non-final states, which can be detected easily in the WebApp.
 
 ### Fallback & catchup
 Suppose a given AlphaKraken instance `A`, with a certain state in its `MongoDB`, becomes temporarily unavailable.
 To continue operation, one a completely independent new instance `B` can be set up
-(with the same configuration, mounts, quanting settings),
-which will take care of the file backup and processing tasks while `A` is down. As `B` would be starting from a completely
+(with the same configuration, mounts, settings),
+which will take care of the raw file handling and analysis while `A` is down. As `B` would be starting from a completely
 clean MongoDB instance, the comparison to past data will of course be limited.
 Also, the `debug_max_file_age_in_hours` Airflow variable can be used to avoid re-processing older files
-in case the instrument acquisition folder contains many old files.
+in case the acquisition directory contains many old files.
 Note that, in order to allow `A` to pick up from where it stopped, the `file_move` task should be disabled on `B`
-as the files in the acquisition folders are the entrypoint for the whole processing.
+as the files in the acquisition directories are the entrypoint for the whole processing.
 
 Once `A` is available again, shut down `B` and restart `A` with the Airflow variables `output_exists_mode=associate`
 and `consider_old_files_acquired=True`. This will allow `A` to quickly recover by leveraging
-- that most of the files are already present on the backup and
-- that most of the quanting is already done.
+- that most of the files are already present on the central file system and
+- that most of the analysis is already done.
 
 Note that during a catchup phase, it might be required to increase the number of scheduler instances and/or workers,
 and to monitor the system closely.
 
 ## Airflow Variables
-These variables are set in the Airflow UI under "Admin" -> "Variables". They steer the behavior of the whole system,
+These variables are set in the Airflow UI under "Admin" -> "Variables". They steer the behavior of the whole pipeline,
 so be careful when changing them. If in doubt, pause all DAGs that are not part of the current problem before changing them.
 
 ### consider_old_files_acquired (default: False)
@@ -73,7 +73,7 @@ The value format is the same as for `force_overwrite_for_raw_file_id`. Reset the
 
 ### output_exists_mode (default: raise)
 Convenience switch to avoid manual handling of output files
-in case something went wrong with the quanting.
+in case something went wrong with the analysis job.
 
 If set to `raise`, processing of the file will stop in case the output folder exists.
 If set to `overwrite`, the system will start a new job, overwriting the existing output files.
@@ -87,23 +87,23 @@ Recommended setting in production: 'raise' (default)
 
 
 ### min_free_space_gb (default: -1)
-If set to a positive number (unit: GB), the `file_remover` will remove files (oldest first) from the
-instrument backup folder until the free space is above this threshold.
+If set to a positive number (unit: GB), the FileRemover (`file_remover`) will purge files (oldest first) from the
+`Backup` folder of the acquisition directory until the free space is above this threshold.
 The value of `min_file_age_to_remove_in_days` (see below) is taken into account when
-selection files to remove.
+selecting files to purge.
 Can be overruled per instrument by setting the `min_free_space_gb` variable in the `alphakraken.yaml` file.
 
 Recommended setting in production: `300` (big enough to avoid running out of space over a weekend
-(in the worst case scenario that the file_remover stops running on Friday).
+(in the worst case scenario that the FileRemover stops running on Friday).
 
 ### min_file_age_to_remove_in_days (default: 14)
-The minimum file age in days for files to be removed by the file_remover.
+The minimum file age in days for files to be purged by the FileRemover.
 
 Recommended setting in production: `14` (default)
 
 
 ### debug_max_file_age_in_hours (default: -1)
-If set, files that are older will not be processed by the acquisition handler, i.e. not be backed up nor quanted.
+If set, files that are older will not be processed by the AcquisitionHandler, i.e. neither copied to the central file system nor analyzed.
 They will nevertheless be added to the DB, with status="ignored".
 Needs to be a valid float, "-1" to deactivate.
 
@@ -121,9 +121,9 @@ The path /home/kraken-user/alphakraken/sandbox/mounts/.... is not shared from th
 ```
 
 #### Solution
-Check that the mounting has been done correctly. If the instrument is currently unavailable,
+Check that the mounting has been done correctly. If the acquisition PC is currently unavailable,
 you can either ignore the error or temporarily comment out the corresponding worker definition in `docker-compose.yaml`.
-Once the instrument is available again, uncomment the worker definition and restart the container.
+Once the acquisition PC is available again, uncomment the worker definition and restart the container.
 
 Sometimes, substituting `--build` with `--build --force-recreate` in the `docker compose` command helps
 resolve mounting problems.
@@ -132,20 +132,20 @@ resolve mounting problems.
 ### Problem: a lot of tasks are in the 'scheduled' state
 This can be seen in the Airflow UI -> Admin -> Pools.
 If "Scheduled Slots" is large, but "Running Slots" reasonable small (less than 32 per scheduler)
-then it might help to give the scheduler a fresh start on the PC/VM hosting the infrastructure:
+then it might help to give the scheduler a fresh start on the pipeline node hosting the infrastructure:
 ```bash
 ./compose.sh up airflow-scheduler --build --force-recreate -d
 ```
 
 ### Problem: a `copy_raw_file` task is stuck
 Symptom: the `copy_raw_file` task gets stuck when checking whether the file
-is already present on the pool backup. In addition, `ls` from the
-PC hosting the worker on pool backup folder containing the file does not
-return (from the cluster, it does).
+is already present on the central file system. In addition, `ls` from the
+pipeline node hosting the worker on the `backup` folder containing the file does not
+return (from a compute node, it does).
 
 #### Solution
 Most likely, this is because the file copying got interrupted, e.g. due to manual restart of the worker.
-To resolve, move the file from the backup pool folder and restart the `copy_raw_file` task.
+To resolve, move the file from the `backup` folder and restart the `copy_raw_file` task.
 
 
 ### Problem: Tasks fail with "task instance .. finished with state failed"
@@ -276,7 +276,7 @@ airflow db drop-archived
 ```
 
 
-After this the space needs to be reclaimed (execute on the machine that runs the `postgres-service`):
+After this the space needs to be reclaimed (execute on the pipeline node that runs the `postgres-service`):
 ```bash
 ./compose.sh exec postgres-service psql -U airflow -d airflow
 # then execute
@@ -299,7 +299,7 @@ Alternatively, delete the logs manually: `rm -rf /fs/pool-2/airflow_logs/dag_id\
 ### Upgrading Airflow
 Every once in a while, the Airflow version should be updated.
 
-1. Create a backup copy of the `mongodb_data_${ENV}` and `airflowdb_data_${ENV}` folders (on the machine that hosts the DBs).
+1. Create a backup copy of the `mongodb_data_${ENV}` and `airflowdb_data_${ENV}` folders (on the pipeline node that hosts the databases).
 2. Locate the current version in the Airflow Dockerfile, line `ARG AIRFLOW_VERSION=3.3.2`
 3. Check for breaking changes between the current and the new version [here](https://airflow.apache.org/docs/apache-airflow/stable/release_notes.html)
 and adapt the code if necessary.

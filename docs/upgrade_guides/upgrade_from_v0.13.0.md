@@ -28,7 +28,7 @@ Without the env variables no `./compose.sh` command works; without the user, `/h
 1. On every PC (VM): add `MONGO_USER_MCP` and `MONGO_PASSWORD_MCP` to `envs/<ENV>.env`.
    Optional: `MCP_API_KEY`, identical on every PC running `mcp-server`, enables `get_users` and the write tools;
    `MCP_ENABLE_DESTRUCTIVE_TOOLS=true` on top enables the tools that archive and delete
-   (cf. [MCP Servers](../deployment.md#tools)). Without them the server only reads, as before.
+   (cf. [MCP Servers](../deployment.md#mcp-servers)). Without them the server only reads, as before.
 2. On the PC hosting the dbs, in a `mongosh` session as for the REST API user above, run
    `db.createUser({user: "<MONGO_USER_MCP>", pwd: "<MONGO_PASSWORD_MCP>", roles: ["restApiRole"]})`.
    The role is the one of the REST API user; create it first if it does not exist.
@@ -68,7 +68,7 @@ MCP server:
   As before, `gradient_length` searches the last 30 days unless `created_after` is given.
 - New tools: the reads `get_projects`, `get_settings`, `get_settings_by_id`, `get_status`, `get_options` and
   `get_users`, and write tools for projects, settings and their assignments
-  (cf. [Tools](../deployment.md#tools)). The write tools and `get_users` need an API key.
+  (cf. [MCP Servers](../deployment.md#mcp-servers)). The write tools and `get_users` need an API key.
 - A result leaves out the fields without a value.
 - The server uses version 2 of the MCP SDK; the docs now point clients to the TLS port.
 - A failing tool call is reported as a tool error (`isError`), no longer as a result `[{"error": "..."}]`.

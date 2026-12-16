@@ -9,6 +9,10 @@ description: Plans a first sandbox or production AlphaKraken deployment on custo
 of its steps apply to *this* operator's infrastructure, in **which order**, on **which machine**,
 and **how to tell each step worked**.
 
+"Machine" here always means a *pipeline node* of the docs: a PC, VM or cloud instance that runs
+AlphaKraken containers. Machines that run analysis jobs are *compute nodes*, the PC at an
+instrument is the *acquisition PC* (cf. `docs/terminology.md`).
+
 Scope: `sandbox` and `production` only. A `local` setup is development, not deployment — point at
 `docs/development.md#local-testing` and stop.
 
@@ -62,12 +66,12 @@ Three `AskUserQuestion` batches, in this order. Skip any question already answer
   full list too, but only to plan phase 4 — the skeleton gets one.
 
 **Batch B — compute and storage**
-- Where quanting jobs run: Slurm cluster over SSH / containers on the worker host (`docker` engine)
-  / a plain Linux or Windows machine over SSH (`simple_ssh`, or `pueue_ssh` for a queue) /
+- Where analysis jobs run (compute nodes): Slurm cluster over SSH / containers on the worker host (`docker` engine)
+  / a Linux or Windows machine over SSH (`simple_ssh`, or `pueue_ssh` for a queue) /
   nothing yet (discovery and backup only).
 - Shared file system: CIFS shares reachable from the worker host / already mounted natively /
   none. Also: is it reachable from the compute side under a *different* path? (the "runner view").
-- Raw file backup target: pool folder (`local`) or S3.
+- Raw file backup target: folder on the central file system (`local`) or S3.
 - Which phase they want to reach now (see *Phase plan*), if the goal is a partial deployment.
 
 **Batch C — accounts and what comes later** (multi-select where sensible)
@@ -91,7 +95,7 @@ the operator start a phase before the previous checkpoint holds.
 | 0 | Prerequisites, accounts, per-host env wiring, config edits | `compose.sh ps` and the db ports answer from every machine |
 | 1 | `dbs` → `infrastructure` → `workers` for **one** instrument, all its mounts. Unpause `instrument_watcher.<id>` only | **File discovery**: the watcher logs list real files and they appear in the webapp |
 | 2 | Unpause `acquisition_handler.<id>` | **Backup**: a file is copied to the backup location and its checksum matches |
-| 3 | The first quanting software: **MSQC**, then unpause `acquisition_processor.<id>` | **Compute reachable**: one job runs on the cluster and `msqc__*` metrics appear in the webapp |
+| 3 | The first analysis software: **MSQC-extractor**, then unpause `acquisition_processor.<id>` | **Compute reachable**: one job runs on the cluster and `msqc__*` metrics appear in the webapp |
 | 4 | AlphaDIA (or the real analysis software), then the remaining instruments | metrics for the real software; each new instrument reaches checkpoint 2 |
 | 5 | File mover, then file remover — the write operations on the instruments | files move, then old files are purged, with free space as expected |
 | 6 | nginx, alerting, S3, db backups, anything else from Batch C | each component's own check |
@@ -99,9 +103,9 @@ the operator start a phase before the previous checkpoint holds.
 **Why MSQC before AlphaDIA** (phase 3): it needs no spectral library, no fasta, no config file and
 no `mono` — so a failure points at the connection, not at the analysis. It
 exercises everything the wiring needs: the SSH connection, `submit_slurm_job.sh`, the runner view
-paths, the pool being visible from the compute node, the output write-back and metrics ingestion.
+paths, the central file system being visible from the compute node, the output write-back and metrics ingestion.
 Recipe in `#setup-a-custom-software-on-the-cluster`; for a runner with the `docker` engine use
-`#standalone-deployment-without-a-cluster` instead. On a `simple_ssh`/`pueue_ssh` runner, run
+`#single-machine-deployment-without-compute-nodes` instead. On a `simple_ssh`/`pueue_ssh` runner, run
 `misc/software/hello_world.sh` first (on Windows `hello_world.cmd`, with `hello_world.ps1` next to
 it): it prints the job's variables and writes `hello_world.log` into the output folder. Then
 `misc/software/run_dummy.sh` (`.cmd` on Windows), which also checks the paths and reports a metric.
@@ -123,7 +127,7 @@ Map answers to steps. Always in the checklist:
 
 | Step | Machine | Phase | Doc anchor |
 |---|---|---|---|
-| Install Docker + `python3`, clone repo at the same commit | every | 0 | `#setting-up-new-alphakraken-instance-workers-andor-infrastructure` |
+| Install Docker + `python3`, clone repo at the same commit | every | 0 | `#setting-up-a-new-pipeline-node-workers-andor-infrastructure` |
 | `echo -e "AIRFLOW_UID=$(id -u)" > envs/.env-airflow` — per machine, never copied | every | 0 | same |
 | `export ENV=<env>` in every shell that runs `compose.sh`/`mount.sh` | every | 0 | `#deployment` |
 | `envs/${ENV}.env` and `envs/alphakraken.${ENV}.yaml` exist (copies of the templates, gitignored) with no `<placeholder>` left; `envs/alerts.yaml` present | every | 0 | `#additional-steps-required-for-initial-sandboxproduction-deployment` |
@@ -136,16 +140,16 @@ Conditional:
 |---|---|
 | one machine | `dbs`, then `infrastructure`, then `workers` profiles on that host; `*_HOST` and `AIRFLOW_APISERVER_HOST` may stay at the compose service names |
 | ≥2 machines | per-host env wiring (see below); bring-up in dependency order (dbs → infrastructure → workers); NTP time sync (`#additional-steps-required-for-initial-sandboxproduction-deployment`) |
-| CIFS shares | `sudo apt install cifs-utils`; `MOUNTS_PATH` **absolute**; create the mount targets first (`mount.sh` will not mount into a missing folder); one `./mount.sh <entity> fstab` per entity, pasted into `/etc/fstab` with passwords (`#set-up-pool-bind-mounts`). `airflow_logs` on every machine that runs an airflow container; `backup`, `output` and the skeleton instrument on worker machines. All of them in phase 1 — a missing bind mount target is silently created as an empty local folder, so never defer one. `mount.sh` guards each target with a sentinel file and `chattr +i` (asks for `sudo`), `#protect-against-lost-mounts` |
+| CIFS shares | `sudo apt install cifs-utils`; `MOUNTS_PATH` **absolute**; create the mount targets first (`mount.sh` will not mount into a missing folder); one `./mount.sh <entity> fstab` per entity, pasted into `/etc/fstab` with passwords (`#set-up-network-bind-mounts`). `airflow_logs` on every machine that runs an airflow container; `backup`, `output` and the skeleton instrument on worker machines. All of them in phase 1 — a missing bind mount target is silently created as an empty local folder, so never defer one. `mount.sh` guards each target with a sentinel file and `chattr +i` (asks for `sudo`), `#protect-against-lost-mounts` |
 | debugging / first try | offer `./mount.sh <entity> mount` instead (`#alternative-non-persistent-mounts`) |
-| Slurm | `submit_slurm_job.sh` copied to the runner's `software` view, with adapted `partition`/`nodelist` (defaults: a settings entry can set partition, node list and excluded nodes per job), writable by administrators only; Airflow connection `cluster_ssh_connection_1` — `<ssh_connection_id_prefix>_1`, `_2`, … no gaps (`#setup-ssh-connection`); `runners[].view` paths = *runner view* (phase 1); `misc/software/run_msqc.sh` in the `software` view (phase 3, `#setup-a-custom-software-on-the-cluster`); optionally unpause `cluster_job_poller`, it reduces the polling load on the cluster (phase 6); AlphaDIA env named `alphadia-<version>` + `mono` (phase 4) (`#on-the-cluster`, `#setup-alphadia-on-the-cluster`) |
-| `docker` engine | `INSTALL_DOCKER_ENGINE=true` + `DOCKER_GID`; `docker build -t alphakraken-msqc msqc-extractor`; no SSH connection needed; settings entry in the webapp with software type `custom` (`#standalone-deployment-without-a-cluster`) |
-| `simple_ssh` / `pueue_ssh` | SSH connections `<prefix>_1`, …; the `view` folders mounted on that machine; software type `custom`; for pueue the `pueued` daemon (`#standalone-deployment-on-a-machine-reachable-via-ssh`, `#standalone-deployment-with-pueue-on-a-machine-reachable-via-ssh`) |
-| no quanting yet | `skip_processing: true` per instrument in the yaml; stop after phase 2 |
+| Slurm | `submit_slurm_job.sh` copied to the runner's `software` view, with adapted `partition`/`nodelist` (defaults: a settings entry can set partition, node list and excluded nodes per job), writable by operators only; Airflow connection `cluster_ssh_connection_1` — `<ssh_connection_id_prefix>_1`, `_2`, … no gaps (`#setup-ssh-connection`); `runners[].view` paths = *runner view* (phase 1); `misc/software/run_msqc.sh` in the `software` view (phase 3, `#setup-a-custom-software-on-the-cluster`); optionally unpause `cluster_job_poller`, it reduces the polling load on the cluster (phase 6); AlphaDIA env named `alphadia-<version>` + `mono` (phase 4) (`#on-the-compute-nodes-slurm-cluster`, `#setup-alphadia-on-the-cluster`) |
+| `docker` engine | `INSTALL_DOCKER_ENGINE=true` + `DOCKER_GID`; `docker build -t alphakraken-msqc msqc-extractor`; no SSH connection needed; settings entry in the webapp with software type `custom` (`#single-machine-deployment-without-compute-nodes`) |
+| `simple_ssh` / `pueue_ssh` | SSH connections `<prefix>_1`, …; the `view` folders mounted on that machine; software type `custom`; for pueue the `pueued` daemon (`#compute-node-reachable-via-ssh`, `#compute-node-with-pueue-reachable-via-ssh`) |
+| no analysis yet | `skip_processing: true` per instrument in the yaml; stop after phase 2 |
 | S3 backup | phase 6: `backup.backup_type: s3`, `aws_default` connection, `s3_upload_pool`, `./compose.sh --profile s3 up --build -d` (`#s3-configuration-optional`) |
 | each further instrument | phase 4: yaml block + worker service in `docker-compose.yaml` + mount + unpause DAGs (`docs/instruments.md`) |
 | nginx | phase 6: see *nginx: TLS and basic auth* below (`#url-redirect`) |
-| alerting | phase 6: the apprise URLs in `general.notifications.*` of the yaml; thresholds, destinations and cooldowns in `envs/alerts.yaml`, shared by all environments; `enabled: false` there switches a single alert off (`#monitoring--alerting`) |
+| alerting | phase 6: the apprise URLs in `general.notifications.*` of the yaml; thresholds, destinations and cooldowns in `envs/alerts.yaml`, shared by all environments; `enabled: false` there switches a single alert off (`#alerting`) |
 | admin login, API keys | phase 6: `ADMIN_PASSWORD_WEBAPP`, `REST_API_KEY`, `MCP_API_KEY` in `envs/${ENV}.env` on the infrastructure machine (`#rest-api`, `#mcp-servers`) |
 | db backups | phase 6: `misc/backup_db.sh` path + cron (`#automated-mongodb-database-backups`) |
 
@@ -195,7 +199,7 @@ Applies to every one of these:
   the `dbs` profile (the compose service names are the one legitimate exception, and only on the
   machine that runs them).
 - `AIRFLOW_APISERVER_HOST` (same exception) and the host in `AIRFLOW_BASE_URL`.
-- `mount_src` of every instrument and every pool in `envs/alphakraken.${ENV}.yaml`.
+- `mount_src` of every instrument and every central file system mount in `envs/alphakraken.${ENV}.yaml`.
 - `general.notifications.webapp_url` in the yaml — it goes into alerts that people click from
   elsewhere.
 - The `server` lines in `misc/nginx.conf` (the shipped file uses IPs) and the MCP/REST URLs handed
@@ -247,7 +251,7 @@ Carry phase 5 in the checklist as an explicit "not yet" item, so nobody assumes 
 - **`root` as the OS account** owning the checkout or running `compose.sh`. `AIRFLOW_UID` would be
   `0`, so every container writes root-owned files into the mounts and logs. Insist on an
   unprivileged account (the operator's own, or a dedicated `kraken` login) with docker access.
-  Same for the CIFS/pool accounts: use the dedicated `kraken-read`/`kraken-write` service accounts,
+  Same for the CIFS accounts of the central file system: use the dedicated `kraken-read`/`kraken-write` service accounts,
   not a root or admin account (`#required-users`).
 - **All instruments at once**, or AlphaDIA before a cluster job has ever run. Offer the phase plan
   and name what the shortcut costs: a failure then has a dozen possible causes instead of one.
@@ -256,9 +260,9 @@ Carry phase 5 in the checklist as an explicit "not yet" item, so nobody assumes 
 - A software type other than `custom` on a `docker`, `simple_ssh` or `pueue_ssh` runner — the
   settings entry is rejected.
 - `docker` engine on a multi-machine production setup — mounting the docker socket into workers is
-  root on the host (`#standalone-deployment-without-a-cluster`).
+  root on the host (`#single-machine-deployment-without-compute-nodes`).
 - Relative `MOUNTS_PATH` — breaks fstab lines and the docker job engine.
-- One shared account instead of `kraken-read`/`kraken-write` — the backup pool loses its read-only
+- One shared account instead of `kraken-read`/`kraken-write` — the `backup` folder loses its read-only
   guard.
 
 ## Step 4 — edit config
@@ -327,7 +331,7 @@ Plan: walking skeleton on <instrument>, then <what phase 4-6 add>. Stops at phas
 
 Open the checklist with the collected data as tables, so the operator reviews it in one place
 before touching anything. This is the cheapest possible moment to catch a wrong address, account
-or path: `#set-up-pool-bind-mounts` warns that the workers operate on docker-internal paths only
+or path: `#set-up-network-bind-mounts` warns that the workers operate on docker-internal paths only
 and cannot verify a mount is pointing where it should.
 
 Fill every cell from the interview — never leave a `<placeholder>` or a guess in a table; if a
@@ -345,7 +349,7 @@ become visible
 | Account | Type | Used for | Access |
 |---|---|---|---|
 
-Cover: the OS login per machine, the CIFS/pool write and read accounts, the cluster SSH user, the
+Cover: the OS login per machine, the CIFS write and read accounts of the central file system, the cluster SSH user, the
 Airflow UI user, the six MongoDB users (`#mongodb-user-management`), the basic-auth users if nginx
 is in scope, and the webapp admin password and API keys if wanted.
 
@@ -382,8 +386,8 @@ auth, and which optional components are deferred to phase 6.
 Item shape — action, then the proof, nothing more:
 
 ```markdown
-- [ ] `sudo mount -a` — [docs](docs/deployment.md#set-up-pool-bind-mounts)
-  - Check: `ls <MOUNTS_PATH>/backup` lists the pool's content, `findmnt <MOUNTS_PATH>/backup` shows a `cifs` entry
+- [ ] `sudo mount -a` — [docs](docs/deployment.md#set-up-network-bind-mounts)
+  - Check: `ls <MOUNTS_PATH>/backup` lists the content of the central file system, `findmnt <MOUNTS_PATH>/backup` shows a `cifs` entry
 ```
 
 Order strictly by dependency: `envs/${ENV}.env` filled before `mount.sh` (it reads `MOUNTS_PATH`

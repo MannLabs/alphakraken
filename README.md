@@ -7,33 +7,42 @@
 
 # AlphaKraken
 
-A fully automated data processing and analysis system for mass spectrometry experiments:
-- monitors acquisitions on mass spectrometers
-- copies raw data to a backup location
-- runs AlphaDIA on every sample and provides metrics in a web application
+A robust and scalable pipeline for fully automated proteomics raw data analysis:
+- registers every raw file acquired on a mass spectrometer
+- copies it to a central file system (optionally also to cloud storage), with checksum verification
+- purges copied files from the acquisition PC to free its disk
+- runs any analysis software that has a command-line interface (CLI) and stores quality metrics in a database
+- serves the results through a WebApp, a REST API and an MCP server, and sends alerts
 
 <img src="docs/overview.jpg" alt="overview" style="max-width: 600px;"/>
 
 Currently supported:
-- quanting software: [AlphaDIA](https://github.com/MannLabs/alphadia), [msqc-extractor](./msqc-extractor), and any other software that offers a CLI
-- compute environment: [Slurm](https://slurm.schedmd.com/documentation.html), SSH to a plain machine (`simple_ssh`), [pueue](https://github.com/Nukesor/pueue) on a plain machine (`pueue_ssh`), file based (experimental)
-- instrument types: Bruker, Sciex, Thermo
+- analysis software: [AlphaDIA](https://github.com/MannLabs/alphadia), the [MSQC-extractor](./msqc-extractor), and any other software that offers a CLI
+- compute nodes: [Slurm](https://slurm.schedmd.com/documentation.html) cluster (`slurm`), Linux/Windows/macOS machine via SSH (`simple_ssh`),
+the same with a [pueue](https://github.com/Nukesor/pueue) queue (`pueue_ssh`), Docker container on a pipeline node (`docker`), file based (experimental)
+- instrument vendors: Thermo Fisher (`.raw` file), Bruker (`.d` folder), SCIEX (`.wiff` files)
 
 
-Regular users should find all required documentation in the AlphaKraken WebApp.
-This documentation in [docs](docs/) is relevant only for developers and administrators.
+Users find all required documentation in the AlphaKraken WebApp.
+The documentation in [docs](docs/) is relevant only for developers and operators.
+The terms used throughout are defined in [docs/terminology.md](docs/terminology.md).
 
 ## System Requirements
 
-The following architecture is required to run AlphaKraken: a local PC, a compute cluster, and a shared file system.
+**Pipeline nodes**: at least one machine (local PC, virtual machine or cloud instance) with a recent Linux distribution, Docker, 16GB+ RAM and 4+ CPU cores,
+with network access to the acquisition PCs, to the central file system and to the compute nodes.
+The pipeline components can be distributed over several pipeline nodes or all run on one.
 
-**Local PC**: at least one local PC with a recent linux distribution, 16GB+ RAM and 4+ CPU cores,
-with network access to the acquisition PCs, to the shared file system and to the compute cluster.
+**Acquisition PCs**: expose the acquisition directory over the network. No software is installed on them.
 
-**Distributed compute environment**: compute cluster with Slurm workload manager that can be accessed via SSH.
-Note: such a cluster can be set up quite easily, cf. [here](https://github.com/SergioMEV/slurm-for-dummies).
+**Compute nodes**: accept incoming SSH connections and have the analysis software installed.
+A workload manager like Slurm or a simple queueing system like pueue is recommended.
+Note: a Slurm cluster can be set up quite easily, cf. [here](https://github.com/SergioMEV/slurm-for-dummies).
+Without compute nodes, the MSQC-extractor can run in a Docker container on a pipeline node.
 
-**Shared File System**: a file system that can be accessed from the local PC and the compute cluster.
+**Central file system**: a backed-up file system that can be accessed from the pipeline nodes and the compute nodes.
+
+**Network**: connections of at least 1 Gbit/s.
 
 
 ## Quick start
@@ -61,7 +70,7 @@ For detailed information, please refer to the following documentation files:
 - [deployment.md](docs/deployment.md) - Setup and deployment instructions
 - [instruments.md](docs/instruments.md) - Adding and configuring instruments
 - [development.md](docs/development.md) - Development setup and testing procedures
-- [customization.md](docs/customization.md) - Adding metrics for new software
+- [customization.md](docs/customization.md) - Adding metrics for new analysis software
 - [maintenance.md](docs/maintenance.md) - Maintenance procedures and post-reboot instructions, common issues and solutions
 
 

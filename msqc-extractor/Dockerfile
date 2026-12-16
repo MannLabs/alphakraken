@@ -2,7 +2,7 @@
 # Build (from the repo root): docker build -t alphakraken-msqc msqc-extractor
 # The name must match the `software` field of the settings that use it.
 
-FROM python:3.11-slim-bookworm
+FROM python:3.13-slim-bookworm
 
 # alpharaw reads Thermo files through pythonnet. Taking the .NET runtime from the official
 # Microsoft image avoids both a mono installation and adding their apt repository.

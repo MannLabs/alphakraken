@@ -1,7 +1,10 @@
 #!/bin/bash
 
-# Sets up the self-contained AlphaKraken demo from scratch. Safe to re-run: the demo UUID is
-# generated once and kept, everything else is rendered or reconciled.
+# Sets up the self-contained AlphaKraken demo from scratch. Safe to re-run: everything is rendered
+# or reconciled.
+#
+# The components are served below the path prefix "alphakraken". To serve them below a UUID
+# instead, put it into misc/demo/.state/uuid first, cf. misc/demo/README.md.
 #
 # Set DEMO_HOST to the host name the demo is reached under (Airflow needs it up front, as it
 # generates absolute URLs). Default: localhost, i.e. reachable from this machine only.
@@ -23,6 +26,9 @@ DEMO_HOST=${DEMO_HOST:-localhost}
 DEMO_SCHEME=${DEMO_SCHEME:-http}
 
 MSQC_IMAGE=alphakraken-msqc
+
+# path prefix all components are served behind, unless ${STATE_DIR}/uuid holds another one
+DEFAULT_PATH_PREFIX=alphakraken
 
 cd "$REPO_DIR"
 
@@ -70,11 +76,11 @@ fi
 
 mkdir -p "$STATE_DIR"
 
-if [ ! -f "${STATE_DIR}/uuid" ]; then
-  uuidgen | tr '[:upper:]' '[:lower:]' > "${STATE_DIR}/uuid"
-  echo "Generated a new demo UUID."
+if [ -f "${STATE_DIR}/uuid" ]; then
+  UUID=$(cat "${STATE_DIR}/uuid")
+else
+  UUID=$DEFAULT_PATH_PREFIX
 fi
-UUID=$(cat "${STATE_DIR}/uuid")
 
 render() {
   sed -e "s|__UUID__|${UUID}|g" \
@@ -120,6 +126,9 @@ echo "Initializing the Airflow database .."
 
 echo "Starting the demo .."
 "${DEMO_DIR}/compose_demo.sh" --profile demo up -d
+
+# `up` leaves a running nginx alone, which then keeps serving the previously rendered configuration
+"${DEMO_DIR}/compose_demo.sh" --profile demo restart nginx-demo
 
 # ########################################### CONFIGURE
 

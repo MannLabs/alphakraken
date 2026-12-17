@@ -2,7 +2,7 @@
 
 Runs the whole pipeline on a single Linux or macOS host. A feeder script simulates an instrument acquiring one Thermo `.raw` file about every
 3 minutes, the `docker` job engine runs the [msqc-extractor](../../msqc-extractor) in a container, and
-all four components are served behind one nginx under a single UUID path prefix.
+all four components are served behind one nginx under a single path prefix.
 
 ## Prerequisites
 
@@ -33,9 +33,9 @@ Depending on whether your user is in the `docker` group, you may need to prepend
 
 `setup_demo.sh` renders the configuration, builds the images, starts the stack, configures Airflow
 (pool, unpausing the demo DAGs), seeds the project and settings, and prints
-the URLs. It might take some minutes to complete. It is safe to re-run — the demo UUID is generated once and kept.
+the URLs. It might take some minutes to complete. It is safe to re-run.
 
-When the setup is done, open the shown link `http://localhost/<UUID>/demo`.
+When the setup is done, open the shown link `http://localhost/alphakraken/demo`.
 
 Then start the feeder that simulates an instrument:
 ```bash
@@ -45,18 +45,15 @@ nohup misc/demo/feed_instrument.sh > misc/demo/.state/feeder.log 2>&1 &
 
 ## URLs
 
-With `UUID=$(cat misc/demo/.state/uuid)`:
-
 | component | URL |
 | --- | --- |
-| landing page | `$DEMO_SCHEME://$DEMO_HOST/$UUID/demo` (links to the others, with credentials) |
-| webapp | `$DEMO_SCHEME://$DEMO_HOST/$UUID/` |
-| Airflow UI | `$DEMO_SCHEME://$DEMO_HOST/$UUID/airflow/` (`airflow` / `airflow`) |
-| MCP server | `$DEMO_SCHEME://$DEMO_HOST/$UUID/mcp` |
-| REST API | `$DEMO_SCHEME://$DEMO_HOST/$UUID/api/docs` |
+| landing page | http://localhost/alphakraken/demo (links to the others, with credentials) |
+| webapp | http://localhost/alphakraken/ |
+| Airflow UI | http://localhost/alphakraken/airflow/ (`airflow` / `airflow`) |
+| MCP server | http://localhost/alphakraken/mcp |
+| REST API | http://localhost/alphakraken/api/docs |
 
-Anything outside the prefix gets a 404. There is no basic auth: the UUID is the only barrier, so
-treat it as a share link, not as a secret — it shows up in nginx logs and browser history.
+For other hosts, TLS and a UUID prefix, cf. [Advanced hosting](#advanced-hosting).
 
 ## What to expect
 
@@ -137,9 +134,30 @@ to others, set the host name and switch on TLS:
 ```bash
 DEMO_HOST=my-host.example.org DEMO_SCHEME=https misc/demo/setup_demo.sh
 ```
+Before that, replace the default path prefix `alphakraken` by a UUID:
+```bash
+mkdir -p misc/demo/.state && uuidgen | tr '[:upper:]' '[:lower:]' > misc/demo/.state/uuid
+```
+`setup_demo.sh` uses the content of that file as prefix whenever it exists.
+
 `DEMO_HOST` has to be the name the browser uses, because Airflow generates absolute URLs from it;
 re-run `setup_demo.sh` if it changes. This requires a certificate in `certs/` (`fullchain.pem` +
   `privkey.pem`) valid for the demo host.
+
+With `UUID=alphakraken`, or the content of `misc/demo/.state/uuid` if that file exists:
+
+| component | URL |
+| --- | --- |
+| landing page | `$DEMO_SCHEME://$DEMO_HOST/$UUID/demo` (links to the others, with credentials) |
+| webapp | `$DEMO_SCHEME://$DEMO_HOST/$UUID/` |
+| Airflow UI | `$DEMO_SCHEME://$DEMO_HOST/$UUID/airflow/` (`airflow` / `airflow`) |
+| MCP server | `$DEMO_SCHEME://$DEMO_HOST/$UUID/mcp` |
+| REST API | `$DEMO_SCHEME://$DEMO_HOST/$UUID/api/docs` |
+
+Anything outside the prefix gets a 404. There is no basic auth: with the default prefix the demo
+is open to everyone who can reach the host. A UUID prefix
+is then the only barrier; treat it as a share link, not as a secret — it shows up in nginx logs and
+browser history.
 
 
 For extended demo runtime, install the pruner that regularly cleans the "backup" folder of the demo data:

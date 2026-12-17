@@ -25,7 +25,9 @@ RUNNER_NAME = "docker"
 MSQC_IMAGE = "alphakraken-msqc"
 MSQC_CONFIG_PARAMS = "{{RAW_FILE_PATH}} {{OUTPUT_PATH}} {{NUM_THREADS}}"
 
-NUM_THREADS = 2
+# 1: alpharaw then loads the raw file without its process pool, which stalls on some
+# Docker Desktop hosts
+NUM_THREADS = 1
 MEMORY = "8G"
 # ignored by the `docker` job engine, which has no wall clock limit
 TIME_LIMIT = "01:00:00"

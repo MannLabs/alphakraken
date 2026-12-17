@@ -211,7 +211,9 @@ if __name__ == "__main__":
 
     if raw_file_path.endswith(".raw"):
         auxiliary_items = ["injection_time", "faims_cv"]
-        raw_file = thermo.ThermoRawData(auxiliary_items=auxiliary_items)
+        raw_file = thermo.ThermoRawData(
+            process_count=num_threads, auxiliary_items=auxiliary_items
+        )
         raw_file.load_raw(raw_file_path)
         ms_metrics, combined_tic_df = calculate_thermo_metrics(raw_file)
 

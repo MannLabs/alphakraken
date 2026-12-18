@@ -88,7 +88,7 @@ with a matching `docs/upgrade_guides/upgrade_from_v<version>.md`.
 
 ## Import paths and test pitfalls
 
-Airflow puts `dags/` and `lib/` on `PYTHONPATH`; `pyproject.toml` mirrors this for pytest (plus `shared`, `pipeline`, `webapp`).
+Airflow puts `dags/` on `PYTHONPATH`, the Dockerfile adds `lib/`; `pyproject.toml` mirrors this for pytest (plus `shared`, `pipeline`, `webapp`).
 So Airflow code imports `from common.keys ...`, `from impl.handler_impl ...`, `from jobs...`, while `shared` is always imported as `shared.<module>`.
 
 - Never import a `shared` module unprefixed (`import yamlsettings`): it becomes a second module object and patches hit only one copy.

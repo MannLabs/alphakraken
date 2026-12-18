@@ -12,12 +12,10 @@ ENV PYTHONDONTWRITEBYTECODE=1
 # the application crashes without emitting any logs due to buffering.
 ENV PYTHONUNBUFFERED=1
 
-# add root directory to the PYTHONPATH to enable importing the 'shared' module
+# add the root directory to the PYTHONPATH to enable importing the 'shared' module, and 'lib' to import its modules
 # cf. README.md:A note on importing
 ENV AIRFLOW_HOME=/opt/airflow
-ENV PYTHONPATH "${PYTHONPATH}:${AIRFLOW_HOME}"
-# Airflow puts this folder on the PYTHONPATH, default would be ${AIRFLOW_HOME}/plugins
-ENV AIRFLOW__CORE__PLUGINS_FOLDER=${AIRFLOW_HOME}/lib
+ENV PYTHONPATH "${PYTHONPATH}:${AIRFLOW_HOME}:${AIRFLOW_HOME}/lib"
 
 # set to "true" to enable the `docker` job engine
 ARG INSTALL_DOCKER_ENGINE=false

@@ -100,8 +100,9 @@ uvx ty==0.0.1-alpha.25 check
 ```
 
 ### A note on importing and PYTHONPATH
-Airflow adds the folders `dags` and `plugins` (here: `lib`, set via `AIRFLOW__CORE__PLUGINS_FOLDER` in the Dockerfile) to the `PYTHONPATH`
+Airflow adds the folder `dags` to the `PYTHONPATH`
 by default (cf. [here](https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/modules_management.html#built-in-pythonpath-entries-in-airflow)).
+The folder `lib` is added in the Dockerfile.
 To enable a consistent importing of modules, we need to do the same for the WebApp (done in the Dockerfile) and for `pytest` (done in `pyproject.toml`).
 
 In addition, in order to import the `shared` module consistently, we need to add the root directory to the `PYTHONPATH`,

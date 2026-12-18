@@ -228,7 +228,7 @@ Two consequences to state, not discover later:
   which exists only if `ADMIN_PASSWORD_WEBAPP` is set — with or without basic auth.
 - Basic auth covers the **webapp and the REST API** only. Airflow (8080) has its own login. The MCP
   server (8089) has none: its reads are open to everyone who can reach the port, only its keyed
-  tools need `MCP_API_KEY`. The `/healthz` and `/health` exemptions must stay, or the alerting
+  tools need `MCP_API_KEY`. The `/_stcore/health` and `/health` exemptions must stay, or the alerting
   service's liveness probes break.
 
 Push back on **no TLS and no auth in `production`**: the webapp and the REST API reads are then
@@ -421,7 +421,7 @@ Use these rather than inventing weaker ones:
 | the first MSQC job | the slurm log and `job_log.txt` exist in the job's output folder and the exit code is 0; `msqc__*` columns are filled in the webapp |
 | unpausing `file_mover.<id>` (phase 5) | a file moves to the instrument's `Backup` folder, and only then |
 | unpausing `file_remover` (phase 5, one DAG for all instruments) | free space grows as expected on the instruments with a `min_free_space_gb`, the ones with `-1` are untouched |
-| nginx | every URL answers on the ports of the config in use (443 vs. 80), basic auth prompts if enabled, `/healthz` and `/health` answer without credentials; `./compose.sh logs nginx` clean |
+| nginx | every URL answers on the ports of the config in use (443 vs. 80), basic auth prompts if enabled, `/_stcore/health` and `/health` answer without credentials; `./compose.sh logs nginx` clean |
 | `ADMIN_PASSWORD_WEBAPP` | the webapp sidebar offers the admin login, and it unlocks the admin-only actions |
 | alerting | provoke one alert (e.g. stop `mongodb-service` briefly) and see the notification arrive |
 

@@ -100,7 +100,7 @@ render "${DEMO_DIR}/templates/alphakraken.demo.yaml.template" config/alphakraken
 render "${DEMO_DIR}/templates/nginx.demo.conf.template" "${STATE_DIR}/nginx.conf"
 render "${DEMO_DIR}/templates/landing.html.template" "${STATE_DIR}/landing.html"
 
-mkdir -p "${MOUNTS_DIR}/instruments/${INSTRUMENT}/Backup" \
+mkdir -p "${MOUNTS_DIR}/instruments/${INSTRUMENT}" \
   "${MOUNTS_DIR}/backup/${INSTRUMENT}" \
   "${MOUNTS_DIR}/output" \
   "${MOUNTS_DIR}/settings/config" \

@@ -58,7 +58,7 @@ services:
           "CMD",
           "curl",
           "--fail",
-          "http://localhost:8501/${DEMO_UUID:?error}/healthz",
+          "http://localhost:8501/${DEMO_UUID:?error}/_stcore/health",
         ]
 
   rest-api:

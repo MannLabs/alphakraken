@@ -131,7 +131,7 @@ Map answers to steps. Always in the checklist:
 | `echo -e "AIRFLOW_UID=$(id -u)" > envs/.env-airflow` — per machine, never copied | every | 0 | same |
 | `export ENV=<env>` in every shell that runs `compose.sh`/`mount.sh` | every | 0 | `#deployment` |
 | `envs/${ENV}.env` and `envs/alphakraken.${ENV}.yaml` exist (copies of the templates, gitignored) with no `<placeholder>` left; `envs/alerts.yaml` and `envs/timings.yaml` present | every | 0 | `#additional-steps-required-for-initial-sandboxproduction-deployment` |
-| `./misc/bootstrap_airflow.sh --init` (once, ever — db init + Pools + Variables) | db host | 1 | `#one-time-initialization-of-airflow-infrastructure` |
+| `./misc/initial_setup/bootstrap_airflow.sh --init` (once, ever — db init + Pools + Variables) | db host | 1 | `#one-time-initialization-of-airflow-infrastructure` |
 | Review the bootstrapped Pools and Variables | UI | 1 | `#setup-required-pools` |
 
 Conditional:

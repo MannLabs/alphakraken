@@ -77,7 +77,7 @@ e.g. to spin up another pipeline node hosting workers only.
 1. On the pipeline node that will host the Airflow-internal database (this is not the MongoDB!), initialize it and create
 the required Pools and Variables (see [below](#setup-required-pools))
 ```bash
-./misc/bootstrap_airflow.sh --init
+./misc/initial_setup/bootstrap_airflow.sh --init
 ```
 
 2. In the Airflow UI, set up the SSH connection to the compute nodes (see [below](#setup-ssh-connection)).
@@ -359,7 +359,7 @@ whole pipeline (cf. [maintenance.md](maintenance.md#airflow-variables)). Both ne
 
 Create them with defaults using
 ```bash
-./misc/bootstrap_airflow.sh
+./misc/initial_setup/bootstrap_airflow.sh
 ```
 The script only adds what is missing, so it is safe to re-run.
 Pass `--init` to initialize the airflow database beforehand. Afterwards, review the values in the Airflow UI

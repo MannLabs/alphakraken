@@ -165,7 +165,7 @@ class AlertIssue(Document):
     One document per issue key, kept as the notification memory across checks and restarts:
     an issue that disappears and comes back is subject to its cooldown like any other. The
     documents expire ALERT_ISSUE_EXPIRY_S after `first_seen` through a TTL index created by
-    `misc/init-mongo.sh`, as the alerting user may not create indexes.
+    `misc/initial_setup/init-mongo.sh`, as the alerting user may not create indexes.
     """
 
     meta: ClassVar = {"strict": False, "auto_create_index": False}

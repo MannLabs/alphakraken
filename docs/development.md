@@ -45,7 +45,7 @@ This allows testing most of the functionality on your local machine. A
 special worker ("test1") is used that has the `local_test/mounts` folder mounted (instead of the acquisition directory and the central file system).
 
 1. Run the `docker compose` (`./compose.sh`) command for the local setup (cf. above) and log into the Airflow UI.
-2. (one-time setup) Create the required pools and variables with `./misc/bootstrap_airflow.sh`
+2. (one-time setup) Create the required pools and variables with `./misc/initial_setup/bootstrap_airflow.sh`
 (cf. [here](deployment.md#setup-required-pools)).
 In the WebApp, create a project with the name `P123`, and add settings to it that use a runner reachable from
 your machine, e.g. the `docker` runner (cf. the deployment guide, "Single-machine deployment without compute nodes").

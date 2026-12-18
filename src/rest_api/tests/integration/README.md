@@ -14,4 +14,4 @@ docker stop kraken-integration-mongo
   on every run. Setup and seed are shared with the integration tests of the MCP server.
 - The yaml is the built-in one of `ENV_NAME=_test_`: one instrument, `_test1_`.
 
-Not covered: the Docker image, and the Mongo users and roles of `misc/init-mongo.sh`.
+Not covered: the Docker image, and the Mongo users and roles of `misc/initial_setup/init-mongo.sh`.

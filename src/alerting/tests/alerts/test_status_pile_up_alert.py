@@ -5,8 +5,8 @@ from unittest.mock import Mock, patch
 
 import pytz
 
-from monitoring.alerts.base_alert import Issue
-from monitoring.alerts.status_pile_up_alert import StatusPileUpAlert
+from alerting.alerts.base_alert import Issue
+from alerting.alerts.status_pile_up_alert import StatusPileUpAlert
 from shared.db.raw_files import RawFileFilter
 from shared.domain.raw_files import TERMINAL_STATUSES
 from shared.domain.status import KrakenStatusEntities
@@ -28,7 +28,7 @@ class TestStatusPileUpAlert:
         # then
         assert result == "StatusPileUpAlert"
 
-    @patch("monitoring.alerts.status_pile_up_alert.STATUS_PILE_UP_THRESHOLDS")
+    @patch("alerting.alerts.status_pile_up_alert.STATUS_PILE_UP_THRESHOLDS")
     @patch("shared.db.raw_files.count_by_status")
     def test_check_should_handle_comprehensive_pile_up_scenarios(
         self, mock_rawfile: Mock, mock_thresholds: Mock
@@ -185,7 +185,7 @@ class TestStatusPileUpAlert:
         )
         assert result == expected
 
-    @patch("monitoring.alerts.status_pile_up_alert.STATUS_PILE_UP_THRESHOLDS")
+    @patch("alerting.alerts.status_pile_up_alert.STATUS_PILE_UP_THRESHOLDS")
     @patch("shared.db.raw_files.count_by_status")
     def test_check_should_return_empty_when_no_pile_ups(
         self, mock_rawfile: Mock, mock_thresholds: Mock
@@ -245,7 +245,7 @@ class TestStatusPileUpAlert:
         # then
         assert result == []
 
-    @patch("monitoring.alerts.status_pile_up_alert.STATUS_PILE_UP_THRESHOLDS")
+    @patch("alerting.alerts.status_pile_up_alert.STATUS_PILE_UP_THRESHOLDS")
     @patch("shared.db.raw_files.count_by_status")
     def test_entity_type_filtering_behavior(
         self, mock_rawfile: Mock, mock_thresholds: Mock

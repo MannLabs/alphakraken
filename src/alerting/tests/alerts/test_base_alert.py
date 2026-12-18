@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import pytz
 
-from monitoring.alerts.base_alert import BaseAlert, Issue, _shorten
+from alerting.alerts.base_alert import BaseAlert, Issue, _shorten
 
 NOW = datetime(2024, 1, 15, 12, 0, tzinfo=pytz.UTC)
 
@@ -27,7 +27,7 @@ def test_issue_key_defaults_to_identifier() -> None:
 
 
 @patch(
-    "monitoring.alerts.base_alert.ALERT_COOLDOWNS_MINUTES", {"DefaultFormatAlert": 120}
+    "alerting.alerts.base_alert.ALERT_COOLDOWNS_MINUTES", {"DefaultFormatAlert": 120}
 )
 def test_cooldown_comes_from_the_yaml_mapping() -> None:
     """Alerts report the cooldown configured for their class name for every issue."""

@@ -5,8 +5,8 @@ from unittest.mock import Mock, patch
 
 import pytz
 
-from monitoring.alerts.base_alert import Issue
-from monitoring.alerts.instrument_file_pile_up_alert import InstrumentFilePileUpAlert
+from alerting.alerts.base_alert import Issue
+from alerting.alerts.instrument_file_pile_up_alert import InstrumentFilePileUpAlert
 from shared.db.raw_files import RawFileFilter
 from shared.domain.raw_files import InstrumentFileStatus
 from shared.domain.status import KrakenStatusEntities
@@ -29,11 +29,11 @@ class TestInstrumentFilePileUpAlert:
         assert result == "InstrumentFilePileUpAlert"
 
     @patch(
-        "monitoring.alerts.instrument_file_pile_up_alert.INSTRUMENT_FILE_MIN_AGE_HOURS",
+        "alerting.alerts.instrument_file_pile_up_alert.INSTRUMENT_FILE_MIN_AGE_HOURS",
         6,
     )
     @patch(
-        "monitoring.alerts.instrument_file_pile_up_alert.INSTRUMENT_FILE_PILE_UP_THRESHOLDS"
+        "alerting.alerts.instrument_file_pile_up_alert.INSTRUMENT_FILE_PILE_UP_THRESHOLDS"
     )
     @patch("shared.db.raw_files.count")
     def test_check_should_handle_comprehensive_file_pile_up_scenarios(
@@ -183,11 +183,11 @@ class TestInstrumentFilePileUpAlert:
         assert result == expected
 
     @patch(
-        "monitoring.alerts.instrument_file_pile_up_alert.INSTRUMENT_FILE_MIN_AGE_HOURS",
+        "alerting.alerts.instrument_file_pile_up_alert.INSTRUMENT_FILE_MIN_AGE_HOURS",
         12,
     )
     @patch(
-        "monitoring.alerts.instrument_file_pile_up_alert.INSTRUMENT_FILE_PILE_UP_THRESHOLDS"
+        "alerting.alerts.instrument_file_pile_up_alert.INSTRUMENT_FILE_PILE_UP_THRESHOLDS"
     )
     @patch("shared.db.raw_files.count")
     def test_check_should_return_empty_when_no_pile_ups(
@@ -248,11 +248,11 @@ class TestInstrumentFilePileUpAlert:
         assert result == []
 
     @patch(
-        "monitoring.alerts.instrument_file_pile_up_alert.INSTRUMENT_FILE_MIN_AGE_HOURS",
+        "alerting.alerts.instrument_file_pile_up_alert.INSTRUMENT_FILE_MIN_AGE_HOURS",
         8,
     )
     @patch(
-        "monitoring.alerts.instrument_file_pile_up_alert.INSTRUMENT_FILE_PILE_UP_THRESHOLDS"
+        "alerting.alerts.instrument_file_pile_up_alert.INSTRUMENT_FILE_PILE_UP_THRESHOLDS"
     )
     @patch("shared.db.raw_files.count")
     def test_entity_type_filtering_and_parameter_validation(

@@ -6,8 +6,8 @@ from unittest.mock import Mock
 import pytest
 import pytz
 
-from monitoring.alerts.base_alert import Issue
-from monitoring.alerts.health_check_failed_alert import HealthCheckFailedAlert
+from alerting.alerts.base_alert import Issue
+from alerting.alerts.health_check_failed_alert import HealthCheckFailedAlert
 from shared.domain.status import KrakenStatusValues
 
 NOW = datetime(2024, 1, 15, 12, 0, tzinfo=pytz.UTC)

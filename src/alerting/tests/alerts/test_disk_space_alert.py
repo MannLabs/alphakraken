@@ -6,8 +6,8 @@ from unittest.mock import Mock, patch
 import pytest
 import pytz
 
-from monitoring.alerts.base_alert import Issue
-from monitoring.alerts.disk_space_alert import DiskSpaceAlert
+from alerting.alerts.base_alert import Issue
+from alerting.alerts.disk_space_alert import DiskSpaceAlert
 from shared.domain.status import KrakenStatusEntities
 
 NOW = datetime(2024, 1, 15, 12, 0, tzinfo=pytz.UTC)

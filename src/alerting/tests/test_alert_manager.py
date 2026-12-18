@@ -8,11 +8,11 @@ import pytest
 import pytz
 
 # alert_manager imports `messenger` via the monitoring dir on sys.path, so
-# `monitoring.messenger.Message` would be a different class and never compare equal
+# `alerting.messenger.Message` would be a different class and never compare equal
 from messenger import Message
 
-from monitoring.alert_manager import AlertManager, _dispatch, _is_due
-from monitoring.alerts.base_alert import Issue
+from alerting.alert_manager import AlertManager, _dispatch, _is_due
+from alerting.alerts.base_alert import Issue
 from shared.domain.alerts import AlertIssue
 from shared.tests.factories import alert_issue
 
@@ -74,7 +74,7 @@ def db() -> Generator[dict[str, Mock], None, None]:
         patch("shared.db.alerts.find_issues") as get_open,
         patch("shared.db.alerts.add_issue") as add,
         patch("shared.db.alerts.set_issue_notified") as set_notified,
-        patch("monitoring.alert_manager.get_messenger_ids_by_initials") as ids,
+        patch("alerting.alert_manager.get_messenger_ids_by_initials") as ids,
         patch("shared.db.alerts.find_suppressions") as supp,
     ):
         kraken_status.return_value = []
@@ -93,14 +93,14 @@ def db() -> Generator[dict[str, Mock], None, None]:
 class TestInit:
     """AlertManager refuses to start with an alert that has no configured destinations."""
 
-    @patch("monitoring.alert_manager.config.ALERT_DESTINATIONS", {})
+    @patch("alerting.alert_manager.config.ALERT_DESTINATIONS", {})
     def test_raises_on_alert_without_destinations(self) -> None:
         """Every DB-backed alert needs an entry in the yaml mapping."""
         with pytest.raises(KeyError, match="StaleStatusAlert"):
             AlertManager()
 
     @patch(
-        "monitoring.alert_manager.config.DISABLED_ALERTS",
+        "alerting.alert_manager.config.DISABLED_ALERTS",
         frozenset({"WebAppHealthAlert", "QueueStopAlert"}),
     )
     def test_disabled_alerts_are_not_checked(self) -> None:
@@ -113,7 +113,7 @@ class TestInit:
         assert "LocalDiskSpaceAlert" in names
         assert "StaleStatusAlert" in names
 
-    @patch("monitoring.alert_manager.config.ALERT_COOLDOWNS_MINUTES", {})
+    @patch("alerting.alert_manager.config.ALERT_COOLDOWNS_MINUTES", {})
     def test_raises_on_db_free_alert_without_cooldown(self) -> None:
         """The DB-free alerts need a cooldown in the yaml mapping, too."""
         with pytest.raises(KeyError, match="LocalDiskSpaceAlert"):
@@ -123,7 +123,7 @@ class TestInit:
 class TestCheckForIssues:
     """check_for_issues opens, notifies and resolves records."""
 
-    @patch("monitoring.alert_manager.send", return_value=True)
+    @patch("alerting.alert_manager.send", return_value=True)
     def test_new_issue_is_recorded_and_notified(
         self, mock_send: Mock, db: dict[str, Mock]
     ) -> None:
@@ -147,7 +147,7 @@ class TestCheckForIssues:
         )
         db["set_notified"].assert_called_once_with("TestAlert:inst1:k", NOW)
 
-    @patch("monitoring.alert_manager.send", return_value=True)
+    @patch("alerting.alert_manager.send", return_value=True)
     def test_only_due_issues_are_sent(
         self, mock_send: Mock, db: dict[str, Mock]
     ) -> None:
@@ -169,7 +169,7 @@ class TestCheckForIssues:
         )
         db["set_notified"].assert_called_once_with(due.id, NOW)
 
-    @patch("monitoring.alert_manager.send", return_value=True)
+    @patch("alerting.alert_manager.send", return_value=True)
     def test_no_message_when_nothing_is_due(
         self, mock_send: Mock, db: dict[str, Mock]
     ) -> None:
@@ -186,7 +186,7 @@ class TestCheckForIssues:
         mock_send.assert_not_called()
         db["set_notified"].assert_not_called()
 
-    @patch("monitoring.alert_manager.send", return_value=False)
+    @patch("alerting.alert_manager.send", return_value=False)
     def test_failed_send_is_not_recorded(
         self,
         mock_send: Mock,  # noqa: ARG002
@@ -204,7 +204,7 @@ class TestCheckForIssues:
         db["add"].assert_called_once()
         db["set_notified"].assert_not_called()
 
-    @patch("monitoring.alert_manager.send", return_value=True)
+    @patch("alerting.alert_manager.send", return_value=True)
     def test_alerts_use_their_own_cooldown(
         self,
         mock_send: Mock,  # noqa: ARG002
@@ -225,7 +225,7 @@ class TestCheckForIssues:
         # then
         db["set_notified"].assert_called_once_with(record.id, NOW)
 
-    @patch("monitoring.alert_manager.send", side_effect=[False, True, True])
+    @patch("alerting.alert_manager.send", side_effect=[False, True, True])
     def test_a_failed_user_send_is_retried_without_resending_the_others(
         self, mock_send: Mock, db: dict[str, Mock]
     ) -> None:
@@ -254,7 +254,7 @@ class TestCheckForIssues:
         assert [c.args[0].body for c in mock_send.call_args_list] == ["a", "b", "a"]
         assert db["set_notified"].call_args_list[-1].args[0] == record_a.id
 
-    @patch("monitoring.alert_manager.send", return_value=True)
+    @patch("alerting.alert_manager.send", return_value=True)
     def test_user_destination_sends_per_issue_to_the_files_user(
         self, mock_send: Mock, db: dict[str, Mock]
     ) -> None:
@@ -278,7 +278,7 @@ class TestCheckForIssues:
         )
         db["set_notified"].assert_called_once()
 
-    @patch("monitoring.alert_manager.send", return_value=True)
+    @patch("alerting.alert_manager.send", return_value=True)
     def test_muted_issue_is_neither_recorded_nor_sent(
         self, mock_send: Mock, db: dict[str, Mock]
     ) -> None:
@@ -298,7 +298,7 @@ class TestCheckForIssues:
         mock_send.assert_not_called()
         db["suppressions"].assert_not_called()
 
-    @patch("monitoring.alert_manager.send", return_value=True)
+    @patch("alerting.alert_manager.send", return_value=True)
     def test_a_failing_alert_is_reported_and_does_not_stop_the_others(
         self, mock_send: Mock, db: dict[str, Mock]
     ) -> None:
@@ -326,7 +326,7 @@ class TestCheckForIssues:
 class TestDispatch:
     """_dispatch routes an alert's issues to its configured destinations."""
 
-    @patch("monitoring.alert_manager.send", return_value=True)
+    @patch("alerting.alert_manager.send", return_value=True)
     def test_channels_get_one_message_with_all_issues(self, mock_send: Mock) -> None:
         """All issues go into one message to every channel destination."""
         # given
@@ -343,8 +343,8 @@ class TestDispatch:
             frozenset({"business", "ops"}),
         )
 
-    @patch("monitoring.alert_manager.config.MAX_ISSUES_PER_MESSAGE", 2)
-    @patch("monitoring.alert_manager.send", side_effect=[True, False])
+    @patch("alerting.alert_manager.config.MAX_ISSUES_PER_MESSAGE", 2)
+    @patch("alerting.alert_manager.send", side_effect=[True, False])
     def test_channel_messages_are_chunked_and_delivered_per_chunk(
         self, mock_send: Mock
     ) -> None:
@@ -359,7 +359,7 @@ class TestDispatch:
         assert [c.args[0].body for c in mock_send.call_args_list] == ["a,b", "c"]
         assert result == issues[:2]
 
-    @patch("monitoring.alert_manager.send", side_effect=[True, False])
+    @patch("alerting.alert_manager.send", side_effect=[True, False])
     def test_users_get_one_message_per_issue_and_only_delivered_ones_are_returned(
         self, mock_send: Mock
     ) -> None:
@@ -386,7 +386,7 @@ class TestDispatch:
         ("channel_sent", "user_sent", "expected_delivered"),
         [(True, False, True), (False, True, True), (False, False, False)],
     )
-    @patch("monitoring.alert_manager.send")
+    @patch("alerting.alert_manager.send")
     def test_issue_with_channel_and_user_is_delivered_once_any_send_succeeded(
         self,
         mock_send: Mock,
@@ -408,7 +408,7 @@ class TestDispatch:
         # then
         assert result == ([issue] if expected_delivered else [])
 
-    @patch("monitoring.alert_manager.send", return_value=False)
+    @patch("alerting.alert_manager.send", return_value=False)
     def test_issue_with_failed_channel_and_no_recipient_is_not_delivered(
         self, mock_send: Mock
     ) -> None:
@@ -424,7 +424,7 @@ class TestDispatch:
         assert result == []
         mock_send.assert_called_once()
 
-    @patch("monitoring.alert_manager.send", return_value=True)
+    @patch("alerting.alert_manager.send", return_value=True)
     def test_users_destination_prefers_the_project_owner(
         self, mock_send: Mock, no_project_owner: Mock
     ) -> None:
@@ -444,7 +444,7 @@ class TestDispatch:
             Message("a", "UserAlert title [UserAlert]"), recipients=["U_OWNER"]
         )
 
-    @patch("monitoring.alert_manager.send", return_value=True)
+    @patch("alerting.alert_manager.send", return_value=True)
     def test_issue_without_recipient_is_skipped(self, mock_send: Mock) -> None:
         """An issue whose file has no user with a messenger id is not sent, but counts as handled."""
         # given
@@ -458,7 +458,7 @@ class TestDispatch:
         assert result == [Issue("a", 1, relevant_file="x_UNK_a.raw")]
         mock_send.assert_not_called()
 
-    @patch("monitoring.alert_manager.send", return_value=True)
+    @patch("alerting.alert_manager.send", return_value=True)
     def test_an_issue_that_comes_back_within_its_cooldown_is_not_notified_again(
         self, mock_send: Mock, db: dict[str, Mock]
     ) -> None:
@@ -484,7 +484,7 @@ class TestDispatch:
 class TestSendOnce:
     """send_once sends to the ops channel with an in-memory cooldown."""
 
-    @patch("monitoring.alert_manager.send", return_value=True)
+    @patch("alerting.alert_manager.send", return_value=True)
     def test_sends_with_key_suffix_and_respects_cooldown(self, mock_send: Mock) -> None:
         """The key is appended to the body; repeats within the cooldown are dropped."""
         # given
@@ -502,7 +502,7 @@ class TestSendOnce:
             call(Message("db down [db]"), {"ops"}),
         ]
 
-    @patch("monitoring.alert_manager.send", return_value=True)
+    @patch("alerting.alert_manager.send", return_value=True)
     def test_cooldown_none_sends_only_once(self, mock_send: Mock) -> None:
         """Without cooldown a key is sent once per process."""
         # given
@@ -515,7 +515,7 @@ class TestSendOnce:
         # then
         mock_send.assert_called_once()
 
-    @patch("monitoring.alert_manager.send", return_value=False)
+    @patch("alerting.alert_manager.send", return_value=False)
     def test_failed_send_is_retried(self, mock_send: Mock) -> None:
         """A failed send does not start the cooldown."""
         # given

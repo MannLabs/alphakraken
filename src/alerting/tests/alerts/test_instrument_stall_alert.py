@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 import pytest
 import pytz
 
-from monitoring.alerts.instrument_stall_alert import InstrumentStallAlert
+from alerting.alerts.instrument_stall_alert import InstrumentStallAlert
 from shared.db.raw_files import RawFileFilter
 from shared.domain.raw_files import RawFile
 from shared.tests.factories import raw_file
@@ -22,7 +22,7 @@ class TestInstrumentStallAlert:
         assert InstrumentStallAlert().cooldown_minutes is None
 
     @patch(
-        "monitoring.alerts.instrument_stall_alert.INSTRUMENT_STALL_INSTRUMENT_IDS",
+        "alerting.alerts.instrument_stall_alert.INSTRUMENT_STALL_INSTRUMENT_IDS",
         set(),
     )
     @patch("shared.db.raw_files.find")
@@ -32,10 +32,10 @@ class TestInstrumentStallAlert:
         mock_find.assert_not_called()
 
     @patch(
-        "monitoring.alerts.instrument_stall_alert.INSTRUMENT_STALL_THRESHOLD_HOURS", 2
+        "alerting.alerts.instrument_stall_alert.INSTRUMENT_STALL_THRESHOLD_HOURS", 2
     )
     @patch(
-        "monitoring.alerts.instrument_stall_alert.INSTRUMENT_STALL_INSTRUMENT_IDS",
+        "alerting.alerts.instrument_stall_alert.INSTRUMENT_STALL_INSTRUMENT_IDS",
         {"inst1"},
     )
     @patch("shared.db.raw_files.find")
@@ -71,10 +71,10 @@ class TestInstrumentStallAlert:
         ],
     )
     @patch(
-        "monitoring.alerts.instrument_stall_alert.INSTRUMENT_STALL_THRESHOLD_HOURS", 2
+        "alerting.alerts.instrument_stall_alert.INSTRUMENT_STALL_THRESHOLD_HOURS", 2
     )
     @patch(
-        "monitoring.alerts.instrument_stall_alert.INSTRUMENT_STALL_INSTRUMENT_IDS",
+        "alerting.alerts.instrument_stall_alert.INSTRUMENT_STALL_INSTRUMENT_IDS",
         {"inst1"},
     )
     @patch("shared.db.raw_files.find")

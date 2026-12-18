@@ -187,7 +187,7 @@ st.info(
     f"""
     Alerts matching a suppression are not sent. A suppression matches an alert if all of its fields match,
     `{ALERT_SUPPRESSION_WILDCARD}` matches anything:
-    - **Alert**: class name of the alert, e.g. `PumpPressureHighAlert` (cf. `monitoring/alerts`).
+    - **Alert**: class name of the alert, e.g. `PumpPressureHighAlert` (cf. `alerting/alerts`).
     - **Instrument**: the instrument the alert relates to.
     - **Identifier**: the exact identifier shown in the alert, e.g. an instrument or raw file id.
     - **Details**: a part of the alert text.

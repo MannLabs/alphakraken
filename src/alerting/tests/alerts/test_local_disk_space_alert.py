@@ -5,9 +5,9 @@ from unittest.mock import Mock, patch
 
 import pytz
 
-from monitoring.alerts import config
-from monitoring.alerts.base_alert import Issue
-from monitoring.alerts.local_disk_space_alert import LocalDiskSpaceAlert
+from alerting.alerts import config
+from alerting.alerts.base_alert import Issue
+from alerting.alerts.local_disk_space_alert import LocalDiskSpaceAlert
 
 NOW = datetime(2024, 1, 15, 12, 0, tzinfo=pytz.UTC)
 
@@ -26,7 +26,7 @@ class TestLocalDiskSpaceAlert:
         # then
         assert result == "LocalDiskSpaceAlert"
 
-    @patch("monitoring.alerts.local_disk_space_alert.shutil.disk_usage")
+    @patch("alerting.alerts.local_disk_space_alert.shutil.disk_usage")
     def test_get_issues_should_return_empty_list_when_above_threshold(
         self, mock_disk_usage: Mock
     ) -> None:
@@ -42,7 +42,7 @@ class TestLocalDiskSpaceAlert:
         assert result == []
         mock_disk_usage.assert_called_once_with(config.LOCAL_DISK_PATH)
 
-    @patch("monitoring.alerts.local_disk_space_alert.shutil.disk_usage")
+    @patch("alerting.alerts.local_disk_space_alert.shutil.disk_usage")
     def test_get_issues_should_return_issue_when_below_threshold(
         self, mock_disk_usage: Mock
     ) -> None:
@@ -57,7 +57,7 @@ class TestLocalDiskSpaceAlert:
         # then
         assert result == [Issue("local", 5)]
 
-    @patch("monitoring.alerts.local_disk_space_alert.shutil.disk_usage")
+    @patch("alerting.alerts.local_disk_space_alert.shutil.disk_usage")
     def test_get_issues_should_return_empty_list_when_exactly_at_threshold(
         self, mock_disk_usage: Mock
     ) -> None:
@@ -74,7 +74,7 @@ class TestLocalDiskSpaceAlert:
         # then
         assert result == []
 
-    @patch("monitoring.alerts.local_disk_space_alert.shutil.disk_usage")
+    @patch("alerting.alerts.local_disk_space_alert.shutil.disk_usage")
     def test_get_issues_should_return_empty_list_when_disk_usage_raises(
         self, mock_disk_usage: Mock
     ) -> None:

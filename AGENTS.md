@@ -21,7 +21,7 @@ Below is only what differs from there; `.github/workflows/branch-checks.yaml` is
 python -m pytest shared webapp airflow_src rest_api mcp_server --ignore=rest_api/tests/integration --ignore=mcp_server/tests/integration
 
 # monitoring: always a separate invocation, it puts its own top-level modules on sys.path
-python -m pytest monitoring
+python -m pytest alerting
 
 # integration tests: need a MongoDB on localhost:37018 (INTEGRATION_MONGO_PORT); skipped without one, failing in CI
 python -m pytest rest_api/tests/integration mcp_server/tests/integration
@@ -44,7 +44,7 @@ python -m pytest airflow_src/tests/dags/impl/test_handler_impl.py::test_name
 | `webapp/` | Streamlit app: `pages_/` (UI), `pages_/impl/`, `service/` |
 | `rest_api/` | FastAPI; writes need an API key |
 | `mcp_server/` | MCP server; read and write tools, every tool registered through `wrapper.reporting_errors` |
-| `monitoring/` | Standalone alert loop (`main.py`, `alerts/*_alert.py`), sends via apprise |
+| `alerting/` | Standalone alert loop (`main.py`, `alerts/*_alert.py`), sends via apprise |
 | `msqc-extractor/` | Separate Docker image producing QC metrics |
 
 `docker-compose.yaml` runs everything; profiles (`local`, `dbs`, `infrastructure`, `workers`, ...) select what runs on which machine.

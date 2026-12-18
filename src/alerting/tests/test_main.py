@@ -4,7 +4,7 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from monitoring.main import main
+from alerting.main import main
 from shared.domain.errors import DatabaseUnavailableError
 
 
@@ -19,10 +19,10 @@ def _sent_keys(mock_alert_manager_cls: Mock) -> list[str]:
 
 
 @pytest.mark.parametrize("is_active", [True, False])
-@patch("monitoring.main.sleep", side_effect=_StopLoopError)
+@patch("alerting.main.sleep", side_effect=_StopLoopError)
 @patch("shared.db.ping")
-@patch("monitoring.main.ActiveInstanceElection")
-@patch("monitoring.main.AlertManager")
+@patch("alerting.main.ActiveInstanceElection")
+@patch("alerting.main.AlertManager")
 def test_main_runs_db_backed_checks_only_when_active(
     mock_alert_manager_cls: Mock,
     mock_election_cls: Mock,
@@ -49,10 +49,10 @@ def test_main_runs_db_backed_checks_only_when_active(
     mock_sleep.assert_called_once()
 
 
-@patch("monitoring.main.sleep", side_effect=_StopLoopError)
+@patch("alerting.main.sleep", side_effect=_StopLoopError)
 @patch("shared.db.ping", side_effect=DatabaseUnavailableError("no db"))
-@patch("monitoring.main.ActiveInstanceElection")
-@patch("monitoring.main.AlertManager")
+@patch("alerting.main.ActiveInstanceElection")
+@patch("alerting.main.AlertManager")
 def test_main_skips_check_when_db_connection_fails(
     mock_alert_manager_cls: Mock,
     mock_election_cls: Mock,  # noqa: ARG001
@@ -71,10 +71,10 @@ def test_main_skips_check_when_db_connection_fails(
     assert _sent_keys(mock_alert_manager_cls) == ["startup", "db_connection_error"]
 
 
-@patch("monitoring.main.sleep", side_effect=_StopLoopError)
+@patch("alerting.main.sleep", side_effect=_StopLoopError)
 @patch("shared.db.ping")
-@patch("monitoring.main.ActiveInstanceElection")
-@patch("monitoring.main.AlertManager")
+@patch("alerting.main.ActiveInstanceElection")
+@patch("alerting.main.AlertManager")
 def test_main_reports_exceptions_during_checks(
     mock_alert_manager_cls: Mock,
     mock_election_cls: Mock,  # noqa: ARG001
@@ -96,10 +96,10 @@ def test_main_reports_exceptions_during_checks(
     mock_alert_manager_cls.return_value.report_exception.assert_called_once()
 
 
-@patch("monitoring.main.sleep", side_effect=_StopLoopError)
+@patch("alerting.main.sleep", side_effect=_StopLoopError)
 @patch("shared.db.ping")
-@patch("monitoring.main.ActiveInstanceElection")
-@patch("monitoring.main.AlertManager")
+@patch("alerting.main.ActiveInstanceElection")
+@patch("alerting.main.AlertManager")
 def test_main_runs_db_checks_when_a_db_free_check_fails(
     mock_alert_manager_cls: Mock,
     mock_election_cls: Mock,  # noqa: ARG001

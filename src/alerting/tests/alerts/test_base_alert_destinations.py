@@ -2,11 +2,11 @@
 
 from unittest.mock import patch
 
-from monitoring.alerts.queue_stop_alert import QueueStopAlert
+from alerting.alerts.queue_stop_alert import QueueStopAlert
 
 
 @patch(
-    "monitoring.alerts.base_alert.ALERT_DESTINATIONS",
+    "alerting.alerts.base_alert.ALERT_DESTINATIONS",
     {"QueueStopAlert": frozenset({"business"})},
 )
 def test_destinations_come_from_the_yaml_mapping() -> None:

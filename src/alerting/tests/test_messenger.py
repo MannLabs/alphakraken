@@ -7,7 +7,7 @@ import pytest
 import requests
 from apprise import NotifyType
 
-from monitoring.messenger import AlertTypes, Message, _notify, _send_slack_text, send
+from alerting.messenger import AlertTypes, Message, _notify, _send_slack_text, send
 
 _USER_URL = "slack://xoxb-test/@{{ALPHAKRAKEN_MESSENGER_ID}}"
 
@@ -15,10 +15,10 @@ _USER_URL = "slack://xoxb-test/@{{ALPHAKRAKEN_MESSENGER_ID}}"
 class TestSend:
     """send fans out to channels and recipients and reports failures."""
 
-    @patch("monitoring.messenger._notify", return_value=True)
+    @patch("alerting.messenger._notify", return_value=True)
     @patch("alerts.config.USER_ALERTS_URL", _USER_URL)
     @patch(
-        "monitoring.messenger._CHANNEL_URLS",
+        "alerting.messenger._CHANNEL_URLS",
         {"ops": "http://ops", "business": "http://ops"},
     )
     def test_sends_once_per_distinct_url_and_once_per_recipient(
@@ -36,9 +36,9 @@ class TestSend:
             call("slack://xoxb-test/@U_2", Message("m"), "direct message to U_2"),
         ]
 
-    @patch("monitoring.messenger._notify", side_effect=[False, True])
+    @patch("alerting.messenger._notify", side_effect=[False, True])
     @patch("alerts.config.USER_ALERTS_URL", _USER_URL)
-    @patch("monitoring.messenger._CHANNEL_URLS", {"ops": "http://ops"})
+    @patch("alerting.messenger._CHANNEL_URLS", {"ops": "http://ops"})
     def test_failed_send_does_not_abort_the_rest(self, mock_notify: Mock) -> None:
         """One failure is reported, the other sends still happen."""
         # when
@@ -48,7 +48,7 @@ class TestSend:
         assert result is False
         assert mock_notify.call_count == 2
 
-    @patch("monitoring.messenger._notify")
+    @patch("alerting.messenger._notify")
     @patch("alerts.config.USER_ALERTS_URL", "")
     def test_without_user_alerts_url_drops_recipients(
         self, mock_notify: Mock, caplog: pytest.LogCaptureFixture
@@ -63,7 +63,7 @@ class TestSend:
         mock_notify.assert_not_called()
         assert any("U_1" in rec.message for rec in caplog.records)
 
-    @patch("monitoring.messenger._notify", side_effect=[True, False])
+    @patch("alerting.messenger._notify", side_effect=[True, False])
     @patch("alerts.config.USER_ALERTS_URL", _USER_URL)
     @patch("alerts.config.DEBUG_MESSENGER_ID", "U_DEBUG")
     def test_debug_messenger_id_gets_a_copy_of_each_direct_message(
@@ -84,10 +84,10 @@ class TestSend:
             ),
         ]
 
-    @patch("monitoring.messenger._notify", return_value=True)
+    @patch("alerting.messenger._notify", return_value=True)
     @patch("alerts.config.USER_ALERTS_URL", _USER_URL)
     @patch("alerts.config.DEBUG_MESSENGER_ID", "U_DEBUG")
-    @patch("monitoring.messenger._CHANNEL_URLS", {"ops": "http://ops"})
+    @patch("alerting.messenger._CHANNEL_URLS", {"ops": "http://ops"})
     def test_debug_messenger_id_gets_no_copy_of_channel_messages(
         self, mock_notify: Mock
     ) -> None:
@@ -100,7 +100,7 @@ class TestSend:
             "http://ops", Message("m"), "channel message"
         )
 
-    @patch("monitoring.messenger._notify")
+    @patch("alerting.messenger._notify")
     def test_nothing_to_send_succeeds(self, mock_notify: Mock) -> None:
         """Without destinations and recipients nothing is sent."""
         assert send(Message("m")) is True
@@ -111,7 +111,7 @@ class TestSend:
 class TestNotify:
     """_notify hands the message to apprise and reports the result."""
 
-    @patch("monitoring.messenger.apprise.Apprise")
+    @patch("alerting.messenger.apprise.Apprise")
     def test_sends_prefixed_alert(self, mock_apprise_cls: Mock) -> None:
         """An alert outside production carries the env prefix and the sender."""
         # given
@@ -131,7 +131,7 @@ class TestNotify:
             notify_type=NotifyType.FAILURE,
         )
 
-    @patch("monitoring.messenger.apprise.Apprise")
+    @patch("alerting.messenger.apprise.Apprise")
     def test_info_has_no_prefix(self, mock_apprise_cls: Mock) -> None:
         """Info messages get no env prefix and an empty title."""
         # given
@@ -148,7 +148,7 @@ class TestNotify:
         )
 
     @patch.dict("os.environ", {"ENV_NAME": "production"})
-    @patch("monitoring.messenger.apprise.Apprise")
+    @patch("alerting.messenger.apprise.Apprise")
     def test_production_alert_has_no_prefix(self, mock_apprise_cls: Mock) -> None:
         """In production the env prefix is omitted."""
         # given
@@ -162,7 +162,7 @@ class TestNotify:
         # then
         assert notifier.notify.call_args.kwargs["body"] == "hi\n(sent from host1)"
 
-    @patch("monitoring.messenger.apprise.Apprise")
+    @patch("alerting.messenger.apprise.Apprise")
     def test_footer_arg_is_appended_to_existing_query(
         self, mock_apprise_cls: Mock
     ) -> None:
@@ -176,7 +176,7 @@ class TestNotify:
         # then
         notifier.add.assert_called_once_with("https://h/x?sig=1&footer=no")
 
-    @patch("monitoring.messenger.apprise.Apprise")
+    @patch("alerting.messenger.apprise.Apprise")
     def test_invalid_url_fails_without_sending(
         self, mock_apprise_cls: Mock, caplog: pytest.LogCaptureFixture
     ) -> None:
@@ -195,7 +195,7 @@ class TestNotify:
         assert any("Invalid notification URL" in rec.message for rec in caplog.records)
         assert all("secret" not in rec.message for rec in caplog.records)
 
-    @patch("monitoring.messenger.apprise.Apprise")
+    @patch("alerting.messenger.apprise.Apprise")
     def test_failed_delivery_is_reported(
         self, mock_apprise_cls: Mock, caplog: pytest.LogCaptureFixture
     ) -> None:
@@ -217,7 +217,7 @@ class TestNotify:
 class TestSendSlackText:
     """The slacktext service posts top-level text through the Slack bot API."""
 
-    @patch("monitoring.messenger.requests.post")
+    @patch("alerting.messenger.requests.post")
     def test_posts_emoji_title_and_body_to_chat_postmessage(
         self, mock_post: Mock
     ) -> None:
@@ -243,7 +243,7 @@ class TestSendSlackText:
             timeout=10,
         )
 
-    @patch("monitoring.messenger.requests.post")
+    @patch("alerting.messenger.requests.post")
     def test_info_without_title(self, mock_post: Mock) -> None:
         """Without a title only the emoji precedes the body."""
         # given
@@ -260,7 +260,7 @@ class TestSendSlackText:
         ("fullpath", "channel"),
         [("/@U0123", "U0123"), ("/%23ops", "ops"), ("/ops", "ops")],
     )
-    @patch("monitoring.messenger.requests.post")
+    @patch("alerting.messenger.requests.post")
     def test_user_and_channel_name_targets(
         self, mock_post: Mock, fullpath: str, channel: str
     ) -> None:
@@ -275,7 +275,7 @@ class TestSendSlackText:
         # then
         assert mock_post.call_args.kwargs["json"]["channel"] == channel
 
-    @patch("monitoring.messenger.requests.post")
+    @patch("alerting.messenger.requests.post")
     def test_http_error_is_a_failed_send(self, mock_post: Mock) -> None:
         """A non-2xx response returns False."""
         # given
@@ -288,7 +288,7 @@ class TestSendSlackText:
             is False
         )
 
-    @patch("monitoring.messenger.requests.post")
+    @patch("alerting.messenger.requests.post")
     def test_api_error_is_logged_as_failed_send(
         self, mock_post: Mock, caplog: pytest.LogCaptureFixture
     ) -> None:
@@ -312,7 +312,7 @@ class TestSendSlackText:
             for rec in caplog.records
         )
 
-    @patch("monitoring.messenger.requests.post")
+    @patch("alerting.messenger.requests.post")
     def test_non_json_response_is_a_failed_send(
         self, mock_post: Mock, caplog: pytest.LogCaptureFixture
     ) -> None:
@@ -333,7 +333,7 @@ class TestSendSlackText:
         assert result is False
         assert any("<html>proxy</html>" in rec.message for rec in caplog.records)
 
-    @patch("monitoring.messenger.requests.post", side_effect=requests.ConnectionError)
+    @patch("alerting.messenger.requests.post", side_effect=requests.ConnectionError)
     def test_request_error_is_logged_as_failed_send(
         self, mock_post: Mock, caplog: pytest.LogCaptureFixture
     ) -> None:
@@ -352,7 +352,7 @@ class TestSendSlackText:
             for rec in caplog.records
         )
 
-    @patch("monitoring.messenger.requests.post")
+    @patch("alerting.messenger.requests.post")
     def test_is_registered_with_apprise(self, mock_post: Mock) -> None:
         """A slacktext:// URL goes through the custom service, with the footer argument ignored."""
         # given

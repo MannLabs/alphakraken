@@ -587,7 +587,7 @@ MSQC-extractor (`msqc-extractor/`). A raw file without the pressure is ignored b
 gradient length is not compared with others for an increase.
 
 This component allows to detect issues early and to react before they become critical.
-See the `monitoring` folder for details.
+See the `alerting` folder for details.
 
 ## MongoDB User Management
 AlphaKraken implements a role-based access control system for MongoDB with six user types:

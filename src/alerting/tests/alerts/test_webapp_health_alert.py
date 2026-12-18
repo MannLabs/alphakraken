@@ -8,8 +8,8 @@ import pytz
 import requests
 import requests.exceptions
 
-from monitoring.alerts.base_alert import Issue
-from monitoring.alerts.webapp_health_alert import WebAppHealthAlert
+from alerting.alerts.base_alert import Issue
+from alerting.alerts.webapp_health_alert import WebAppHealthAlert
 
 NOW = datetime(2024, 1, 15, 12, 0, tzinfo=pytz.UTC)
 
@@ -28,7 +28,7 @@ class TestWebAppHealthAlert:
         # then
         assert result == "WebAppHealthAlert"
 
-    @patch("monitoring.alerts.webapp_health_alert.get_notification_setting")
+    @patch("alerting.alerts.webapp_health_alert.get_notification_setting")
     def test_get_issues_should_return_empty_list_when_webapp_url_not_configured(
         self, mock_get_setting: Mock
     ) -> None:
@@ -43,8 +43,8 @@ class TestWebAppHealthAlert:
         # then
         assert result == []
 
-    @patch("monitoring.alerts.webapp_health_alert.get_notification_setting")
-    @patch("monitoring.alerts.webapp_health_alert.requests.get")
+    @patch("alerting.alerts.webapp_health_alert.get_notification_setting")
+    @patch("alerting.alerts.webapp_health_alert.requests.get")
     def test_get_issues_should_return_empty_list_when_webapp_responds_200(
         self, mock_requests_get: Mock, mock_get_setting: Mock
     ) -> None:
@@ -65,8 +65,8 @@ class TestWebAppHealthAlert:
             "http://localhost:8501/healthz", timeout=10
         )
 
-    @patch("monitoring.alerts.webapp_health_alert.get_notification_setting")
-    @patch("monitoring.alerts.webapp_health_alert.requests.get")
+    @patch("alerting.alerts.webapp_health_alert.get_notification_setting")
+    @patch("alerting.alerts.webapp_health_alert.requests.get")
     def test_get_issues_should_return_issue_when_webapp_responds_non_200(
         self, mock_requests_get: Mock, mock_get_setting: Mock
     ) -> None:
@@ -85,8 +85,8 @@ class TestWebAppHealthAlert:
         # then
         assert result == [Issue("webapp", "HTTP 503: Service Unavailable")]
 
-    @patch("monitoring.alerts.webapp_health_alert.get_notification_setting")
-    @patch("monitoring.alerts.webapp_health_alert.requests.get")
+    @patch("alerting.alerts.webapp_health_alert.get_notification_setting")
+    @patch("alerting.alerts.webapp_health_alert.requests.get")
     def test_get_issues_should_return_issue_when_request_times_out(
         self, mock_requests_get: Mock, mock_get_setting: Mock
     ) -> None:
@@ -105,8 +105,8 @@ class TestWebAppHealthAlert:
             "http://localhost:8501/healthz", timeout=5
         )
 
-    @patch("monitoring.alerts.webapp_health_alert.get_notification_setting")
-    @patch("monitoring.alerts.webapp_health_alert.requests.get")
+    @patch("alerting.alerts.webapp_health_alert.get_notification_setting")
+    @patch("alerting.alerts.webapp_health_alert.requests.get")
     def test_get_issues_should_return_issue_when_connection_fails(
         self, mock_requests_get: Mock, mock_get_setting: Mock
     ) -> None:
@@ -122,8 +122,8 @@ class TestWebAppHealthAlert:
         # then
         assert result == [Issue("webapp", "ConnectionError: refused")]
 
-    @patch("monitoring.alerts.webapp_health_alert.get_notification_setting")
-    @patch("monitoring.alerts.webapp_health_alert.requests.get")
+    @patch("alerting.alerts.webapp_health_alert.get_notification_setting")
+    @patch("alerting.alerts.webapp_health_alert.requests.get")
     def test_get_issues_should_return_issue_when_request_exception_occurs(
         self, mock_requests_get: Mock, mock_get_setting: Mock
     ) -> None:
@@ -141,8 +141,8 @@ class TestWebAppHealthAlert:
         # then
         assert result == [Issue("webapp", "RequestException: SSL error")]
 
-    @patch("monitoring.alerts.webapp_health_alert.get_notification_setting")
-    @patch("monitoring.alerts.webapp_health_alert.requests.get")
+    @patch("alerting.alerts.webapp_health_alert.get_notification_setting")
+    @patch("alerting.alerts.webapp_health_alert.requests.get")
     def test_get_issues_should_raise_on_unexpected_exception(
         self, mock_requests_get: Mock, mock_get_setting: Mock
     ) -> None:
@@ -156,7 +156,7 @@ class TestWebAppHealthAlert:
         with pytest.raises(ValueError, match="Unexpected error"):
             alert._get_issues([], NOW)
 
-    @patch("monitoring.alerts.webapp_health_alert.get_notification_setting")
+    @patch("alerting.alerts.webapp_health_alert.get_notification_setting")
     def test_format_message_should_format_single_issue_correctly(
         self, mock_get_setting: Mock
     ) -> None:
@@ -173,7 +173,7 @@ class TestWebAppHealthAlert:
         expected = "HTTP 503: Service Unavailable (URL: http://localhost:8501/healthz)"
         assert result == expected
 
-    @patch("monitoring.alerts.webapp_health_alert.get_notification_setting")
+    @patch("alerting.alerts.webapp_health_alert.get_notification_setting")
     def test_format_message_should_handle_empty_issues_list(
         self, mock_get_setting: Mock
     ) -> None:
@@ -190,8 +190,8 @@ class TestWebAppHealthAlert:
         expected = "Unknown error (URL: http://localhost:8501/healthz)"
         assert result == expected
 
-    @patch("monitoring.alerts.webapp_health_alert.get_notification_setting")
-    @patch("monitoring.alerts.webapp_health_alert.requests.get")
+    @patch("alerting.alerts.webapp_health_alert.get_notification_setting")
+    @patch("alerting.alerts.webapp_health_alert.requests.get")
     def test_custom_timeout_should_be_used_in_request(
         self, mock_requests_get: Mock, mock_get_setting: Mock
     ) -> None:
@@ -211,8 +211,8 @@ class TestWebAppHealthAlert:
             "http://localhost:8501/healthz", timeout=30
         )
 
-    @patch("monitoring.alerts.webapp_health_alert.get_notification_setting")
-    @patch("monitoring.alerts.webapp_health_alert.requests.get")
+    @patch("alerting.alerts.webapp_health_alert.get_notification_setting")
+    @patch("alerting.alerts.webapp_health_alert.requests.get")
     def test_different_http_status_codes(
         self, mock_requests_get: Mock, mock_get_setting: Mock
     ) -> None:
@@ -241,8 +241,8 @@ class TestWebAppHealthAlert:
             # then
             assert result == [Issue("webapp", f"HTTP {status_code}: {reason}")]
 
-    @patch("monitoring.alerts.webapp_health_alert.get_notification_setting")
-    @patch("monitoring.alerts.webapp_health_alert.requests.get")
+    @patch("alerting.alerts.webapp_health_alert.get_notification_setting")
+    @patch("alerting.alerts.webapp_health_alert.requests.get")
     def test_webapp_url_initialization_and_usage(
         self, mock_requests_get: Mock, mock_get_setting: Mock
     ) -> None:
@@ -263,14 +263,14 @@ class TestWebAppHealthAlert:
         assert result == []
         mock_requests_get.assert_called_once_with(f"{test_url}/healthz", timeout=10)
 
-    @patch("monitoring.alerts.webapp_health_alert.get_notification_setting")
+    @patch("alerting.alerts.webapp_health_alert.get_notification_setting")
     def test_webapp_url_not_set_warning_logged(self, mock_get_setting: Mock) -> None:
         """Test that warning is logged when WEBAPP_URL is not set."""
         # given
         mock_get_setting.side_effect = KeyError("WEBAPP_URL not found")
 
         with patch(
-            "monitoring.alerts.webapp_health_alert.logging.warning"
+            "alerting.alerts.webapp_health_alert.logging.warning"
         ) as mock_warning:
             alert = WebAppHealthAlert()
 

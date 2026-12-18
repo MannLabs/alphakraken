@@ -5,8 +5,8 @@ from unittest.mock import Mock, patch
 
 import pytz
 
-from monitoring.alerts.base_alert import Issue
-from monitoring.alerts.s3_upload_failure_alert import S3UploadFailureAlert
+from alerting.alerts.base_alert import Issue
+from alerting.alerts.s3_upload_failure_alert import S3UploadFailureAlert
 from shared.db.raw_files import RawFileFilter
 from shared.domain.raw_files import BackupStatus
 from shared.tests.factories import raw_file
@@ -45,7 +45,7 @@ class TestS3UploadFailureAlert:
 
     @patch("shared.db.raw_files.find")
     @patch(
-        "monitoring.alerts.s3_upload_failure_alert.RAW_FILE_STATUS_LOOKBACK_HOURS", 24
+        "alerting.alerts.s3_upload_failure_alert.RAW_FILE_STATUS_LOOKBACK_HOURS", 24
     )
     def test_get_issues_should_query_recent_failed_files(self, mock_find: Mock) -> None:
         """Only files in UPLOAD_FAILED status updated within the lookback are queried."""

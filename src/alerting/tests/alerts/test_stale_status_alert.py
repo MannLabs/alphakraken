@@ -5,8 +5,8 @@ from unittest.mock import Mock
 
 import pytz
 
-from monitoring.alerts.base_alert import Issue
-from monitoring.alerts.stale_status_alert import StaleStatusAlert
+from alerting.alerts.base_alert import Issue
+from alerting.alerts.stale_status_alert import StaleStatusAlert
 from shared.domain.status import KrakenStatusEntities
 
 # ruff: noqa: DTZ001

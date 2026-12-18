@@ -5,8 +5,8 @@ from datetime import datetime
 import pytest
 import pytz
 
-from monitoring.alerts.base_alert import BaseAlert, Issue
-from monitoring.alerts.suppressions import is_muted
+from alerting.alerts.base_alert import BaseAlert, Issue
+from alerting.alerts.suppressions import is_muted
 from shared.tests.factories import alert_suppression
 
 ISSUE = Issue("inst1", "copy failed: disk full", instrument_id="inst1")

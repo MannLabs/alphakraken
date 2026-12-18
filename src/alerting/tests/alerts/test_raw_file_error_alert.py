@@ -5,8 +5,8 @@ from unittest.mock import Mock, patch
 
 import pytz
 
-from monitoring.alerts.base_alert import Issue
-from monitoring.alerts.raw_file_error_alert import RawFileErrorAlert
+from alerting.alerts.base_alert import Issue
+from alerting.alerts.raw_file_error_alert import RawFileErrorAlert
 from shared.db.raw_files import RawFileFilter
 from shared.domain.raw_files import RawFileStatus
 from shared.tests.factories import raw_file
@@ -44,7 +44,7 @@ class TestRawFileErrorAlert:
         )
 
     @patch("shared.db.raw_files.find")
-    @patch("monitoring.alerts.raw_file_error_alert.RAW_FILE_STATUS_LOOKBACK_HOURS", 24)
+    @patch("alerting.alerts.raw_file_error_alert.RAW_FILE_STATUS_LOOKBACK_HOURS", 24)
     def test_get_issues_should_query_recent_error_files(self, mock_find: Mock) -> None:
         """Only files in ERROR status updated within the lookback are queried."""
         # given

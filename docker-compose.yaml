@@ -434,7 +434,7 @@ services:
   monitoring:
     build:
       context: .
-      dockerfile: monitoring/Dockerfile
+      dockerfile: alerting/Dockerfile
     profiles: ["infrastructure", "workers", "dbs"] # have monitoring running on all machines
     environment:
       # deliberately not inheriting *airflow-common-env, cf. the comment on the webapp service.

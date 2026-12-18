@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from monitoring.alerts.recipients import (
+from alerting.alerts.recipients import (
     INITIALS_PATTERN,
     extract_initials,
     get_messenger_ids_by_initials,

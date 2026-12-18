@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 import pytest
 import pytz
 
-from monitoring.alerts.pump_pressure_alert import (
+from alerting.alerts.pump_pressure_alert import (
     PressureChange,
     PressureDataPoint,
     PumpPressureHighAlert,
@@ -18,7 +18,7 @@ from monitoring.alerts.pump_pressure_alert import (
     _load_pressure_data,
     _pressure_data,
 )
-from monitoring.utils import short_digest
+from alerting.utils import short_digest
 from shared.db.raw_files import RawFileFilter
 from shared.domain.status import KrakenStatusEntities
 from shared.keys import MetricsTypes
@@ -168,7 +168,7 @@ class TestLoadPressureData:
 
     @patch("shared.db.metrics.latest_by_raw_file")
     @patch("shared.db.raw_files.find")
-    @patch("monitoring.alerts.pump_pressure_alert.PUMP_PRESSURE_LOOKBACK_DAYS", 7)
+    @patch("alerting.alerts.pump_pressure_alert.PUMP_PRESSURE_LOOKBACK_DAYS", 7)
     def test_returns_empty_without_raw_files(
         self, mock_find: Mock, mock_latest: Mock
     ) -> None:
@@ -230,7 +230,7 @@ def _no_pressure_data_from_other_tests() -> None:
     _pressure_data.cache_clear()
 
 
-@patch("monitoring.alerts.pump_pressure_alert._load_pressure_data", return_value={})
+@patch("alerting.alerts.pump_pressure_alert._load_pressure_data", return_value={})
 def test_both_alerts_load_the_pressure_data_once_per_check(mock_load: Mock) -> None:
     """The second alert of a check reuses the data of the first, a later check loads anew."""
     PumpPressureIncreaseAlert()._get_issues([INSTRUMENT], NOW)
@@ -246,15 +246,15 @@ def test_both_alerts_load_the_pressure_data_once_per_check(mock_load: Mock) -> N
 class TestPumpPressureIncreaseAlert:
     """Issues of the increase alert."""
 
-    @patch("monitoring.alerts.pump_pressure_alert._load_pressure_data")
+    @patch("alerting.alerts.pump_pressure_alert._load_pressure_data")
     def test_no_instruments_loads_nothing(self, mock_load: Mock) -> None:
         """Without instruments in the status objects, no data is loaded."""
         assert PumpPressureIncreaseAlert()._get_issues([JOB], NOW) == []
         mock_load.assert_not_called()
 
-    @patch("monitoring.alerts.pump_pressure_alert.PUMP_PRESSURE_WINDOW_SIZE", 5)
-    @patch("monitoring.alerts.pump_pressure_alert.PUMP_PRESSURE_THRESHOLD_BAR", 20)
-    @patch("monitoring.alerts.pump_pressure_alert._load_pressure_data")
+    @patch("alerting.alerts.pump_pressure_alert.PUMP_PRESSURE_WINDOW_SIZE", 5)
+    @patch("alerting.alerts.pump_pressure_alert.PUMP_PRESSURE_THRESHOLD_BAR", 20)
+    @patch("alerting.alerts.pump_pressure_alert._load_pressure_data")
     def test_one_issue_per_instrument_with_an_increase(self, mock_load: Mock) -> None:
         """An increase yields one issue keyed by the two compared files."""
         # given
@@ -283,10 +283,10 @@ class TestPumpPressureHighAlert:
     """Issues of the high pressure alert."""
 
     @patch(
-        "monitoring.alerts.pump_pressure_alert.PUMP_PRESSURE_ABSOLUTE_THRESHOLD_BAR",
+        "alerting.alerts.pump_pressure_alert.PUMP_PRESSURE_ABSOLUTE_THRESHOLD_BAR",
         480,
     )
-    @patch("monitoring.alerts.pump_pressure_alert._load_pressure_data")
+    @patch("alerting.alerts.pump_pressure_alert._load_pressure_data")
     def test_one_issue_per_file_above_threshold(self, mock_load: Mock) -> None:
         """Each measurement above the threshold yields one issue keyed by the file."""
         # given

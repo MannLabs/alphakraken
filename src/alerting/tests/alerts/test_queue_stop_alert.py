@@ -6,9 +6,9 @@ from unittest.mock import Mock, patch
 import pytest
 import pytz
 
-from monitoring.alerts.base_alert import Issue
-from monitoring.alerts.config import QUEUE_STOP_MAX_FILE_AGE_HOURS
-from monitoring.alerts.queue_stop_alert import (
+from alerting.alerts.base_alert import Issue
+from alerting.alerts.config import QUEUE_STOP_MAX_FILE_AGE_HOURS
+from alerting.alerts.queue_stop_alert import (
     KIND_HANDOFF,
     KIND_STOP,
     QueueStopAlert,
@@ -233,9 +233,9 @@ class TestQueueStopAlert:
         """Stop and handoff share the key, so the same user-last-file notifies once."""
         assert QueueStopAlert().cooldown_minutes is None
 
-    @patch("monitoring.alerts.queue_stop_alert._load_recent_files")
+    @patch("alerting.alerts.queue_stop_alert._load_recent_files")
     @patch(
-        "monitoring.alerts.queue_stop_alert.get_messenger_ids_by_initials",
+        "alerting.alerts.queue_stop_alert.get_messenger_ids_by_initials",
         return_value={},
     )
     def test_no_issues_without_users_with_a_messenger_id(
@@ -247,11 +247,11 @@ class TestQueueStopAlert:
         mock_known.assert_called_once_with()
         mock_load.assert_not_called()
 
-    @patch("monitoring.alerts.queue_stop_alert.MAX_GRADIENT_LENGTH_HOURS", 2)
-    @patch("monitoring.alerts.queue_stop_alert.QUEUE_STOP_THRESHOLD_MULTIPLIER", 3)
-    @patch("monitoring.alerts.queue_stop_alert._load_recent_files")
+    @patch("alerting.alerts.queue_stop_alert.MAX_GRADIENT_LENGTH_HOURS", 2)
+    @patch("alerting.alerts.queue_stop_alert.QUEUE_STOP_THRESHOLD_MULTIPLIER", 3)
+    @patch("alerting.alerts.queue_stop_alert._load_recent_files")
     @patch(
-        "monitoring.alerts.queue_stop_alert.get_messenger_ids_by_initials",
+        "alerting.alerts.queue_stop_alert.get_messenger_ids_by_initials",
         return_value={"MaSc": "U_MASC"},
     )
     def test_one_issue_per_instrument_with_a_queue_stop(

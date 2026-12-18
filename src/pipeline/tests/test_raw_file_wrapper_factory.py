@@ -13,7 +13,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 import pytz
 from common.settings import _INSTRUMENTS
-from plugins.raw_file_wrapper_factory import (
+from lib.raw_file_wrapper_factory import (
     BrukerRawFileMonitorWrapper,
     BrukerRawFileWriteWrapper,
     CopyPathProvider,
@@ -66,7 +66,7 @@ class TestableRawFileWriteWrapper(RawFileWriteWrapper):
         """Dummy implementation."""
 
 
-@patch("plugins.raw_file_wrapper_factory.RawFileWrapperFactory")
+@patch("lib.raw_file_wrapper_factory.RawFileWrapperFactory")
 def test_raw_file_wrapper_check_path_provider_copy(
     mock_raw_file_wrapper_factory: MagicMock,  # noqa: ARG001
 ) -> None:
@@ -86,7 +86,7 @@ def test_raw_file_wrapper_check_path_provider_copy(
     # ok: nothing raised
 
 
-@patch("plugins.raw_file_wrapper_factory.RawFileWrapperFactory")
+@patch("lib.raw_file_wrapper_factory.RawFileWrapperFactory")
 def test_raw_file_wrapper_check_path_provider_move(
     mock_raw_file_wrapper_factory: MagicMock,  # noqa: ARG001
 ) -> None:
@@ -106,7 +106,7 @@ def test_raw_file_wrapper_check_path_provider_move(
         wrapper.get_files_to_copy()
 
 
-@patch("plugins.raw_file_wrapper_factory.RawFileWrapperFactory")
+@patch("lib.raw_file_wrapper_factory.RawFileWrapperFactory")
 def test_raw_file_wrapper_check_path_provider_remove(
     mock_raw_file_wrapper_factory: MagicMock,  # noqa: ARG001
 ) -> None:
@@ -126,7 +126,7 @@ def test_raw_file_wrapper_check_path_provider_remove(
         wrapper.get_files_to_copy()
 
 
-@patch("plugins.raw_file_wrapper_factory.get_internal_instrument_data_path")
+@patch("lib.raw_file_wrapper_factory.get_internal_instrument_data_path")
 def test_get_dir_contents_returns_correct_set_of_paths(
     mock_get_internal_instrument_data_path: MagicMock,
 ) -> None:
@@ -223,7 +223,7 @@ def test_remove_path_provider(mock_raw_file: RawFile) -> None:
         (InstrumentTypes.BRUKER, BrukerRawFileWriteWrapper),
     ],
 )
-@patch("plugins.raw_file_wrapper_factory.RawFileWrapperFactory.create_monitor_wrapper")
+@patch("lib.raw_file_wrapper_factory.RawFileWrapperFactory.create_monitor_wrapper")
 def test_raw_file_wrapper_factory_instantiation_copier(
     mock_create_monitor_wrapper: MagicMock,  # noqa: ARG001
     mock_raw_file: MagicMock,
@@ -253,10 +253,10 @@ def mock_instrument_paths() -> Generator[Path, None, None]:
     """Mock the instrument data and backup paths."""
     with (
         patch(
-            "plugins.raw_file_wrapper_factory.get_internal_instrument_data_path"
+            "lib.raw_file_wrapper_factory.get_internal_instrument_data_path"
         ) as mock_data_path,
         patch(
-            "plugins.raw_file_wrapper_factory.get_internal_backup_path"
+            "lib.raw_file_wrapper_factory.get_internal_backup_path"
         ) as mock_backup_path,
     ):
         mock_data_path.return_value = Path("/path/to/instrument")
@@ -327,7 +327,7 @@ def test_raw_file_wrapper_factory_invalid_file_extension() -> None:
         ThermoRawFileMonitorWrapper("instrument1", raw_file_original_name="sample.txt")
 
 
-@patch("plugins.raw_file_wrapper_factory.get_internal_instrument_data_path")
+@patch("lib.raw_file_wrapper_factory.get_internal_instrument_data_path")
 def test_get_raw_files_on_instrument(mock_instrument_path: MagicMock) -> None:
     """Test that get_raw_files_on_instrument returns the correct set of file names."""
     file_names = {"file1.raw", "file2.raw"}
@@ -450,7 +450,7 @@ def test_thermo_get_files_to_copy(
         assert wrapper.get_files_to_copy() == expected_mapping
 
 
-@patch("plugins.raw_file_wrapper_factory.get_internal_instrument_data_path")
+@patch("lib.raw_file_wrapper_factory.get_internal_instrument_data_path")
 def test_sciex_get_files_to_copy(
     mock_instrument_path: MagicMock,
 ) -> None:
@@ -489,7 +489,7 @@ def test_sciex_get_files_to_copy(
         assert wrapper.get_files_to_copy() == expected_mapping
 
 
-@patch("plugins.raw_file_wrapper_factory.get_internal_instrument_data_path")
+@patch("lib.raw_file_wrapper_factory.get_internal_instrument_data_path")
 def test_sciex_get_files_to_copy_stem_recurring_in_suffix(
     mock_instrument_path: MagicMock,
 ) -> None:
@@ -593,11 +593,11 @@ def test_bruker_get_files_to_copy() -> None:
 
         with (
             patch(
-                "plugins.raw_file_wrapper_factory.get_internal_instrument_data_path",
+                "lib.raw_file_wrapper_factory.get_internal_instrument_data_path",
                 side_effect=mock_get_internal_instrument_data_path,
             ),
             patch(
-                "plugins.raw_file_wrapper_factory.get_internal_backup_path",
+                "lib.raw_file_wrapper_factory.get_internal_backup_path",
                 side_effect=mock_get_internal_backup_path,
             ),
             patch.dict(_INSTRUMENTS, {"instrument1": {"type": "bruker"}}),
@@ -638,7 +638,7 @@ def test_bruker_get_files_to_move(tmp_path: Path, *, folder_exists: bool) -> Non
 
     with (
         patch(
-            "plugins.raw_file_wrapper_factory.get_internal_instrument_data_path",
+            "lib.raw_file_wrapper_factory.get_internal_instrument_data_path",
             return_value=instrument_path,
         ),
         patch.dict(_INSTRUMENTS, {"instrument1": {"type": "bruker"}}),
@@ -670,7 +670,7 @@ def test_bruker_get_files_to_move(tmp_path: Path, *, folder_exists: bool) -> Non
         ),  # collision, main file name differs from original name
     ],
 )
-@patch("plugins.raw_file_wrapper_factory.RawFileWrapperFactory.create_monitor_wrapper")
+@patch("lib.raw_file_wrapper_factory.RawFileWrapperFactory.create_monitor_wrapper")
 def test_get_main_file_size_from_db(
     mock_create_monitor_wrapper: MagicMock,
     raw_file_id: str,
@@ -699,7 +699,7 @@ def test_get_main_file_size_from_db(
     assert size == 1024
 
 
-@patch("plugins.raw_file_wrapper_factory.RawFileWrapperFactory.create_monitor_wrapper")
+@patch("lib.raw_file_wrapper_factory.RawFileWrapperFactory.create_monitor_wrapper")
 def test_get_main_file_size_from_db_file_missing(
     mock_create_monitor_wrapper: MagicMock,
 ) -> None:

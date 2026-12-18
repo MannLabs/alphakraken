@@ -31,7 +31,7 @@ from dags.impl.processor_impl import (
     resolve_settings,
     submit_job,
 )
-from plugins.common.keys import (
+from lib.common.keys import (
     JobStates,
     Tasks,
     XComKeys,

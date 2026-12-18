@@ -40,7 +40,7 @@ python -m pytest src/pipeline/tests/dags/impl/test_handler_impl.py::test_name
 |---|---|
 | `src/shared/` | Code used by all components: DB API, domain types, yaml settings, runners, path handling |
 | `src/pipeline/dags/` | DAG definitions (thin); task logic in `dags/impl/*_impl.py` |
-| `src/pipeline/plugins/` | Sensors, job handlers, metrics calculation, file handling, raw file wrappers |
+| `src/pipeline/lib/` | Sensors, job handlers, metrics calculation, file handling, raw file wrappers |
 | `src/webapp/` | Streamlit app: `pages_/` (UI), `pages_/impl/`, `service/` |
 | `src/rest_api/` | FastAPI; writes need an API key |
 | `src/mcp_server/` | MCP server; read and write tools, every tool registered through `wrapper.reporting_errors` |
@@ -58,10 +58,10 @@ instrument-specific Celery queue/worker that has the instrument's mounts.
 acquisition, checksum, copy to backup) → `acquisition_processor` (resolve settings, submit job, monitor, compute
 metrics), `file_mover`, `s3_uploader`. `cluster_job_poller` and `file_remover` run on their own.
 
-- All DAG/task/XCom/Airflow-variable names are constants in `src/pipeline/plugins/common/keys.py`; cross-component constants in `src/shared/keys.py`.
-- Instrument-type differences (Thermo `.raw` file, Sciex `.wiff` files, Bruker `.d` folder) are encapsulated in `plugins/raw_file_wrapper_factory.py`. "raw file" = what the instrument produces; "main file" = the one physical file monitored for size.
-- Job execution is abstracted by `plugins/jobs/job_handler.py` (Slurm via SSH, simple SSH, pueue, Docker, file-based). Runners are named and configured in `alphakraken.yaml` (`src/shared/runners.py`).
-- Metrics: either read from a `metrics.csv` written by the software, or calculated in `plugins/metrics/`; cf. `docs/customization.md`.
+- All DAG/task/XCom/Airflow-variable names are constants in `src/pipeline/lib/common/keys.py`; cross-component constants in `src/shared/keys.py`.
+- Instrument-type differences (Thermo `.raw` file, Sciex `.wiff` files, Bruker `.d` folder) are encapsulated in `lib/raw_file_wrapper_factory.py`. "raw file" = what the instrument produces; "main file" = the one physical file monitored for size.
+- Job execution is abstracted by `lib/jobs/job_handler.py` (Slurm via SSH, simple SSH, pueue, Docker, file-based). Runners are named and configured in `alphakraken.yaml` (`src/shared/runners.py`).
+- Metrics: either read from a `metrics.csv` written by the software, or calculated in `lib/metrics/`; cf. `docs/customization.md`.
 
 ### Database layer
 
@@ -88,12 +88,12 @@ with a matching `docs/upgrade_guides/upgrade_from_v<version>.md`.
 
 ## Import paths and test pitfalls
 
-Airflow puts `dags/` and `plugins/` on `PYTHONPATH`; `pyproject.toml` mirrors this for pytest (plus `shared`, `pipeline`, `webapp`).
+Airflow puts `dags/` and `lib/` on `PYTHONPATH`; `pyproject.toml` mirrors this for pytest (plus `shared`, `pipeline`, `webapp`).
 So Airflow code imports `from common.keys ...`, `from impl.handler_impl ...`, `from jobs...`, while `shared` is always imported as `shared.<module>`.
 
 - Never import a `shared` module unprefixed (`import yamlsettings`): it becomes a second module object and patches hit only one copy.
 - In tests, import helpers root-anchored (`from pipeline.tests.helpers import ...`); a bare `tests` resolves to `src/shared/tests`.
-- Top-level package names must be unique across `src/pipeline/dags`, `src/pipeline/plugins` and `webapp`.
+- Top-level package names must be unique across `src/pipeline/dags`, `src/pipeline/lib` and `webapp`.
 - Do not add `__init__.py` under `src/webapp/tests/pages_/`: its subdirectory `impl` would shadow `src/pipeline/dags/impl`.
 - The `conftest.py` files set `ENV_NAME=_test_` process-wide at collection. A test that passes alone but fails in the full run: check module identity and `ENV_NAME` first.
 

@@ -26,8 +26,8 @@ from common.settings import (
 )
 from common.utils import get_airflow_variable, get_xcom, put_xcom
 from file_handling import get_disk_usage, get_file_size
-from plugins.file_checks import create_file_identifier
-from plugins.s3.client import get_s3_client
+from lib.file_checks import create_file_identifier
+from lib.s3.client import get_s3_client
 from raw_file_wrapper_factory import (
     RawFileStemEmptyError,
     RawFileWrapperFactory,

@@ -1,10 +1,10 @@
-"""Tests for the plugins.callbacks module."""
+"""Tests for the lib.callbacks module."""
 
 from unittest.mock import MagicMock, patch
 
 import pytest
 from common.exceptions import QuantingFailedException, S3UploadFailedException
-from plugins.callbacks import on_failure_callback
+from lib.callbacks import on_failure_callback
 
 from shared.domain.raw_files import BackupStatus, RawFileStatus
 

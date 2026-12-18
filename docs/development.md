@@ -100,7 +100,7 @@ uvx ty==0.0.1-alpha.25 check
 ```
 
 ### A note on importing and PYTHONPATH
-Airflow adds the folders `dags` and `plugins` to the `PYTHONPATH`
+Airflow adds the folders `dags` and `plugins` (here: `lib`, set via `AIRFLOW__CORE__PLUGINS_FOLDER` in the Dockerfile) to the `PYTHONPATH`
 by default (cf. [here](https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/modules_management.html#built-in-pythonpath-entries-in-airflow)).
 To enable a consistent importing of modules, we need to do the same for the WebApp (done in the Dockerfile) and for `pytest` (done in `pyproject.toml`).
 
@@ -110,4 +110,4 @@ Note: beware of name clashes when introducing new top-level packages in addition
 [here](https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/modules_management.html#best-practices-for-your-code-naming).
 
 To have your IDE recognize the imports correctly, you might need to take some action.
-E.g. in PyCharm, you need to mark `dags`, `plugins`, `shared`, and `pipeline` as "Sources Root".
+E.g. in PyCharm, you need to mark `dags`, `lib`, `shared`, and `pipeline` as "Sources Root".

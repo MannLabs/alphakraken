@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 
 import numpy as np
 import pytest
-from plugins.metrics.metrics_calculator import (
+from lib.metrics.metrics_calculator import (
     REPORTED_METRICS_FILE_NAME,
     _clean_metrics,
     _convert_numpy_types,
@@ -16,7 +16,7 @@ from plugins.metrics.metrics_calculator import (
 from shared.keys import MetricsTypes
 
 
-@patch("plugins.metrics.metrics_calculator.calc_alphadia_metrics")
+@patch("lib.metrics.metrics_calculator.calc_alphadia_metrics")
 def test_calc_metrics_alphadia(mock_alphadia: MagicMock) -> None:
     """Test calc_metrics with alphadia metrics type."""
     output_dir = Path("/test/output")
@@ -38,7 +38,7 @@ def test_calc_metrics_custom() -> None:
     assert result == {}
 
 
-@patch("plugins.metrics.metrics_calculator.calc_diann_metrics")
+@patch("lib.metrics.metrics_calculator.calc_diann_metrics")
 def test_calc_metrics_diann(mock_diann: MagicMock) -> None:
     """Test calc_metrics with diann metrics type."""
     output_dir = Path("/test/output")
@@ -51,7 +51,7 @@ def test_calc_metrics_diann(mock_diann: MagicMock) -> None:
     assert result == {"proteins": 500, "peptides": 3000}
 
 
-@patch("plugins.metrics.metrics_calculator.calc_peaks_metrics")
+@patch("lib.metrics.metrics_calculator.calc_peaks_metrics")
 def test_calc_metrics_peaks(mock_peaks: MagicMock) -> None:
     """Test calc_metrics with peaks metrics type."""
     output_dir = Path("/test/output")
@@ -239,7 +239,7 @@ def test__get_reported_metrics_nan_value(tmp_path: Path) -> None:
     assert _get_reported_metrics(tmp_path) == {"proteins": 8123, "precursors": None}
 
 
-@patch("plugins.metrics.metrics_calculator.calc_msqc_metrics")
+@patch("lib.metrics.metrics_calculator.calc_msqc_metrics")
 def test_calc_metrics_merges_reported_metrics(
     mock_msqc: MagicMock, tmp_path: Path
 ) -> None:
@@ -261,7 +261,7 @@ def test_calc_metrics_custom_only_reported_metrics(tmp_path: Path) -> None:
     assert result == {"reported": 2}
 
 
-@patch("plugins.metrics.metrics_calculator.calc_msqc_metrics")
+@patch("lib.metrics.metrics_calculator.calc_msqc_metrics")
 def test_calc_metrics_reported_metrics_win_on_name_clash(
     mock_msqc: MagicMock, tmp_path: Path
 ) -> None:

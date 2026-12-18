@@ -18,13 +18,13 @@ from shared.db._mongo.connection import connect_db
 from shared.db._mongo.models import RawFile
 from shared.domain.raw_files import RawFileStatus, get_created_at_year_month
 
-sys.path.insert(0, "/opt/airflow/plugins")
-from plugins.common.paths import (
+sys.path.insert(0, "/opt/airflow/lib")
+from lib.common.paths import (
     get_internal_backup_path,
     get_internal_backup_path_for_instrument,
 )
-from plugins.file_handling import get_file_hash, get_file_size
-from plugins.raw_file_wrapper_factory import RawFileWrapperFactory
+from lib.file_handling import get_file_hash, get_file_size
+from lib.raw_file_wrapper_factory import RawFileWrapperFactory
 
 
 def add_file_info(instrument_id: str, dry_run: bool = True) -> None:

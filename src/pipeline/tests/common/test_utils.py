@@ -13,7 +13,7 @@ from airflow.sdk.exceptions import (
     ErrorType,
 )
 from airflow.sdk.execution_time.comms import ErrorResponse, OKResponse, TriggerDagRun
-from plugins.common.utils import (
+from lib.common.utils import (
     get_airflow_variable,
     get_env_variable,
     get_xcom,
@@ -207,8 +207,8 @@ def _sent_trigger_message(mock_task_runner: MagicMock) -> TriggerDagRun:
     return mock_task_runner.SUPERVISOR_COMMS.send.call_args.args[0]
 
 
-@patch("plugins.common.utils.datetime")
-@patch("plugins.common.utils.task_runner")
+@patch("lib.common.utils.datetime")
+@patch("lib.common.utils.task_runner")
 def test_trigger_dag_run(mock_task_runner: MagicMock, mock_datetime: MagicMock) -> None:
     """Test that trigger_dag_run sends a TriggerDagRun message with the given configuration."""
     mock_datetime.now.return_value = datetime.fromtimestamp(0, tz=pytz.utc)
@@ -226,8 +226,8 @@ def test_trigger_dag_run(mock_task_runner: MagicMock, mock_datetime: MagicMock) 
     assert msg.run_after == datetime(1970, 1, 1, 0, 0, tzinfo=pytz.utc)
 
 
-@patch("plugins.common.utils.datetime")
-@patch("plugins.common.utils.task_runner")
+@patch("lib.common.utils.datetime")
+@patch("lib.common.utils.task_runner")
 def test_trigger_dag_run_with_delay(
     mock_task_runner: MagicMock, mock_datetime: MagicMock
 ) -> None:
@@ -243,7 +243,7 @@ def test_trigger_dag_run_with_delay(
     assert msg.run_id.startswith("manual__1970-01-01T00:10:00+00:00_")
 
 
-@patch("plugins.common.utils.task_runner")
+@patch("lib.common.utils.task_runner")
 def test_trigger_dag_run_raises_dag_not_found_on_404(
     mock_task_runner: MagicMock,
 ) -> None:
@@ -257,7 +257,7 @@ def test_trigger_dag_run_raises_dag_not_found_on_404(
         trigger_dag_run("dag_id", {"key": "value"})
 
 
-@patch("plugins.common.utils.task_runner")
+@patch("lib.common.utils.task_runner")
 def test_trigger_dag_run_reraises_other_runtime_errors(
     mock_task_runner: MagicMock,
 ) -> None:
@@ -271,7 +271,7 @@ def test_trigger_dag_run_reraises_other_runtime_errors(
         trigger_dag_run("dag_id", {"key": "value"})
 
 
-@patch("plugins.common.utils.task_runner")
+@patch("lib.common.utils.task_runner")
 def test_trigger_dag_run_fails_when_run_already_exists(
     mock_task_runner: MagicMock,
 ) -> None:

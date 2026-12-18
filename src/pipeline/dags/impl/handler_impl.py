@@ -37,7 +37,7 @@ from common.utils import (
     put_xcom,
     trigger_dag_run,
 )
-from plugins.file_handling import (
+from lib.file_handling import (
     _decide_if_copy_required,
     copy_file,
     get_file_creation_timestamp,

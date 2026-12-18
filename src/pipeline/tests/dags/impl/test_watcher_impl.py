@@ -18,7 +18,7 @@ from dags.impl.watcher_impl import (
     get_unknown_raw_files,
     start_acquisition_handler,
 )
-from plugins.common.keys import OpArgs, XComKeys
+from lib.common.keys import OpArgs, XComKeys
 
 from shared.db.raw_files import RawFileFilter
 from shared.domain.errors import AlreadyExistsError

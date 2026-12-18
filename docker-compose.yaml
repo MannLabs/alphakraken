@@ -112,7 +112,7 @@ x-airflow-common: &airflow-common
     #    # Note that this part is defined another time for the airflow-worker-test1
     #- ./src/pipeline/dags:/opt/airflow/dags
     #- ./src/pipeline/config:/opt/airflow/config
-    #- ./src/pipeline/plugins:/opt/airflow/plugins
+    #- ./src/pipeline/lib:/opt/airflow/lib
     #- ./src/shared:/opt/airflow/shared
 
 x-airflow-worker:
@@ -289,8 +289,8 @@ services:
           echo "   https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html#before-you-begin"
           echo
         fi
-        mkdir -p /sources/logs /sources/dags /sources/plugins
-        chown -R "${AIRFLOW_UID}:0" /sources/{logs,dags,plugins}
+        mkdir -p /sources/logs /sources/dags /sources/lib
+        chown -R "${AIRFLOW_UID}:0" /sources/{logs,dags,lib}
         exec /entrypoint airflow version
     # yamllint enable rule:line-length
     environment:
@@ -542,7 +542,7 @@ services:
       # for the test1 worker, changes to DAGs and Tasks are immediately active
       - ./src/pipeline/dags:/opt/airflow/dags
       - ./src/pipeline/config:/opt/airflow/config
-      - ./src/pipeline/plugins:/opt/airflow/plugins
+      - ./src/pipeline/lib:/opt/airflow/lib
       - ./src/shared:/opt/airflow/shared
 
   ########################################## FILE MOVER/REMOVER WORKERS ##########################################

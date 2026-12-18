@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, Mock, patch
 import pytest
 from boto3.s3.transfer import TransferConfig
 from botocore.exceptions import ClientError
-from plugins.s3.client import (
+from lib.s3.client import (
     BUCKET_CONFIG_MAX_RETRIES,
     BUCKET_TAG_MANAGED_BY_KEY,
     BUCKET_TAG_MANAGED_BY_VALUE,
@@ -29,7 +29,7 @@ def test_get_s3_client_should_return_client_with_default_connection() -> None:
     region = "us-east-1"
     mock_client = MagicMock()
 
-    with patch("plugins.s3.client.AwsBaseHook") as mock_hook:
+    with patch("lib.s3.client.AwsBaseHook") as mock_hook:
         mock_hook.return_value.get_conn.return_value = mock_client
 
         # when
@@ -50,7 +50,7 @@ def test_get_s3_client_should_return_client_with_custom_connection() -> None:
     aws_conn_id = "my_custom_connection"
     mock_client = MagicMock()
 
-    with patch("plugins.s3.client.AwsBaseHook") as mock_hook:
+    with patch("lib.s3.client.AwsBaseHook") as mock_hook:
         mock_hook.return_value.get_conn.return_value = mock_client
 
         # when

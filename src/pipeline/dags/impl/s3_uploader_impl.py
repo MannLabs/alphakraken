@@ -11,8 +11,8 @@ from botocore.exceptions import BotoCoreError, ClientError
 from common.constants import S3_UPLOAD_CHUNK_SIZE_MB
 from common.exceptions import S3UploadFailedException
 from common.keys import DagContext, DagParams
-from plugins.file_handling import ETAG_SEPARATOR
-from plugins.s3.client import (
+from lib.file_handling import ETAG_SEPARATOR
+from lib.s3.client import (
     S3_BUCKET_NOT_FOUND_ERROR_CODE,
     bucket_exists,
     create_bucket,
@@ -21,7 +21,7 @@ from plugins.s3.client import (
     get_transfer_config,
     upload_file_to_s3,
 )
-from plugins.s3.s3_utils import (
+from lib.s3.s3_utils import (
     S3_FILE_NOT_FOUND_ETAG,
     S3_KEY_SEPARATOR,
     S3_PROTOCOL_PREFIX,

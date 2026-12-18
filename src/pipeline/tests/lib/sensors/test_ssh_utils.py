@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, call, patch
 import pytest
 from airflow.sdk.exceptions import AirflowFailException, AirflowNotFoundException
 from paramiko.ssh_exception import SSHException
-from plugins.sensors.ssh_utils import (
+from lib.sensors.ssh_utils import (
     get_cluster_ssh_hook,
     ssh_execute,
 )
@@ -13,7 +13,7 @@ from plugins.sensors.ssh_utils import (
 SSH_PREFIX = "some_cluster_ssh"
 
 
-@patch("plugins.sensors.ssh_utils.get_cluster_ssh_hook")
+@patch("lib.sensors.ssh_utils.get_cluster_ssh_hook")
 def test_ssh_execute_returns_decoded_output(
     mock_get_cluster_ssh_hook: MagicMock,
 ) -> None:
@@ -40,8 +40,8 @@ def test_ssh_execute_returns_decoded_output(
     )
 
 
-@patch("plugins.sensors.ssh_utils.get_cluster_ssh_hook")
-@patch("plugins.sensors.ssh_utils.sleep")
+@patch("lib.sensors.ssh_utils.get_cluster_ssh_hook")
+@patch("lib.sensors.ssh_utils.sleep")
 def test_ssh_execute_multiple_tries(
     mock_sleep: MagicMock, mock_get_cluster_ssh_hook: MagicMock
 ) -> None:
@@ -87,8 +87,8 @@ def test_ssh_execute_multiple_tries(
     )
 
 
-@patch("plugins.sensors.ssh_utils.get_cluster_ssh_hook")
-@patch("plugins.sensors.ssh_utils.sleep")
+@patch("lib.sensors.ssh_utils.get_cluster_ssh_hook")
+@patch("lib.sensors.ssh_utils.sleep")
 def test_ssh_execute_too_many_tries(
     mock_sleep: MagicMock, mock_get_cluster_ssh_hook: MagicMock
 ) -> None:
@@ -107,7 +107,7 @@ def test_ssh_execute_too_many_tries(
     assert ssh_hook.exec_ssh_client_command.call_count == 30
 
 
-@patch("plugins.sensors.ssh_utils.get_cluster_ssh_hook")
+@patch("lib.sensors.ssh_utils.get_cluster_ssh_hook")
 def test_ssh_execute_closes_client_after_success(
     mock_get_cluster_ssh_hook: MagicMock,
 ) -> None:
@@ -122,8 +122,8 @@ def test_ssh_execute_closes_client_after_success(
     ssh_hook.client.close.assert_called_once_with()
 
 
-@patch("plugins.sensors.ssh_utils.get_cluster_ssh_hook")
-@patch("plugins.sensors.ssh_utils.sleep")
+@patch("lib.sensors.ssh_utils.get_cluster_ssh_hook")
+@patch("lib.sensors.ssh_utils.sleep")
 def test_ssh_execute_closes_client_after_exception(
     mock_sleep: MagicMock,  # noqa:ARG001
     mock_get_cluster_ssh_hook: MagicMock,
@@ -155,7 +155,7 @@ def _ssh_hooks(mock_ssh_hook: MagicMock, *conn_ids: str) -> dict[str, MagicMock]
     return hooks
 
 
-@patch("plugins.sensors.ssh_utils.SSHHook")
+@patch("lib.sensors.ssh_utils.SSHHook")
 def test_get_cluster_ssh_hook_returns_valid_ssh_hook(mock_ssh_hook: MagicMock) -> None:
     """Test that get_cluster_ssh_hook probes the numbered connections and returns the first one."""
     hooks = _ssh_hooks(mock_ssh_hook, "some_prefix_1", "some_prefix_2")
@@ -170,7 +170,7 @@ def test_get_cluster_ssh_hook_returns_valid_ssh_hook(mock_ssh_hook: MagicMock) -
     ]
 
 
-@patch("plugins.sensors.ssh_utils.SSHHook")
+@patch("lib.sensors.ssh_utils.SSHHook")
 def test_get_cluster_ssh_hook_raises_exception_when_no_connections_found(
     mock_ssh_hook: MagicMock,
 ) -> None:
@@ -193,7 +193,7 @@ def test_get_cluster_ssh_hook_raises_exception_when_connection_not_found(
         get_cluster_ssh_hook(attempt_no=0, ssh_connection_id_prefix="some_prefix")
 
 
-@patch("plugins.sensors.ssh_utils.SSHHook")
+@patch("lib.sensors.ssh_utils.SSHHook")
 def test_get_cluster_ssh_hook_cycles_through_connections_on_multiple_attempts(
     mock_ssh_hook: MagicMock,
 ) -> None:
@@ -211,7 +211,7 @@ def test_get_cluster_ssh_hook_cycles_through_connections_on_multiple_attempts(
     assert conn_ids == ["some_prefix_1", "some_prefix_2", "some_prefix_1"]
 
 
-@patch("plugins.sensors.ssh_utils.SSHHook")
+@patch("lib.sensors.ssh_utils.SSHHook")
 def test_get_cluster_ssh_hook_selects_connections_by_prefix(
     mock_ssh_hook: MagicMock,
 ) -> None:
@@ -225,7 +225,7 @@ def test_get_cluster_ssh_hook_selects_connections_by_prefix(
     assert (hook_a.ssh_conn_id, hook_b.ssh_conn_id) == ("cluster_a_1", "cluster_b_1")
 
 
-@patch("plugins.sensors.ssh_utils.SSHHook")
+@patch("lib.sensors.ssh_utils.SSHHook")
 def test_get_cluster_ssh_hook_stops_at_first_gap(mock_ssh_hook: MagicMock) -> None:
     """Test that a gap in the numbering hides the connections after it (documented contract)."""
     _ssh_hooks(mock_ssh_hook, "some_prefix_1", "some_prefix_3")

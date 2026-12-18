@@ -53,7 +53,7 @@ class InternalPaths(metaclass=ConstantsClass):
     """Paths to directories within the Docker containers."""
 
     MOUNTS_PATH = "/opt/airflow/mounts/"
-    ENVS_PATH = "/opt/airflow/envs/"
+    CONFIG_PATH = "/opt/airflow/alphakraken_config/"
 
     # created by `mount.sh prepare` in the host directory a share gets mounted onto: visible only if the share is not mounted
     LOCAL_DIR_SENTINEL_FILE = "alphakraken_local_dir_sentinel"

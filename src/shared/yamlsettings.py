@@ -65,7 +65,7 @@ class YamlSettings:
         env_name = os.getenv(EnvVars.ENV_NAME)
 
         file_name = f"alphakraken.{env_name}.yaml"
-        file_path = Path(InternalPaths.ENVS_PATH) / file_name
+        file_path = Path(InternalPaths.CONFIG_PATH) / file_name
         if env_name == "_test_":
             # TODO: this is to make the tests happy, but it should be handled differently
             logging.warning("Using 'test' environment, this is an error in production!")

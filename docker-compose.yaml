@@ -34,19 +34,19 @@ x-logging: &default-logging
 x-alphakraken-yaml: &alphakraken-yaml
   type: bind
   source: ./config/alphakraken.${ENV_NAME:?error}.yaml
-  target: /opt/airflow/envs/alphakraken.${ENV_NAME:?error}.yaml
+  target: /opt/airflow/alphakraken_config/alphakraken.${ENV_NAME:?error}.yaml
   read_only: true
 
 x-alerts-yaml: &alerts-yaml
   type: bind
   source: ./config/alerts.yaml
-  target: /opt/airflow/envs/alerts.yaml
+  target: /opt/airflow/alphakraken_config/alerts.yaml
   read_only: true
 
 x-timings-yaml: &timings-yaml
   type: bind
   source: ./config/timings.yaml
-  target: /opt/airflow/envs/timings.yaml
+  target: /opt/airflow/alphakraken_config/timings.yaml
   read_only: true
 
 x-airflow-common: &airflow-common

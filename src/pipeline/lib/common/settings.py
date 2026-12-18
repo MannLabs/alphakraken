@@ -26,7 +26,7 @@ class TimingsYamlKeys:
     DEFAULT_FILE_MOVE_DELAY_M = "default_file_move_delay_m"
 
 
-TIMINGS_YAML_PATH = Path(InternalPaths.ENVS_PATH) / "timings.yaml"
+TIMINGS_YAML_PATH = Path(InternalPaths.CONFIG_PATH) / "timings.yaml"
 if os.getenv(EnvVars.ENV_NAME) == "_test_":
     # tests run outside the container: read the repository's file
     TIMINGS_YAML_PATH = Path(__file__).parents[4] / "config" / "timings.yaml"

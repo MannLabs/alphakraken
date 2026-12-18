@@ -80,7 +80,7 @@ class AlertsYamlKeys:
     FILE_REMOVER_COOLDOWN_MINUTES = "file_remover_cooldown_minutes"
 
 
-ALERTS_YAML_PATH = Path(InternalPaths.ENVS_PATH) / "alerts.yaml"
+ALERTS_YAML_PATH = Path(InternalPaths.CONFIG_PATH) / "alerts.yaml"
 if os.getenv(EnvVars.ENV_NAME) == "_test_":
     # tests run outside the container: read the repository's file
     ALERTS_YAML_PATH = Path(__file__).parents[3] / "config" / "alerts.yaml"

@@ -29,7 +29,7 @@ class TimingsYamlKeys:
 TIMINGS_YAML_PATH = Path(InternalPaths.ENVS_PATH) / "timings.yaml"
 if os.getenv(EnvVars.ENV_NAME) == "_test_":
     # tests run outside the container: read the repository's file
-    TIMINGS_YAML_PATH = Path(__file__).parents[4] / "envs" / "timings.yaml"
+    TIMINGS_YAML_PATH = Path(__file__).parents[4] / "config" / "timings.yaml"
 
 with TIMINGS_YAML_PATH.open() as _file:
     _TIMINGS_YAML: dict[str, Any] = yaml.safe_load(_file)

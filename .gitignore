@@ -171,12 +171,12 @@ airflow_logs
 mongodb_data*
 airflowdb_data*
 local_test/mounts/
-envs/.env-airflow
+config/.env-airflow
 # deployment-specific copies of the templates
-envs/*.env
-envs/alphakraken.*.yaml
-!envs/local.env
-!envs/alphakraken.local.yaml
+config/*.env
+config/alphakraken.*.yaml
+!config/local.env
+!config/alphakraken.local.yaml
 misc/nginx/.htpasswd
 certs/
 
@@ -188,5 +188,5 @@ DEPLOYMENT_CHECKLIST.md
 misc/demo/raw_files/
 misc/demo/mounts/
 misc/demo/.state/
-envs/demo.env
-envs/alphakraken.demo.yaml
+config/demo.env
+config/alphakraken.demo.yaml

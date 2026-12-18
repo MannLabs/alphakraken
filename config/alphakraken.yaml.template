@@ -1,5 +1,5 @@
 # Template of the configuration file for alphakraken: instruments and mounts (sandbox, production).
-# Copy to `envs/alphakraken.<env>.yaml` (e.g. `envs/alphakraken.sandbox.yaml`) and replace every `<placeholder>`.
+# Copy to `config/alphakraken.<env>.yaml` (e.g. `config/alphakraken.sandbox.yaml`) and replace every `<placeholder>`.
 # Setup-related settings only; alert thresholds and destinations are in alerts.yaml.
 instruments:
   test1:

@@ -169,7 +169,7 @@ Log into the DB as admin user:
 ```
 ./compose.sh exec mongodb-service mongosh -u <MONGO_INITDB_ROOT_USERNAME> -p <MONGO_INITDB_ROOT_PASSWORD>
 ```
-using the credentials from `envs/.env-mongo`.
+using the credentials from `config/.env-mongo`.
 
 
 Query to find all files for a given instrument with a given status that are younger than a given date

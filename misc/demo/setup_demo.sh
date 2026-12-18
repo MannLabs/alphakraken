@@ -56,9 +56,9 @@ case "$DEMO_SCHEME" in
     ;;
 esac
 
-if [ ! -f envs/.env-airflow ]; then
-  echo "AIRFLOW_UID=$(id -u)" > envs/.env-airflow
-  echo "Created envs/.env-airflow."
+if [ ! -f config/.env-airflow ]; then
+  echo "AIRFLOW_UID=$(id -u)" > config/.env-airflow
+  echo "Created config/.env-airflow."
 fi
 
 if [ ! -S /var/run/docker.sock ]; then
@@ -95,8 +95,8 @@ render() {
 }
 
 echo "Rendering configuration for ${DEMO_SCHEME}://${DEMO_HOST}:"
-render "${DEMO_DIR}/templates/demo.env.template" envs/demo.env
-render "${DEMO_DIR}/templates/alphakraken.demo.yaml.template" envs/alphakraken.demo.yaml
+render "${DEMO_DIR}/templates/demo.env.template" config/demo.env
+render "${DEMO_DIR}/templates/alphakraken.demo.yaml.template" config/alphakraken.demo.yaml
 render "${DEMO_DIR}/templates/nginx.demo.conf.template" "${STATE_DIR}/nginx.conf"
 render "${DEMO_DIR}/templates/landing.html.template" "${STATE_DIR}/landing.html"
 

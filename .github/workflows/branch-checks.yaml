@@ -79,8 +79,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - run: |
-          echo -e "AIRFLOW_UID=$(id -u)" > envs/.env-airflow
+          echo -e "AIRFLOW_UID=$(id -u)" > config/.env-airflow
       - uses: hoverkraft-tech/compose-action@v2.0.0
         with:
           compose-file: "docker-compose.yaml"
-          compose-flags: "--env-file=envs/.env-airflow --env-file=envs/local.env --profile local"
+          compose-flags: "--env-file=config/.env-airflow --env-file=config/local.env --profile local"

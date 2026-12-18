@@ -35,4 +35,4 @@
 src/mcp_server/tests
 LICENSE
 # configuration is mounted, not baked into the images
-envs
+config

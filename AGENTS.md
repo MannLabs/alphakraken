@@ -77,8 +77,8 @@ except in migration scripts and backend tests.
 
 ### Configuration
 
-- `envs/alphakraken.<ENV_NAME>.yaml` (template: `envs/alphakraken.yaml.template`): instruments, mounts, runners, notifications. Loaded by `src/shared/yamlsettings.py` at import time; `ENV_NAME=_test_` yields built-in test settings.
-- `envs/<ENV>.env`: credentials and env vars for compose.
+- `config/alphakraken.<ENV_NAME>.yaml` (template: `config/alphakraken.yaml.template`): instruments, mounts, runners, notifications. Loaded by `src/shared/yamlsettings.py` at import time; `ENV_NAME=_test_` yields built-in test settings.
+- `config/<ENV>.env`: credentials and env vars for compose.
 - `src/webapp/columns_config.yaml`: webapp columns and plots.
 
 ### Schema changes

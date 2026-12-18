@@ -10,6 +10,6 @@ One-off scripts for migrating/backfilling the database between releases.
 Run with DB credentials exported as env vars, e.g.:
 
 ```
-set -a; source envs/sandbox.env ; set +a;
+set -a; source config/sandbox.env ; set +a;
 PYTHONPATH=src python src/shared/_migrations/from_0.8.0/_backfill_fallback_project_id.py --dry-run
 ```

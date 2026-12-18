@@ -52,7 +52,7 @@ start the [self-contained demo](misc/demo/README.md).
 For local development and testing, this gets you started quickly:
 ```bash
 git clone https://github.com/MannLabs/alphakraken.git && cd alphakraken
-echo -e "AIRFLOW_UID=$(id -u)" > envs/.env-airflow
+echo -e "AIRFLOW_UID=$(id -u)" > config/.env-airflow
 ENV=local && export ENV=$ENV
 ./compose.sh --profile dbs up airflow-init
 ./compose.sh --profile local up --build -d

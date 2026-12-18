@@ -28,9 +28,9 @@ Scope: `sandbox` and `production` only. A `local` setup is development, not depl
 4. **Commands are quoted verbatim** in the checklist (`./compose.sh …`, `./mount.sh …`,
    `docker build …`), so the operator can copy-paste. Substitute their real `ENV`, addresses,
    instrument ids and profiles — no placeholders they have to resolve themselves.
-5. **You edit config; the operator runs commands.** You may create `envs/${ENV}.env` and
-   `envs/alphakraken.${ENV}.yaml` from `envs/env.template` and `envs/alphakraken.yaml.template`,
-   and edit them, `envs/alerts.yaml`, `envs/timings.yaml`, `envs/.env-airflow`, `envs/.env-mongo`, `docker-compose.yaml`,
+5. **You edit config; the operator runs commands.** You may create `config/${ENV}.env` and
+   `config/alphakraken.${ENV}.yaml` from `config/env.template` and `config/alphakraken.yaml.template`,
+   and edit them, `config/alerts.yaml`, `config/timings.yaml`, `config/.env-airflow`, `config/.env-mongo`, `docker-compose.yaml`,
    `misc/nginx/nginx.conf`, `misc/nginx/nginx_no_ssl.conf`. You never run `compose.sh`, `mount.sh`, `docker`,
    `sudo`, or touch `/etc/fstab`.
 6. **Passwords by environment.** `sandbox` holds no valuable data: set simple, obvious passwords
@@ -46,9 +46,9 @@ Scope: `sandbox` and `production` only. A `local` setup is development, not depl
 
 ## Step 1 — read
 
-Read `docs/deployment.md` in full, `envs/alphakraken.yaml.template` (the commented reference for
-the yaml), `envs/env.template` (in particular the `*_HOST` and `AIRFLOW_*` comments) and
-`envs/alerts.yaml`. Skim `README.md#system-requirements`. Do not start the interview before that.
+Read `docs/deployment.md` in full, `config/alphakraken.yaml.template` (the commented reference for
+the yaml), `config/env.template` (in particular the `*_HOST` and `AIRFLOW_*` comments) and
+`config/alerts.yaml`. Skim `README.md#system-requirements`. Do not start the interview before that.
 
 ## Step 2 — interview
 
@@ -128,9 +128,9 @@ Map answers to steps. Always in the checklist:
 | Step | Machine | Phase | Doc anchor |
 |---|---|---|---|
 | Install Docker + `python3`, clone repo at the same commit | every | 0 | `#setting-up-a-new-pipeline-node-workers-andor-infrastructure` |
-| `echo -e "AIRFLOW_UID=$(id -u)" > envs/.env-airflow` — per machine, never copied | every | 0 | same |
+| `echo -e "AIRFLOW_UID=$(id -u)" > config/.env-airflow` — per machine, never copied | every | 0 | same |
 | `export ENV=<env>` in every shell that runs `compose.sh`/`mount.sh` | every | 0 | `#deployment` |
-| `envs/${ENV}.env` and `envs/alphakraken.${ENV}.yaml` exist (copies of the templates, gitignored) with no `<placeholder>` left; `envs/alerts.yaml` and `envs/timings.yaml` present | every | 0 | `#additional-steps-required-for-initial-sandboxproduction-deployment` |
+| `config/${ENV}.env` and `config/alphakraken.${ENV}.yaml` exist (copies of the templates, gitignored) with no `<placeholder>` left; `config/alerts.yaml` and `config/timings.yaml` present | every | 0 | `#additional-steps-required-for-initial-sandboxproduction-deployment` |
 | `./misc/initial_setup/bootstrap_airflow.sh --init` (once, ever — db init + Pools + Variables) | db host | 1 | `#one-time-initialization-of-airflow-infrastructure` |
 | Review the bootstrapped Pools and Variables | UI | 1 | `#setup-required-pools` |
 
@@ -149,21 +149,21 @@ Conditional:
 | S3 backup | phase 6: `backup.backup_type: s3`, `aws_default` connection, `s3_upload_pool`, `./compose.sh --profile s3 up --build -d` (`#s3-configuration-optional`) |
 | each further instrument | phase 4: yaml block + worker service in `docker-compose.yaml` + mount + unpause DAGs (`docs/instruments.md`) |
 | nginx | phase 6: see *nginx: TLS and basic auth* below (`#url-redirect`) |
-| alerting | phase 6: the apprise URLs in `general.notifications.*` of the yaml; thresholds, destinations and cooldowns in `envs/alerts.yaml`, shared by all environments; `enabled: false` there switches a single alert off (`#alerting`) |
-| admin login, API keys | phase 6: `ADMIN_PASSWORD_WEBAPP`, `REST_API_KEY`, `MCP_API_KEY` in `envs/${ENV}.env` on the infrastructure machine (`#rest-api`, `#mcp-servers`) |
+| alerting | phase 6: the apprise URLs in `general.notifications.*` of the yaml; thresholds, destinations and cooldowns in `config/alerts.yaml`, shared by all environments; `enabled: false` there switches a single alert off (`#alerting`) |
+| admin login, API keys | phase 6: `ADMIN_PASSWORD_WEBAPP`, `REST_API_KEY`, `MCP_API_KEY` in `config/${ENV}.env` on the infrastructure machine (`#rest-api`, `#mcp-servers`) |
 | db backups | phase 6: `misc/maintenance/backup_db.sh` path + cron (`#automated-mongodb-database-backups`) |
 
 ### Per-host env wiring
 
-`envs/${ENV}.env` is a **per-machine** file, not a shared one, and no longer in git: each machine
-gets its own copy of `envs/env.template`. Copying one machine's copy verbatim
+`config/${ENV}.env` is a **per-machine** file, not a shared one, and no longer in git: each machine
+gets its own copy of `config/env.template`. Copying one machine's copy verbatim
 to the others is the most common deployment bug: `MONGO_HOST=mongodb-service` resolves only inside
 the compose network of the machine that actually runs the `dbs` profile.
 
 Decide and state, per machine, in the checklist:
 - `MONGO_HOST` / `POSTGRES_HOST` / `REDIS_HOST` — the db machine's address on every machine that
   does *not* run the `dbs` profile. Simplest correct choice: use that address on **all** machines;
-  the service-name variant is valid only on the db machine itself. Comments in `envs/env.template`.
+  the service-name variant is valid only on the db machine itself. Comments in `config/env.template`.
 - `AIRFLOW_APISERVER_HOST` / `AIRFLOW_APISERVER_PORT` — every task talks to the api-server, so on
   worker machines this is the infrastructure machine's address; `airflow-apiserver` only where the
   api-server runs.
@@ -173,12 +173,12 @@ Decide and state, per machine, in the checklist:
   the whole file, so every machine needs every variable, also the `MONGO_*` ones it does not use.
 - `MOUNTS_PATH` — absolute, and may legitimately differ per machine. The template value contains
   `<env>`: `mount.sh` reads it literally and would mount below a folder of that name.
-- `envs/.env-airflow` — generated on each machine (`id -u` differs); never copy it.
-- `envs/.env-mongo` — needed only on the db machine.
+- `config/.env-airflow` — generated on each machine (`id -u` differs); never copy it.
+- `config/.env-mongo` — needed only on the db machine.
 - Ports — only meaningful on the machine that serves them.
 
 Identical on all machines, and copied by hand as git no longer carries them:
-`envs/alphakraken.${ENV}.yaml`, `envs/alerts.yaml`, `envs/timings.yaml` (only if changed) and the edited
+`config/alphakraken.${ENV}.yaml`, `config/alerts.yaml`, `config/timings.yaml` (only if changed) and the edited
 `docker-compose.yaml`. The yaml files are bind-mounted read-only into the containers: a change
 needs a restart of the services, not a rebuild, and a missing file makes `compose.sh up` fail.
 
@@ -195,11 +195,11 @@ with a compose service name. Ask for the IP or FQDN during the interview rather 
 short name the operator naturally uses; if only a short name is available, use the IP.
 
 Applies to every one of these:
-- `MONGO_HOST` / `POSTGRES_HOST` / `REDIS_HOST` in `envs/${ENV}.env`, on machines that do not run
+- `MONGO_HOST` / `POSTGRES_HOST` / `REDIS_HOST` in `config/${ENV}.env`, on machines that do not run
   the `dbs` profile (the compose service names are the one legitimate exception, and only on the
   machine that runs them).
 - `AIRFLOW_APISERVER_HOST` (same exception) and the host in `AIRFLOW_BASE_URL`.
-- `mount_src` of every instrument and every central file system mount in `envs/alphakraken.${ENV}.yaml`.
+- `mount_src` of every instrument and every central file system mount in `config/alphakraken.${ENV}.yaml`.
 - `general.notifications.webapp_url` in the yaml — it goes into alerts that people click from
   elsewhere.
 - The `server` lines in `misc/nginx/nginx.conf` (the shipped file uses IPs) and the MCP/REST URLs handed
@@ -238,7 +238,7 @@ confirms.
 ### No writes to the instrument before phase 5
 
 Phases 1–4 must not modify anything on the acquisition PC. Per instrument in
-`envs/alphakraken.${ENV}.yaml`: `file_move_delay_m: -1` (no file moving) and
+`config/alphakraken.${ENV}.yaml`: `file_move_delay_m: -1` (no file moving) and
 `min_free_space_gb: -1` (no file removing) — semantics in the yaml comments — and the
 `file_mover.*` DAGs and the `file_remover` DAG stay paused. There is only one `file_remover` for
 all instruments: once unpaused, `min_free_space_gb: -1` is the only thing that keeps it off an
@@ -276,9 +276,9 @@ Configure **only the skeleton**: one instrument in the yaml, one worker service 
 one expects Airflow connections. Leave the later instruments and components for their phase, and
 say in the checklist where they will be added.
 
-`envs/${ENV}.env` and `envs/alphakraken.${ENV}.yaml` are gitignored: they hold the secrets, and
+`config/${ENV}.env` and `config/alphakraken.${ENV}.yaml` are gitignored: they hold the secrets, and
 nothing but the operator carries them to the other machines. Flag what you edited that **is
-tracked by git** (`envs/.env-mongo`, `envs/alerts.yaml`, `envs/timings.yaml`, `docker-compose.yaml`, `misc/nginx*.conf`)
+tracked by git** (`config/.env-mongo`, `config/alerts.yaml`, `config/timings.yaml`, `docker-compose.yaml`, `misc/nginx*.conf`)
 so a filled-in password is not committed and a conflict on the next `git pull` is no surprise.
 
 ## Step 5 — write `DEPLOYMENT_CHECKLIST.md`
@@ -390,7 +390,7 @@ Item shape — action, then the proof, nothing more:
   - Check: `ls <MOUNTS_PATH>/backup` lists the content of the central file system, `findmnt <MOUNTS_PATH>/backup` shows a `cifs` entry
 ```
 
-Order strictly by dependency: `envs/${ENV}.env` filled before `mount.sh` (it reads `MOUNTS_PATH`
+Order strictly by dependency: `config/${ENV}.env` filled before `mount.sh` (it reads `MOUNTS_PATH`
 from it, literally, placeholders included); mount targets exist before `mount.sh`;
 mounts before the containers that bind them; `bootstrap_airflow.sh --init` before any airflow
 container; api-server up before connections are created in the UI; workers before infrastructure
@@ -405,10 +405,10 @@ Use these rather than inventing weaker ones:
 | creating a mount target | `ls -ld <target>` exists, owned by the deployment account |
 | `mount.sh … fstab` + `sudo mount -a` | `ls <target>` shows the **remote** content (not empty, no `alphakraken_local_dir_sentinel`), `findmnt <target>` shows `cifs`. (`mount.sh <entity> mount` prints that listing itself.) |
 | an instrument mount | the acquisition folder and its `Backup` folder are listed |
-| filling `envs/${ENV}.env` | `grep -n '<' envs/${ENV}.env` finds no placeholder, no `#…_PASSWORD` line is left commented |
-| filling `envs/${ENV}.env` on a non-db machine | from that machine, each db port answers: `nc -z <db-ip-or-fqdn> 27017`, then `5432`, then `6379` |
-| filling `envs/${ENV}.env` on a worker machine | once the infrastructure is up: `nc -z <AIRFLOW_APISERVER_HOST> <AIRFLOW_APISERVER_PORT>` |
-| editing `envs/alphakraken.${ENV}.yaml`, `envs/alerts.yaml` or `envs/timings.yaml` | the same file on every machine (`md5sum`), and the affected services restarted |
+| filling `config/${ENV}.env` | `grep -n '<' config/${ENV}.env` finds no placeholder, no `#…_PASSWORD` line is left commented |
+| filling `config/${ENV}.env` on a non-db machine | from that machine, each db port answers: `nc -z <db-ip-or-fqdn> 27017`, then `5432`, then `6379` |
+| filling `config/${ENV}.env` on a worker machine | once the infrastructure is up: `nc -z <AIRFLOW_APISERVER_HOST> <AIRFLOW_APISERVER_PORT>` |
+| editing `config/alphakraken.${ENV}.yaml`, `config/alerts.yaml` or `config/timings.yaml` | the same file on every machine (`md5sum`), and the affected services restarted |
 | writing any cross-machine address | it is an IP or an FQDN, and it resolves **from inside a container**, not only in the shell: `docker run --rm busybox ping -c1 <address>` |
 | `compose.sh … up` | `./compose.sh ps` — every service `healthy`/`running`, none restarting; `./compose.sh logs <svc>` free of errors |
 | `dbs` profile | mongo logs show the six users created (`#mongodb-user-management`) |

@@ -6,7 +6,7 @@ Note that some parts of the pipeline rely on convention, so make sure to use exa
 
 1. On the acquisition PC, create a folder named `Backup` (capital B!) in the acquisition directory.
 
-2. Add the following block to the end of the `instruments` section in `envs/alphakraken.${ENV}.yaml` (mind the correct indentation!):
+2. Add the following block to the end of the `instruments` section in `config/alphakraken.${ENV}.yaml` (mind the correct indentation!):
 ```bash
    <INSTRUMENT_ID>:
     type: <INSTRUMENT_TYPE>

@@ -33,19 +33,19 @@ x-logging: &default-logging
 # Long syntax, as the short one would create a folder in place of a missing file.
 x-alphakraken-yaml: &alphakraken-yaml
   type: bind
-  source: ./envs/alphakraken.${ENV_NAME:?error}.yaml
+  source: ./config/alphakraken.${ENV_NAME:?error}.yaml
   target: /opt/airflow/envs/alphakraken.${ENV_NAME:?error}.yaml
   read_only: true
 
 x-alerts-yaml: &alerts-yaml
   type: bind
-  source: ./envs/alerts.yaml
+  source: ./config/alerts.yaml
   target: /opt/airflow/envs/alerts.yaml
   read_only: true
 
 x-timings-yaml: &timings-yaml
   type: bind
-  source: ./envs/timings.yaml
+  source: ./config/timings.yaml
   target: /opt/airflow/envs/timings.yaml
   read_only: true
 
@@ -366,7 +366,7 @@ services:
       MONGO_USER_MCP: ${MONGO_USER_MCP:?error}
       MONGO_PASSWORD_MCP: ${MONGO_PASSWORD_MCP:?error}
     env_file:
-      - ./envs/.env-mongo
+      - ./config/.env-mongo
     healthcheck:
       test:
         ["CMD", "mongosh", "--eval", '''db.runCommand("ping").ok''', "--quiet"]

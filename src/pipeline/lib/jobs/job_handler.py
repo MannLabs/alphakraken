@@ -45,7 +45,7 @@ def _get_job_handler(runner: Runner) -> "JobHandler":
         if not DOCKER_HOST_VIEW.has(Locations.OUTPUT):
             raise AirflowFailException(
                 f"The '{JobEngines.DOCKER}' job engine requires the environment variable "
-                f"`{EnvVars.MOUNTS_PATH}`, cf. envs/<env>.env."
+                f"`{EnvVars.MOUNTS_PATH}`, cf. config/<env>.env."
             )
 
         logging.info("Using DockerJobHandler")

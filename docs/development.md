@@ -65,7 +65,7 @@ and triggers an `acquisition_handler` DAG. Here again, you can mark the `monitor
 
 ### Connect to the DB
 Use e.g. MongoDB Compass to connect to the MongoDB running in Docker using the url `<hostname>:27017` (e.g. `localhost:27017`),
-the credentials (defined in `envs/${ENV}.env`) and make sure the "Authentication Database" is "`krakendb`".
+the credentials (defined in `config/${ENV}.env`) and make sure the "Authentication Database" is "`krakendb`".
 
 #### Changing the DB 'schema'
 Although MongoDB is schema-less in principle, the use of `mongoengine` enforces a schema-like structure.

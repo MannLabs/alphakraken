@@ -4,6 +4,9 @@ name: branch-checks
 on:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   pre-commit:
     name: Run all pre-commit hooks

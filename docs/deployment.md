@@ -42,7 +42,7 @@ Not every pipeline node holds every folder: the data directories exist only on t
 │   ├── envs/                             # <env>.env, alphakraken.<env>.yaml, alerts.yaml, timings.yaml, .env-airflow
 │   ├── airflowdb_data_<env>/             # Airflow postgres data
 │   ├── mongodb_data_<env>/               # MongoDB data
-│   ├── misc/.htpasswd                    # basic auth users for nginx
+│   ├── misc/nginx/.htpasswd                    # basic auth users for nginx
 │   └── certs/                            # fullchain.pem, privkey.pem for nginx
 └── mounts/                               # = MOUNTS_PATH, all cifs mounts live below (cf. mount.sh)
     ├── airflow_logs/                     # -> central file system, on every node running Airflow
@@ -182,14 +182,14 @@ for display in the Airflow UI.
 #### URL redirect
 In case you want to set up a URL redirect from one pipeline node to one or multiple others, do the following on the redirecting node:
 1. Edit `misc/nginx/nginx.conf`: substitute the placeholder IP addresses (e.g. `255.255.0.1`) with the correct ones.
-2. Create the basic auth credentials file `misc/.htpasswd` (gitignored). The WebApp is served behind HTTP basic auth with two users, `admin` and `kraken`:
+2. Create the basic auth credentials file `misc/nginx/.htpasswd` (gitignored). The WebApp is served behind HTTP basic auth with two users, `admin` and `kraken`:
    ```bash
-   htpasswd -cB misc/.htpasswd admin     # -c creates the file, -B uses bcrypt; prompts for password
-   htpasswd -B  misc/.htpasswd kraken    # add the second user (no -c, appends)
+   htpasswd -cB misc/nginx/.htpasswd admin     # -c creates the file, -B uses bcrypt; prompts for password
+   htpasswd -B  misc/nginx/.htpasswd kraken    # add the second user (no -c, appends)
    ```
-   The REST API (port 8090) is also served behind basic auth, with a dedicated API user `kraken-api`. Add it to the same `misc/.htpasswd` file:
+   The REST API (port 8090) is also served behind basic auth, with a dedicated API user `kraken-api`. Add it to the same `misc/nginx/.htpasswd` file:
    ```bash
-   htpasswd -B misc/.htpasswd kraken-api    # add the API user (no -c, appends)
+   htpasswd -B misc/nginx/.htpasswd kraken-api    # add the API user (no -c, appends)
    ```
    The REST API's `/health` endpoint is exempted from auth so liveness probes can poll it.
 

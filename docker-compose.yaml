@@ -423,7 +423,7 @@ services:
       - "8089:8089" # for serving MCP server
       - "8090:8090" # for serving REST API
     volumes:
-      - ./misc/.htpasswd:/etc/nginx/.htpasswd:ro # for basic auth
+      - ./misc/nginx/.htpasswd:/etc/nginx/.htpasswd:ro # for basic auth
       - ./misc/nginx/nginx_no_ssl.conf:/etc/nginx/nginx.conf:ro
       # alternative: with SSL
       #- ./misc/nginx/nginx.conf:/etc/nginx/nginx.conf:ro

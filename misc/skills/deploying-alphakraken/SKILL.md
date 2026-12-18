@@ -212,7 +212,7 @@ Applies to every one of these:
 
 Two independent choices, four combinations. In every case, put the real addresses into the `server`
 lines of the config you end up using, and start it **after** the upstreams exist — nginx resolves
-them at startup. `misc/.htpasswd` must exist before the first start (also with auth off, unless
+them at startup. `misc/nginx/.htpasswd` must exist before the first start (also with auth off, unless
 its volume is removed too): docker would create it as a folder. `AIRFLOW_BASE_URL` follows the
 choice: `https://<nginx host>:8080` with TLS, `http://…` without. Details in `#url-redirect`.
 

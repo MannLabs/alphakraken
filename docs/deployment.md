@@ -44,7 +44,7 @@ Not every pipeline node holds every folder: the data directories exist only on t
 │   ├── mongodb_data_<env>/               # MongoDB data
 │   ├── misc/nginx/.htpasswd              # basic auth users for nginx
 │   └── certs/                            # fullchain.pem, privkey.pem for nginx
-└── mounts/                               # = MOUNTS_PATH, all cifs mounts live below (cf. mount.sh)
+└── mounts/                               # = MOUNTS_PATH, all cifs mounts live below (cf. misc/initial_setup/mount.sh)
     ├── airflow_logs/                     # -> central file system, on every node running Airflow
     ├── backup/                           # -> central file system
     ├── output/                           # -> central file system
@@ -265,10 +265,10 @@ containers bind from it. Must be absolute in order to make the docker job engine
 3. Create `fstab` entries for the `backup`, `output`, and `airflow_logs` folders, and all  instruments (here: `test1`).
 This also protects the target folders against a lost mount (see [below](#protect-against-lost-mounts)):
 ```bash
-./mount.sh backup fstab
-./mount.sh output fstab
-./mount.sh airflow_logs fstab
-./mount.sh test1 fstab
+./misc/initial_setup/mount.sh backup fstab
+./misc/initial_setup/mount.sh output fstab
+./misc/initial_setup/mount.sh airflow_logs fstab
+./misc/initial_setup/mount.sh test1 fstab
 ```
 
 4. Add the created entries to the `/etc/fstab` file and set the correct password for each entry.
@@ -295,12 +295,12 @@ This is required, as an automated restart without mounts would leave the system 
 2. Set up all mounts for all instruments (`test1`, ..) and the other folders (you will be asked for passwords):
 ```bash
 for entity in test1 backup output airflow_logs; do
-  ./mount.sh $entity mount
+  ./misc/initial_setup/mount.sh $entity mount
 done
 ```
 
 If you need to remount one of the folders, pass the `umount` flag, e.g.
-`./mount.sh output umount`.
+`./misc/initial_setup/mount.sh output umount`.
 
 3. Start the docker service
 ```bash

@@ -25,7 +25,7 @@ Scope: `sandbox` and `production` only. A `local` setup is development, not depl
    step works, delete the explanation and link instead.
 3. **Every action gets a check.** No item is done because a command exited 0. Give the observable
    proof as an indented `Check:` line — see *Standard checks* below.
-4. **Commands are quoted verbatim** in the checklist (`./compose.sh …`, `./mount.sh …`,
+4. **Commands are quoted verbatim** in the checklist (`./compose.sh …`, `./misc/initial_setup/mount.sh …`,
    `docker build …`), so the operator can copy-paste. Substitute their real `ENV`, addresses,
    instrument ids and profiles — no placeholders they have to resolve themselves.
 5. **You edit config; the operator runs commands.** You may create `config/${ENV}.env` and
@@ -140,8 +140,8 @@ Conditional:
 |---|---|
 | one machine | `dbs`, then `infrastructure`, then `workers` profiles on that host; `*_HOST` and `AIRFLOW_APISERVER_HOST` may stay at the compose service names |
 | ≥2 machines | per-host env wiring (see below); bring-up in dependency order (dbs → infrastructure → workers); NTP time sync (`#additional-steps-required-for-initial-sandboxproduction-deployment`) |
-| CIFS shares | `sudo apt install cifs-utils`; `MOUNTS_PATH` **absolute**; create the mount targets first (`mount.sh` will not mount into a missing folder); one `./mount.sh <entity> fstab` per entity, pasted into `/etc/fstab` with passwords (`#set-up-network-bind-mounts`). `airflow_logs` on every machine that runs an airflow container; `backup`, `output` and the skeleton instrument on worker machines. All of them in phase 1 — a missing bind mount target is silently created as an empty local folder, so never defer one. `mount.sh` guards each target with a sentinel file and `chattr +i` (asks for `sudo`), `#protect-against-lost-mounts` |
-| debugging / first try | offer `./mount.sh <entity> mount` instead (`#alternative-non-persistent-mounts`) |
+| CIFS shares | `sudo apt install cifs-utils`; `MOUNTS_PATH` **absolute**; create the mount targets first (`mount.sh` will not mount into a missing folder); one `./misc/initial_setup/mount.sh <entity> fstab` per entity, pasted into `/etc/fstab` with passwords (`#set-up-network-bind-mounts`). `airflow_logs` on every machine that runs an airflow container; `backup`, `output` and the skeleton instrument on worker machines. All of them in phase 1 — a missing bind mount target is silently created as an empty local folder, so never defer one. `mount.sh` guards each target with a sentinel file and `chattr +i` (asks for `sudo`), `#protect-against-lost-mounts` |
+| debugging / first try | offer `./misc/initial_setup/mount.sh <entity> mount` instead (`#alternative-non-persistent-mounts`) |
 | Slurm | `submit_slurm_job.sh` copied to the runner's `software` view, with adapted `partition`/`nodelist` (defaults: a settings entry can set partition, node list and excluded nodes per job), writable by operators only; Airflow connection `cluster_ssh_connection_1` — `<ssh_connection_id_prefix>_1`, `_2`, … no gaps (`#setup-ssh-connection`); `runners[].view` paths = *runner view* (phase 1); `misc/software/run_msqc.sh` in the `software` view (phase 3, `#setup-a-custom-software-on-the-cluster`); optionally unpause `cluster_job_poller`, it reduces the polling load on the cluster (phase 6); AlphaDIA env named `alphadia-<version>` + `mono` (phase 4) (`#on-the-compute-nodes-slurm-cluster`, `#setup-alphadia-on-the-cluster`) |
 | `docker` engine | `INSTALL_DOCKER_ENGINE=true` + `DOCKER_GID`; `docker build -t alphakraken-msqc msqc-extractor`; no SSH connection needed; settings entry in the webapp with software type `custom` (`#single-machine-deployment-without-compute-nodes`) |
 | `simple_ssh` / `pueue_ssh` | SSH connections `<prefix>_1`, …; the `view` folders mounted on that machine; software type `custom`; for pueue the `pueued` daemon (`#compute-node-reachable-via-ssh`, `#compute-node-with-pueue-reachable-via-ssh`) |

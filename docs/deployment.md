@@ -42,7 +42,7 @@ Not every pipeline node holds every folder: the data directories exist only on t
 │   ├── envs/                             # <env>.env, alphakraken.<env>.yaml, alerts.yaml, timings.yaml, .env-airflow
 │   ├── airflowdb_data_<env>/             # Airflow postgres data
 │   ├── mongodb_data_<env>/               # MongoDB data
-│   ├── misc/nginx/.htpasswd                    # basic auth users for nginx
+│   ├── misc/nginx/.htpasswd              # basic auth users for nginx
 │   └── certs/                            # fullchain.pem, privkey.pem for nginx
 └── mounts/                               # = MOUNTS_PATH, all cifs mounts live below (cf. mount.sh)
     ├── airflow_logs/                     # -> central file system, on every node running Airflow

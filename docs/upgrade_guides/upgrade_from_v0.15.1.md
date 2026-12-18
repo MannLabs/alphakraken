@@ -1,4 +1,4 @@
-# Upgrade from v0.14.0
+# Upgrade from v0.15.1
 
 ## Repository layout (required)
 Folders were moved and renamed. `git pull` moves the tracked files; the files below are untracked or

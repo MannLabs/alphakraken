@@ -1,6 +1,6 @@
 # requirements for the airflow tasks
 # Every version must equal the one in the constraint file, otherwise pip fails to resolve.
-# The constraint applies to all requirements installed in the same pip call, cf. src/airflow_src/Dockerfile.
+# The constraint applies to all requirements installed in the same pip call, cf. src/pipeline/Dockerfile.
 -c https://raw.githubusercontent.com/apache/airflow/constraints-3.4.1/constraints-3.13.txt
 apache-airflow==3.4.1
 apache-airflow-providers-standard==1.22.1

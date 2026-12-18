@@ -37,7 +37,7 @@ from plugins.common.keys import (
     XComKeys,
 )
 
-from airflow_src.tests.helpers import container_locations, runner_view
+from pipeline.tests.helpers import container_locations, runner_view
 from shared.domain.raw_files import RawFileStatus
 from shared.keys import JobEngines
 from shared.path_views import Locations, View

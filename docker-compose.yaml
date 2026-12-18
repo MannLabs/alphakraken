@@ -52,7 +52,7 @@ x-timings-yaml: &timings-yaml
 x-airflow-common: &airflow-common
   build:
     context: .
-    dockerfile: src/airflow_src/Dockerfile
+    dockerfile: src/pipeline/Dockerfile
     args:
       # set to "true" to install the optional requirements of the `docker` job engine
       INSTALL_DOCKER_ENGINE: ${INSTALL_DOCKER_ENGINE:-false}
@@ -110,9 +110,9 @@ x-airflow-common: &airflow-common
     - *timings-yaml
     #    # Uncomment for local development so that changes to DAGs and Tasks are immediately active
     #    # Note that this part is defined another time for the airflow-worker-test1
-    #- ./src/airflow_src/dags:/opt/airflow/dags
-    #- ./src/airflow_src/config:/opt/airflow/config
-    #- ./src/airflow_src/plugins:/opt/airflow/plugins
+    #- ./src/pipeline/dags:/opt/airflow/dags
+    #- ./src/pipeline/config:/opt/airflow/config
+    #- ./src/pipeline/plugins:/opt/airflow/plugins
     #- ./src/shared:/opt/airflow/shared
 
 x-airflow-worker:
@@ -301,7 +301,7 @@ services:
       _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_PASSWORD:?error}
     user: "0:0"
     volumes:
-      - ./src/airflow_src:/sources
+      - ./src/pipeline:/sources
       - *alphakraken-yaml
       - *timings-yaml
     depends_on:
@@ -540,9 +540,9 @@ services:
       # to write the raw file data to the backup pool:
       - ${MOUNTS_PATH:?error}/backup/test1:/opt/airflow/mounts/backup/test1:rw
       # for the test1 worker, changes to DAGs and Tasks are immediately active
-      - ./src/airflow_src/dags:/opt/airflow/dags
-      - ./src/airflow_src/config:/opt/airflow/config
-      - ./src/airflow_src/plugins:/opt/airflow/plugins
+      - ./src/pipeline/dags:/opt/airflow/dags
+      - ./src/pipeline/config:/opt/airflow/config
+      - ./src/pipeline/plugins:/opt/airflow/plugins
       - ./src/shared:/opt/airflow/shared
 
   ########################################## FILE MOVER/REMOVER WORKERS ##########################################

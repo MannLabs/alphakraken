@@ -34,11 +34,11 @@ stored in any case.)
 Use this when the software cannot be changed, e.g. for a third-party search engine that only
 leaves its own output files behind. Look for "dummy code for adding new metrics" and code along the example.
 
-1. Add a module in `src/airflow_src/plugins/metrics/metrics/`, using
+1. Add a module in `src/pipeline/plugins/metrics/metrics/`, using
    `example_metrics.py` as the starting point and `msqc.py` as a full example.
 
 2. Add the metrics type to `MetricsTypes` in `src/shared/keys.py`, and wire the new function into the
-   dispatch in `calc_metrics()` in `src/airflow_src/plugins/metrics/metrics_calculator.py`.
+   dispatch in `calc_metrics()` in `src/pipeline/plugins/metrics/metrics_calculator.py`.
 
 
 Notes:

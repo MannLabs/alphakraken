@@ -18,7 +18,7 @@ Below is only what differs from there; `.github/workflows/branch-checks.yaml` is
 ```bash
 # unit tests, as in CI. Needs `airflow db migrate` once
 # (otherwise test_dags.py fails with "sqlite3.OperationalError: no such table: dag")
-python -m pytest src/shared src/webapp src/airflow_src src/rest_api src/mcp_server --ignore=src/rest_api/tests/integration --ignore=src/mcp_server/tests/integration
+python -m pytest src/shared src/webapp src/pipeline src/rest_api src/mcp_server --ignore=src/rest_api/tests/integration --ignore=src/mcp_server/tests/integration
 
 # monitoring: always a separate invocation, it puts its own top-level modules on sys.path
 python -m pytest src/alerting
@@ -27,7 +27,7 @@ python -m pytest src/alerting
 python -m pytest src/rest_api/tests/integration src/mcp_server/tests/integration
 
 # single test
-python -m pytest src/airflow_src/tests/dags/impl/test_handler_impl.py::test_name
+python -m pytest src/pipeline/tests/dags/impl/test_handler_impl.py::test_name
 ```
 
 `pre-commit run --all-files` skips untracked files: `git add` new files first, or use `--files`.
@@ -39,8 +39,8 @@ python -m pytest src/airflow_src/tests/dags/impl/test_handler_impl.py::test_name
 | Directory | Role |
 |---|---|
 | `src/shared/` | Code used by all components: DB API, domain types, yaml settings, runners, path handling |
-| `src/airflow_src/dags/` | DAG definitions (thin); task logic in `dags/impl/*_impl.py` |
-| `src/airflow_src/plugins/` | Sensors, job handlers, metrics calculation, file handling, raw file wrappers |
+| `src/pipeline/dags/` | DAG definitions (thin); task logic in `dags/impl/*_impl.py` |
+| `src/pipeline/plugins/` | Sensors, job handlers, metrics calculation, file handling, raw file wrappers |
 | `src/webapp/` | Streamlit app: `pages_/` (UI), `pages_/impl/`, `service/` |
 | `src/rest_api/` | FastAPI; writes need an API key |
 | `src/mcp_server/` | MCP server; read and write tools, every tool registered through `wrapper.reporting_errors` |
@@ -58,7 +58,7 @@ instrument-specific Celery queue/worker that has the instrument's mounts.
 acquisition, checksum, copy to backup) → `acquisition_processor` (resolve settings, submit job, monitor, compute
 metrics), `file_mover`, `s3_uploader`. `cluster_job_poller` and `file_remover` run on their own.
 
-- All DAG/task/XCom/Airflow-variable names are constants in `src/airflow_src/plugins/common/keys.py`; cross-component constants in `src/shared/keys.py`.
+- All DAG/task/XCom/Airflow-variable names are constants in `src/pipeline/plugins/common/keys.py`; cross-component constants in `src/shared/keys.py`.
 - Instrument-type differences (Thermo `.raw` file, Sciex `.wiff` files, Bruker `.d` folder) are encapsulated in `plugins/raw_file_wrapper_factory.py`. "raw file" = what the instrument produces; "main file" = the one physical file monitored for size.
 - Job execution is abstracted by `plugins/jobs/job_handler.py` (Slurm via SSH, simple SSH, pueue, Docker, file-based). Runners are named and configured in `alphakraken.yaml` (`src/shared/runners.py`).
 - Metrics: either read from a `metrics.csv` written by the software, or calculated in `plugins/metrics/`; cf. `docs/customization.md`.
@@ -88,13 +88,13 @@ with a matching `docs/upgrade_guides/upgrade_from_v<version>.md`.
 
 ## Import paths and test pitfalls
 
-Airflow puts `dags/` and `plugins/` on `PYTHONPATH`; `pyproject.toml` mirrors this for pytest (plus `shared`, `airflow_src`, `webapp`).
+Airflow puts `dags/` and `plugins/` on `PYTHONPATH`; `pyproject.toml` mirrors this for pytest (plus `shared`, `pipeline`, `webapp`).
 So Airflow code imports `from common.keys ...`, `from impl.handler_impl ...`, `from jobs...`, while `shared` is always imported as `shared.<module>`.
 
 - Never import a `shared` module unprefixed (`import yamlsettings`): it becomes a second module object and patches hit only one copy.
-- In tests, import helpers root-anchored (`from airflow_src.tests.helpers import ...`); a bare `tests` resolves to `src/shared/tests`.
-- Top-level package names must be unique across `src/airflow_src/dags`, `src/airflow_src/plugins` and `webapp`.
-- Do not add `__init__.py` under `src/webapp/tests/pages_/`: its subdirectory `impl` would shadow `src/airflow_src/dags/impl`.
+- In tests, import helpers root-anchored (`from pipeline.tests.helpers import ...`); a bare `tests` resolves to `src/shared/tests`.
+- Top-level package names must be unique across `src/pipeline/dags`, `src/pipeline/plugins` and `webapp`.
+- Do not add `__init__.py` under `src/webapp/tests/pages_/`: its subdirectory `impl` would shadow `src/pipeline/dags/impl`.
 - The `conftest.py` files set `ENV_NAME=_test_` process-wide at collection. A test that passes alone but fails in the full run: check module identity and `ENV_NAME` first.
 
 ## Conventions

@@ -430,10 +430,10 @@ If AlphaKraken has no metrics calculation for your software, let it report its o
 ### Single-machine deployment without compute nodes
 For deployments without compute nodes, analysis jobs can be run in Docker containers on a
 pipeline node, using a runner with the `docker` engine (`runners:` block in `envs/alphakraken.${ENV}.yaml`,
-cf. `src/airflow_src/plugins/jobs/docker_job_handler.py`).
+cf. `src/pipeline/plugins/jobs/docker_job_handler.py`).
 Currently the MSQC-extractor (`src/msqc-extractor/`) is available for this.
 
-0. The engine needs the optional requirements in `src/airflow_src/requirements_docker_job_engine.txt`, which
+0. The engine needs the optional requirements in `src/pipeline/requirements_docker_job_engine.txt`, which
 the airflow image does not install unless the build argument `INSTALL_DOCKER_ENGINE=true`. Set it in
 `envs/${ENV}.env` and rebuild the airflow image (e.g. `./compose.sh up --build ...`).
 1. Build the image on the pipeline node that runs the workers. The name is free to choose, it just has to

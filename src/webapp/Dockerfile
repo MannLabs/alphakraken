@@ -1,5 +1,5 @@
 # https://docs.streamlit.io/deploy/tutorials/docker
-# same python version as airflow_src/Dockerfile to allow shared requirements
+# same python version as src/pipeline/Dockerfile to allow shared requirements
 FROM python:3.13-slim-bookworm
 
 WORKDIR /app

@@ -17,7 +17,7 @@ pip install apache-airflow==${AIRFLOW_VERSION} --constraint "https://raw.githubu
 
 2. Install all requirements for running, developing and testing with
 ```bash
-pip install -r src/airflow_src/requirements_airflow.txt
+pip install -r src/pipeline/requirements_airflow.txt
 pip install -r src/shared/requirements_shared.txt
 pip install -r src/webapp/requirements_webapp.txt
 pip install -r misc/requirements_development.txt
@@ -110,4 +110,4 @@ Note: beware of name clashes when introducing new top-level packages in addition
 [here](https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/modules_management.html#best-practices-for-your-code-naming).
 
 To have your IDE recognize the imports correctly, you might need to take some action.
-E.g. in PyCharm, you need to mark `dags`, `plugins`, `shared`, and `airflow_src` as "Sources Root".
+E.g. in PyCharm, you need to mark `dags`, `plugins`, `shared`, and `pipeline` as "Sources Root".

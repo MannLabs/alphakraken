@@ -26,11 +26,16 @@ Save local edits of tracked files, as they block the pull: `git stash`.
    mv misc/.htpasswd misc/nginx/.htpasswd
    ```
    Without `misc/nginx/.htpasswd`, docker creates a folder of that name and basic auth fails.
-3. Own modules added to `airflow_src/plugins/` (e.g. custom metrics): move them to `src/pipeline/lib/`,
-   and replace `from plugins.` by `from lib.` in them.
+3. Own modules added to `airflow_src/plugins/` (e.g. custom metrics): move them to `src/pipeline/lib/`.
+   All imports are now fully qualified: replace `from plugins.` by `from pipeline.lib.`,
+   and prefix bare imports, e.g. `from common.keys` becomes `from pipeline.lib.common.keys`.
 4. Crontab: replace `misc/backup_db.sh` by `misc/maintenance/backup_db.sh`
    (same for `misc/archive_airflow_logs.sh`, if used).
 5. Rebuild all images, as paths inside the containers changed: add `--build` to the `./compose.sh up` calls.
+   The code is now at `/opt/airflow/src/` (Airflow) and `/app/src/` (other images): adapt own volume mounts
+   into the old locations (e.g. `/opt/airflow/dags`, `/app/webapp/info_message.txt`).
+6. The compose service `monitoring` is now `alerting`: adapt own commands (e.g. `./compose.sh logs alerting`).
+   If the old container was not stopped before the pull, remove it with `./compose.sh down --remove-orphans`.
 
 ### Renamed commands
 | Old | New |

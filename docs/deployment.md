@@ -224,7 +224,7 @@ Each worker needs two 'views' on the raw and output data.
 The first view ("pipeline node view") enables read/write access from the worker containers.
 This is achieved by mounting on the pipeline node a specific network folder of the central file system (e.g. `\\pool-backup\pool-backup` or `\\pool-output\pool-output`)
 using `cifs` mounts (wrapped by `mount.sh`) to a local target folder and then mapping this target folder to a worker container
-in `docker-compose.yaml`, such that it can be accessed in a unified manner from within the containers (cf. the `AIRFLOW_CONTAINER_VIEW` view in `shared/path_views.py`).
+in `docker-compose.yaml`, such that it can be accessed in a unified manner from within the containers (cf. the `AIRFLOW_CONTAINER_VIEW` view in `src/shared/path_views.py`).
 
 The second view ("runner view") is the location of the data on the central file system as seen from the compute nodes of the respective runner
 which is required to set the paths for the analysis jobs correctly.
@@ -400,7 +400,7 @@ where `<software location>` is the runner's `view.software` (`runners:` block in
 and `software` and `config_params` come from the settings entry (the WebApp lists the available `{{PLACEHOLDER}}`s).
 
 Your job as an operator is to provide the executable in the `software` location. Anything that is not a single
-binary needs a wrapper script there. Example for the MSQC-extractor (`msqc-extractor/`, whose CLI is
+binary needs a wrapper script there. Example for the MSQC-extractor (`src/msqc-extractor/`, whose CLI is
 `main.py <raw_file_path> <output_path> <num_threads>`), assuming `<software location>` is `/fs/home/kraken-read/software`:
 
 1. Copy the `msqc-extractor` folder to `/fs/home/kraken-read/software/alphakraken/`.
@@ -419,7 +419,7 @@ adapt `SOFTWARE_DIR` and `CONDA_ENV` in it, if they differ from the above.
 `RAW_FILE_PATH`, `OUTPUT_PATH` and `NUM_THREADS` that are set for every job.
 
 The MSQC-extractor is a good first analysis software to configure on a new deployment: it needs no spectral library, fasta or config file,
-and its resource defaults are small (cf. `shared/keys.py:SOFTWARE_TYPE_TO_DEFAULT_RESOURCE_PARAMS`), so a failing job points at
+and its resource defaults are small (cf. `src/shared/keys.py:SOFTWARE_TYPE_TO_DEFAULT_RESOURCE_PARAMS`), so a failing job points at
 the connection to the compute nodes rather than at the analysis.
 
 For a runner with the `docker` engine, `software` is an image name instead, see [below](#single-machine-deployment-without-compute-nodes).
@@ -430,10 +430,10 @@ If AlphaKraken has no metrics calculation for your software, let it report its o
 ### Single-machine deployment without compute nodes
 For deployments without compute nodes, analysis jobs can be run in Docker containers on a
 pipeline node, using a runner with the `docker` engine (`runners:` block in `envs/alphakraken.${ENV}.yaml`,
-cf. `airflow_src/plugins/jobs/docker_job_handler.py`).
-Currently the MSQC-extractor (`msqc-extractor/`) is available for this.
+cf. `src/airflow_src/plugins/jobs/docker_job_handler.py`).
+Currently the MSQC-extractor (`src/msqc-extractor/`) is available for this.
 
-0. The engine needs the optional requirements in `airflow_src/requirements_docker_job_engine.txt`, which
+0. The engine needs the optional requirements in `src/airflow_src/requirements_docker_job_engine.txt`, which
 the airflow image does not install unless the build argument `INSTALL_DOCKER_ENGINE=true`. Set it in
 `envs/${ENV}.env` and rebuild the airflow image (e.g. `./compose.sh up --build ...`).
 1. Build the image on the pipeline node that runs the workers. The name is free to choose, it just has to
@@ -583,7 +583,7 @@ The alerting server (`monitoring` service) sends alerts to users and operators v
 
 The pump pressure alerts need metrics of type `msqc`: they read `evosep_pump_hp_pressure_max` and
 `gradient_length` from them. So the raw files must be processed with settings of that metrics type, e.g. the
-MSQC-extractor (`msqc-extractor/`). A raw file without the pressure is ignored by both alerts; one without the
+MSQC-extractor (`src/msqc-extractor/`). A raw file without the pressure is ignored by both alerts; one without the
 gradient length is not compared with others for an increase.
 
 This component allows to detect issues early and to react before they become critical.
@@ -683,7 +683,7 @@ that may write, e.g. `MONGO_USER_MCP`.
 
 Alternatively, create the image yourself. First build the `alphakraken-mcp-server` container
 ```
-docker build -t alphakraken-mcp-server -f mcp_server/Dockerfile .
+docker build -t alphakraken-mcp-server -f src/mcp_server/Dockerfile .
 ```
 and check if it start without errors
 ```bash

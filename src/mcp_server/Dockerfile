@@ -10,12 +10,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf 
 WORKDIR /app
 
 # Install Python dependencies
-COPY mcp_server/requirements_mcp.txt .
-COPY shared/requirements_shared.txt .
+COPY src/mcp_server/requirements_mcp.txt .
+COPY src/shared/requirements_shared.txt .
 RUN pip install --upgrade pip && pip install -r requirements_mcp.txt && pip install -r requirements_shared.txt
 
-COPY mcp_server mcp_server
-COPY shared shared
+COPY src/mcp_server mcp_server
+COPY src/shared shared
 
 # only required for streamable-http
 ENV MCP_PORT=8089

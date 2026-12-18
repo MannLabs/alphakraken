@@ -17,9 +17,9 @@ pip install apache-airflow==${AIRFLOW_VERSION} --constraint "https://raw.githubu
 
 2. Install all requirements for running, developing and testing with
 ```bash
-pip install -r airflow_src/requirements_airflow.txt
-pip install -r shared/requirements_shared.txt
-pip install -r webapp/requirements_webapp.txt
+pip install -r src/airflow_src/requirements_airflow.txt
+pip install -r src/shared/requirements_shared.txt
+pip install -r src/webapp/requirements_webapp.txt
 pip install -r misc/requirements_development.txt
 ```
 

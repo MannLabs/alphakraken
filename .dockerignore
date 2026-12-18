@@ -32,7 +32,7 @@
 **/secrets.dev.yaml
 **/values.dev.yaml
 **/*.ipynb
-mcp_server/tests
+src/mcp_server/tests
 LICENSE
 # configuration is mounted, not baked into the images
 envs

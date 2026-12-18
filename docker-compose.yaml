@@ -52,7 +52,7 @@ x-timings-yaml: &timings-yaml
 x-airflow-common: &airflow-common
   build:
     context: .
-    dockerfile: airflow_src/Dockerfile
+    dockerfile: src/airflow_src/Dockerfile
     args:
       # set to "true" to install the optional requirements of the `docker` job engine
       INSTALL_DOCKER_ENGINE: ${INSTALL_DOCKER_ENGINE:-false}
@@ -110,10 +110,10 @@ x-airflow-common: &airflow-common
     - *timings-yaml
     #    # Uncomment for local development so that changes to DAGs and Tasks are immediately active
     #    # Note that this part is defined another time for the airflow-worker-test1
-    #- ./airflow_src/dags:/opt/airflow/dags
-    #- ./airflow_src/config:/opt/airflow/config
-    #- ./airflow_src/plugins:/opt/airflow/plugins
-    #- ./shared:/opt/airflow/shared
+    #- ./src/airflow_src/dags:/opt/airflow/dags
+    #- ./src/airflow_src/config:/opt/airflow/config
+    #- ./src/airflow_src/plugins:/opt/airflow/plugins
+    #- ./src/shared:/opt/airflow/shared
 
 x-airflow-worker:
   # This is the configuration for the production workers. For the test worker, the volume mapping is overwritten.
@@ -301,7 +301,7 @@ services:
       _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_PASSWORD:?error}
     user: "0:0"
     volumes:
-      - ./airflow_src:/sources
+      - ./src/airflow_src:/sources
       - *alphakraken-yaml
       - *timings-yaml
     depends_on:
@@ -381,7 +381,7 @@ services:
     profiles: ["local", "infrastructure"]
     build:
       context: .
-      dockerfile: webapp/Dockerfile
+      dockerfile: src/webapp/Dockerfile
     deploy:
       replicas: 1 # if more than 1, set WEBAPP_PORT to a range, e.g. WEBAPP_PORT=8501-8503 (and make sure nginx is configured to handle this)
       resources:
@@ -410,7 +410,7 @@ services:
       - *alphakraken-yaml
       # Uncomment for local development so that changes to webapp are immediately active
       # - ./webapp:/app/webapp
-      # - ./shared:/app/webapp/shared
+      # - ./src/shared:/app/webapp/shared
 
   nginx:
     image: nginx:latest
@@ -434,7 +434,7 @@ services:
   monitoring:
     build:
       context: .
-      dockerfile: alerting/Dockerfile
+      dockerfile: src/alerting/Dockerfile
     profiles: ["infrastructure", "workers", "dbs"] # have monitoring running on all machines
     environment:
       # deliberately not inheriting *airflow-common-env, cf. the comment on the webapp service.
@@ -454,7 +454,7 @@ services:
     profiles: ["local", "infrastructure"]
     build:
       context: .
-      dockerfile: mcp_server/Dockerfile
+      dockerfile: src/mcp_server/Dockerfile
     ports:
       - ${MCP_PORT:-8089}:8089
     environment:
@@ -490,7 +490,7 @@ services:
     profiles: ["local", "infrastructure"]
     build:
       context: .
-      dockerfile: rest_api/Dockerfile
+      dockerfile: src/rest_api/Dockerfile
     ports:
       - ${REST_API_PORT:-8090}:8090
     environment:
@@ -540,10 +540,10 @@ services:
       # to write the raw file data to the backup pool:
       - ${MOUNTS_PATH:?error}/backup/test1:/opt/airflow/mounts/backup/test1:rw
       # for the test1 worker, changes to DAGs and Tasks are immediately active
-      - ./airflow_src/dags:/opt/airflow/dags
-      - ./airflow_src/config:/opt/airflow/config
-      - ./airflow_src/plugins:/opt/airflow/plugins
-      - ./shared:/opt/airflow/shared
+      - ./src/airflow_src/dags:/opt/airflow/dags
+      - ./src/airflow_src/config:/opt/airflow/config
+      - ./src/airflow_src/plugins:/opt/airflow/plugins
+      - ./src/shared:/opt/airflow/shared
 
   ########################################## FILE MOVER/REMOVER WORKERS ##########################################
 

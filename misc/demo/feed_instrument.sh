@@ -60,7 +60,7 @@ while true; do
   fi
 
   stem=$(basename "$source_file" .raw)
-  # ':' is not allowed in raw file names, cf. shared/validation.py
+  # ':' is not allowed in raw file names, cf. src/shared/validation.py
   target_file="${TARGET_DIR}/${stem}_${PROJECT_ID}_$(date +%Y%m%d-%H%M%S).raw"
 
   echo "$(date +%Y-%m-%dT%H:%M:%S) acquiring $(basename "$target_file")"

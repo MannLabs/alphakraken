@@ -17,7 +17,7 @@ from shared.path_views import AIRFLOW_CONTAINER_VIEW, Locations
 from shared.runners import _build_runners
 from shared.yamlsettings import YamlKeys
 
-_REPO_ROOT = Path(__file__).parents[2]
+_REPO_ROOT = Path(__file__).parents[3]
 
 # "<host path>:<container path>[:<mode>]", where the host path holds a variable with a colon in it
 _BIND = re.compile(r"^(?P<host>.+?):(?P<container>/opt/airflow/[^:]+)(?::[a-z]+)?$")

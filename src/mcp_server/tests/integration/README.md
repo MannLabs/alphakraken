@@ -7,12 +7,12 @@ returns for the same data.
 
 ```bash
 docker run --rm -d --name kraken-integration-mongo -p 37018:27017 mongo:8.0-noble
-python -m pytest mcp_server/tests/integration
+python -m pytest src/mcp_server/tests/integration
 docker stop kraken-integration-mongo
 ```
 
 - Database, seed and the skip without a MongoDB are those of the REST integration tests, cf.
-  `rest_api/tests/integration/README.md` and `shared/tests/integration_database.py`.
+  `src/rest_api/tests/integration/README.md` and `src/shared/tests/integration_database.py`.
 - Both API keys are configured and every tool is enabled (`MCP_ENABLE_DESTRUCTIVE_TOOLS`).
 
 Not covered: the Docker image, the Mongo user of the MCP server, a real MCP client and the network.

@@ -112,7 +112,7 @@ mkdir -p "${MOUNTS_DIR}/instruments/${INSTRUMENT}/Backup" \
 # ########################################### BUILD AND START
 
 echo "Building the ${MSQC_IMAGE} image .."
-docker build -t "$MSQC_IMAGE" msqc-extractor
+docker build -t "$MSQC_IMAGE" src/msqc-extractor
 
 # Also the one-off services (airflow-init, airflow-cli), which `up --build` below would not cover:
 # a stale image of another Airflow version would migrate the database to the wrong schema.

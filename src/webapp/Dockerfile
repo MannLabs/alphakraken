@@ -11,16 +11,16 @@ RUN apt-get update && apt-get install -y \
     git \
     && rm -rf /var/lib/apt/lists/*
 
-COPY shared/requirements_shared.txt requirements_shared.txt
-COPY webapp/requirements_webapp.txt requirements_webapp.txt
+COPY src/shared/requirements_shared.txt requirements_shared.txt
+COPY src/webapp/requirements_webapp.txt requirements_webapp.txt
 
 RUN  --mount=type=cache,target=/root/.cache/pip \
      pip install -r requirements_shared.txt \
      && pip install -r requirements_webapp.txt
 
-COPY webapp webapp
-COPY shared webapp/shared
-COPY webapp/.streamlit .streamlit
+COPY src/webapp webapp
+COPY src/shared webapp/shared
+COPY src/webapp/.streamlit .streamlit
 
 # cf. README.md:A note on importing
 ENV PYTHONPATH "${PYTHONPATH}:/app/webapp/"

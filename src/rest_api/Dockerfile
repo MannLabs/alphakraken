@@ -13,12 +13,12 @@ RUN useradd -m appuser
 WORKDIR /app
 
 # Install Python dependencies
-COPY rest_api/requirements_rest_api.txt .
-COPY shared/requirements_shared.txt .
+COPY src/rest_api/requirements_rest_api.txt .
+COPY src/shared/requirements_shared.txt .
 RUN pip install --upgrade pip && pip install -r requirements_rest_api.txt && pip install -r requirements_shared.txt
 
-COPY --chown=appuser:appuser rest_api/ rest_api
-COPY --chown=appuser:appuser shared shared
+COPY --chown=appuser:appuser src/rest_api/ rest_api
+COPY --chown=appuser:appuser src/shared shared
 
 USER appuser
 

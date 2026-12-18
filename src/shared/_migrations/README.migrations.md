@@ -11,5 +11,5 @@ Run with DB credentials exported as env vars, e.g.:
 
 ```
 set -a; source envs/sandbox.env ; set +a;
-PYTHONPATH=. python shared/_migrations/from_0.8.0/_backfill_fallback_project_id.py --dry-run
+PYTHONPATH=src python src/shared/_migrations/from_0.8.0/_backfill_fallback_project_id.py --dry-run
 ```

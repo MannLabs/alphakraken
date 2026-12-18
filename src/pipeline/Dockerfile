@@ -20,9 +20,9 @@ ENV PYTHONPATH "${PYTHONPATH}:${AIRFLOW_HOME}"
 # set to "true" to enable the `docker` job engine
 ARG INSTALL_DOCKER_ENGINE=false
 
-COPY airflow_src/requirements_airflow.txt /
-COPY airflow_src/requirements_docker_job_engine.txt /
-COPY ../shared/requirements_shared.txt /
+COPY src/airflow_src/requirements_airflow.txt /
+COPY src/airflow_src/requirements_docker_job_engine.txt /
+COPY src/shared/requirements_shared.txt /
 RUN pip install --no-cache-dir "apache-airflow==${AIRFLOW_VERSION}" \
     -r /requirements_airflow.txt  \
     -r /requirements_shared.txt \
@@ -33,7 +33,7 @@ RUN pip install --no-cache-dir "apache-airflow==${AIRFLOW_VERSION}" \
 
 # Note that in docker-compose.yaml you can choose to import DAGs and plugins via volume mounts,
 # which makes code changes active immediately
-COPY airflow_src/dags /opt/airflow/dags
-COPY airflow_src/plugins /opt/airflow/plugins
+COPY src/airflow_src/dags /opt/airflow/dags
+COPY src/airflow_src/plugins /opt/airflow/plugins
 # COPY airflow_src/config /opt/airflow/config  # comment in once config folder is being used
-COPY shared /opt/airflow/shared
+COPY src/shared /opt/airflow/shared

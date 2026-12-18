@@ -83,7 +83,7 @@ class AlertsYamlKeys:
 ALERTS_YAML_PATH = Path(InternalPaths.ENVS_PATH) / "alerts.yaml"
 if os.getenv(EnvVars.ENV_NAME) == "_test_":
     # tests run outside the container: read the repository's file
-    ALERTS_YAML_PATH = Path(__file__).parents[2] / "envs" / "alerts.yaml"
+    ALERTS_YAML_PATH = Path(__file__).parents[3] / "envs" / "alerts.yaml"
 
 with ALERTS_YAML_PATH.open() as _file:
     ALERTSETTINGS: dict[str, Any] = yaml.safe_load(_file)

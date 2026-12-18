@@ -17,8 +17,10 @@ COPY src/rest_api/requirements_rest_api.txt .
 COPY src/shared/requirements_shared.txt .
 RUN pip install --upgrade pip && pip install -r requirements_rest_api.txt && pip install -r requirements_shared.txt
 
-COPY --chown=appuser:appuser src/rest_api/ rest_api
-COPY --chown=appuser:appuser src/shared shared
+COPY --chown=appuser:appuser src/rest_api src/rest_api
+COPY --chown=appuser:appuser src/shared src/shared
+
+ENV PYTHONPATH=/app/src
 
 USER appuser
 

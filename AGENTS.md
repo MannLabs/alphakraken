@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 AlphaKraken: automated processing of mass spectrometry acquisitions. Airflow DAGs watch instruments, copy raw
 files to a backup, run quanting software (AlphaDIA, msqc-extractor, any CLI) on a compute runner, and store
-metrics in MongoDB. A Streamlit webapp, a REST API and an MCP server expose the data; a monitoring service sends alerts.
+metrics in MongoDB. A Streamlit webapp, a REST API and an MCP server expose the data; an alerting service sends alerts.
 
 Python 3.13, Airflow 3.4.1. No installable package: each component has its own `requirements_*.txt` and Dockerfile.
 

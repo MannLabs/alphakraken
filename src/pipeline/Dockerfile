@@ -1,6 +1,6 @@
 # https://airflow.apache.org/docs/docker-stack/build.html
 ARG AIRFLOW_VERSION=3.4.1
-# must match the python version of the constraint file in requirements_airflow.txt
+# must match the python version of the constraint file in requirements_pipeline.txt
 ARG PYTHON_VERSION=3.13
 
 FROM apache/airflow:${AIRFLOW_VERSION}-python${PYTHON_VERSION}
@@ -21,11 +21,11 @@ ENV AIRFLOW__CORE__DAGS_FOLDER=${AIRFLOW_HOME}/src/pipeline/dags
 # set to "true" to enable the `docker` job engine
 ARG INSTALL_DOCKER_ENGINE=false
 
-COPY src/pipeline/requirements_airflow.txt /
+COPY src/pipeline/requirements_pipeline.txt /
 COPY src/pipeline/requirements_docker_job_engine.txt /
 COPY src/shared/requirements_shared.txt /
 RUN pip install --no-cache-dir "apache-airflow==${AIRFLOW_VERSION}" \
-    -r /requirements_airflow.txt  \
+    -r /requirements_pipeline.txt  \
     -r /requirements_shared.txt \
     && if [ "${INSTALL_DOCKER_ENGINE}" = "true" ]; then \
         pip install --no-cache-dir -r /requirements_docker_job_engine.txt; \

@@ -431,11 +431,11 @@ services:
     logging: *default-logging
     restart: always
 
-  monitoring:
+  alerting:
     build:
       context: .
       dockerfile: src/alerting/Dockerfile
-    profiles: ["infrastructure", "workers", "dbs"] # have monitoring running on all machines
+    profiles: ["infrastructure", "workers", "dbs"] # have alerting running on all machines
     environment:
       # deliberately not inheriting *airflow-common-env, cf. the comment on the webapp service.
       ENV_NAME: ${ENV_NAME:?error}

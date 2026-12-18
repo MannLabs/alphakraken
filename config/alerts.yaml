@@ -1,4 +1,4 @@
-# Alert settings of the monitoring service, the same for all environments.
+# Alert settings of the alerting service, the same for all environments.
 # Setup-related settings (URLs, instruments) live in alphakraken.<env>.yaml.
 
 general:

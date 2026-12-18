@@ -62,7 +62,7 @@ class TestWebAppHealthAlert:
         # then
         assert result == []
         mock_requests_get.assert_called_once_with(
-            "http://localhost:8501/healthz", timeout=10
+            "http://localhost:8501/_stcore/health", timeout=10
         )
 
     @patch("monitoring.alerts.webapp_health_alert.get_notification_setting")
@@ -102,7 +102,7 @@ class TestWebAppHealthAlert:
         # then
         assert result == [Issue("webapp", "Timeout: timed out")]
         mock_requests_get.assert_called_once_with(
-            "http://localhost:8501/healthz", timeout=5
+            "http://localhost:8501/_stcore/health", timeout=5
         )
 
     @patch("monitoring.alerts.webapp_health_alert.get_notification_setting")
@@ -170,7 +170,9 @@ class TestWebAppHealthAlert:
         result = alert.format_message(issues)
 
         # then
-        expected = "HTTP 503: Service Unavailable (URL: http://localhost:8501/healthz)"
+        expected = (
+            "HTTP 503: Service Unavailable (URL: http://localhost:8501/_stcore/health)"
+        )
         assert result == expected
 
     @patch("monitoring.alerts.webapp_health_alert.get_notification_setting")
@@ -187,7 +189,7 @@ class TestWebAppHealthAlert:
         result = alert.format_message(issues)
 
         # then
-        expected = "Unknown error (URL: http://localhost:8501/healthz)"
+        expected = "Unknown error (URL: http://localhost:8501/_stcore/health)"
         assert result == expected
 
     @patch("monitoring.alerts.webapp_health_alert.get_notification_setting")
@@ -208,7 +210,7 @@ class TestWebAppHealthAlert:
 
         # then
         mock_requests_get.assert_called_once_with(
-            "http://localhost:8501/healthz", timeout=30
+            "http://localhost:8501/_stcore/health", timeout=30
         )
 
     @patch("monitoring.alerts.webapp_health_alert.get_notification_setting")
@@ -259,9 +261,11 @@ class TestWebAppHealthAlert:
         result = alert._get_issues([], NOW)
 
         # then
-        assert alert.webapp_url == f"{test_url}/healthz"
+        assert alert.webapp_url == f"{test_url}/_stcore/health"
         assert result == []
-        mock_requests_get.assert_called_once_with(f"{test_url}/healthz", timeout=10)
+        mock_requests_get.assert_called_once_with(
+            f"{test_url}/_stcore/health", timeout=10
+        )
 
     @patch("monitoring.alerts.webapp_health_alert.get_notification_setting")
     def test_webapp_url_not_set_warning_logged(self, mock_get_setting: Mock) -> None:

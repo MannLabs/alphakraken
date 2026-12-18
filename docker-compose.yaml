@@ -399,7 +399,7 @@ services:
       MONGO_PASSWORD: ${MONGO_PASSWORD_WEBAPP:?error}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD_WEBAPP:-}
     healthcheck:
-      test: ["CMD", "curl", "--fail", "http://localhost:8501/healthz"]
+      test: ["CMD", "curl", "--fail", "http://localhost:8501/_stcore/health"]
       interval: 30s
       timeout: 10s
       retries: 5

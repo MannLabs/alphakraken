@@ -2,7 +2,7 @@
 
 from datetime import datetime, timedelta
 
-from utils import short_digest
+from alerting.utils import short_digest
 
 from shared.db import raw_files as raw_file_store
 from shared.domain.raw_files import RawFileStatus

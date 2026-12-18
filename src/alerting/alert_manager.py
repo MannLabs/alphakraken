@@ -3,7 +3,7 @@
 import logging
 from datetime import datetime, timedelta
 
-from alerts import (
+from alerting.alerts import (
     BaseAlert,
     DiskSpaceAlert,
     HealthCheckFailedAlert,
@@ -20,12 +20,12 @@ from alerts import (
     WebAppHealthAlert,
     config,
 )
-from alerts.base_alert import Issue
-from alerts.config import Destinations
-from alerts.recipients import get_messenger_ids_by_initials, get_recipients
-from alerts.suppressions import is_muted
-from messenger import Message, send
-from utils import extract_error_line
+from alerting.alerts.base_alert import Issue
+from alerting.alerts.config import Destinations
+from alerting.alerts.recipients import get_messenger_ids_by_initials, get_recipients
+from alerting.alerts.suppressions import is_muted
+from alerting.messenger import Message, send
+from alerting.utils import extract_error_line
 
 from shared.db import alerts as alert_store
 from shared.db import status as status_store

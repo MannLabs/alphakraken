@@ -11,7 +11,9 @@ RUN  --mount=type=cache,target=/root/.cache/pip \
      && pip install -r requirements_monitoring.txt
 
 
-COPY src/alerting/ .
-COPY src/shared ./shared
+COPY src/alerting src/alerting
+COPY src/shared src/shared
 
-CMD ["python", "main.py"]
+ENV PYTHONPATH=/app/src
+
+CMD ["python", "-m", "alerting.main"]

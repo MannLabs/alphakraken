@@ -7,9 +7,7 @@ from unittest.mock import Mock, call, patch
 import pytest
 import pytz
 
-# alert_manager imports `messenger` via the monitoring dir on sys.path, so
-# `alerting.messenger.Message` would be a different class and never compare equal
-from messenger import Message
+from alerting.messenger import Message
 
 from alerting.alert_manager import AlertManager, _dispatch, _is_due
 from alerting.alerts.base_alert import Issue

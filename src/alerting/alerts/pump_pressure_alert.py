@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 from functools import lru_cache
 from typing import Any
 
-from utils import short_digest
+from alerting.utils import short_digest
 
 from shared.db import metrics as metrics_store
 from shared.db import raw_files as raw_file_store

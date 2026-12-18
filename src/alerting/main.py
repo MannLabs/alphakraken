@@ -16,15 +16,15 @@ from time import sleep
 from uuid import uuid4
 
 import pytz
-from active_instance import ActiveInstanceElection
-from alert_manager import AlertManager
-from alerts.config import (
+from alerting.active_instance import ActiveInstanceElection
+from alerting.alert_manager import AlertManager
+from alerting.alerts.config import (
     ACTIVE_INSTANCE_TIMEOUT_SECONDS,
     CHECK_INTERVAL_SECONDS,
     SPECIAL_ALERT_COOLDOWN_MINUTES,
     STALE_STATUS_THRESHOLD_MINUTES,
 )
-from messenger import AlertTypes, Message
+from alerting.messenger import AlertTypes, Message
 
 from shared import db
 from shared.domain.errors import DatabaseUnavailableError

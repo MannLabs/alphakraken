@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Generic, TypeVar
 
-from alerts.config import (
+from alerting.alerts.config import (
     ALERT_COOLDOWNS_MINUTES,
     ALERT_DESTINATIONS,
     MAX_DETAILS_CHARS,

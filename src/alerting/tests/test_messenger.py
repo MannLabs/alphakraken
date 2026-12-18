@@ -16,7 +16,7 @@ class TestSend:
     """send fans out to channels and recipients and reports failures."""
 
     @patch("alerting.messenger._notify", return_value=True)
-    @patch("alerts.config.USER_ALERTS_URL", _USER_URL)
+    @patch("alerting.alerts.config.USER_ALERTS_URL", _USER_URL)
     @patch(
         "alerting.messenger._CHANNEL_URLS",
         {"ops": "http://ops", "business": "http://ops"},
@@ -37,7 +37,7 @@ class TestSend:
         ]
 
     @patch("alerting.messenger._notify", side_effect=[False, True])
-    @patch("alerts.config.USER_ALERTS_URL", _USER_URL)
+    @patch("alerting.alerts.config.USER_ALERTS_URL", _USER_URL)
     @patch("alerting.messenger._CHANNEL_URLS", {"ops": "http://ops"})
     def test_failed_send_does_not_abort_the_rest(self, mock_notify: Mock) -> None:
         """One failure is reported, the other sends still happen."""
@@ -49,7 +49,7 @@ class TestSend:
         assert mock_notify.call_count == 2
 
     @patch("alerting.messenger._notify")
-    @patch("alerts.config.USER_ALERTS_URL", "")
+    @patch("alerting.alerts.config.USER_ALERTS_URL", "")
     def test_without_user_alerts_url_drops_recipients(
         self, mock_notify: Mock, caplog: pytest.LogCaptureFixture
     ) -> None:
@@ -64,8 +64,8 @@ class TestSend:
         assert any("U_1" in rec.message for rec in caplog.records)
 
     @patch("alerting.messenger._notify", side_effect=[True, False])
-    @patch("alerts.config.USER_ALERTS_URL", _USER_URL)
-    @patch("alerts.config.DEBUG_MESSENGER_ID", "U_DEBUG")
+    @patch("alerting.alerts.config.USER_ALERTS_URL", _USER_URL)
+    @patch("alerting.alerts.config.DEBUG_MESSENGER_ID", "U_DEBUG")
     def test_debug_messenger_id_gets_a_copy_of_each_direct_message(
         self, mock_notify: Mock
     ) -> None:
@@ -85,8 +85,8 @@ class TestSend:
         ]
 
     @patch("alerting.messenger._notify", return_value=True)
-    @patch("alerts.config.USER_ALERTS_URL", _USER_URL)
-    @patch("alerts.config.DEBUG_MESSENGER_ID", "U_DEBUG")
+    @patch("alerting.alerts.config.USER_ALERTS_URL", _USER_URL)
+    @patch("alerting.alerts.config.DEBUG_MESSENGER_ID", "U_DEBUG")
     @patch("alerting.messenger._CHANNEL_URLS", {"ops": "http://ops"})
     def test_debug_messenger_id_gets_no_copy_of_channel_messages(
         self, mock_notify: Mock

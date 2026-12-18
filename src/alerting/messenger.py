@@ -8,8 +8,8 @@ from urllib.parse import unquote
 
 import apprise
 import requests
-from alerts import config
-from alerts.config import Destinations
+from alerting.alerts import config
+from alerting.alerts.config import Destinations
 from apprise.decorators import notify as apprise_notify
 
 from shared.keys import EnvVars

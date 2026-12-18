@@ -8,7 +8,7 @@ from unittest.mock import MagicMock, patch
 import pandas as pd
 import pytest
 import pytz
-from service.components import (
+from webapp.service.components import (
     _get_color,
     display_status,
     get_full_backup_path,
@@ -17,7 +17,7 @@ from service.components import (
     show_filter,
     show_throughput_per_day_plot,
 )
-from service.timezone import display_now
+from webapp.service.timezone import display_now
 
 
 @pytest.mark.parametrize(
@@ -211,7 +211,7 @@ def test_date_input_happy_path(mock_date_input: MagicMock) -> None:
         ("months", ["2026-08", "2026-09", "2026-10"], [1, 6, 8]),
     ],
 )
-@patch("service.components.display_plotly_chart")
+@patch("webapp.service.components.display_plotly_chart")
 def test_show_throughput_per_day_plot_grouping(
     mock_display_plotly_chart: MagicMock,
     grouping: str,

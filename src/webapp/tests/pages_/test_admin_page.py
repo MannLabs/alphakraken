@@ -5,7 +5,7 @@ from typing import Any
 from unittest.mock import MagicMock, call, patch
 
 import pytest
-from service.session_state import SessionStateKeys
+from webapp.service.session_state import SessionStateKeys
 from streamlit.testing.v1 import AppTest
 
 from shared.domain.alerts import NewSuppression

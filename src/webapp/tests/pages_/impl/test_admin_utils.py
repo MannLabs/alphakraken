@@ -3,8 +3,8 @@
 from datetime import date, datetime, timedelta
 
 import pytz
-from pages_.impl.admin_utils import end_of_day, get_suppressions_df
-from service.timezone import DISPLAY_TIMEZONE
+from webapp.pages_.impl.admin_utils import end_of_day, get_suppressions_df
+from webapp.service.timezone import DISPLAY_TIMEZONE
 
 from shared.tests.factories import alert_suppression
 

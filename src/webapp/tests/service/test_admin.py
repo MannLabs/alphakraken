@@ -1,7 +1,7 @@
 """Tests for the admin login."""
 
 import pytest
-from service.session_state import SessionStateKeys
+from webapp.service.session_state import SessionStateKeys
 from streamlit.testing.v1 import AppTest
 
 from shared.keys import EnvVars
@@ -11,7 +11,7 @@ ADMIN_PASSWORD = "secret"  # noqa: S105  #Possible hardcoded password
 
 def _app() -> None:
     # AppTest.from_function runs only the function body, so imports must live here
-    from service.admin import show_admin_login
+    from webapp.service.admin import show_admin_login
 
     show_admin_login()
 

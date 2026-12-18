@@ -7,7 +7,7 @@ from unittest.mock import patch
 import pandas as pd
 import pytest
 import pytz
-from service.timezone import display_now, floor_to_seconds, to_display_timezone
+from webapp.service.timezone import display_now, floor_to_seconds, to_display_timezone
 
 BERLIN = pytz.timezone("Europe/Berlin")
 
@@ -15,7 +15,7 @@ BERLIN = pytz.timezone("Europe/Berlin")
 @pytest.fixture
 def _berlin_timezone() -> Generator[None, None, None]:
     """Set the display timezone to Europe/Berlin."""
-    with patch("service.timezone.DISPLAY_TIMEZONE", BERLIN):
+    with patch("webapp.service.timezone.DISPLAY_TIMEZONE", BERLIN):
         yield
 
 

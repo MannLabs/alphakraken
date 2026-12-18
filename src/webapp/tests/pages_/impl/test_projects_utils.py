@@ -2,7 +2,7 @@
 
 from unittest.mock import MagicMock, patch
 
-from pages_.impl.projects_utils import (
+from webapp.pages_.impl.projects_utils import (
     SAME_SOFTWARE_TYPE_WARNING,
     get_resolved_settings_df,
 )
@@ -18,7 +18,7 @@ def _settings(name: str, software_type: str) -> Settings:
 
 
 @patch("shared.db.project_settings.find", return_value=[])
-@patch("pages_.impl.projects_utils.resolve_scoped_settings")
+@patch("webapp.pages_.impl.projects_utils.resolve_scoped_settings")
 def test_get_resolved_settings_df_lists_all_resolved_settings_per_instrument(
     mock_resolve: MagicMock,
     mock_find: MagicMock,
@@ -43,7 +43,7 @@ def test_get_resolved_settings_df_lists_all_resolved_settings_per_instrument(
 
 
 @patch("shared.db.project_settings.find", return_value=[])
-@patch("pages_.impl.projects_utils.resolve_scoped_settings")
+@patch("webapp.pages_.impl.projects_utils.resolve_scoped_settings")
 def test_get_resolved_settings_df_warns_on_same_software_type(
     mock_resolve: MagicMock,
     mock_find: MagicMock,  # noqa: ARG001

@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
-from service.session_state import SessionStateKeys
+from webapp.service.session_state import SessionStateKeys
 from streamlit.testing.v1 import AppTest
 
 from shared.domain.projects import NewProject
@@ -28,7 +28,7 @@ def mock_find_assignments() -> Iterator[None]:
 
 
 @patch("shared.db.projects.find")
-@patch("service.components.show_filter", side_effect=lambda df, **_kw: (df,))
+@patch("webapp.service.components.show_filter", side_effect=lambda df, **_kw: (df,))
 def test_projects_display_table(
     mock_show_filter: MagicMock,  # noqa: ARG001
     mock_find_projects: MagicMock,
@@ -57,7 +57,7 @@ def test_projects_display_table(
 
 @patch("shared.db.users.find")
 @patch("shared.db.projects.find")
-@patch("service.components.show_filter", side_effect=lambda df, **_kw: (df,))
+@patch("webapp.service.components.show_filter", side_effect=lambda df, **_kw: (df,))
 def test_projects_owner_is_shown_and_selectable(
     mock_show_filter: MagicMock,  # noqa: ARG001
     mock_find_projects: MagicMock,
@@ -83,11 +83,11 @@ ASSIGN_BUTTON_LABEL = "Assign selected settings to project _FALLBACK"
 
 
 @pytest.mark.parametrize("is_admin", [False, True])
-@patch("pages_.impl.projects_utils.get_resolved_settings_df", side_effect=ValueError)
+@patch("webapp.pages_.impl.projects_utils.get_resolved_settings_df", side_effect=ValueError)
 @patch("shared.db.project_settings.assign")
 @patch("shared.db.settings.find")
 @patch("shared.db.projects.find")
-@patch("service.components.show_filter", side_effect=lambda df, **_kw: (df,))
+@patch("webapp.service.components.show_filter", side_effect=lambda df, **_kw: (df,))
 def test_fallback_assignment_only_for_admins(  # noqa: PLR0913
     mock_show_filter: MagicMock,  # noqa: ARG001
     mock_find_projects: MagicMock,
@@ -130,7 +130,7 @@ def test_fallback_assignment_only_for_admins(  # noqa: PLR0913
 @patch("shared.db.projects.add")
 @patch("shared.db.users.find")
 @patch("shared.db.projects.find", return_value=[])
-@patch("service.components.show_filter", side_effect=lambda df, **_kw: (df,))
+@patch("webapp.service.components.show_filter", side_effect=lambda df, **_kw: (df,))
 def test_add_project_passes_selected_owner(
     mock_show_filter: MagicMock,  # noqa: ARG001
     mock_find_projects: MagicMock,  # noqa: ARG001
@@ -157,12 +157,12 @@ def test_add_project_passes_selected_owner(
     )
 
 
-@patch("pages_.impl.projects_utils.get_resolved_settings_df", side_effect=ValueError)
+@patch("webapp.pages_.impl.projects_utils.get_resolved_settings_df", side_effect=ValueError)
 @patch("shared.db.project_settings.update_to_latest")
 @patch("shared.db.settings.latest_active")
 @patch("shared.db.settings.find", return_value=[])
 @patch("shared.db.projects.find")
-@patch("service.components.show_filter", side_effect=lambda df, **_kw: (df,))
+@patch("webapp.service.components.show_filter", side_effect=lambda df, **_kw: (df,))
 def test_update_assignment_to_latest_version(  # noqa: PLR0913
     mock_show_filter: MagicMock,  # noqa: ARG001
     mock_find_projects: MagicMock,

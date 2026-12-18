@@ -3,7 +3,7 @@
 from unittest.mock import MagicMock, patch
 
 import pandas as pd
-from service.owner import add_owner_initials, show_owner_selectbox
+from webapp.service.owner import add_owner_initials, show_owner_selectbox
 
 
 def _user(initials: str) -> MagicMock:

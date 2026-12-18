@@ -5,13 +5,13 @@ from typing import Any
 import pandas as pd
 import streamlit as st
 import streamlit.delta_generator
-from pages_.impl.projects_utils import get_resolved_settings_df
-from service.admin import is_admin
-from service.components import show_filter, show_sandbox_message
-from service.db import df_from_db_data
-from service.owner import OWNER_COLUMN, add_owner_initials, show_owner_selectbox
-from service.query_params import get_all_query_params
-from service.utils import (
+from webapp.pages_.impl.projects_utils import get_resolved_settings_df
+from webapp.service.admin import is_admin
+from webapp.service.components import show_filter, show_sandbox_message
+from webapp.service.db import df_from_db_data
+from webapp.service.owner import OWNER_COLUMN, add_owner_initials, show_owner_selectbox
+from webapp.service.query_params import get_all_query_params
+from webapp.service.utils import (
     DISABLE_WRITE,
     _log,
     flush_pending_toasts,

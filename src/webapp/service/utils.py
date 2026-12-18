@@ -12,7 +12,7 @@ import plotly.graph_objects as go
 import streamlit as st
 import streamlit.delta_generator
 from PIL import Image
-from service.query_params import QueryParams, is_query_param_true
+from webapp.service.query_params import QueryParams, is_query_param_true
 
 from shared.domain.errors import InvalidInputError
 from shared.yamlsettings import YamlKeys, get_notification_setting

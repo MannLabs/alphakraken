@@ -3,11 +3,11 @@
 from unittest.mock import MagicMock, patch
 
 import pandas as pd
-from pages_.impl.overview_file_selection import _show_output_folders
+from webapp.pages_.impl.overview_file_selection import _show_output_folders
 
 
-@patch("pages_.impl.overview_file_selection.st")
-@patch("pages_.impl.overview_file_selection.get_output_folders")
+@patch("webapp.pages_.impl.overview_file_selection.st")
+@patch("webapp.pages_.impl.overview_file_selection.get_output_folders")
 def test_show_output_folders_collapses_repeated_runs_of_one_setting(
     mock_get_output_folders: MagicMock,
     mock_st: MagicMock,
@@ -36,8 +36,8 @@ def test_show_output_folders_collapses_repeated_runs_of_one_setting(
     mock_st.code.assert_called_once_with("/out/f1/alphadia\n/out/f2/alphadia")
 
 
-@patch("pages_.impl.overview_file_selection.st")
-@patch("pages_.impl.overview_file_selection.get_output_folders")
+@patch("webapp.pages_.impl.overview_file_selection.st")
+@patch("webapp.pages_.impl.overview_file_selection.get_output_folders")
 def test_show_output_folders_warns_on_raw_file_with_multiple_folders(
     mock_get_output_folders: MagicMock,
     mock_st: MagicMock,
@@ -66,8 +66,8 @@ def test_show_output_folders_warns_on_raw_file_with_multiple_folders(
     assert "f2" not in warning_message
 
 
-@patch("pages_.impl.overview_file_selection.st")
-@patch("pages_.impl.overview_file_selection.get_output_folders")
+@patch("webapp.pages_.impl.overview_file_selection.st")
+@patch("webapp.pages_.impl.overview_file_selection.get_output_folders")
 def test_show_output_folders_no_warning_when_folders_unique_per_raw_file(
     mock_get_output_folders: MagicMock,
     mock_st: MagicMock,
@@ -92,8 +92,8 @@ def test_show_output_folders_no_warning_when_folders_unique_per_raw_file(
     mock_st.warning.assert_not_called()
 
 
-@patch("pages_.impl.overview_file_selection.st")
-@patch("pages_.impl.overview_file_selection.get_output_folders")
+@patch("webapp.pages_.impl.overview_file_selection.st")
+@patch("webapp.pages_.impl.overview_file_selection.get_output_folders")
 def test_show_output_folders_no_folders(
     mock_get_output_folders: MagicMock,
     mock_st: MagicMock,

@@ -4,7 +4,7 @@ import hmac
 import os
 
 import streamlit as st
-from service.session_state import SessionStateKeys, get_session_state, set_session_state
+from webapp.service.session_state import SessionStateKeys, get_session_state, set_session_state
 
 from shared.keys import EnvVars
 

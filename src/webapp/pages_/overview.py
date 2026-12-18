@@ -8,13 +8,13 @@ import pandas as pd
 # ruff: noqa: PD002 # `inplace=True` should be avoided; it has inconsistent behavior
 import streamlit as st
 from matplotlib import pyplot as plt
-from pages_.impl.overview_file_selection import (
+from webapp.pages_.impl.overview_file_selection import (
     _show_file_paths_controls,
     _show_file_selection,
     _show_output_folders_button,
 )
-from pages_.impl.overview_plotting import _draw_overlay_plot, _draw_plot
-from pages_.impl.overview_utils import (
+from webapp.pages_.impl.overview_plotting import _draw_overlay_plot, _draw_plot
+from webapp.pages_.impl.overview_utils import (
     EXPLANATION_STATUS,
     add_eta,
     expand_columns,
@@ -23,31 +23,31 @@ from pages_.impl.overview_utils import (
     get_column_order,
     get_url_with_query_string,
 )
-from service.columns import load_columns_from_yaml
-from service.components import (
+from webapp.service.columns import load_columns_from_yaml
+from webapp.service.components import (
     get_terminal_status_counts,
     highlight_status_cell,
     show_date_select,
     show_filter,
     show_sandbox_message,
 )
-from service.data_handling import get_combined_raw_files_and_metrics_df, get_lag_time
-from service.query_params import (
+from webapp.service.data_handling import get_combined_raw_files_and_metrics_df, get_lag_time
+from webapp.service.query_params import (
     QueryParams,
     get_all_query_params,
     get_query_param,
     set_query_param_from_session_state,
 )
-from service.session_state import (
+from webapp.service.session_state import (
     SessionStateKeys,
     copy_session_state,
     get_session_state,
     remove_session_state,
     set_session_state,
 )
-from service.status import display_status_warning
-from service.timezone import DISPLAY_TIMEZONE_NAME, display_now
-from service.utils import (
+from webapp.service.status import display_status_warning
+from webapp.service.timezone import DISPLAY_TIMEZONE_NAME, display_now
+from webapp.service.utils import (
     BASELINE_PREFIX,
     DEFAULT_MAX_AGE_OVERVIEW,
     DEFAULT_MAX_TABLE_LEN,

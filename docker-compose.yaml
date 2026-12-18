@@ -409,8 +409,8 @@ services:
     volumes:
       - *alphakraken-yaml
       # Uncomment for local development so that changes to webapp are immediately active
-      # - ./webapp:/app/webapp
-      # - ./src/shared:/app/webapp/shared
+      # - ./src/webapp:/app/src/webapp
+      # - ./src/shared:/app/src/shared
 
   nginx:
     image: nginx:latest

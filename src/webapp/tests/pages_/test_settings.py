@@ -46,7 +46,7 @@ def _settings_df() -> pd.DataFrame:
 @patch("shared.db.project_settings.find", return_value=[])
 @patch("shared.db.projects.find", return_value=[])
 @patch("shared.db.settings.find", return_value=[])
-@patch("service.db.df_from_db_data")
+@patch("webapp.service.db.df_from_db_data")
 def test_settings(
     mock_df: MagicMock,
     mock_get: MagicMock,  # noqa: ARG001
@@ -82,7 +82,7 @@ def test_settings(
 @patch("shared.db.project_settings.find", return_value=[])
 @patch("shared.db.projects.find", return_value=[])
 @patch("shared.db.settings.find", return_value=[])
-@patch("service.db.df_from_db_data")
+@patch("webapp.service.db.df_from_db_data")
 def test_settings_renders_for_software_types_without_file_inputs(
     mock_df: MagicMock,
     mock_get: MagicMock,  # noqa: ARG001
@@ -104,7 +104,7 @@ def test_settings_renders_for_software_types_without_file_inputs(
 @patch("shared.db.project_settings.find", return_value=[])
 @patch("shared.db.projects.find", return_value=[])
 @patch("shared.db.settings.find", return_value=[])
-@patch("service.db.df_from_db_data")
+@patch("webapp.service.db.df_from_db_data")
 def test_settings_runner_selectbox_offers_the_declared_runners(
     mock_df: MagicMock,
     mock_get: MagicMock,  # noqa: ARG001
@@ -127,7 +127,7 @@ def test_settings_runner_selectbox_offers_the_declared_runners(
 @patch("shared.db.project_settings.find", return_value=[])
 @patch("shared.db.projects.find", return_value=[])
 @patch("shared.db.settings.find", return_value=[])
-@patch("service.db.df_from_db_data")
+@patch("webapp.service.db.df_from_db_data")
 def test_settings_without_runners_shows_notice_instead_of_form(
     mock_df: MagicMock,
     mock_get: MagicMock,  # noqa: ARG001
@@ -182,7 +182,7 @@ def _settings_df_with_software() -> pd.DataFrame:
 @patch("shared.db.project_settings.find", return_value=[])
 @patch("shared.db.projects.find", return_value=[])
 @patch("shared.db.settings.find", return_value=[])
-@patch("service.db.df_from_db_data")
+@patch("webapp.service.db.df_from_db_data")
 def test_settings_software_selectbox_offers_the_used_software(
     mock_df: MagicMock,
     mock_get: MagicMock,  # noqa: ARG001
@@ -211,7 +211,7 @@ def test_settings_software_selectbox_offers_the_used_software(
 @patch("shared.db.project_settings.find", return_value=[])
 @patch("shared.db.projects.find", return_value=[])
 @patch("shared.db.settings.find", return_value=[])
-@patch("service.db.df_from_db_data")
+@patch("webapp.service.db.df_from_db_data")
 def test_settings_software_selectbox_without_used_software_offers_adding_one(
     mock_df: MagicMock,
     mock_get: MagicMock,  # noqa: ARG001
@@ -235,7 +235,7 @@ def test_settings_software_selectbox_without_used_software_offers_adding_one(
 @patch("shared.db.project_settings.find", return_value=[])
 @patch("shared.db.projects.find", return_value=[])
 @patch("shared.db.settings.find", return_value=[])
-@patch("service.db.df_from_db_data")
+@patch("webapp.service.db.df_from_db_data")
 def test_settings_software_selectbox_keeps_a_software_the_runner_never_ran(
     mock_df: MagicMock,
     mock_get: MagicMock,  # noqa: ARG001
@@ -265,7 +265,7 @@ OWNER_SELECT_LABEL = "Owner"
 @patch("shared.db.project_settings.find", return_value=[])
 @patch("shared.db.projects.find", return_value=[])
 @patch("shared.db.settings.find", return_value=[])
-@patch("service.db.df_from_db_data")
+@patch("webapp.service.db.df_from_db_data")
 def test_settings_archive_checkbox_names_the_latest_active_version(
     mock_df: MagicMock,
     mock_get: MagicMock,  # noqa: ARG001
@@ -295,7 +295,7 @@ def test_settings_archive_checkbox_names_the_latest_active_version(
 @patch("shared.db.project_settings.find", return_value=[])
 @patch("shared.db.projects.find", return_value=[])
 @patch("shared.db.settings.find", return_value=[])
-@patch("service.db.df_from_db_data")
+@patch("webapp.service.db.df_from_db_data")
 def test_settings_owner_is_shown_and_prefilled_for_new_version(
     mock_df: MagicMock,
     mock_get: MagicMock,  # noqa: ARG001
@@ -326,7 +326,7 @@ def test_settings_owner_is_shown_and_prefilled_for_new_version(
 @patch("shared.db.project_settings.find", return_value=[])
 @patch("shared.db.projects.find", return_value=[])
 @patch("shared.db.settings.find", return_value=[])
-@patch("service.db.df_from_db_data")
+@patch("webapp.service.db.df_from_db_data")
 def test_settings_unset_fields_are_prefilled_empty_for_new_version(
     mock_df: MagicMock,
     mock_get: MagicMock,  # noqa: ARG001
@@ -352,7 +352,7 @@ def test_settings_unset_fields_are_prefilled_empty_for_new_version(
 @patch("shared.db.project_settings.find", return_value=[])
 @patch("shared.db.projects.find", return_value=[])
 @patch("shared.db.settings.find", return_value=[])
-@patch("service.db.df_from_db_data")
+@patch("webapp.service.db.df_from_db_data")
 def test_settings_without_users_shows_no_owner_select(
     mock_df: MagicMock,
     mock_get: MagicMock,  # noqa: ARG001
@@ -373,7 +373,7 @@ def test_settings_without_users_shows_no_owner_select(
 @patch("shared.db.project_settings.find", return_value=[])
 @patch("shared.db.projects.find", return_value=[])
 @patch("shared.db.settings.find", return_value=[])
-@patch("service.db.df_from_db_data")
+@patch("webapp.service.db.df_from_db_data")
 def test_create_settings_passes_selected_owner(  # noqa: PLR0913
     mock_df: MagicMock,
     mock_get: MagicMock,  # noqa: ARG001
@@ -403,7 +403,7 @@ def test_create_settings_passes_selected_owner(  # noqa: PLR0913
 @patch("shared.db.project_settings.find", return_value=[])
 @patch("shared.db.projects.find", return_value=[])
 @patch("shared.db.settings.find", return_value=[])
-@patch("service.db.df_from_db_data")
+@patch("webapp.service.db.df_from_db_data")
 def test_create_settings_reloads_settings_after_error(  # noqa: PLR0913
     mock_df: MagicMock,
     mock_find_settings: MagicMock,

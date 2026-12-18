@@ -10,9 +10,9 @@ from streamlit.testing.v1 import AppTest
 PAGES_FOLDER = Path(__file__).parent / Path("../../pages_")
 
 
-@patch("service.db.get_raw_files_for_throughput_per_day")
-@patch("service.db.get_raw_files_for_status_df")
-@patch("service.db.df_from_db_data")
+@patch("webapp.service.db.get_raw_files_for_throughput_per_day")
+@patch("webapp.service.db.get_raw_files_for_status_df")
+@patch("webapp.service.db.df_from_db_data")
 @patch("shared.db.status.find")
 def test_status(
     mock_find_status: MagicMock,

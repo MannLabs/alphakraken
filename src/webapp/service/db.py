@@ -5,8 +5,8 @@ from datetime import datetime, timedelta
 # ruff: noqa: PD002 # `inplace=True` should be avoided; it has inconsistent behavior
 import pandas as pd
 import pytz
-from service.timezone import display_now, to_display_timezone
-from service.utils import _log
+from webapp.service.timezone import display_now, to_display_timezone
+from webapp.service.utils import _log
 
 from shared.db import metrics as metrics_store
 from shared.db import raw_files as raw_file_store

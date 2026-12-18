@@ -18,15 +18,15 @@ RUN  --mount=type=cache,target=/root/.cache/pip \
      pip install -r requirements_shared.txt \
      && pip install -r requirements_webapp.txt
 
-COPY src/webapp webapp
-COPY src/shared webapp/shared
+COPY src/webapp src/webapp
+COPY src/shared src/shared
 COPY src/webapp/.streamlit .streamlit
 
-# cf. README.md:A note on importing
-ENV PYTHONPATH "${PYTHONPATH}:/app/webapp/"
+# cf. docs/development.md: A note on importing
+ENV PYTHONPATH=/app/src
 
 EXPOSE 8501
 
 HEALTHCHECK CMD curl --fail http://localhost:8501/_stcore/health
 
-ENTRYPOINT ["streamlit", "run", "webapp/webapp.py", "--server.port=8501", "--server.address=0.0.0.0"]
+ENTRYPOINT ["streamlit", "run", "src/webapp/main.py", "--server.port=8501", "--server.address=0.0.0.0"]

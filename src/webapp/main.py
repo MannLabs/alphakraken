@@ -3,8 +3,8 @@
 import os
 
 import streamlit as st
-from service.admin import is_admin, show_admin_login
-from service.utils import _log
+from webapp.service.admin import is_admin, show_admin_login
+from webapp.service.utils import _log
 
 from shared.keys import EnvVars
 

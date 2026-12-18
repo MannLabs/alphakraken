@@ -1,7 +1,7 @@
 """Tests for the user_input module."""
 
 import pytest
-from service.user_input import parse_user_row
+from webapp.service.user_input import parse_user_row
 
 
 @pytest.mark.parametrize(

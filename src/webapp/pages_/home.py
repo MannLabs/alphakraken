@@ -3,9 +3,9 @@
 import os
 
 import streamlit as st
-from service.components import show_sandbox_message
-from service.query_params import get_all_query_params
-from service.utils import APP_URL, _log, display_info_message
+from webapp.service.components import show_sandbox_message
+from webapp.service.query_params import get_all_query_params
+from webapp.service.utils import APP_URL, _log, display_info_message
 
 from shared.display_paths import DISPLAY_PATHS
 from shared.keys import EnvVars

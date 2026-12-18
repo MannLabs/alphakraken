@@ -3,9 +3,9 @@
 import pandas as pd
 import streamlit as st
 import streamlit.delta_generator
-from service.components import get_full_backup_path
-from service.db import get_full_raw_file_data, get_output_folders
-from service.utils import METRICS_TYPE_SEPARATOR
+from webapp.service.components import get_full_backup_path
+from webapp.service.db import get_full_raw_file_data, get_output_folders
+from webapp.service.utils import METRICS_TYPE_SEPARATOR
 
 # name of the checkbox column in the file selection editor
 SELECTED_COLUMN = "selected"

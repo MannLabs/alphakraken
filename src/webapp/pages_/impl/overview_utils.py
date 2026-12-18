@@ -6,11 +6,11 @@ from fnmatch import fnmatch
 from urllib.parse import quote
 
 import pandas as pd
-from service.columns import Column
-from service.components import get_display_time
-from service.data_handling import get_combined_raw_files_and_metrics_df
-from service.query_params import QueryParams
-from service.utils import (
+from webapp.service.columns import Column
+from webapp.service.components import get_display_time
+from webapp.service.data_handling import get_combined_raw_files_and_metrics_df
+from webapp.service.query_params import QueryParams
+from webapp.service.utils import (
     APP_URL,
     BASELINE_PREFIX,
     FILTER_MAPPING,

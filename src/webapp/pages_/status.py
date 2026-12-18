@@ -4,20 +4,20 @@ import pandas as pd
 
 # ruff: noqa: PD002 # `inplace=True` should be avoided; it has inconsistent behavior
 import streamlit as st
-from service.components import (
+from webapp.service.components import (
     display_status,
     show_sandbox_message,
     show_status_plot,
     show_throughput_per_day_plot,
     show_time_in_status_table,
 )
-from service.db import (
+from webapp.service.db import (
     df_from_db_data,
     get_raw_files_for_status_df,
     get_raw_files_for_throughput_per_day,
 )
-from service.query_params import QueryParams, get_all_query_params, get_query_param
-from service.utils import DEFAULT_MAX_AGE_STATUS, _log
+from webapp.service.query_params import QueryParams, get_all_query_params, get_query_param
+from webapp.service.utils import DEFAULT_MAX_AGE_STATUS, _log
 
 from shared.db import status as status_store
 

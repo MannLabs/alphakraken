@@ -6,14 +6,14 @@ from unittest.mock import MagicMock, patch
 
 import pandas as pd
 import pytz
-from service.db import (
+from webapp.service.db import (
     df_from_db_data,
     get_full_raw_file_data,
     get_output_folders,
     get_raw_files_for_status_df,
     get_raw_files_for_throughput_per_day,
 )
-from service.timezone import DISPLAY_TIMEZONE
+from webapp.service.timezone import DISPLAY_TIMEZONE
 
 from shared.db import status as status_store
 from shared.db.raw_files import RawFileFilter
@@ -131,7 +131,7 @@ def test_df_from_db_data() -> None:
     pd.testing.assert_frame_equal(expected_data, result)
 
 
-@patch("service.timezone.DISPLAY_TIMEZONE", pytz.timezone("Europe/Berlin"))
+@patch("webapp.service.timezone.DISPLAY_TIMEZONE", pytz.timezone("Europe/Berlin"))
 def test_df_from_db_data_shifts_timestamps_to_display_timezone() -> None:
     """Test that the db timestamps are shifted to the configured timezone."""
     row = SimpleNamespace(
@@ -155,7 +155,7 @@ def test_df_from_db_data_shifts_timestamps_to_display_timezone() -> None:
 
 
 @patch(
-    "service.db.get_display_output_path",
+    "webapp.service.db.get_display_output_path",
     side_effect=lambda m: m.relative_output_path
     and f"{m.output_display_base_path or '/out'}/{m.relative_output_path}",
 )
@@ -231,7 +231,7 @@ def test_get_output_folders_no_metrics(
     ]
 
 
-@patch("service.db.get_display_backup_path", side_effect=lambda r: f"/backup/{r.id}")
+@patch("webapp.service.db.get_display_backup_path", side_effect=lambda r: f"/backup/{r.id}")
 @patch("shared.db.raw_files.find")
 def test_get_full_raw_file_data_adds_the_backup_path(
     mock_find: MagicMock,

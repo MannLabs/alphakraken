@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta
 
 import pandas as pd
-from pages_.impl.overview_utils import add_eta
+from webapp.pages_.impl.overview_utils import add_eta
 
 NOW = datetime(2024, 7, 1, 12, 0, 0)  # noqa: DTZ001
 

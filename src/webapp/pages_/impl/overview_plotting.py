@@ -5,9 +5,9 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
-from pages_.impl.overview_utils import filter_valid_columns
-from service.columns import Column
-from service.utils import METRICS_TYPE_SEPARATOR, Cols, display_plotly_chart
+from webapp.pages_.impl.overview_utils import filter_valid_columns
+from webapp.service.columns import Column
+from webapp.service.utils import METRICS_TYPE_SEPARATOR, Cols, display_plotly_chart
 
 from shared.domain.raw_files import ERROR_STATUSES
 

@@ -3,7 +3,7 @@
 from datetime import date, datetime, time
 
 import pandas as pd
-from service.timezone import DISPLAY_TIMEZONE, display_now
+from webapp.service.timezone import DISPLAY_TIMEZONE, display_now
 
 from shared.domain.alerts import AlertSuppression
 

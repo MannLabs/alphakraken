@@ -1,7 +1,6 @@
 """Tests that the MCP server writes what the REST API writes."""
 
 import pytest
-from fastapi.routing import APIRoute
 from mcp.server.mcpserver import MCPServer
 from mcp_types import Tool
 
@@ -37,11 +36,12 @@ def _tools(server: MCPServer) -> dict[str, Tool]:
 
 def test_every_rest_write_is_mapped() -> None:
     """A write route added to the REST API must be given a tool here."""
+    # from the OpenAPI schema: `app.routes` does not list the routes of the included routers
     writes = {
-        (method, route.path)
-        for route in app.routes
-        if isinstance(route, APIRoute)
-        for method in route.methods - READ_METHODS
+        (method.upper(), path)
+        for path, operations in app.openapi()["paths"].items()
+        for method in operations
+        if method.upper() not in READ_METHODS
     }
 
     assert writes == set(TOOL_OF_ROUTE)

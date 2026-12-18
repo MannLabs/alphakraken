@@ -300,10 +300,10 @@ Alternatively, delete the logs manually: `rm -rf /fs/pool-2/airflow_logs/dag_id\
 Every once in a while, the Airflow version should be updated.
 
 1. Create a backup copy of the `mongodb_data_${ENV}` and `airflowdb_data_${ENV}` folders (on the pipeline node that hosts the databases).
-2. Locate the current version in the Airflow Dockerfile, line `ARG AIRFLOW_VERSION=3.3.2`
+2. Locate the current version in the Airflow Dockerfile, line `ARG AIRFLOW_VERSION=3.4.1`
 3. Check for breaking changes between the current and the new version [here](https://airflow.apache.org/docs/apache-airflow/stable/release_notes.html)
 and adapt the code if necessary.
-4. Search and replace the old version string (e.g. `3.3.1`) with the new version throughout the code.
+4. Search and replace the old version string (e.g. `3.3.2`) with the new version throughout the code.
 5. Shutdown all workers and infrastructure (up to the databases), generally following the instructions on how to deploy new code versions [here](deployment.md#deploying-new-code-versions).
 6. Migrate the Airflow DB: `./compose.sh run airflow-cli db migrate`
 7. Spin up workers and infrastructure again.

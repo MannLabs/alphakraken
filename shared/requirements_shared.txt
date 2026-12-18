@@ -1,6 +1,6 @@
 # shared between airflow and the Streamlit webapp
 # versions must equal the ones in the airflow constraint file (cf. airflow_src/requirements_airflow.txt)
-pymongo==4.18.1
+pymongo==4.20.2
 mongoengine==0.29.3
-pytz==2026.3.post1
-pydantic==2.13.5
+pytz==2026.6
+pydantic==2.14.4

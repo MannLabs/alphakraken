@@ -342,6 +342,9 @@ At least one connection is required to interact with the Slurm cluster.
     - Host: `<cluster_head_node_ip>`  # the IP address of a cluster head node, in this case `<cluster_head_node>`
     - Username: `<user name of user kraken-read>`
     - Password: `<password of user kraken-read>`
+    - Extra: `{"host_key": "<key type> <key>"}`  # the output of `ssh-keyscan -t ed25519 <host>` minus the host name.
+      Without it the connection is refused: there is no `known_hosts` file in the containers.
+      `{"no_host_key_check": true}` disables the verification.
 3. (optional) Click "Test" to verify the connection.
 4. Click "Save".
 Note: make sure to use the `kraken-read` user with read-only access to the `backup` folder on the central file system.

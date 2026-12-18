@@ -8,7 +8,7 @@ AlphaKraken: automated processing of mass spectrometry acquisitions. Airflow DAG
 files to a backup, run quanting software (AlphaDIA, msqc-extractor, any CLI) on a compute runner, and store
 metrics in MongoDB. A Streamlit webapp, a REST API and an MCP server expose the data; a monitoring service sends alerts.
 
-Python 3.13, Airflow 3.3.2. No installable package: each component has its own `requirements_*.txt` and Dockerfile.
+Python 3.13, Airflow 3.4.1. No installable package: each component has its own `requirements_*.txt` and Dockerfile.
 
 ## Commands
 

@@ -4,10 +4,9 @@ import re
 
 import pytest
 from fastapi import status
-from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
-from rest_api.auth import API_KEY_ENV_VAR, API_KEY_HEADER, require_api_key
+from rest_api.auth import API_KEY_ENV_VAR, API_KEY_HEADER
 from rest_api.main import app
 
 client = TestClient(app)
@@ -18,20 +17,15 @@ READ_METHODS = {"GET", "HEAD", "OPTIONS"}
 KEYED_READS = {("GET", "/users/")}
 
 
-def _declares_key(route: APIRoute) -> bool:
-    return any(d.call is require_api_key for d in route.dependant.dependencies)
-
-
-ROUTES = [route for route in app.routes if isinstance(route, APIRoute)]
-WRITES = sorted(
-    (method, route.path) for route in ROUTES for method in route.methods - READ_METHODS
-)
-KEYED = sorted(
-    (method, route.path)
-    for route in ROUTES
-    if _declares_key(route)
-    for method in route.methods
-)
+# from the OpenAPI schema: `app.routes` does not list the routes of the included routers
+OPERATIONS = {
+    (method.upper(), path): operation
+    for path, operations in app.openapi()["paths"].items()
+    for method, operation in operations.items()
+}
+WRITES = sorted(key for key in OPERATIONS if key[0] not in READ_METHODS)
+# `require_api_key` is the only dependency declaring a security scheme
+KEYED = sorted(key for key, operation in OPERATIONS.items() if "security" in operation)
 
 
 def _url(path: str) -> str:

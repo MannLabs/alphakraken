@@ -31,7 +31,7 @@ Scope: `sandbox` and `production` only. A `local` setup is development, not depl
 5. **You edit config; the operator runs commands.** You may create `envs/${ENV}.env` and
    `envs/alphakraken.${ENV}.yaml` from `envs/env.template` and `envs/alphakraken.yaml.template`,
    and edit them, `envs/alerts.yaml`, `envs/timings.yaml`, `envs/.env-airflow`, `envs/.env-mongo`, `docker-compose.yaml`,
-   `misc/nginx.conf`, `misc/nginx_no_ssl.conf`. You never run `compose.sh`, `mount.sh`, `docker`,
+   `misc/nginx/nginx.conf`, `misc/nginx/nginx_no_ssl.conf`. You never run `compose.sh`, `mount.sh`, `docker`,
    `sudo`, or touch `/etc/fstab`.
 6. **Passwords by environment.** `sandbox` holds no valuable data: set simple, obvious passwords
    yourself (e.g. `sandbox`) so the operator is not blocked, and say so. `production`: never invent
@@ -202,7 +202,7 @@ Applies to every one of these:
 - `mount_src` of every instrument and every central file system mount in `envs/alphakraken.${ENV}.yaml`.
 - `general.notifications.webapp_url` in the yaml — it goes into alerts that people click from
   elsewhere.
-- The `server` lines in `misc/nginx.conf` (the shipped file uses IPs) and the MCP/REST URLs handed
+- The `server` lines in `misc/nginx/nginx.conf` (the shipped file uses IPs) and the MCP/REST URLs handed
   to clients.
 - The host in every `<ssh_connection_id_prefix>_<n>` Airflow connection.
 
@@ -218,10 +218,10 @@ choice: `https://<nginx host>:8080` with TLS, `http://…` without. Details in `
 
 | TLS | Basic auth | What you do |
 |---|---|---|
-| yes | yes | `misc/nginx.conf` unchanged (the shipped default); operator adds `certs/fullchain.pem` (leaf **plus** intermediates) + `certs/privkey.pem` and the three `htpasswd` users |
-| no | yes | point the nginx config mount in `docker-compose.yaml` at `misc/nginx_no_ssl.conf`; the `certs` volume is not needed; webapp on 80/8501 instead of 443 |
-| yes | no | `misc/nginx.conf` + certs, then comment out **both** `auth_basic` / `auth_basic_user_file` pairs (webapp and REST API) |
-| no | no | `misc/nginx_no_ssl.conf` with the same edit |
+| yes | yes | `misc/nginx/nginx.conf` unchanged (the shipped default); operator adds `certs/fullchain.pem` (leaf **plus** intermediates) + `certs/privkey.pem` and the three `htpasswd` users |
+| no | yes | point the nginx config mount in `docker-compose.yaml` at `misc/nginx/nginx_no_ssl.conf`; the `certs` volume is not needed; webapp on 80/8501 instead of 443 |
+| yes | no | `misc/nginx/nginx.conf` + certs, then comment out **both** `auth_basic` / `auth_basic_user_file` pairs (webapp and REST API) |
+| no | no | `misc/nginx/nginx_no_ssl.conf` with the same edit |
 
 Two consequences to state, not discover later:
 - **Admin actions do not depend on nginx.** They are unlocked by the webapp's own admin login,

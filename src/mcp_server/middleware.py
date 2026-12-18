@@ -13,7 +13,7 @@ from shared.domain.inputs import truncated
 API_KEY_ENV_VAR = "MCP_API_KEY"
 AUTHORIZATION_HEADER = "Authorization"
 BEARER_SCHEME = "bearer"
-# set by nginx, cf. misc/nginx.conf
+# set by nginx, cf. misc/nginx/nginx.conf
 FORWARDED_ADDRESS_HEADER = "X-Real-IP"
 NO_HTTP_REQUEST = "no HTTP request"
 UNKNOWN_CLIENT = "unknown"

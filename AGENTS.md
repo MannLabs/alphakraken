@@ -18,10 +18,7 @@ Below is only what differs from there; `.github/workflows/branch-checks.yaml` is
 ```bash
 # unit tests, as in CI. Needs `airflow db migrate` once
 # (otherwise test_dags.py fails with "sqlite3.OperationalError: no such table: dag")
-python -m pytest src/shared src/webapp src/pipeline src/rest_api src/mcp_server --ignore=src/rest_api/tests/integration --ignore=src/mcp_server/tests/integration
-
-# monitoring: always a separate invocation, it puts its own top-level modules on sys.path
-python -m pytest src/alerting
+python -m pytest src/shared src/webapp src/pipeline src/rest_api src/mcp_server src/alerting --ignore=src/rest_api/tests/integration --ignore=src/mcp_server/tests/integration
 
 # integration tests: need a MongoDB on localhost:37018 (INTEGRATION_MONGO_PORT); skipped without one, failing in CI
 python -m pytest src/rest_api/tests/integration src/mcp_server/tests/integration
@@ -88,13 +85,13 @@ with a matching `docs/upgrade_guides/upgrade_from_v<version>.md`.
 
 ## Import paths and test pitfalls
 
-Airflow puts `dags/` on `PYTHONPATH`, the Dockerfile adds `lib/`; `pyproject.toml` mirrors this for pytest (plus `shared`, `pipeline`, `webapp`).
-So Airflow code imports `from common.keys ...`, `from impl.handler_impl ...`, `from jobs...`, while `shared` is always imported as `shared.<module>`.
+Only `src/` is on `PYTHONPATH`: in the images (Dockerfiles) and for pytest (`pyproject.toml`).
+Every import is fully qualified: `from pipeline.lib.common.keys ...`, `from pipeline.dags.impl.handler_impl ...`,
+`from webapp.service...`, `from alerting.alerts...`, `from shared...`. The same holds for patch targets in tests.
 
-- Never import a `shared` module unprefixed (`import yamlsettings`): it becomes a second module object and patches hit only one copy.
-- In tests, import helpers root-anchored (`from pipeline.tests.helpers import ...`); a bare `tests` resolves to `src/shared/tests`.
-- Top-level package names must be unique across `src/pipeline/dags`, `src/pipeline/lib` and `webapp`.
-- Do not add `__init__.py` under `src/webapp/tests/pages_/`: its subdirectory `impl` would shadow `src/pipeline/dags/impl`.
+- Never import a module by a shorter path (`import yamlsettings`, `from common.keys ...`): it becomes a second module object and patches hit only one copy.
+  Airflow puts the DAG folder and Streamlit the folder of `webapp/main.py` on `sys.path`, so such imports would resolve.
+- No module next to `webapp/main.py` may be named like a top-level package (`webapp`, `shared`): it would shadow it.
 - The `conftest.py` files set `ENV_NAME=_test_` process-wide at collection. A test that passes alone but fails in the full run: check module identity and `ENV_NAME` first.
 
 ## Conventions

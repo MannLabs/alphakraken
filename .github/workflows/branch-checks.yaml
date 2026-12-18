@@ -45,9 +45,7 @@ jobs:
           pip check
           airflow db migrate
           pip freeze
-          python -m pytest src/shared src/webapp src/pipeline src/rest_api src/mcp_server --ignore=src/rest_api/tests/integration --ignore=src/mcp_server/tests/integration
-          # separate run: the monitoring puts its own top-level modules on the path
-          python -m pytest src/alerting
+          python -m pytest src/shared src/webapp src/pipeline src/rest_api src/mcp_server src/alerting --ignore=src/rest_api/tests/integration --ignore=src/mcp_server/tests/integration
 
   integration-tests:
     name: Run integration tests

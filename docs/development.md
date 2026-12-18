@@ -100,15 +100,13 @@ uvx ty==0.0.1-alpha.25 check
 ```
 
 ### A note on importing and PYTHONPATH
-Airflow adds the folder `dags` to the `PYTHONPATH`
-by default (cf. [here](https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/modules_management.html#built-in-pythonpath-entries-in-airflow)).
-The folder `lib` is added in the Dockerfile.
-To enable a consistent importing of modules, we need to do the same for the WebApp (done in the Dockerfile) and for `pytest` (done in `pyproject.toml`).
+All components live in `src/`, which is the only folder added to the `PYTHONPATH`:
+in the Dockerfiles for the images, and in `pyproject.toml` for `pytest`.
+All imports are fully qualified, e.g. `from pipeline.lib.common.keys import ...` or `from shared.keys import ...`.
 
-In addition, in order to import the `shared` module consistently, we need to add the root directory to the `PYTHONPATH`,
-for Airflow (done in the Dockerfile), the WebApp (done in the Dockerfile), and for `pytest` (done in `pyproject.toml`).
-Note: beware of name clashes when introducing new top-level packages in addition to `shared`, cf.
-[here](https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/modules_management.html#best-practices-for-your-code-naming).
+Note: Airflow adds the DAG folder (cf. [here](https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/modules_management.html#built-in-pythonpath-entries-in-airflow)),
+and Streamlit the folder of the main script, to the `PYTHONPATH`. Do not rely on this:
+importing a module by two different paths yields two module objects.
 
 To have your IDE recognize the imports correctly, you might need to take some action.
-E.g. in PyCharm, you need to mark `dags`, `lib`, `shared`, and `pipeline` as "Sources Root".
+E.g. in PyCharm, you need to mark `src` as "Sources Root".

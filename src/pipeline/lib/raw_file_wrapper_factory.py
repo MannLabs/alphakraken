@@ -15,12 +15,12 @@ from pathlib import Path
 from typing import Union
 
 from airflow.sdk.exceptions import AirflowFailException
-from common.keys import InstrumentKeys
-from common.paths import (
+from pipeline.lib.common.keys import InstrumentKeys
+from pipeline.lib.common.paths import (
     get_internal_backup_path,
     get_internal_instrument_data_path,
 )
-from common.settings import (
+from pipeline.lib.common.settings import (
     INSTRUMENT_BACKUP_FOLDER_NAME,
     get_instrument_settings,
 )

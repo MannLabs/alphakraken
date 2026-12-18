@@ -8,8 +8,8 @@ from unittest.mock import MagicMock, patch
 import pytest
 import pytz
 from airflow.sdk.exceptions import AirflowFailException
-from common.quanting_env import QuantingEnv
-from jobs.slurm_ssh_job_handler import SlurmSSHJobHandler
+from pipeline.lib.common.quanting_env import QuantingEnv
+from pipeline.lib.jobs.slurm_ssh_job_handler import SlurmSSHJobHandler
 
 SLURM_BASE_DIR = Path("/path/to/slurm_base_path")
 SSH_PREFIX = "some_cluster_ssh"
@@ -34,7 +34,7 @@ EXPECTED_EXPORTS = (
 )
 
 
-@patch("jobs.slurm_ssh_job_handler.ssh_execute")
+@patch("pipeline.lib.jobs.slurm_ssh_job_handler.ssh_execute")
 def test_start_job_returns_valid_job_id(
     mock_ssh_execute: MagicMock,
     make_quanting_env: Callable[..., QuantingEnv],
@@ -58,7 +58,7 @@ def test_start_job_returns_valid_job_id(
     mock_ssh_execute.assert_called_once_with(expected_command, SSH_PREFIX)
 
 
-@patch("jobs.slurm_ssh_job_handler.ssh_execute")
+@patch("pipeline.lib.jobs.slurm_ssh_job_handler.ssh_execute")
 def test_start_job_passes_partition_and_node_lists(
     mock_ssh_execute: MagicMock,
     make_quanting_env: Callable[..., QuantingEnv],
@@ -80,7 +80,7 @@ def test_start_job_passes_partition_and_node_lists(
     ) in mock_ssh_execute.call_args.args[0]
 
 
-@patch("jobs.slurm_ssh_job_handler.ssh_execute")
+@patch("pipeline.lib.jobs.slurm_ssh_job_handler.ssh_execute")
 def test_start_job_handles_invalid_job_id(
     mock_ssh_execute: MagicMock,
     make_quanting_env: Callable[..., QuantingEnv],
@@ -93,7 +93,7 @@ def test_start_job_handles_invalid_job_id(
 
 
 @patch("shared.db.slurm_jobs.get", return_value=None)
-@patch("jobs.slurm_ssh_job_handler.ssh_execute")
+@patch("pipeline.lib.jobs.slurm_ssh_job_handler.ssh_execute")
 def test_get_job_status_returns_correctly(
     mock_ssh_execute: MagicMock,
     mock_get_slurm_job: MagicMock,  # noqa: ARG001
@@ -132,7 +132,7 @@ def _db_job(state: str, age_s: int) -> MagicMock:
     ],
 )
 @patch("shared.db.slurm_jobs.get")
-@patch("jobs.slurm_ssh_job_handler.ssh_execute")
+@patch("pipeline.lib.jobs.slurm_ssh_job_handler.ssh_execute")
 def test_get_job_status_returns_status_from_db(
     mock_ssh_execute: MagicMock,
     mock_get_slurm_job: MagicMock,
@@ -159,7 +159,7 @@ def test_get_job_status_returns_status_from_db(
     ],
 )
 @patch("shared.db.slurm_jobs.get")
-@patch("jobs.slurm_ssh_job_handler.ssh_execute")
+@patch("pipeline.lib.jobs.slurm_ssh_job_handler.ssh_execute")
 def test_get_job_status_falls_back_to_ssh(
     mock_ssh_execute: MagicMock,
     mock_get_slurm_job: MagicMock,
@@ -177,7 +177,7 @@ def test_get_job_status_falls_back_to_ssh(
     mock_ssh_execute.assert_called_once()
 
 
-@patch("jobs.slurm_ssh_job_handler.ssh_execute")
+@patch("pipeline.lib.jobs.slurm_ssh_job_handler.ssh_execute")
 def test_get_job_result_returns_correct_job_status_and_time_elapsed(
     mock_ssh_execute: MagicMock,
 ) -> None:
@@ -211,7 +211,7 @@ def test_get_job_result_returns_correct_job_status_and_time_elapsed(
     mock_ssh_execute.assert_called_once_with(expected_command, SSH_PREFIX)
 
 
-@patch("jobs.slurm_ssh_job_handler.ssh_execute")
+@patch("pipeline.lib.jobs.slurm_ssh_job_handler.ssh_execute")
 def test_get_job_result_returns_zero_time_elapsed_on_unparseable_timestamp(
     mock_ssh_execute: MagicMock,
 ) -> None:

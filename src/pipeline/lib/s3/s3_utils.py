@@ -4,7 +4,7 @@ import logging
 
 from airflow.providers.amazon.aws.hooks.base_aws import BaseAwsConnection
 from airflow.sdk.exceptions import AirflowFailException
-from lib.s3.client import S3_FILE_NOT_FOUND_ETAG, get_etag
+from pipeline.lib.s3.client import S3_FILE_NOT_FOUND_ETAG, get_etag
 
 # S3 bucket name length limits
 S3_MAX_BUCKET_NAME_LENGTH = 63

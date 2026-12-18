@@ -65,15 +65,8 @@ ignore = [
 
 [tool.pytest.ini_options]
 pythonpath = [
-# cf. README.md:A note on importing
-    "./src/pipeline/dags",
-    "./src/pipeline/lib",
-    "./src",
-    "./src/shared",
-    # this is to enable importing in tests as `from dags.impl. ...` rather than `from impl. ...`
-    "./src/pipeline",
-    # note that package names must be unique in the pipeline and webapp directories to not confuse the imports in pytest
-    "./src/webapp"
+# cf. docs/development.md: A note on importing
+    "./src"
 ]
 
 [tool.coverage.run]

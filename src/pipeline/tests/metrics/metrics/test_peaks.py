@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
-from lib.metrics.metrics.peaks import (
+from pipeline.lib.metrics.metrics.peaks import (
     METRICS,
     _find_run,
     _fragment_mz,

@@ -8,9 +8,9 @@ from unittest.mock import MagicMock, mock_open, patch
 import pytest
 import pytz
 from airflow.sdk.exceptions import AirflowFailException
-from common.quanting_env import QuantingEnv
-from common.settings import _INSTRUMENTS
-from dags.impl.processor_impl import (
+from pipeline.lib.common.quanting_env import QuantingEnv
+from pipeline.lib.common.settings import _INSTRUMENTS
+from pipeline.dags.impl.processor_impl import (
     _PREPARE_JOB_TASK_ID,
     _STRICTLY_CHECKED_FIELDS,
     _TASK_GROUP_PREFIX,
@@ -31,7 +31,7 @@ from dags.impl.processor_impl import (
     resolve_settings,
     submit_job,
 )
-from lib.common.keys import (
+from pipeline.lib.common.keys import (
     JobStates,
     Tasks,
     XComKeys,
@@ -56,8 +56,8 @@ _POSIX_VIEW = View(
 )
 
 
-@patch("dags.impl.processor_impl.get_output_folder_rel_path")
-@patch("dags.impl.processor_impl.get_internal_output_path")
+@patch("pipeline.dags.impl.processor_impl.get_output_folder_rel_path")
+@patch("pipeline.dags.impl.processor_impl.get_internal_output_path")
 def test_create_quanting_env(
     mock_internal_output_path: MagicMock,
     mock_output_rel_path: MagicMock,
@@ -130,8 +130,8 @@ def test_create_quanting_env(
     assert result.to_dict() == expected
 
 
-@patch("dags.impl.processor_impl.get_output_folder_rel_path")
-@patch("dags.impl.processor_impl.get_internal_output_path")
+@patch("pipeline.dags.impl.processor_impl.get_output_folder_rel_path")
+@patch("pipeline.dags.impl.processor_impl.get_internal_output_path")
 def test_create_quanting_env_custom_software(
     mock_internal_output_path: MagicMock,
     mock_output_rel_path: MagicMock,
@@ -217,8 +217,8 @@ def test_create_quanting_env_custom_software(
 @patch.dict(_INSTRUMENTS, {"instrument1": {"type": "thermo"}})
 @patch("shared.db.raw_files.get")
 @patch("shared.db.project_settings.find")
-@patch("dags.impl.processor_impl.resolve_scoped_settings")
-@patch("dags.impl.processor_impl.get_internal_output_path_for_raw_file")
+@patch("pipeline.dags.impl.processor_impl.resolve_scoped_settings")
+@patch("pipeline.dags.impl.processor_impl.get_internal_output_path_for_raw_file")
 def test_resolve_settings(
     mock_get_internal_output_path: MagicMock,
     mock_resolve_scoped: MagicMock,
@@ -257,8 +257,8 @@ def test_resolve_settings(
 
 @patch("shared.db.raw_files.get")
 @patch("shared.db.project_settings.find")
-@patch("dags.impl.processor_impl.resolve_scoped_settings")
-@patch("dags.impl.processor_impl.get_instrument_settings")
+@patch("pipeline.dags.impl.processor_impl.resolve_scoped_settings")
+@patch("pipeline.dags.impl.processor_impl.get_instrument_settings")
 def test_resolve_settings_no_settings_raise(
     mock_get_instrument_settings: MagicMock,
     mock_resolve_scoped: MagicMock,
@@ -282,7 +282,7 @@ def test_resolve_settings_no_settings_raise(
         resolve_settings(raw_file_id="test_file.raw")
 
 
-@patch("dags.impl.processor_impl._create_quanting_env")
+@patch("pipeline.dags.impl.processor_impl._create_quanting_env")
 @patch("shared.db.settings.get")
 @patch("shared.db.raw_files.get")
 @runner_view("slurm", backup="/some_backup_base_path")
@@ -533,8 +533,8 @@ def test_check_content_rejects_malicious_field(
     assert len(errors) == 1
 
 
-@patch("dags.impl.processor_impl._check_content")
-@patch("dags.impl.processor_impl._create_quanting_env")
+@patch("pipeline.dags.impl.processor_impl._check_content")
+@patch("pipeline.dags.impl.processor_impl._create_quanting_env")
 @patch("shared.db.settings.get")
 @patch("shared.db.raw_files.get")
 @runner_view("slurm", backup="/some_backup_base_path")
@@ -617,7 +617,7 @@ def test_get_slurm_job_id_from_log_returns_none_if_file_not_exists() -> None:
         assert _get_slurm_job_id_from_log(Path("/mock/path")) is None
 
 
-@patch("dags.impl.processor_impl.start_job")
+@patch("pipeline.dags.impl.processor_impl.start_job")
 @patch("shared.db.raw_files.update")
 def test_submit_job_executes_ssh_command_and_stores_job_id(
     mock_update: MagicMock,
@@ -648,7 +648,7 @@ def test_submit_job_executes_ssh_command_and_stores_job_id(
     )
 
 
-@patch("dags.impl.processor_impl.get_airflow_variable")
+@patch("pipeline.dags.impl.processor_impl.get_airflow_variable")
 def test_submit_job_output_folder_exists(
     mock_get_airflow_variable: MagicMock,
     tmp_path: Path,
@@ -672,8 +672,8 @@ def test_submit_job_output_folder_exists(
     mock_get_airflow_variable.assert_called_once_with("output_exists_mode", "raise")
 
 
-@patch("dags.impl.processor_impl.get_airflow_variable")
-@patch("dags.impl.processor_impl._get_slurm_job_id_from_log")
+@patch("pipeline.dags.impl.processor_impl.get_airflow_variable")
+@patch("pipeline.dags.impl.processor_impl._get_slurm_job_id_from_log")
 def test_submit_job_output_folder_exists_associate(
     mock_get_slurm_job_id_from_log: MagicMock,
     mock_get_airflow_variable: MagicMock,
@@ -696,8 +696,8 @@ def test_submit_job_output_folder_exists_associate(
     assert result == "54321"
 
 
-@patch("dags.impl.processor_impl.get_airflow_variable")
-@patch("dags.impl.processor_impl._get_slurm_job_id_from_log")
+@patch("pipeline.dags.impl.processor_impl.get_airflow_variable")
+@patch("pipeline.dags.impl.processor_impl._get_slurm_job_id_from_log")
 def test_submit_job_output_folder_exists_associate_raise(
     mock_get_slurm_job_id_from_log: MagicMock,
     mock_get_airflow_variable: MagicMock,
@@ -744,10 +744,10 @@ def test_find_next_free_run_suffix_base_not_exists(tmp_path: Path) -> None:
     assert _find_next_free_run_suffix(base) == ".run2"
 
 
-@patch("dags.impl.processor_impl.get_airflow_variable")
-@patch("dags.impl.processor_impl.get_internal_output_path_for_raw_file")
-@patch("dags.impl.processor_impl._check_content")
-@patch("dags.impl.processor_impl._create_quanting_env")
+@patch("pipeline.dags.impl.processor_impl.get_airflow_variable")
+@patch("pipeline.dags.impl.processor_impl.get_internal_output_path_for_raw_file")
+@patch("pipeline.dags.impl.processor_impl._check_content")
+@patch("pipeline.dags.impl.processor_impl._create_quanting_env")
 @patch("shared.db.settings.get")
 @patch("shared.db.raw_files.get")
 @runner_view("slurm", backup="/some_backup_base_path")
@@ -790,7 +790,7 @@ def test_prepare_job_add_mode(  # noqa: PLR0913
     )
 
 
-@patch("dags.impl.processor_impl.get_output_folder_rel_path")
+@patch("pipeline.dags.impl.processor_impl.get_output_folder_rel_path")
 def test_create_quanting_env_with_suffix(
     mock_output_rel_path: MagicMock,
 ) -> None:
@@ -846,8 +846,8 @@ def test_create_quanting_env_with_suffix(
     )
 
 
-@patch("dags.impl.processor_impl.get_airflow_variable")
-@patch("dags.impl.processor_impl.start_job")
+@patch("pipeline.dags.impl.processor_impl.get_airflow_variable")
+@patch("pipeline.dags.impl.processor_impl.start_job")
 @patch("shared.db.raw_files.update")
 def test_submit_job_output_folder_exists_add(
     mock_update: MagicMock,  # noqa: ARG001
@@ -869,8 +869,8 @@ def test_submit_job_output_folder_exists_add(
         submit_job(quanting_env_dict=quanting_env.to_dict())
 
 
-@patch("dags.impl.processor_impl.put_xcom")
-@patch("dags.impl.processor_impl.get_job_result")
+@patch("pipeline.dags.impl.processor_impl.put_xcom")
+@patch("pipeline.dags.impl.processor_impl.get_job_result")
 def test_check_job_result_happy_path(
     mock_get_job_result: MagicMock,
     mock_put_xcom: MagicMock,
@@ -891,8 +891,8 @@ def test_check_job_result_happy_path(
     mock_put_xcom.assert_not_called()
 
 
-@patch("dags.impl.processor_impl.put_xcom")
-@patch("dags.impl.processor_impl.get_job_result")
+@patch("pipeline.dags.impl.processor_impl.put_xcom")
+@patch("pipeline.dags.impl.processor_impl.get_job_result")
 def test_check_job_result_unknown_state_treated_as_success(
     mock_get_job_result: MagicMock,
     mock_put_xcom: MagicMock,
@@ -913,8 +913,8 @@ def test_check_job_result_unknown_state_treated_as_success(
     mock_put_xcom.assert_not_called()
 
 
-@patch("dags.impl.processor_impl.put_xcom")
-@patch("dags.impl.processor_impl.get_job_result")
+@patch("pipeline.dags.impl.processor_impl.put_xcom")
+@patch("pipeline.dags.impl.processor_impl.get_job_result")
 def test_check_job_result_unknown_job_status(
     mock_get_job_result: MagicMock,
     mock_put_xcom: MagicMock,
@@ -936,10 +936,10 @@ def test_check_job_result_unknown_job_status(
     )
 
 
-@patch("dags.impl.processor_impl.put_xcom")
+@patch("pipeline.dags.impl.processor_impl.put_xcom")
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.processor_impl.get_job_result")
-@patch("dags.impl.processor_impl.get_business_errors")
+@patch("pipeline.dags.impl.processor_impl.get_job_result")
+@patch("pipeline.dags.impl.processor_impl.get_business_errors")
 @patch("shared.db.metrics.add")
 def test_check_job_result_business_error(  # noqa: PLR0913
     mock_add_metrics: MagicMock,
@@ -984,10 +984,10 @@ def test_check_job_result_business_error(  # noqa: PLR0913
     )
 
 
-@patch("dags.impl.processor_impl.put_xcom")
+@patch("pipeline.dags.impl.processor_impl.put_xcom")
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.processor_impl.get_job_result")
-@patch("dags.impl.processor_impl.get_business_errors")
+@patch("pipeline.dags.impl.processor_impl.get_job_result")
+@patch("pipeline.dags.impl.processor_impl.get_business_errors")
 @patch("shared.db.metrics.add")
 def test_check_job_result_business_error_raises(  # noqa: PLR0913
     mock_add_metrics: MagicMock,
@@ -1032,9 +1032,9 @@ def test_check_job_result_business_error_raises(  # noqa: PLR0913
     )
 
 
-@patch("dags.impl.processor_impl.put_xcom")
+@patch("pipeline.dags.impl.processor_impl.put_xcom")
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.processor_impl.get_job_result")
+@patch("pipeline.dags.impl.processor_impl.get_job_result")
 @patch("shared.db.metrics.add")
 def test_check_job_result_timeout(
     mock_add_metrics: MagicMock,
@@ -1073,9 +1073,9 @@ def test_check_job_result_timeout(
     )
 
 
-@patch("dags.impl.processor_impl.put_xcom")
+@patch("pipeline.dags.impl.processor_impl.put_xcom")
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.processor_impl.get_job_result")
+@patch("pipeline.dags.impl.processor_impl.get_job_result")
 @patch("shared.db.metrics.add")
 def test_check_job_result_oom(
     mock_add_metrics: MagicMock,
@@ -1199,7 +1199,7 @@ def test_get_business_errors_known_error_before_last_error_line(tmp_path: Path) 
 
 
 @patch("shared.db.metrics.add")
-@patch("metrics.metrics_calculator.calc_metrics")
+@patch("pipeline.lib.metrics.metrics_calculator.calc_metrics")
 def test_compute_metrics(
     mock_calc_metrics: MagicMock,
     mock_add: MagicMock,
@@ -1232,7 +1232,7 @@ def test_compute_metrics(
 
 
 @patch("shared.db.metrics.add")
-@patch("metrics.metrics_calculator.calc_metrics")
+@patch("pipeline.lib.metrics.metrics_calculator.calc_metrics")
 def test_compute_metrics_msqc_software_type(
     mock_calc_metrics: MagicMock,
     mock_add: MagicMock,
@@ -1287,7 +1287,7 @@ def _make_get_xcom(quanting_envs, branch_errors=None):  # noqa: ANN001, ANN202
 # --- finalize_raw_file_status tests (mock _extract_errors) ---
 
 
-@patch("dags.impl.processor_impl._extract_errors")
+@patch("pipeline.dags.impl.processor_impl._extract_errors")
 @patch("shared.db.raw_files.update")
 def test_finalize_sets_done_when_no_errors(
     mock_update: MagicMock, mock_extract: MagicMock
@@ -1307,7 +1307,7 @@ def test_finalize_sets_done_when_no_errors(
     )
 
 
-@patch("dags.impl.processor_impl._extract_errors")
+@patch("pipeline.dags.impl.processor_impl._extract_errors")
 @patch("shared.db.raw_files.update")
 def test_finalize_sets_error_on_airflow_failures(
     mock_update: MagicMock, mock_extract: MagicMock
@@ -1334,7 +1334,7 @@ def test_finalize_sets_error_on_airflow_failures(
     )
 
 
-@patch("dags.impl.processor_impl._extract_errors")
+@patch("pipeline.dags.impl.processor_impl._extract_errors")
 @patch("shared.db.raw_files.update")
 def test_finalize_sets_quanting_failed_on_business_errors(
     mock_update: MagicMock, mock_extract: MagicMock
@@ -1359,7 +1359,7 @@ def test_finalize_sets_quanting_failed_on_business_errors(
     )
 
 
-@patch("dags.impl.processor_impl._extract_errors")
+@patch("pipeline.dags.impl.processor_impl._extract_errors")
 @patch("shared.db.raw_files.update")
 def test_finalize_error_takes_priority_over_business_errors(
     mock_update: MagicMock, mock_extract: MagicMock
@@ -1480,7 +1480,7 @@ def _make_branch_tis_by_index(branches):  # noqa: ANN001, ANN202
     return result
 
 
-@patch("dags.impl.processor_impl.get_xcom")
+@patch("pipeline.dags.impl.processor_impl.get_xcom")
 def test_extract_errors_all_success(
     mock_get_xcom: MagicMock, make_quanting_env: Callable[..., QuantingEnv]
 ) -> None:
@@ -1499,7 +1499,7 @@ def test_extract_errors_all_success(
     assert business_errors == []
 
 
-@patch("dags.impl.processor_impl.get_xcom")
+@patch("pipeline.dags.impl.processor_impl.get_xcom")
 def test_extract_errors_business_error(
     mock_get_xcom: MagicMock, make_quanting_env: Callable[..., QuantingEnv]
 ) -> None:
@@ -1525,7 +1525,7 @@ def test_extract_errors_business_error(
     assert business_errors == [("s_A", "OUT_OF_MEMORY")]
 
 
-@patch("dags.impl.processor_impl.get_xcom")
+@patch("pipeline.dags.impl.processor_impl.get_xcom")
 def test_extract_errors_airflow_failure_with_xcom(
     mock_get_xcom: MagicMock, make_quanting_env: Callable[..., QuantingEnv]
 ) -> None:
@@ -1551,7 +1551,7 @@ def test_extract_errors_airflow_failure_with_xcom(
     assert business_errors == []
 
 
-@patch("dags.impl.processor_impl.get_xcom")
+@patch("pipeline.dags.impl.processor_impl.get_xcom")
 def test_extract_errors_early_task_failed_no_xcom(
     mock_get_xcom: MagicMock, make_quanting_env: Callable[..., QuantingEnv]
 ) -> None:
@@ -1577,7 +1577,7 @@ def test_extract_errors_early_task_failed_no_xcom(
     assert business_errors == []
 
 
-@patch("dags.impl.processor_impl.get_xcom")
+@patch("pipeline.dags.impl.processor_impl.get_xcom")
 def test_extract_errors_intentional_skip(
     mock_get_xcom: MagicMock, make_quanting_env: Callable[..., QuantingEnv]
 ) -> None:
@@ -1603,7 +1603,7 @@ def test_extract_errors_intentional_skip(
     assert business_errors == []
 
 
-@patch("dags.impl.processor_impl.get_xcom")
+@patch("pipeline.dags.impl.processor_impl.get_xcom")
 def test_extract_errors_multiple_branches_mixed(
     mock_get_xcom: MagicMock, make_quanting_env: Callable[..., QuantingEnv]
 ) -> None:

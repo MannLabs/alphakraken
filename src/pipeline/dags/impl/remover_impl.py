@@ -10,25 +10,25 @@ from typing import Any
 from airflow.providers.amazon.aws.hooks.base_aws import BaseAwsConnection
 from airflow.sdk.exceptions import AirflowFailException
 from airflow.sdk.execution_time.task_runner import RuntimeTaskInstance as TaskInstance
-from common.constants import (
+from pipeline.lib.common.constants import (
     BYTES_TO_GB,
     DEFAULT_MIN_FREE_SPACE_GB,
 )
-from common.keys import AirflowVars, Dags, InstrumentKeys, Tasks, XComKeys
-from common.paths import (
+from pipeline.lib.common.keys import AirflowVars, Dags, InstrumentKeys, Tasks, XComKeys
+from pipeline.lib.common.paths import (
     get_internal_instrument_data_path,
 )
-from common.settings import (
+from pipeline.lib.common.settings import (
     DEFAULT_MIN_FILE_AGE_TO_REMOVE_D,
     MAX_TOLERATED_REMOVAL_ERRORS_PER_INSTRUMENT,
     get_instrument_ids,
     get_instrument_settings,
 )
-from common.utils import get_airflow_variable, get_xcom, put_xcom
-from file_handling import get_disk_usage, get_file_size
-from lib.file_checks import create_file_identifier
-from lib.s3.client import get_s3_client
-from raw_file_wrapper_factory import (
+from pipeline.lib.common.utils import get_airflow_variable, get_xcom, put_xcom
+from pipeline.lib.file_handling import get_disk_usage, get_file_size
+from pipeline.lib.file_checks import create_file_identifier
+from pipeline.lib.s3.client import get_s3_client
+from pipeline.lib.raw_file_wrapper_factory import (
     RawFileStemEmptyError,
     RawFileWrapperFactory,
     RemovePathProvider,

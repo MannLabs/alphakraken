@@ -8,11 +8,11 @@ from airflow.providers.amazon.aws.hooks.base_aws import BaseAwsConnection
 from airflow.sdk.execution_time.task_runner import RuntimeTaskInstance as TaskInstance
 from boto3.s3.transfer import TransferConfig
 from botocore.exceptions import BotoCoreError, ClientError
-from common.constants import S3_UPLOAD_CHUNK_SIZE_MB
-from common.exceptions import S3UploadFailedException
-from common.keys import DagContext, DagParams
-from lib.file_handling import ETAG_SEPARATOR
-from lib.s3.client import (
+from pipeline.lib.common.constants import S3_UPLOAD_CHUNK_SIZE_MB
+from pipeline.lib.common.exceptions import S3UploadFailedException
+from pipeline.lib.common.keys import DagContext, DagParams
+from pipeline.lib.file_handling import ETAG_SEPARATOR
+from pipeline.lib.s3.client import (
     S3_BUCKET_NOT_FOUND_ERROR_CODE,
     bucket_exists,
     create_bucket,
@@ -21,7 +21,7 @@ from lib.s3.client import (
     get_transfer_config,
     upload_file_to_s3,
 )
-from lib.s3.s3_utils import (
+from pipeline.lib.s3.s3_utils import (
     S3_FILE_NOT_FOUND_ETAG,
     S3_KEY_SEPARATOR,
     S3_PROTOCOL_PREFIX,

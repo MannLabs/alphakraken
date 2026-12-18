@@ -8,15 +8,15 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from airflow.sdk.exceptions import AirflowFailException
-from common.constants import LOG_FILE_NAME
-from common.keys import JobStates
-from common.quanting_env import QuantingEnv
-from jobs.pueue_ssh_job_handler import STATUS_CMD, PueueSSHJobHandler
+from pipeline.lib.common.constants import LOG_FILE_NAME
+from pipeline.lib.common.keys import JobStates
+from pipeline.lib.common.quanting_env import QuantingEnv
+from pipeline.lib.jobs.pueue_ssh_job_handler import STATUS_CMD, PueueSSHJobHandler
 
 from shared.keys import SoftwareTypes
 from shared.runners import OperatingSystems
 
-MODULE = "jobs.pueue_ssh_job_handler"
+MODULE = "pipeline.lib.jobs.pueue_ssh_job_handler"
 
 SSH_PREFIX = "box_ssh"
 RELATIVE_OUTPUT_PATH = "P1/out_raw_file_1.raw/custom"

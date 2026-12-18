@@ -3,7 +3,7 @@
 from pathlib import Path
 
 import pandas as pd
-from metrics.metrics.base import DataStore, Metrics, read_tsv
+from pipeline.lib.metrics.metrics.base import DataStore, Metrics, read_tsv
 
 
 class OutputFiles:

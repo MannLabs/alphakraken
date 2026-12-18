@@ -5,7 +5,7 @@ from typing import ClassVar
 
 import numpy as np
 import pandas as pd
-from metrics.metrics.base import DataStore, Metrics, read_csv
+from pipeline.lib.metrics.metrics.base import DataStore, Metrics, read_csv
 
 # must match the name given in run_skyline.sh
 SKYLINE_REPORT_FILE_NAME = "custom_iRT_report.csv"

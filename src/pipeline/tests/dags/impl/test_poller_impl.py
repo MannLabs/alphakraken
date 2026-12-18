@@ -2,7 +2,7 @@
 
 from unittest.mock import MagicMock, call, patch
 
-from dags.impl.poller_impl import _parse_squeue_output, poll_slurm_job_states
+from pipeline.dags.impl.poller_impl import _parse_squeue_output, poll_slurm_job_states
 from paramiko.ssh_exception import SSHException
 
 SSH_PREFIX = "some_cluster_ssh"
@@ -17,10 +17,10 @@ def test_parse_squeue_output() -> None:
     assert _parse_squeue_output("") == {}
 
 
-@patch("dags.impl.poller_impl.monotonic")
-@patch("dags.impl.poller_impl.sleep")
+@patch("pipeline.dags.impl.poller_impl.monotonic")
+@patch("pipeline.dags.impl.poller_impl.sleep")
 @patch("shared.db.slurm_jobs.upsert_states")
-@patch("dags.impl.poller_impl.get_cluster_ssh_hook")
+@patch("pipeline.dags.impl.poller_impl.get_cluster_ssh_hook")
 def test_poll_slurm_job_states_writes_states_and_reuses_hook(
     mock_get_cluster_ssh_hook: MagicMock,
     mock_update_slurm_jobs: MagicMock,
@@ -45,10 +45,10 @@ def test_poll_slurm_job_states_writes_states_and_reuses_hook(
     mock_hook.client.close.assert_called_once()
 
 
-@patch("dags.impl.poller_impl.monotonic")
-@patch("dags.impl.poller_impl.sleep")
+@patch("pipeline.dags.impl.poller_impl.monotonic")
+@patch("pipeline.dags.impl.poller_impl.sleep")
 @patch("shared.db.slurm_jobs.upsert_states")
-@patch("dags.impl.poller_impl.get_cluster_ssh_hook")
+@patch("pipeline.dags.impl.poller_impl.get_cluster_ssh_hook")
 def test_poll_slurm_job_states_reconnects_after_error(
     mock_get_cluster_ssh_hook: MagicMock,
     mock_update_slurm_jobs: MagicMock,

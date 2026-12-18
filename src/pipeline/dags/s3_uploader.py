@@ -6,17 +6,17 @@ from datetime import timedelta
 
 from airflow.providers.standard.operators.python import PythonOperator
 from airflow.sdk import DAG, Param, ParamsDict
-from callbacks import on_failure_callback
-from common.constants import (
+from pipeline.lib.callbacks import on_failure_callback
+from pipeline.lib.common.constants import (
     AIRFLOW_QUEUE_PREFIX,
     Pools,
 )
-from common.keys import (
+from pipeline.lib.common.keys import (
     DagParams,
     Dags,
     Tasks,
 )
-from dags.impl.s3_uploader_impl import upload_raw_file_to_s3
+from pipeline.dags.impl.s3_uploader_impl import upload_raw_file_to_s3
 
 with DAG(
     Dags.S3_UPLOADER,

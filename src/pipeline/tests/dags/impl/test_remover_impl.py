@@ -7,9 +7,9 @@ from unittest.mock import MagicMock, call, patch
 
 import pytest
 from airflow.sdk.exceptions import AirflowFailException
-from common.keys import XComKeys
-from common.settings import _INSTRUMENTS
-from dags.impl.remover_impl import (
+from pipeline.lib.common.keys import XComKeys
+from pipeline.lib.common.settings import _INSTRUMENTS
+from pipeline.dags.impl.remover_impl import (
     FileRemovalError,
     _change_folder_permissions,
     _decide_on_raw_files_to_remove,
@@ -22,7 +22,7 @@ from dags.impl.remover_impl import (
     get_raw_files_to_remove,
     remove_raw_files,
 )
-from raw_file_wrapper_factory import RawFileStemEmptyError, RemovePathProvider
+from pipeline.lib.raw_file_wrapper_factory import RawFileStemEmptyError, RemovePathProvider
 
 from shared.db.raw_files import RawFileFilter
 from shared.domain.raw_files import InstrumentFileStatus
@@ -41,11 +41,11 @@ from shared.tests.factories import raw_file
     },
     clear=True,
 )
-@patch("dags.impl.remover_impl._create_s3_client")
-@patch("dags.impl.remover_impl.get_purging_verification_type")
-@patch("dags.impl.remover_impl.get_airflow_variable")
-@patch("dags.impl.remover_impl._decide_on_raw_files_to_remove")
-@patch("dags.impl.remover_impl.put_xcom")
+@patch("pipeline.dags.impl.remover_impl._create_s3_client")
+@patch("pipeline.dags.impl.remover_impl.get_purging_verification_type")
+@patch("pipeline.dags.impl.remover_impl.get_airflow_variable")
+@patch("pipeline.dags.impl.remover_impl._decide_on_raw_files_to_remove")
+@patch("pipeline.dags.impl.remover_impl.put_xcom")
 def test_get_raw_files_to_remove(
     mock_put_xcom: MagicMock,
     mock_decide_on_raw_files_to_remove: MagicMock,
@@ -121,10 +121,10 @@ def test_get_raw_files_to_remove(
     },
     clear=True,
 )
-@patch("dags.impl.remover_impl.get_purging_verification_type", return_value="local")
-@patch("dags.impl.remover_impl.get_airflow_variable")
-@patch("dags.impl.remover_impl._decide_on_raw_files_to_remove")
-@patch("dags.impl.remover_impl.put_xcom")
+@patch("pipeline.dags.impl.remover_impl.get_purging_verification_type", return_value="local")
+@patch("pipeline.dags.impl.remover_impl.get_airflow_variable")
+@patch("pipeline.dags.impl.remover_impl._decide_on_raw_files_to_remove")
+@patch("pipeline.dags.impl.remover_impl.put_xcom")
 def test_get_raw_files_to_remove_with_instrument_overrides(
     mock_put_xcom: MagicMock,  # noqa: ARG001
     mock_decide_on_raw_files_to_remove: MagicMock,
@@ -174,9 +174,9 @@ def test_get_raw_files_to_remove_with_instrument_overrides(
     },
     clear=True,
 )
-@patch("dags.impl.remover_impl.get_purging_verification_type", return_value="local")
-@patch("dags.impl.remover_impl.get_airflow_variable")
-@patch("dags.impl.remover_impl.put_xcom")
+@patch("pipeline.dags.impl.remover_impl.get_purging_verification_type", return_value="local")
+@patch("pipeline.dags.impl.remover_impl.get_airflow_variable")
+@patch("pipeline.dags.impl.remover_impl.put_xcom")
 def test_get_raw_files_to_remove_switched_off(
     mock_put_xcom: MagicMock,
     mock_get_airflow_variable: MagicMock,
@@ -206,10 +206,10 @@ def test_get_raw_files_to_remove_switched_off(
 
 
 @patch.dict(_INSTRUMENTS, {"instrument1": {}, "instrument2": {}}, clear=True)
-@patch("dags.impl.remover_impl.get_purging_verification_type", return_value="local")
-@patch("dags.impl.remover_impl.get_airflow_variable")
-@patch("dags.impl.remover_impl._decide_on_raw_files_to_remove")
-@patch("dags.impl.remover_impl.put_xcom")
+@patch("pipeline.dags.impl.remover_impl.get_purging_verification_type", return_value="local")
+@patch("pipeline.dags.impl.remover_impl.get_airflow_variable")
+@patch("pipeline.dags.impl.remover_impl._decide_on_raw_files_to_remove")
+@patch("pipeline.dags.impl.remover_impl.put_xcom")
 def test_get_raw_files_to_remove_handle_error(
     mock_put_xcom: MagicMock,
     mock_decide_on_raw_files_to_remove: MagicMock,
@@ -240,11 +240,11 @@ def test_get_raw_files_to_remove_handle_error(
     )
 
 
-@patch("dags.impl.remover_impl.datetime")
-@patch("dags.impl.remover_impl.get_internal_instrument_data_path")
+@patch("pipeline.dags.impl.remover_impl.datetime")
+@patch("pipeline.dags.impl.remover_impl.get_internal_instrument_data_path")
 @patch("shared.db.raw_files.find")
-@patch("dags.impl.remover_impl._get_total_size")
-@patch("dags.impl.remover_impl.get_disk_usage")
+@patch("pipeline.dags.impl.remover_impl._get_total_size")
+@patch("pipeline.dags.impl.remover_impl.get_disk_usage")
 def test_decide_on_raw_files_to_remove_ok(
     mock_get_disk_usage: MagicMock,
     mock_get_total_size: MagicMock,
@@ -297,8 +297,8 @@ def test_decide_on_raw_files_to_remove_ok(
     )
 
 
-@patch("dags.impl.remover_impl.get_internal_instrument_data_path")
-@patch("dags.impl.remover_impl.get_disk_usage")
+@patch("pipeline.dags.impl.remover_impl.get_internal_instrument_data_path")
+@patch("pipeline.dags.impl.remover_impl.get_disk_usage")
 def test_decide_on_raw_files_to_remove_nothing_to_remove_ok(
     mock_get_disk_usage: MagicMock,
     mock_get_internal_instrument_data_path: MagicMock,
@@ -320,9 +320,9 @@ def test_decide_on_raw_files_to_remove_nothing_to_remove_ok(
     assert result == []
 
 
-@patch("dags.impl.remover_impl.RawFileWrapperFactory")
-@patch("dags.impl.remover_impl.create_file_identifier")
-@patch("dags.impl.remover_impl.get_file_size")
+@patch("pipeline.dags.impl.remover_impl.RawFileWrapperFactory")
+@patch("pipeline.dags.impl.remover_impl.create_file_identifier")
+@patch("pipeline.dags.impl.remover_impl.get_file_size")
 def test_get_total_size_ok(
     mock_get_file_size: MagicMock,
     mock_create_file_identifier: MagicMock,
@@ -377,7 +377,7 @@ def test_get_total_size_ok(
     )
 
 
-@patch("dags.impl.remover_impl.RawFileWrapperFactory")
+@patch("pipeline.dags.impl.remover_impl.RawFileWrapperFactory")
 def test_get_total_size_no_files_returned(
     mock_raw_file_wrapper_factory: MagicMock,
 ) -> None:
@@ -390,7 +390,7 @@ def test_get_total_size_no_files_returned(
     assert _get_total_size(mock_raw_file, verify_against_s3=False) == (0, 0)
 
 
-@patch("dags.impl.remover_impl.RawFileWrapperFactory")
+@patch("pipeline.dags.impl.remover_impl.RawFileWrapperFactory")
 def test_get_total_size_raises_correctly(
     mock_raw_file_wrapper_factory: MagicMock,
 ) -> None:
@@ -431,11 +431,11 @@ def test_remove_folder() -> None:
 
 @patch("shared.db.raw_files.update")
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.remover_impl.RawFileWrapperFactory")
-@patch("dags.impl.remover_impl.create_file_identifier")
-@patch("dags.impl.remover_impl._change_folder_permissions")
-@patch("dags.impl.remover_impl._remove_files")
-@patch("dags.impl.remover_impl._remove_folder")
+@patch("pipeline.dags.impl.remover_impl.RawFileWrapperFactory")
+@patch("pipeline.dags.impl.remover_impl.create_file_identifier")
+@patch("pipeline.dags.impl.remover_impl._change_folder_permissions")
+@patch("pipeline.dags.impl.remover_impl._remove_files")
+@patch("pipeline.dags.impl.remover_impl._remove_folder")
 def test_safe_remove_files_success(  # noqa: PLR0913
     mock_remove_folder: MagicMock,
     mock_remove_files: MagicMock,
@@ -480,11 +480,11 @@ def test_safe_remove_files_success(  # noqa: PLR0913
 
 @patch("shared.db.raw_files.update")
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.remover_impl.RawFileWrapperFactory")
-@patch("dags.impl.remover_impl.create_file_identifier")
-@patch("dags.impl.remover_impl._change_folder_permissions")
-@patch("dags.impl.remover_impl._remove_files")
-@patch("dags.impl.remover_impl._remove_folder")
+@patch("pipeline.dags.impl.remover_impl.RawFileWrapperFactory")
+@patch("pipeline.dags.impl.remover_impl.create_file_identifier")
+@patch("pipeline.dags.impl.remover_impl._change_folder_permissions")
+@patch("pipeline.dags.impl.remover_impl._remove_files")
+@patch("pipeline.dags.impl.remover_impl._remove_folder")
 def test_safe_remove_files_folder_success(  # noqa: PLR0913
     mock_remove_folder: MagicMock,
     mock_remove_files: MagicMock,
@@ -531,10 +531,10 @@ def test_safe_remove_files_folder_success(  # noqa: PLR0913
 
 @patch("shared.db.raw_files.update")
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.remover_impl.RawFileWrapperFactory")
-@patch("dags.impl.remover_impl.create_file_identifier")
-@patch("dags.impl.remover_impl._remove_files")
-@patch("dags.impl.remover_impl._remove_folder")
+@patch("pipeline.dags.impl.remover_impl.RawFileWrapperFactory")
+@patch("pipeline.dags.impl.remover_impl.create_file_identifier")
+@patch("pipeline.dags.impl.remover_impl._remove_files")
+@patch("pipeline.dags.impl.remover_impl._remove_folder")
 def test_safe_remove_files_file_not_existing(  # noqa: PLR0913 # too many args
     mock_remove_folder: MagicMock,
     mock_remove_files: MagicMock,
@@ -575,8 +575,8 @@ def test_safe_remove_files_file_not_existing(  # noqa: PLR0913 # too many args
 
 
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.remover_impl.RawFileWrapperFactory")
-@patch("dags.impl.remover_impl.create_file_identifier")
+@patch("pipeline.dags.impl.remover_impl.RawFileWrapperFactory")
+@patch("pipeline.dags.impl.remover_impl.create_file_identifier")
 def test_safe_remove_files_check_error(
     mock_create_file_identifier: MagicMock,
     mock_wrapper_factory: MagicMock,
@@ -638,10 +638,10 @@ def test_change_folder_permissions() -> None:
     sub_path_2.chmod.assert_not_called()
 
 
-@patch("dags.impl.remover_impl.get_purging_verification_type", return_value="local")
-@patch("dags.impl.remover_impl._update_file_remover_status")
-@patch("dags.impl.remover_impl.get_xcom")
-@patch("dags.impl.remover_impl._safe_remove_files")
+@patch("pipeline.dags.impl.remover_impl.get_purging_verification_type", return_value="local")
+@patch("pipeline.dags.impl.remover_impl._update_file_remover_status")
+@patch("pipeline.dags.impl.remover_impl.get_xcom")
+@patch("pipeline.dags.impl.remover_impl._safe_remove_files")
 def test_remove_raw_files_success(
     mock_safe_remove: MagicMock,
     mock_get_xcom: MagicMock,
@@ -660,10 +660,10 @@ def test_remove_raw_files_success(
     mock_update_status.assert_called_once_with(KrakenStatusValues.OK)
 
 
-@patch("dags.impl.remover_impl.get_purging_verification_type", return_value="local")
-@patch("dags.impl.remover_impl._update_file_remover_status")
-@patch("dags.impl.remover_impl.get_xcom")
-@patch("dags.impl.remover_impl._safe_remove_files")
+@patch("pipeline.dags.impl.remover_impl.get_purging_verification_type", return_value="local")
+@patch("pipeline.dags.impl.remover_impl._update_file_remover_status")
+@patch("pipeline.dags.impl.remover_impl.get_xcom")
+@patch("pipeline.dags.impl.remover_impl._safe_remove_files")
 def test_remove_raw_files_upstream_task_failed(
     mock_safe_remove: MagicMock,
     mock_get_xcom: MagicMock,
@@ -686,10 +686,10 @@ def test_remove_raw_files_upstream_task_failed(
     )
 
 
-@patch("dags.impl.remover_impl.get_purging_verification_type", return_value="local")
-@patch("dags.impl.remover_impl._update_file_remover_status")
-@patch("dags.impl.remover_impl.get_xcom")
-@patch("dags.impl.remover_impl._safe_remove_files")
+@patch("pipeline.dags.impl.remover_impl.get_purging_verification_type", return_value="local")
+@patch("pipeline.dags.impl.remover_impl._update_file_remover_status")
+@patch("pipeline.dags.impl.remover_impl.get_xcom")
+@patch("pipeline.dags.impl.remover_impl._safe_remove_files")
 def test_remove_raw_files_tolerated_error(
     mock_safe_remove: MagicMock,
     mock_get_xcom: MagicMock,
@@ -709,10 +709,10 @@ def test_remove_raw_files_tolerated_error(
     mock_update_status.assert_called_once_with(KrakenStatusValues.OK)
 
 
-@patch("dags.impl.remover_impl.get_purging_verification_type", return_value="local")
-@patch("dags.impl.remover_impl._update_file_remover_status")
-@patch("dags.impl.remover_impl.get_xcom")
-@patch("dags.impl.remover_impl._safe_remove_files")
+@patch("pipeline.dags.impl.remover_impl.get_purging_verification_type", return_value="local")
+@patch("pipeline.dags.impl.remover_impl._update_file_remover_status")
+@patch("pipeline.dags.impl.remover_impl.get_xcom")
+@patch("pipeline.dags.impl.remover_impl._safe_remove_files")
 def test_remove_raw_files_errors_exceed_threshold(
     mock_safe_remove: MagicMock,
     mock_get_xcom: MagicMock,
@@ -738,7 +738,7 @@ def test_remove_raw_files_errors_exceed_threshold(
 
 
 @pytest.mark.parametrize("check_result", [True, False])
-@patch("dags.impl.remover_impl.create_file_identifier")
+@patch("pipeline.dags.impl.remover_impl.create_file_identifier")
 def test_is_file_on_backup(
     mock_create_file_identifier: MagicMock, *, check_result: bool
 ) -> None:

@@ -10,31 +10,31 @@ from airflow.providers.standard.operators.python import (
 )
 from airflow.sdk import DAG, Param, ParamsDict
 from airflow.task.trigger_rule import TriggerRule
-from callbacks import on_failure_callback
-from common.constants import (
+from pipeline.lib.callbacks import on_failure_callback
+from pipeline.lib.common.constants import (
     AIRFLOW_QUEUE_PREFIX,
     Pools,
 )
-from common.keys import (
+from pipeline.lib.common.keys import (
     DAG_DELIMITER,
     DagParams,
     Dags,
     OpArgs,
     Tasks,
 )
-from common.settings import (
+from pipeline.lib.common.settings import (
     Concurrency,
     Timings,
     get_instrument_ids,
 )
-from impl.handler_impl import (
+from pipeline.dags.impl.handler_impl import (
     compute_checksum,
     copy_raw_file,
     start_acquisition_processor,
     start_file_mover,
     start_s3_uploader,
 )
-from sensors.acquisition_monitor import AcquisitionMonitor
+from pipeline.lib.sensors.acquisition_monitor import AcquisitionMonitor
 
 from shared.yamlsettings import is_s3_upload_enabled
 

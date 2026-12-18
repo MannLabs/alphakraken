@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 
-from common.quanting_env import QuantingEnv
+from pipeline.lib.common.quanting_env import QuantingEnv
 
 # The aliases are a contract with consumers outside this code base and must not change
 # silently: `cluster_scripts/submit_job.sh` reads the exported ones off the environment,

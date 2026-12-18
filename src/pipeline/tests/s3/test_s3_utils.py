@@ -4,8 +4,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from airflow.sdk.exceptions import AirflowFailException
-from lib.s3.client import S3_FILE_NOT_FOUND_ETAG
-from lib.s3.s3_utils import (
+from pipeline.lib.s3.client import S3_FILE_NOT_FOUND_ETAG
+from pipeline.lib.s3.s3_utils import (
     S3_MAX_BUCKET_NAME_LENGTH,
     _normalize_for_s3,
     is_upload_needed,
@@ -136,7 +136,7 @@ def test_is_upload_needed_should_return_true_when_file_not_found() -> None:
     local_etag = "abc123"
     mock_s3_client = MagicMock()
 
-    with patch("lib.s3.s3_utils.get_etag") as mock_get_etag:
+    with patch("pipeline.lib.s3.s3_utils.get_etag") as mock_get_etag:
         mock_get_etag.return_value = (S3_FILE_NOT_FOUND_ETAG, -1)
 
         # when
@@ -155,7 +155,7 @@ def test_is_upload_needed_should_return_false_when_etag_matches() -> None:
     local_etag = "abc123"
     mock_s3_client = MagicMock()
 
-    with patch("lib.s3.s3_utils.get_etag") as mock_get_etag:
+    with patch("pipeline.lib.s3.s3_utils.get_etag") as mock_get_etag:
         mock_get_etag.return_value = ("abc123", 1024)
 
         # when
@@ -173,7 +173,7 @@ def test_is_upload_needed_should_raise_error_when_etag_mismatch() -> None:
     local_etag = "abc123"
     mock_s3_client = MagicMock()
 
-    with patch("lib.s3.s3_utils.get_etag") as mock_get_etag:
+    with patch("pipeline.lib.s3.s3_utils.get_etag") as mock_get_etag:
         mock_get_etag.return_value = ("different_etag", 1024)
 
         # when / then

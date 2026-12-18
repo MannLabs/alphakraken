@@ -8,7 +8,7 @@ os.environ["MOUNTS_PATH"] = "./tmp/test/mounts"
 from collections.abc import Callable
 
 import pytest
-from common.quanting_env import QuantingEnv
+from pipeline.lib.common.quanting_env import QuantingEnv
 
 _QUANTING_ENV_DEFAULTS = {
     "raw_file_path": "/pool/backup/instrument1/1970_01/test_file.raw",

@@ -66,7 +66,7 @@ x-airflow-common: &airflow-common
     AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql+psycopg://${POSTGRES_USER:?error}:${POSTGRES_PASSWORD:?error}@${POSTGRES_HOST:?error}:${POSTGRES_PORT:?error}/${POSTGRES_DB:?error}
     AIRFLOW__CELERY__BROKER_URL: redis://:@${REDIS_HOST:?error}:${REDIS_PORT:?error}/0
     # preloads heavy libraries to speed up task startup, cf. celery_config.py
-    AIRFLOW__CELERY__CELERY_CONFIG_OPTIONS: celery_config.CELERY_CONFIG
+    AIRFLOW__CELERY__CELERY_CONFIG_OPTIONS: pipeline.lib.celery_config.CELERY_CONFIG
     AIRFLOW__API__SECRET_KEY: "some-random-string-here"
     # signs the JWTs between api-server, workers and UI; must be identical on all machines
     AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_JWT_SECRET:?error}
@@ -110,10 +110,10 @@ x-airflow-common: &airflow-common
     - *timings-yaml
     #    # Uncomment for local development so that changes to DAGs and Tasks are immediately active
     #    # Note that this part is defined another time for the airflow-worker-test1
-    #- ./src/pipeline/dags:/opt/airflow/dags
+    #- ./src/pipeline/dags:/opt/airflow/src/pipeline/dags
     #- ./src/pipeline/config:/opt/airflow/config
-    #- ./src/pipeline/lib:/opt/airflow/lib
-    #- ./src/shared:/opt/airflow/shared
+    #- ./src/pipeline/lib:/opt/airflow/src/pipeline/lib
+    #- ./src/shared:/opt/airflow/src/shared
 
 x-airflow-worker:
   # This is the configuration for the production workers. For the test worker, the volume mapping is overwritten.
@@ -540,10 +540,10 @@ services:
       # to write the raw file data to the backup pool:
       - ${MOUNTS_PATH:?error}/backup/test1:/opt/airflow/mounts/backup/test1:rw
       # for the test1 worker, changes to DAGs and Tasks are immediately active
-      - ./src/pipeline/dags:/opt/airflow/dags
+      - ./src/pipeline/dags:/opt/airflow/src/pipeline/dags
       - ./src/pipeline/config:/opt/airflow/config
-      - ./src/pipeline/lib:/opt/airflow/lib
-      - ./src/shared:/opt/airflow/shared
+      - ./src/pipeline/lib:/opt/airflow/src/pipeline/lib
+      - ./src/shared:/opt/airflow/src/shared
 
   ########################################## FILE MOVER/REMOVER WORKERS ##########################################
 

@@ -7,22 +7,22 @@ from typing import TYPE_CHECKING
 
 from airflow.sdk import DAG, Param, ParamsDict, task, task_group
 from airflow.task.trigger_rule import TriggerRule
-from callbacks import on_failure_callback
-from common.constants import AIRFLOW_QUEUE_PREFIX
-from common.keys import (
+from pipeline.lib.callbacks import on_failure_callback
+from pipeline.lib.common.constants import AIRFLOW_QUEUE_PREFIX
+from pipeline.lib.common.keys import (
     DAG_DELIMITER,
     DagParams,
     Dags,
     TaskGroups,
     Tasks,
 )
-from common.settings import (
+from pipeline.lib.common.settings import (
     Concurrency,
     Timings,
     get_instrument_ids_with_value,
 )
-from common.utils import get_minutes_since_fixed_time_point
-from impl.processor_impl import (
+from pipeline.lib.common.utils import get_minutes_since_fixed_time_point
+from pipeline.dags.impl.processor_impl import (
     check_job_result,
     compute_metrics,
     finalize_raw_file_status,
@@ -30,7 +30,7 @@ from impl.processor_impl import (
     resolve_settings,
     submit_job,
 )
-from sensors.ssh_sensor import (
+from pipeline.lib.sensors.ssh_sensor import (
     WaitForJobFinishSensor,
     WaitForJobStartSensor,
 )

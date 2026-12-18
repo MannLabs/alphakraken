@@ -7,21 +7,21 @@ from datetime import timedelta
 import pendulum
 from airflow.providers.standard.operators.python import PythonOperator
 from airflow.sdk import DAG
-from callbacks import on_failure_callback
-from common.constants import AIRFLOW_QUEUE_PREFIX
-from common.keys import (
+from pipeline.lib.callbacks import on_failure_callback
+from pipeline.lib.common.constants import AIRFLOW_QUEUE_PREFIX
+from pipeline.lib.common.keys import (
     DAG_DELIMITER,
     Dags,
     OpArgs,
     Tasks,
 )
-from common.settings import Timings, get_instrument_ids
-from impl.watcher_impl import (
+from pipeline.lib.common.settings import Timings, get_instrument_ids
+from pipeline.dags.impl.watcher_impl import (
     decide_raw_file_handling,
     get_unknown_raw_files,
     start_acquisition_handler,
 )
-from sensors.file_sensor import FileCreationSensor
+from pipeline.lib.sensors.file_sensor import FileCreationSensor
 
 
 def create_instrument_watcher_dag(instrument_id: str) -> None:

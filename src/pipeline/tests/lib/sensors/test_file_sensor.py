@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytz
-from lib.sensors.file_sensor import (
+from pipeline.lib.sensors.file_sensor import (
     FileCreationSensor,
     _check_health,
     _check_path_health,
@@ -19,7 +19,7 @@ from shared.domain.status import KrakenStatusValues
 def get_sensor() -> FileCreationSensor:
     """Get an instance of the sensor."""
     with patch(
-        "lib.sensors.file_sensor.get_internal_instrument_data_path"
+        "pipeline.lib.sensors.file_sensor.get_internal_instrument_data_path"
     ) as mock_get:
         mock_get.return_value = Path("/opt/airflow/acquisition_pcs/apc_tims_1")
         return FileCreationSensor(
@@ -27,8 +27,8 @@ def get_sensor() -> FileCreationSensor:
         )
 
 
-@patch("lib.sensors.file_sensor.RawFileWrapperFactory")
-@patch("lib.sensors.file_sensor._check_health")
+@patch("pipeline.lib.sensors.file_sensor.RawFileWrapperFactory")
+@patch("pipeline.lib.sensors.file_sensor._check_health")
 def test_poke_file_not_created(
     mock_check_health: MagicMock,
     mock_raw_file_wrapper_factory: MagicMock,
@@ -52,8 +52,8 @@ def test_poke_file_not_created(
     mock_check_health.assert_called_once_with("some_instrument_id")
 
 
-@patch("lib.sensors.file_sensor.RawFileWrapperFactory")
-@patch("lib.sensors.file_sensor._check_health")
+@patch("pipeline.lib.sensors.file_sensor.RawFileWrapperFactory")
+@patch("pipeline.lib.sensors.file_sensor._check_health")
 def test_poke_file_created(
     mock_check_health: MagicMock,
     mock_raw_file_wrapper_factory: MagicMock,
@@ -77,9 +77,9 @@ def test_poke_file_created(
     mock_check_health.assert_called_once_with("some_instrument_id")
 
 
-@patch("lib.sensors.file_sensor.RawFileWrapperFactory")
-@patch("lib.sensors.file_sensor._check_health")
-@patch("lib.sensors.file_sensor.datetime")
+@patch("pipeline.lib.sensors.file_sensor.RawFileWrapperFactory")
+@patch("pipeline.lib.sensors.file_sensor._check_health")
+@patch("pipeline.lib.sensors.file_sensor.datetime")
 def test_file_creation_sensor_timeout(
     mock_datetime: MagicMock,
     mock_check_health: MagicMock,  # noqa: ARG001
@@ -97,10 +97,10 @@ def test_file_creation_sensor_timeout(
 
 
 @patch("shared.db.status.update")
-@patch("lib.sensors.file_sensor.get_internal_instrument_data_path")
-@patch("lib.sensors.file_sensor.get_internal_backup_path_for_instrument")
-@patch("lib.sensors.file_sensor.get_internal_output_path")
-@patch("lib.sensors.file_sensor.get_disk_usage")
+@patch("pipeline.lib.sensors.file_sensor.get_internal_instrument_data_path")
+@patch("pipeline.lib.sensors.file_sensor.get_internal_backup_path_for_instrument")
+@patch("pipeline.lib.sensors.file_sensor.get_internal_output_path")
+@patch("pipeline.lib.sensors.file_sensor.get_disk_usage")
 def test_check_health_when_all_paths_exist(
     mock_get_disk_usage: MagicMock,
     mock_get_output_path: MagicMock,
@@ -148,10 +148,10 @@ def test_check_health_when_all_paths_exist(
 
 
 @patch("shared.db.status.update")
-@patch("lib.sensors.file_sensor.get_internal_instrument_data_path")
-@patch("lib.sensors.file_sensor.get_internal_backup_path_for_instrument")
-@patch("lib.sensors.file_sensor.get_internal_output_path")
-@patch("lib.sensors.file_sensor.get_disk_usage")
+@patch("pipeline.lib.sensors.file_sensor.get_internal_instrument_data_path")
+@patch("pipeline.lib.sensors.file_sensor.get_internal_backup_path_for_instrument")
+@patch("pipeline.lib.sensors.file_sensor.get_internal_output_path")
+@patch("pipeline.lib.sensors.file_sensor.get_disk_usage")
 def test_check_health_when_no_paths_exist(
     mock_get_disk_usage: MagicMock,
     mock_get_output_path: MagicMock,

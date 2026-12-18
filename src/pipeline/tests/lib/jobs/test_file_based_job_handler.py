@@ -5,9 +5,9 @@ from unittest.mock import MagicMock, mock_open, patch
 
 import pytest
 from airflow.sdk.exceptions import AirflowFailException
-from common.keys import JobStates
-from common.quanting_env import QuantingEnv
-from jobs._experimental.file_based_job_handler import FileBasedJobHandler
+from pipeline.lib.common.keys import JobStates
+from pipeline.lib.common.quanting_env import QuantingEnv
+from pipeline.lib.jobs._experimental.file_based_job_handler import FileBasedJobHandler
 
 from shared.path_views import AIRFLOW_CONTAINER_VIEW, Locations
 

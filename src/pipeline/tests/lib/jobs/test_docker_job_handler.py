@@ -6,8 +6,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from airflow.sdk.exceptions import AirflowFailException
-from common.keys import JobStates
-from common.quanting_env import QuantingEnv
+from pipeline.lib.common.keys import JobStates
+from pipeline.lib.common.quanting_env import QuantingEnv
 
 from shared.keys import SoftwareTypes
 from shared.path_views import Locations, View
@@ -17,7 +17,7 @@ pytest.importorskip("docker")
 
 from docker.errors import ImageNotFound, NotFound
 
-MODULE = "jobs.docker_job_handler"
+MODULE = "pipeline.lib.jobs.docker_job_handler"
 
 DOCKER_HOST_VIEW = View(
     "docker host",
@@ -50,7 +50,7 @@ DEFAULT_STATE = {
 def handler() -> MagicMock:
     """Create a DockerJobHandler with a mocked docker client."""
     with patch(f"{MODULE}.docker.from_env") as mock_from_env:
-        from jobs.docker_job_handler import DockerJobHandler
+        from pipeline.lib.jobs.docker_job_handler import DockerJobHandler
 
         handler_ = DockerJobHandler(DOCKER_HOST_VIEW)
         handler_._client = mock_from_env.return_value

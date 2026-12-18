@@ -5,16 +5,16 @@ from unittest.mock import MagicMock, call, patch
 
 import pytest
 from airflow.sdk.exceptions import AirflowFailException, AirflowSkipException
-from common.keys import DagContext, DagParams, XComKeys
-from common.settings import _INSTRUMENTS
-from dags.impl.mover_impl import (
+from pipeline.lib.common.keys import DagContext, DagParams, XComKeys
+from pipeline.lib.common.settings import _INSTRUMENTS
+from pipeline.dags.impl.mover_impl import (
     _check_main_file_to_move,
     _get_files_to_move,
     _move_files,
     get_files_to_move,
     move_files,
 )
-from raw_file_wrapper_factory import MovePathProvider
+from pipeline.lib.raw_file_wrapper_factory import MovePathProvider
 
 from shared.domain.raw_files import InstrumentFileStatus
 
@@ -30,8 +30,8 @@ def mock_raw_file() -> MagicMock:
 
 
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.mover_impl.RawFileWrapperFactory.create_write_wrapper")
-@patch("dags.impl.mover_impl.put_xcom")
+@patch("pipeline.dags.impl.mover_impl.RawFileWrapperFactory.create_write_wrapper")
+@patch("pipeline.dags.impl.mover_impl.put_xcom")
 def test_get_files_to_move_correctly_puts_files_to_xcom(
     mock_put_xcom: MagicMock,
     mock_create_write_wrapper: MagicMock,
@@ -78,8 +78,8 @@ def test_get_files_to_move_correctly_puts_files_to_xcom(
     ],
 )
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.mover_impl.RawFileWrapperFactory.create_write_wrapper")
-@patch("dags.impl.mover_impl.put_xcom")
+@patch("pipeline.dags.impl.mover_impl.RawFileWrapperFactory.create_write_wrapper")
+@patch("pipeline.dags.impl.mover_impl.put_xcom")
 def test_get_files_to_move_no_files_to_move(  # noqa: PLR0913
     mock_put_xcom: MagicMock,
     mock_create_write_wrapper: MagicMock,
@@ -107,12 +107,12 @@ def test_get_files_to_move_no_files_to_move(  # noqa: PLR0913
 
 @patch.dict(_INSTRUMENTS, {"instrument1": {"type": "some_type"}})
 @patch("shared.db.raw_files.update")
-@patch("dags.impl.mover_impl.get_xcom")
-@patch("dags.impl.mover_impl.Path")
+@patch("pipeline.dags.impl.mover_impl.get_xcom")
+@patch("pipeline.dags.impl.mover_impl.Path")
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.mover_impl._check_main_file_to_move")
-@patch("dags.impl.mover_impl._get_files_to_move")
-@patch("dags.impl.mover_impl._move_files")
+@patch("pipeline.dags.impl.mover_impl._check_main_file_to_move")
+@patch("pipeline.dags.impl.mover_impl._get_files_to_move")
+@patch("pipeline.dags.impl.mover_impl._move_files")
 def test_move_file_success(  # noqa: PLR0913
     mock_move_files: MagicMock,
     mock_get_files_to_move: MagicMock,
@@ -193,7 +193,7 @@ def test_get_files_to_move_only_dst_exists_ok() -> None:
     assert _get_files_to_move({mock_src_path: mock_dst_path}) == ({}, {})
 
 
-@patch("dags.impl.mover_impl.compare_paths")
+@patch("pipeline.dags.impl.mover_impl.compare_paths")
 def test_get_files_to_move_both_files_exist_but_different_raises(
     mock_compare_paths: MagicMock,
 ) -> None:
@@ -213,7 +213,7 @@ def test_get_files_to_move_both_files_exist_but_different_raises(
     mock_compare_paths.assert_called_once_with(mock_src_path, mock_dst_path)
 
 
-@patch("dags.impl.mover_impl.compare_paths")
+@patch("pipeline.dags.impl.mover_impl.compare_paths")
 def test_get_files_to_move_both_files_exist_but_are_equal(
     mock_compare_paths: MagicMock,
 ) -> None:
@@ -234,7 +234,7 @@ def test_get_files_to_move_both_files_exist_but_are_equal(
     mock_compare_paths.assert_called_once_with(mock_src_path, mock_dst_path)
 
 
-@patch("dags.impl.mover_impl.shutil.move")
+@patch("pipeline.dags.impl.mover_impl.shutil.move")
 def test_move_files_success(
     mock_shutil_move: MagicMock,
 ) -> None:
@@ -258,7 +258,7 @@ def test_move_files_success(
     mock_dst_path2.parent.mkdir.assert_not_called()
 
 
-@patch("dags.impl.mover_impl.shutil.move")
+@patch("pipeline.dags.impl.mover_impl.shutil.move")
 def test_move_files_rename_success(
     mock_shutil_move: MagicMock,
 ) -> None:
@@ -280,7 +280,7 @@ def test_move_files_rename_success(
     mock_src_path2.rename.assert_called_once_with(f"{mock_src_path2}.deleteme")
 
 
-@patch("dags.impl.mover_impl.shutil.move")
+@patch("pipeline.dags.impl.mover_impl.shutil.move")
 def test_move_files_permission_error_not_dir_no_rename(
     mock_shutil_move: MagicMock,
 ) -> None:
@@ -300,9 +300,9 @@ def test_move_files_permission_error_not_dir_no_rename(
     mock_src_path1.rename.assert_not_called()
 
 
-@patch("dags.impl.mover_impl.get_xcom")
-@patch("dags.impl.mover_impl.get_file_size")
-@patch("dags.impl.mover_impl.get_main_file_size_from_db")
+@patch("pipeline.dags.impl.mover_impl.get_xcom")
+@patch("pipeline.dags.impl.mover_impl.get_file_size")
+@patch("pipeline.dags.impl.mover_impl.get_main_file_size_from_db")
 def test_check_main_file_to_move_file_size_matches_database_record(
     mock_get_main_file_size_from_db: MagicMock,
     mock_get_file_size: MagicMock,
@@ -322,9 +322,9 @@ def test_check_main_file_to_move_file_size_matches_database_record(
     mock_get_file_size.assert_called_once_with(Path("path/to/file"))
 
 
-@patch("dags.impl.mover_impl.get_xcom")
-@patch("dags.impl.mover_impl.get_file_size")
-@patch("dags.impl.mover_impl.get_main_file_size_from_db")
+@patch("pipeline.dags.impl.mover_impl.get_xcom")
+@patch("pipeline.dags.impl.mover_impl.get_file_size")
+@patch("pipeline.dags.impl.mover_impl.get_main_file_size_from_db")
 def test_check_main_file_to_move_file_size_does_not_match_database_record_raises_exception(
     mock_get_main_file_size_from_db: MagicMock,
     mock_get_file_size: MagicMock,

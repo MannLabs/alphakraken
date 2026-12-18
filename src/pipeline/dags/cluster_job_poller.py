@@ -7,10 +7,10 @@ from datetime import timedelta
 import pendulum
 from airflow.providers.standard.operators.python import PythonOperator
 from airflow.sdk import DAG
-from common.constants import AIRFLOW_QUEUE_PREFIX
-from common.keys import Dags, Tasks
-from common.settings import Timings
-from impl.poller_impl import poll_slurm_job_states
+from pipeline.lib.common.constants import AIRFLOW_QUEUE_PREFIX
+from pipeline.lib.common.keys import Dags, Tasks
+from pipeline.lib.common.settings import Timings
+from pipeline.dags.impl.poller_impl import poll_slurm_job_states
 
 from shared.keys import JobEngines
 from shared.runners import RUNNERS

@@ -8,12 +8,12 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from metrics.metrics.alphadia import calc_alphadia_metrics
-from metrics.metrics.base import read_csv
-from metrics.metrics.diann import calc_diann_metrics
-from metrics.metrics.msqc import calc_msqc_metrics
-from metrics.metrics.peaks import calc_peaks_metrics
-from metrics.metrics.skyline import calc_skyline_metrics
+from pipeline.lib.metrics.metrics.alphadia import calc_alphadia_metrics
+from pipeline.lib.metrics.metrics.base import read_csv
+from pipeline.lib.metrics.metrics.diann import calc_diann_metrics
+from pipeline.lib.metrics.metrics.msqc import calc_msqc_metrics
+from pipeline.lib.metrics.metrics.peaks import calc_peaks_metrics
+from pipeline.lib.metrics.metrics.skyline import calc_skyline_metrics
 
 # from metrics.metrics.skyline import calc_skyline_metrics # dummy code for adding new metrics
 from shared.keys import MetricsTypes

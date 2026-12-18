@@ -6,10 +6,10 @@ from pathlib import Path
 
 from airflow.sdk.exceptions import AirflowFailException, AirflowSkipException
 from airflow.sdk.execution_time.task_runner import RuntimeTaskInstance as TaskInstance
-from common.keys import DagContext, DagParams, Tasks, XComKeys
-from common.utils import get_xcom, put_xcom
-from file_handling import compare_paths, get_file_size
-from raw_file_wrapper_factory import (
+from pipeline.lib.common.keys import DagContext, DagParams, Tasks, XComKeys
+from pipeline.lib.common.utils import get_xcom, put_xcom
+from pipeline.lib.file_handling import compare_paths, get_file_size
+from pipeline.lib.raw_file_wrapper_factory import (
     MovePathProvider,
     RawFileWrapperFactory,
     get_main_file_size_from_db,

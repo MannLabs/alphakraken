@@ -8,7 +8,7 @@ import abc
 import logging
 
 from airflow.sdk.exceptions import AirflowFailException
-from common.quanting_env import QuantingEnv
+from pipeline.lib.common.quanting_env import QuantingEnv
 
 from shared.keys import EnvVars, JobEngines
 from shared.path_views import DOCKER_HOST_VIEW, Locations
@@ -24,7 +24,7 @@ def _get_job_handler(runner: Runner) -> "JobHandler":
     """Factory function to get the job handler for the engine of the given runner."""
     engine = runner.engine
     if engine == JobEngines.SLURM:
-        from jobs.slurm_ssh_job_handler import SlurmSSHJobHandler
+        from pipeline.lib.jobs.slurm_ssh_job_handler import SlurmSSHJobHandler
 
         assert runner.ssh_connection_id_prefix is not None
 
@@ -35,7 +35,7 @@ def _get_job_handler(runner: Runner) -> "JobHandler":
 
     if engine == JobEngines.DOCKER:
         try:
-            from jobs.docker_job_handler import DockerJobHandler
+            from pipeline.lib.jobs.docker_job_handler import DockerJobHandler
         except ImportError as e:
             raise AirflowFailException(
                 f"The '{JobEngines.DOCKER}' job engine requires the optional requirements in "
@@ -52,7 +52,7 @@ def _get_job_handler(runner: Runner) -> "JobHandler":
         return DockerJobHandler(DOCKER_HOST_VIEW)
 
     if engine == JobEngines.SIMPLE_SSH:
-        from jobs.simple_ssh_job_handler import SimpleSSHJobHandler
+        from pipeline.lib.jobs.simple_ssh_job_handler import SimpleSSHJobHandler
 
         assert runner.ssh_connection_id_prefix is not None
 
@@ -64,7 +64,7 @@ def _get_job_handler(runner: Runner) -> "JobHandler":
         )
 
     if engine == JobEngines.PUEUE_SSH:
-        from jobs.pueue_ssh_job_handler import PueueSSHJobHandler
+        from pipeline.lib.jobs.pueue_ssh_job_handler import PueueSSHJobHandler
 
         assert runner.ssh_connection_id_prefix is not None
 
@@ -76,7 +76,7 @@ def _get_job_handler(runner: Runner) -> "JobHandler":
         )
 
     if engine == JobEngines.FILE_BASED:
-        from jobs._experimental.file_based_job_handler import FileBasedJobHandler
+        from pipeline.lib.jobs._experimental.file_based_job_handler import FileBasedJobHandler
 
         logging.info("Using FileBasedJobHandler")
         return FileBasedJobHandler()

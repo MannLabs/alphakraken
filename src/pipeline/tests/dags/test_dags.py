@@ -6,7 +6,7 @@ from unittest.mock import patch
 import pytest
 from airflow.models import DagBag
 from airflow.sdk import Connection
-from common.settings import Timings
+from pipeline.lib.common.settings import Timings
 
 DAG_FOLDER = Path(__file__).parent / Path("../../dags")
 

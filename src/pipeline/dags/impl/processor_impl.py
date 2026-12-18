@@ -8,17 +8,17 @@ from pathlib import Path, PurePath
 from airflow.sdk.exceptions import AirflowFailException
 from airflow.sdk.execution_time.task_runner import RuntimeTaskInstance as TaskInstance
 from airflow.utils.state import TaskInstanceState
-from common.constants import (
+from pipeline.lib.common.constants import (
     ERROR_CODE_TO_STRING,
     AlphaDiaConstants,
 )
-from common.exceptions import (
+from pipeline.lib.common.exceptions import (
     QuantingFailedException,
     QuantingFailedKnownErrorException,
     QuantingFailedNewErrorException,
     QuantingFailedUnknownErrorException,
 )
-from common.keys import (
+from pipeline.lib.common.keys import (
     TIME_ELAPSED_METRIC,
     AirflowVars,
     CustomAlphaDiaStates,
@@ -28,18 +28,18 @@ from common.keys import (
     Tasks,
     XComKeys,
 )
-from common.paths import (
+from pipeline.lib.common.paths import (
     get_internal_output_path,
     get_internal_output_path_for_raw_file,
 )
-from common.quanting_env import QuantingEnv
-from common.settings import get_instrument_settings
-from common.utils import (
+from pipeline.lib.common.quanting_env import QuantingEnv
+from pipeline.lib.common.settings import get_instrument_settings
+from pipeline.lib.common.utils import (
     get_airflow_variable,
     get_xcom,
     put_xcom,
 )
-from jobs.job_handler import (
+from pipeline.lib.jobs.job_handler import (
     get_job_result,
     start_job,
 )
@@ -510,7 +510,7 @@ def compute_metrics(
     :param time_elapsed: Elapsed time from the quanting job, added to metrics if provided.
     """
     # imported here as it pulls in pandas (~1s), which would otherwise slow down every task of this DAG
-    from metrics.metrics_calculator import calc_metrics
+    from pipeline.lib.metrics.metrics_calculator import calc_metrics
 
     quanting_env = QuantingEnv.from_dict(quanting_env_dict)
 

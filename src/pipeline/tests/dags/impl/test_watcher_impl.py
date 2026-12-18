@@ -8,7 +8,7 @@ import pytest
 import pytz
 from airflow.exceptions import DagNotFound
 from airflow.sdk.exceptions import AirflowFailException
-from dags.impl.watcher_impl import (
+from pipeline.dags.impl.watcher_impl import (
     _add_raw_file_to_db,
     _file_meets_age_criterion,
     _get_collision_flag,
@@ -18,7 +18,7 @@ from dags.impl.watcher_impl import (
     get_unknown_raw_files,
     start_acquisition_handler,
 )
-from lib.common.keys import OpArgs, XComKeys
+from pipeline.lib.common.keys import OpArgs, XComKeys
 
 from shared.db.raw_files import RawFileFilter
 from shared.domain.errors import AlreadyExistsError
@@ -30,9 +30,9 @@ from shared.tests.factories import project
 SOME_INSTRUMENT_ID = "_test1_"
 
 
-@patch("dags.impl.watcher_impl.get_file_creation_timestamp")
+@patch("pipeline.dags.impl.watcher_impl.get_file_creation_timestamp")
 @patch("shared.db.raw_files.add")
-@patch("dags.impl.watcher_impl._get_collision_flag")
+@patch("pipeline.dags.impl.watcher_impl._get_collision_flag")
 def test_add_raw_file_to_db(
     mock_get_collision_flag: MagicMock,
     mock_add_raw_file: MagicMock,
@@ -66,12 +66,12 @@ def test_add_raw_file_to_db(
     )
 
 
-@patch("dags.impl.watcher_impl.RawFileWrapperFactory")
+@patch("pipeline.dags.impl.watcher_impl.RawFileWrapperFactory")
 @patch("shared.db.raw_files.find")
-@patch("dags.impl.watcher_impl.get_main_file_size_from_db")
-@patch("dags.impl.watcher_impl._is_collision")
-@patch("dags.impl.watcher_impl._sort_by_creation_date")
-@patch("dags.impl.watcher_impl.put_xcom")
+@patch("pipeline.dags.impl.watcher_impl.get_main_file_size_from_db")
+@patch("pipeline.dags.impl.watcher_impl._is_collision")
+@patch("pipeline.dags.impl.watcher_impl._sort_by_creation_date")
+@patch("pipeline.dags.impl.watcher_impl.put_xcom")
 def test_get_unknown_raw_files_with_existing_files_in_db(  # noqa: PLR0913
     mock_put_xcom: MagicMock,
     mock_sort: MagicMock,
@@ -131,12 +131,12 @@ def test_get_unknown_raw_files_with_existing_files_in_db(  # noqa: PLR0913
     )
 
 
-@patch("dags.impl.watcher_impl.RawFileWrapperFactory")
+@patch("pipeline.dags.impl.watcher_impl.RawFileWrapperFactory")
 @patch("shared.db.raw_files.find")
-@patch("dags.impl.watcher_impl.get_main_file_size_from_db")
-@patch("dags.impl.watcher_impl._is_collision")
-@patch("dags.impl.watcher_impl._sort_by_creation_date")
-@patch("dags.impl.watcher_impl.put_xcom")
+@patch("pipeline.dags.impl.watcher_impl.get_main_file_size_from_db")
+@patch("pipeline.dags.impl.watcher_impl._is_collision")
+@patch("pipeline.dags.impl.watcher_impl._sort_by_creation_date")
+@patch("pipeline.dags.impl.watcher_impl.put_xcom")
 def test_get_unknown_raw_files_with_existing_files_in_db_case_insensitive(  # noqa: PLR0913
     mock_put_xcom: MagicMock,
     mock_sort: MagicMock,
@@ -218,7 +218,7 @@ def test_collision_if_size_mismatch() -> None:
     assert _is_collision(mock_path, db_files_fixed_with_size_mismatch)
 
 
-@patch("dags.impl.watcher_impl.datetime")
+@patch("pipeline.dags.impl.watcher_impl.datetime")
 def test_get_collision_flag(mock_datetime: MagicMock) -> None:
     """Test construction of collision flag."""
     mock_datetime.now.return_value = datetime(
@@ -229,7 +229,7 @@ def test_get_collision_flag(mock_datetime: MagicMock) -> None:
     assert result == "20000102-030405-678901-"
 
 
-@patch("dags.impl.watcher_impl.get_file_creation_timestamp")
+@patch("pipeline.dags.impl.watcher_impl.get_file_creation_timestamp")
 def test_sort_by_creation_date_multiple_files(
     mock_get_file_creation_timestamp: MagicMock,
 ) -> None:
@@ -247,10 +247,10 @@ def test_sort_by_creation_date_multiple_files(
     assert result == ["file3", "file1", "file2"]
 
 
-@patch("dags.impl.watcher_impl.RawFileWrapperFactory")
+@patch("pipeline.dags.impl.watcher_impl.RawFileWrapperFactory")
 @patch("shared.db.raw_files.find")
-@patch("dags.impl.watcher_impl._sort_by_creation_date")
-@patch("dags.impl.watcher_impl.put_xcom")
+@patch("pipeline.dags.impl.watcher_impl._sort_by_creation_date")
+@patch("pipeline.dags.impl.watcher_impl.put_xcom")
 def test_get_unknown_raw_files_with_no_existing_files_in_db(
     mock_put_xcom: MagicMock,
     mock_sort: MagicMock,
@@ -281,9 +281,9 @@ def test_get_unknown_raw_files_with_no_existing_files_in_db(
     )
 
 
-@patch("dags.impl.watcher_impl.RawFileWrapperFactory")
+@patch("pipeline.dags.impl.watcher_impl.RawFileWrapperFactory")
 @patch("shared.db.raw_files.find")
-@patch("dags.impl.watcher_impl.put_xcom")
+@patch("pipeline.dags.impl.watcher_impl.put_xcom")
 def test_get_unknown_raw_files_with_empty_directory(
     mock_put_xcom: MagicMock,
     mock_get_raw_files_by_names: MagicMock,
@@ -303,10 +303,10 @@ def test_get_unknown_raw_files_with_empty_directory(
 
 
 @patch("shared.db.projects.find")
-@patch("dags.impl.watcher_impl.get_xcom")
-@patch("dags.impl.watcher_impl.get_unique_project_id")
-@patch("dags.impl.watcher_impl._file_meets_age_criterion")
-@patch("dags.impl.watcher_impl.put_xcom")
+@patch("pipeline.dags.impl.watcher_impl.get_xcom")
+@patch("pipeline.dags.impl.watcher_impl.get_unique_project_id")
+@patch("pipeline.dags.impl.watcher_impl._file_meets_age_criterion")
+@patch("pipeline.dags.impl.watcher_impl.put_xcom")
 def test_decide_raw_file_handling(
     mock_put: MagicMock,
     mock_file_meets: MagicMock,
@@ -350,8 +350,8 @@ def test_decide_raw_file_handling(
     )
 
 
-@patch("dags.impl.watcher_impl.get_airflow_variable")
-@patch("dags.impl.watcher_impl.get_file_creation_timestamp")
+@patch("pipeline.dags.impl.watcher_impl.get_airflow_variable")
+@patch("pipeline.dags.impl.watcher_impl.get_file_creation_timestamp")
 def test_file_meets_age_criterion_when_file_is_younger(
     mock_get_file_creation_timestamp: MagicMock, mock_get_var: MagicMock
 ) -> None:
@@ -365,8 +365,8 @@ def test_file_meets_age_criterion_when_file_is_younger(
     assert _file_meets_age_criterion("file", "instrument")
 
 
-@patch("dags.impl.watcher_impl.get_airflow_variable")
-@patch("dags.impl.watcher_impl.get_file_creation_timestamp")
+@patch("pipeline.dags.impl.watcher_impl.get_airflow_variable")
+@patch("pipeline.dags.impl.watcher_impl.get_file_creation_timestamp")
 def test_file_meets_age_criterion_when_file_is_older(
     mock_get_file_creation_timestamp: MagicMock, mock_get_var: MagicMock
 ) -> None:
@@ -380,7 +380,7 @@ def test_file_meets_age_criterion_when_file_is_older(
     assert not _file_meets_age_criterion("file", "instrument")
 
 
-@patch("dags.impl.watcher_impl.get_file_creation_timestamp")
+@patch("pipeline.dags.impl.watcher_impl.get_file_creation_timestamp")
 def test_file_meets_age_criterion_when_no_max_age_defined(
     mock_get_file_creation_timestamp: MagicMock,
 ) -> None:
@@ -394,7 +394,7 @@ def test_file_meets_age_criterion_when_no_max_age_defined(
     assert _file_meets_age_criterion("file", "instrument")
 
 
-@patch("dags.impl.watcher_impl.get_airflow_variable")
+@patch("pipeline.dags.impl.watcher_impl.get_airflow_variable")
 def test_file_meets_age_criterion_invalid_number(mock_get_var: MagicMock) -> None:
     """Test _file_meets_age_criterion when the max. age is not a number."""
     mock_get_var.return_value = "no_number"
@@ -404,10 +404,10 @@ def test_file_meets_age_criterion_invalid_number(mock_get_var: MagicMock) -> Non
         _file_meets_age_criterion("file", "instrument")
 
 
-@patch("dags.impl.watcher_impl.get_xcom")
-@patch("dags.impl.watcher_impl._add_raw_file_to_db")
+@patch("pipeline.dags.impl.watcher_impl.get_xcom")
+@patch("pipeline.dags.impl.watcher_impl._add_raw_file_to_db")
 @patch("shared.db.raw_files.delete")
-@patch("dags.impl.watcher_impl.trigger_dag_run")
+@patch("pipeline.dags.impl.watcher_impl.trigger_dag_run")
 def test_start_acquisition_handler_with_no_files(
     mock_trigger_dag_run: MagicMock,
     mock_add_raw_file_to_db: MagicMock,
@@ -428,10 +428,10 @@ def test_start_acquisition_handler_with_no_files(
     mock_delete_raw_file.assert_not_called()
 
 
-@patch("dags.impl.watcher_impl.get_xcom")
-@patch("dags.impl.watcher_impl._add_raw_file_to_db")
+@patch("pipeline.dags.impl.watcher_impl.get_xcom")
+@patch("pipeline.dags.impl.watcher_impl._add_raw_file_to_db")
 @patch("shared.db.raw_files.delete")
-@patch("dags.impl.watcher_impl.trigger_dag_run")
+@patch("pipeline.dags.impl.watcher_impl.trigger_dag_run")
 def test_start_acquisition_handler_with_single_file(
     mock_trigger_dag_run: MagicMock,
     mock_delete_raw_file: MagicMock,
@@ -468,10 +468,10 @@ def test_start_acquisition_handler_with_single_file(
     mock_delete_raw_file.assert_not_called()
 
 
-@patch("dags.impl.watcher_impl.get_xcom")
-@patch("dags.impl.watcher_impl._add_raw_file_to_db")
+@patch("pipeline.dags.impl.watcher_impl.get_xcom")
+@patch("pipeline.dags.impl.watcher_impl._add_raw_file_to_db")
 @patch("shared.db.raw_files.delete")
-@patch("dags.impl.watcher_impl.trigger_dag_run")
+@patch("pipeline.dags.impl.watcher_impl.trigger_dag_run")
 def test_start_acquisition_handler_with_multiple_files(  # Too many arguments
     mock_trigger_dag_run: MagicMock,
     mock_delete_raw_file: MagicMock,
@@ -530,9 +530,9 @@ def test_start_acquisition_handler_with_multiple_files(  # Too many arguments
     mock_delete_raw_file.assert_not_called()
 
 
-@patch("dags.impl.watcher_impl.get_xcom")
-@patch("dags.impl.watcher_impl._add_raw_file_to_db")
-@patch("dags.impl.watcher_impl.trigger_dag_run")
+@patch("pipeline.dags.impl.watcher_impl.get_xcom")
+@patch("pipeline.dags.impl.watcher_impl._add_raw_file_to_db")
+@patch("pipeline.dags.impl.watcher_impl.trigger_dag_run")
 def test_start_acquisition_handler_continues_on_duplicate_and_fails_at_end(
     mock_trigger_dag_run: MagicMock,
     mock_add_raw_file_to_db: MagicMock,
@@ -566,10 +566,10 @@ def test_start_acquisition_handler_continues_on_duplicate_and_fails_at_end(
     assert mock_trigger_dag_run.call_count == 2
 
 
-@patch("dags.impl.watcher_impl.get_xcom")
-@patch("dags.impl.watcher_impl._add_raw_file_to_db")
+@patch("pipeline.dags.impl.watcher_impl.get_xcom")
+@patch("pipeline.dags.impl.watcher_impl._add_raw_file_to_db")
 @patch("shared.db.raw_files.delete")
-@patch("dags.impl.watcher_impl.trigger_dag_run")
+@patch("pipeline.dags.impl.watcher_impl.trigger_dag_run")
 def test_start_acquisition_handler_dagnotfound(
     mock_trigger_dag_run: MagicMock,
     mock_delete_raw_file: MagicMock,
@@ -613,12 +613,12 @@ def test_start_acquisition_handler_dagnotfound(
     "instrument_file_status",
     [InstrumentFileStatus.RENAMED, InstrumentFileStatus.DISAPPEARED],
 )
-@patch("dags.impl.watcher_impl.RawFileWrapperFactory")
+@patch("pipeline.dags.impl.watcher_impl.RawFileWrapperFactory")
 @patch("shared.db.raw_files.find")
-@patch("dags.impl.watcher_impl.get_main_file_size_from_db")
-@patch("dags.impl.watcher_impl._is_collision")
-@patch("dags.impl.watcher_impl._sort_by_creation_date")
-@patch("dags.impl.watcher_impl.put_xcom")
+@patch("pipeline.dags.impl.watcher_impl.get_main_file_size_from_db")
+@patch("pipeline.dags.impl.watcher_impl._is_collision")
+@patch("pipeline.dags.impl.watcher_impl._sort_by_creation_date")
+@patch("pipeline.dags.impl.watcher_impl.put_xcom")
 def test_get_unknown_raw_files_treats_gone_db_entry_as_collision(  # noqa: PLR0913
     mock_put_xcom: MagicMock,
     mock_sort: MagicMock,

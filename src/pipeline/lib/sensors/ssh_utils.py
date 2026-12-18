@@ -9,14 +9,14 @@ from airflow.sdk.exceptions import (
     AirflowFailException,
     AirflowNotFoundException,
 )
-from common.constants import (
+from pipeline.lib.common.constants import (
     CLUSTER_SSH_COMMAND_TIMEOUT,
     CLUSTER_SSH_CONNECTION_TIMEOUT,
     CLUSTER_SSH_EXIT_STATUSES_RETRY_IMMEDIATELY,
     CLUSTER_SSH_MAX_CONNECTIONS,
     CLUSTER_SSH_RETRY_DELAY_S,
 )
-from common.utils import truncate_string
+from pipeline.lib.common.utils import truncate_string
 from paramiko.ssh_exception import SSHException
 
 

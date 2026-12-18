@@ -5,15 +5,15 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pandas as pd
-from lib.metrics.metrics.diann import (
+from pipeline.lib.metrics.metrics.diann import (
     BasicStats,
     PrecursorMedianRT,
     calc_diann_metrics,
 )
 
 
-@patch("lib.metrics.metrics.diann.PrecursorMedianRT")
-@patch("lib.metrics.metrics.diann.BasicStats")
+@patch("pipeline.lib.metrics.metrics.diann.PrecursorMedianRT")
+@patch("pipeline.lib.metrics.metrics.diann.BasicStats")
 def test_calc_diann_metrics_happy_path(
     mock_basic_stats: MagicMock, mock_precursor_median_rt: MagicMock
 ) -> None:
@@ -30,7 +30,7 @@ def test_calc_diann_metrics_happy_path(
     assert result == {"proteins": 500, "peptides": 3000, "median_precursor_rt": 42.0}
 
 
-@patch("lib.metrics.metrics.diann.DataStore")
+@patch("pipeline.lib.metrics.metrics.diann.DataStore")
 def test_basic_stats_calculates_mean(mock_datastore: MagicMock) -> None:
     """Test that BasicStats calculates mean values per column."""
     mock_df = pd.DataFrame(
@@ -75,7 +75,7 @@ def test_basic_stats_calculates_mean(mock_datastore: MagicMock) -> None:
     assert metrics["average_missed_tryptic_cleavages"] == 0.25
 
 
-@patch("lib.metrics.metrics.diann.DataStore")
+@patch("pipeline.lib.metrics.metrics.diann.DataStore")
 def test_basic_stats_single_row(mock_datastore: MagicMock) -> None:
     """Test BasicStats with a single row."""
     mock_df = pd.DataFrame(
@@ -106,8 +106,8 @@ def test_basic_stats_single_row(mock_datastore: MagicMock) -> None:
     assert metrics["precursors"] == 3000.0
 
 
-@patch("lib.metrics.metrics.diann.PrecursorMedianRT")
-@patch("lib.metrics.metrics.diann.BasicStats")
+@patch("pipeline.lib.metrics.metrics.diann.PrecursorMedianRT")
+@patch("pipeline.lib.metrics.metrics.diann.BasicStats")
 def test_calc_diann_metrics_missing_report_parquet(
     mock_basic_stats: MagicMock, mock_precursor_median_rt: MagicMock
 ) -> None:
@@ -124,7 +124,7 @@ def test_calc_diann_metrics_missing_report_parquet(
     assert result == {"proteins": 500, "peptides": 3000}
 
 
-@patch("lib.metrics.metrics.diann.DataStore")
+@patch("pipeline.lib.metrics.metrics.diann.DataStore")
 def test_precursor_median_rt(mock_datastore: MagicMock) -> None:
     """Test that PrecursorMedianRT calculates the median RT."""
     mock_df = pd.DataFrame(

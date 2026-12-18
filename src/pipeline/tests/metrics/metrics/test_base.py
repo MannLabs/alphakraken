@@ -4,7 +4,7 @@
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from lib.metrics.metrics.base import DataStore
+from pipeline.lib.metrics.metrics.base import DataStore
 
 
 @patch("os.path.join")

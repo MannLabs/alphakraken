@@ -7,8 +7,8 @@ from stat import S_IFDIR, S_IFREG
 from unittest.mock import MagicMock, PropertyMock, call, patch
 
 import pytest
-from common.keys import DagContext, DagParams
-from lib.sensors.acquisition_monitor import (
+from pipeline.lib.common.keys import DagContext, DagParams
+from pipeline.lib.sensors.acquisition_monitor import (
     FILES_SETTLE_TIME_S,
     FILES_UNCHANGED_TIMEOUT_M,
     FINALIZATION_TIMEOUT_M,
@@ -17,7 +17,7 @@ from lib.sensors.acquisition_monitor import (
     ZENO_ZT_SCAN_FILE_THRESHOLD_BYTES,
     AcquisitionMonitor,
 )
-from raw_file_wrapper_factory import SciexRawFileMonitorWrapper
+from pipeline.lib.raw_file_wrapper_factory import SciexRawFileMonitorWrapper
 
 FILES_UNCHANGED_TIMEOUT_S = FILES_UNCHANGED_TIMEOUT_M * 60
 FINALIZATION_TIMEOUT_S = FINALIZATION_TIMEOUT_M * 60
@@ -57,8 +57,8 @@ def _mock_path(size: int = 1, mtime: float = 10.0) -> MagicMock:
 
 
 @pytest.mark.parametrize("acquisition_finalized", [True, False])
-@patch("lib.sensors.acquisition_monitor.RawFileWrapperFactory")
-@patch("lib.sensors.acquisition_monitor.get_timestamp")
+@patch("pipeline.lib.sensors.acquisition_monitor.RawFileWrapperFactory")
+@patch("pipeline.lib.sensors.acquisition_monitor.get_timestamp")
 @patch("shared.db.raw_files.update")
 @patch("shared.db.raw_files.get")
 def test_poke_file_dir_contents_change_file_is_added(
@@ -104,8 +104,8 @@ def test_poke_file_dir_contents_change_file_is_added(
     )
 
 
-@patch("lib.sensors.acquisition_monitor.RawFileWrapperFactory")
-@patch("lib.sensors.acquisition_monitor.get_timestamp")
+@patch("pipeline.lib.sensors.acquisition_monitor.RawFileWrapperFactory")
+@patch("pipeline.lib.sensors.acquisition_monitor.get_timestamp")
 @patch("shared.db.raw_files.update")
 @patch("shared.db.raw_files.get")
 def test_poke_file_dir_contents_change_file_is_added_files_change_afterwards(
@@ -152,10 +152,10 @@ def test_poke_file_dir_contents_change_file_is_added_files_change_afterwards(
     assert sensor.poke({})
 
 
-@patch("lib.sensors.acquisition_monitor.RawFileWrapperFactory")
+@patch("pipeline.lib.sensors.acquisition_monitor.RawFileWrapperFactory")
 @patch("shared.db.raw_files.update")
 @patch("shared.db.raw_files.get")
-@patch("lib.sensors.acquisition_monitor.put_xcom")
+@patch("pipeline.lib.sensors.acquisition_monitor.put_xcom")
 def test_poke_file_dir_contents_change_corrupt_file_is_added(
     mock_put_xcom: MagicMock,
     mock_get_raw_file_by_id: MagicMock,
@@ -195,10 +195,10 @@ def test_poke_file_dir_contents_change_corrupt_file_is_added(
     )
 
 
-@patch("lib.sensors.acquisition_monitor.RawFileWrapperFactory")
+@patch("pipeline.lib.sensors.acquisition_monitor.RawFileWrapperFactory")
 @patch("shared.db.raw_files.update")
 @patch("shared.db.raw_files.get")
-@patch("lib.sensors.acquisition_monitor.put_xcom")
+@patch("pipeline.lib.sensors.acquisition_monitor.put_xcom")
 def test_poke_file_dir_contents_change_corrupt_file_and_next_file_are_added(
     mock_put_xcom: MagicMock,
     mock_get_raw_file_by_id: MagicMock,
@@ -241,8 +241,8 @@ def test_poke_file_dir_contents_change_corrupt_file_and_next_file_are_added(
     )
 
 
-@patch("lib.sensors.acquisition_monitor.RawFileWrapperFactory")
-@patch("lib.sensors.acquisition_monitor.get_timestamp")
+@patch("pipeline.lib.sensors.acquisition_monitor.RawFileWrapperFactory")
+@patch("pipeline.lib.sensors.acquisition_monitor.get_timestamp")
 @patch("shared.db.raw_files.update")
 @patch("shared.db.raw_files.get")
 def test_poke_file_dir_contents_change_corrupt_file_of_other_raw_file_is_added(
@@ -299,8 +299,8 @@ def test_poke_file_dir_contents_change_corrupt_file_of_other_raw_file_is_added(
     assert not sensor._file_got_renamed
 
 
-@patch("lib.sensors.acquisition_monitor.RawFileWrapperFactory")
-@patch("lib.sensors.acquisition_monitor.get_timestamp")
+@patch("pipeline.lib.sensors.acquisition_monitor.RawFileWrapperFactory")
+@patch("pipeline.lib.sensors.acquisition_monitor.get_timestamp")
 @patch("shared.db.raw_files.update")
 @patch("shared.db.raw_files.get")
 def test_poke_file_dir_contents_change_two_files_are_added(
@@ -421,7 +421,7 @@ def test_update_files_stat_ignores_directories() -> None:
     assert sensor._files_stat == {mock_path: (1, 10.0)}
 
 
-@patch("lib.sensors.acquisition_monitor.RawFileWrapperFactory")
+@patch("pipeline.lib.sensors.acquisition_monitor.RawFileWrapperFactory")
 @patch("shared.db.raw_files.update")
 @patch("shared.db.raw_files.get")
 def test_poke_file_dir_contents_change_file_is_removed(
@@ -451,7 +451,7 @@ def test_poke_file_dir_contents_change_file_is_removed(
     )
 
 
-@patch("lib.sensors.acquisition_monitor.RawFileWrapperFactory")
+@patch("pipeline.lib.sensors.acquisition_monitor.RawFileWrapperFactory")
 @patch("shared.db.raw_files.update")
 @patch("shared.db.raw_files.get")
 def test_poke_file_dir_contents_change_main_file_does_not_exist(
@@ -470,8 +470,8 @@ def test_poke_file_dir_contents_change_main_file_does_not_exist(
     assert not sensor._main_file_exists
 
 
-@patch("lib.sensors.acquisition_monitor.RawFileWrapperFactory")
-@patch("lib.sensors.acquisition_monitor.get_timestamp")
+@patch("pipeline.lib.sensors.acquisition_monitor.RawFileWrapperFactory")
+@patch("pipeline.lib.sensors.acquisition_monitor.get_timestamp")
 @patch("shared.db.raw_files.update")
 @patch("shared.db.raw_files.get")
 def test_poke_file_dir_contents_change_main_file_does_not_exist_for_too_long(
@@ -504,8 +504,8 @@ def test_poke_file_dir_contents_change_main_file_does_not_exist_for_too_long(
 @pytest.mark.parametrize(
     ("file_size", "expected_sensor_result"), [(100, True), (0, False)]
 )
-@patch("lib.sensors.acquisition_monitor.RawFileWrapperFactory")
-@patch("lib.sensors.acquisition_monitor.get_timestamp")
+@patch("pipeline.lib.sensors.acquisition_monitor.RawFileWrapperFactory")
+@patch("pipeline.lib.sensors.acquisition_monitor.get_timestamp")
 @patch("shared.db.raw_files.update")
 @patch("shared.db.raw_files.get")
 def test_poke_file_dir_contents_dont_change_but_files_are_unchanged(  # noqa: PLR0913
@@ -551,8 +551,8 @@ def test_poke_file_dir_contents_dont_change_but_files_are_unchanged(  # noqa: PL
 @pytest.mark.parametrize(
     ("other_file_size", "expected_sensor_result"), [(10, True), (0, False)]
 )
-@patch("lib.sensors.acquisition_monitor.RawFileWrapperFactory")
-@patch("lib.sensors.acquisition_monitor.get_timestamp")
+@patch("pipeline.lib.sensors.acquisition_monitor.RawFileWrapperFactory")
+@patch("pipeline.lib.sensors.acquisition_monitor.get_timestamp")
 @patch("shared.db.raw_files.update")
 @patch("shared.db.raw_files.get")
 def test_poke_file_dir_contents_dont_change_zero_size_main_file(  # noqa: PLR0913
@@ -588,8 +588,8 @@ def test_poke_file_dir_contents_dont_change_zero_size_main_file(  # noqa: PLR091
     assert sensor.poke({}) == expected_sensor_result
 
 
-@patch("lib.sensors.acquisition_monitor.RawFileWrapperFactory")
-@patch("lib.sensors.acquisition_monitor.get_timestamp")
+@patch("pipeline.lib.sensors.acquisition_monitor.RawFileWrapperFactory")
+@patch("pipeline.lib.sensors.acquisition_monitor.get_timestamp")
 @patch("shared.db.raw_files.update")
 @patch("shared.db.raw_files.get")
 def test_poke_file_dir_contents_dont_change_all_associated_files_are_considered(
@@ -634,11 +634,11 @@ def test_poke_file_dir_contents_dont_change_all_associated_files_are_considered(
 
 
 @patch(
-    "lib.sensors.acquisition_monitor.AcquisitionMonitor._acquisition_finalized",
+    "pipeline.lib.sensors.acquisition_monitor.AcquisitionMonitor._acquisition_finalized",
     return_value=False,
 )
-@patch("lib.sensors.acquisition_monitor.RawFileWrapperFactory")
-@patch("lib.sensors.acquisition_monitor.get_timestamp")
+@patch("pipeline.lib.sensors.acquisition_monitor.RawFileWrapperFactory")
+@patch("pipeline.lib.sensors.acquisition_monitor.get_timestamp")
 @patch("shared.db.raw_files.update")
 @patch("shared.db.raw_files.get")
 def test_poke_file_dir_contents_dont_change_not_finalized(
@@ -673,8 +673,8 @@ def test_poke_file_dir_contents_dont_change_not_finalized(
     assert sensor.poke({})
 
 
-@patch("lib.sensors.acquisition_monitor.RawFileWrapperFactory")
-@patch("lib.sensors.acquisition_monitor.get_timestamp")
+@patch("pipeline.lib.sensors.acquisition_monitor.RawFileWrapperFactory")
+@patch("pipeline.lib.sensors.acquisition_monitor.get_timestamp")
 @patch("shared.db.raw_files.update")
 @patch("shared.db.raw_files.get")
 def test_poke_file_dir_contents_dont_change_all_files_missing(
@@ -737,9 +737,9 @@ youngest_age = (OLD_FILE_THRESHOLD_H * 3600) + oldest_age + 1.0
 intermediate_age = youngest_age // 2
 
 
-@patch("lib.sensors.acquisition_monitor.get_airflow_variable", return_value="True")
-@patch("lib.sensors.acquisition_monitor.get_file_ctime")
-@patch("lib.sensors.acquisition_monitor.RawFileWrapperFactory")
+@patch("pipeline.lib.sensors.acquisition_monitor.get_airflow_variable", return_value="True")
+@patch("pipeline.lib.sensors.acquisition_monitor.get_file_ctime")
+@patch("pipeline.lib.sensors.acquisition_monitor.RawFileWrapperFactory")
 @patch("shared.db.raw_files.update")
 @patch("shared.db.raw_files.get")
 def test_poke_file_file_is_old(
@@ -774,8 +774,8 @@ def test_poke_file_file_is_old(
     )
 
 
-@patch("lib.sensors.acquisition_monitor.RawFileWrapperFactory")
-@patch("lib.sensors.acquisition_monitor.put_xcom")
+@patch("pipeline.lib.sensors.acquisition_monitor.RawFileWrapperFactory")
+@patch("pipeline.lib.sensors.acquisition_monitor.put_xcom")
 @patch("shared.db.raw_files.update")
 @patch("shared.db.raw_files.get")
 def test_post_execute_ok(
@@ -813,8 +813,8 @@ def test_post_execute_ok(
     )
 
 
-@patch("lib.sensors.acquisition_monitor.RawFileWrapperFactory")
-@patch("lib.sensors.acquisition_monitor.put_xcom")
+@patch("pipeline.lib.sensors.acquisition_monitor.RawFileWrapperFactory")
+@patch("pipeline.lib.sensors.acquisition_monitor.put_xcom")
 @patch("shared.db.raw_files.update")
 @patch("shared.db.raw_files.get")
 def test_post_execute_acquisition_errors(
@@ -864,7 +864,7 @@ def test_get_youngest_file_age_directory_empty() -> None:
     assert AcquisitionMonitor._get_youngest_file_age(Path("file_to_check"), set()) == 0
 
 
-@patch("lib.sensors.acquisition_monitor.get_file_ctime")
+@patch("pipeline.lib.sensors.acquisition_monitor.get_file_ctime")
 def test_get_youngest_file_age(mock_get_file_ctime: MagicMock) -> None:
     """Test _get_youngest_file_age returns correctly."""
     mock_get_file_ctime.side_effect = [oldest_age, intermediate_age, youngest_age]
@@ -876,7 +876,7 @@ def test_get_youngest_file_age(mock_get_file_ctime: MagicMock) -> None:
     )
 
 
-@patch("lib.sensors.acquisition_monitor.get_file_ctime")
+@patch("pipeline.lib.sensors.acquisition_monitor.get_file_ctime")
 def test_get_youngest_file_age_file_vanished(mock_get_file_ctime: MagicMock) -> None:
     """Test _get_youngest_file_age skips a file that vanished during the scan."""
     mock_get_file_ctime.side_effect = [oldest_age, FileNotFoundError, intermediate_age]
@@ -888,7 +888,7 @@ def test_get_youngest_file_age_file_vanished(mock_get_file_ctime: MagicMock) -> 
     )
 
 
-@patch("lib.sensors.acquisition_monitor.get_file_ctime")
+@patch("pipeline.lib.sensors.acquisition_monitor.get_file_ctime")
 def test_get_youngest_file_age_all_files_vanished(
     mock_get_file_ctime: MagicMock,
 ) -> None:
@@ -907,7 +907,7 @@ def test_get_youngest_file_age_all_files_vanished(
         (oldest_age, True),
     ],
 )
-@patch("lib.sensors.acquisition_monitor.get_file_ctime")
+@patch("pipeline.lib.sensors.acquisition_monitor.get_file_ctime")
 def test_is_older_than_threshold(
     mock_get_file_ctime: MagicMock,
     age: float,

@@ -6,9 +6,9 @@ from unittest.mock import MagicMock, patch
 import pytest
 from airflow.sdk.exceptions import AirflowFailException
 from botocore.exceptions import BotoCoreError, ClientError
-from common.exceptions import S3UploadFailedException
-from common.keys import DagContext, DagParams
-from dags.impl.s3_uploader_impl import (
+from pipeline.lib.common.exceptions import S3UploadFailedException
+from pipeline.lib.common.keys import DagContext, DagParams
+from pipeline.dags.impl.s3_uploader_impl import (
     _get_key_prefix,
     _prepare_upload,
     _upload_files,
@@ -26,7 +26,7 @@ def test_s3_upload_failed_exception_is_airflow_fail_exception() -> None:
     assert isinstance(exception, AirflowFailException)
 
 
-@patch("dags.impl.s3_uploader_impl.get_s3_upload_config")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_s3_upload_config")
 def test_upload_raw_file_to_s3_should_raise_when_region_not_configured(
     mock_get_s3_config: MagicMock,
 ) -> None:
@@ -42,7 +42,7 @@ def test_upload_raw_file_to_s3_should_raise_when_region_not_configured(
         upload_raw_file_to_s3(ti, **kwargs)
 
 
-@patch("dags.impl.s3_uploader_impl.get_s3_upload_config")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_s3_upload_config")
 def test_upload_raw_file_to_s3_should_raise_when_bucket_prefix_not_configured(
     mock_get_s3_config: MagicMock,
 ) -> None:
@@ -58,15 +58,15 @@ def test_upload_raw_file_to_s3_should_raise_when_bucket_prefix_not_configured(
         upload_raw_file_to_s3(ti, **kwargs)
 
 
-@patch("dags.impl.s3_uploader_impl.get_s3_upload_config")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_s3_upload_config")
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.s3_uploader_impl.normalize_bucket_name")
-@patch("dags.impl.s3_uploader_impl.get_transfer_config")
+@patch("pipeline.dags.impl.s3_uploader_impl.normalize_bucket_name")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_transfer_config")
 @patch("shared.db.raw_files.update")
-@patch("dags.impl.s3_uploader_impl.get_s3_client")
-@patch("dags.impl.s3_uploader_impl.bucket_exists")
-@patch("dags.impl.s3_uploader_impl._prepare_upload")
-@patch("dags.impl.s3_uploader_impl._upload_files")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_s3_client")
+@patch("pipeline.dags.impl.s3_uploader_impl.bucket_exists")
+@patch("pipeline.dags.impl.s3_uploader_impl._prepare_upload")
+@patch("pipeline.dags.impl.s3_uploader_impl._upload_files")
 def test_upload_raw_file_to_s3_should_complete_successfully(  # noqa: PLR0913
     mock_upload_all: MagicMock,
     mock_prepare: MagicMock,
@@ -114,15 +114,15 @@ def test_upload_raw_file_to_s3_should_complete_successfully(  # noqa: PLR0913
     mock_upload_all.assert_called_once()
 
 
-@patch("dags.impl.s3_uploader_impl.get_s3_upload_config")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_s3_upload_config")
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.s3_uploader_impl.normalize_bucket_name")
-@patch("dags.impl.s3_uploader_impl.get_transfer_config")
+@patch("pipeline.dags.impl.s3_uploader_impl.normalize_bucket_name")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_transfer_config")
 @patch("shared.db.raw_files.update")
-@patch("dags.impl.s3_uploader_impl.get_s3_client")
-@patch("dags.impl.s3_uploader_impl.bucket_exists")
-@patch("dags.impl.s3_uploader_impl._prepare_upload")
-@patch("dags.impl.s3_uploader_impl._upload_files")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_s3_client")
+@patch("pipeline.dags.impl.s3_uploader_impl.bucket_exists")
+@patch("pipeline.dags.impl.s3_uploader_impl._prepare_upload")
+@patch("pipeline.dags.impl.s3_uploader_impl._upload_files")
 def test_upload_raw_file_to_s3_should_include_key_prefix_in_s3_path(  # noqa: PLR0913
     _mock_upload_all: MagicMock,  # noqa: PT019
     mock_prepare: MagicMock,
@@ -167,13 +167,13 @@ def test_upload_raw_file_to_s3_should_include_key_prefix_in_s3_path(  # noqa: PL
     )
 
 
-@patch("dags.impl.s3_uploader_impl.get_s3_upload_config")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_s3_upload_config")
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.s3_uploader_impl.normalize_bucket_name")
-@patch("dags.impl.s3_uploader_impl.get_transfer_config")
+@patch("pipeline.dags.impl.s3_uploader_impl.normalize_bucket_name")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_transfer_config")
 @patch("shared.db.raw_files.update")
-@patch("dags.impl.s3_uploader_impl.get_s3_client")
-@patch("dags.impl.s3_uploader_impl.bucket_exists")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_s3_client")
+@patch("pipeline.dags.impl.s3_uploader_impl.bucket_exists")
 def test_upload_raw_file_to_s3_should_raise_when_bucket_not_accessible(
     mock_bucket_exists: MagicMock,
     _mock_get_s3_client: MagicMock,  # noqa: PT019
@@ -210,15 +210,15 @@ def test_upload_raw_file_to_s3_should_raise_when_bucket_not_accessible(
     )
 
 
-@patch("dags.impl.s3_uploader_impl.get_s3_upload_config")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_s3_upload_config")
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.s3_uploader_impl.normalize_bucket_name")
-@patch("dags.impl.s3_uploader_impl.get_transfer_config")
+@patch("pipeline.dags.impl.s3_uploader_impl.normalize_bucket_name")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_transfer_config")
 @patch("shared.db.raw_files.update")
-@patch("dags.impl.s3_uploader_impl.get_s3_client")
-@patch("dags.impl.s3_uploader_impl.bucket_exists")
-@patch("dags.impl.s3_uploader_impl._prepare_upload")
-@patch("dags.impl.s3_uploader_impl._upload_files")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_s3_client")
+@patch("pipeline.dags.impl.s3_uploader_impl.bucket_exists")
+@patch("pipeline.dags.impl.s3_uploader_impl._prepare_upload")
+@patch("pipeline.dags.impl.s3_uploader_impl._upload_files")
 def test_upload_raw_file_to_s3_should_raise_on_boto_error(  # noqa: PLR0913
     mock_upload_all: MagicMock,
     mock_prepare: MagicMock,
@@ -259,15 +259,15 @@ def test_upload_raw_file_to_s3_should_raise_on_boto_error(  # noqa: PLR0913
         upload_raw_file_to_s3(ti, **kwargs)
 
 
-@patch("dags.impl.s3_uploader_impl.get_s3_upload_config")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_s3_upload_config")
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.s3_uploader_impl.normalize_bucket_name")
-@patch("dags.impl.s3_uploader_impl.get_transfer_config")
+@patch("pipeline.dags.impl.s3_uploader_impl.normalize_bucket_name")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_transfer_config")
 @patch("shared.db.raw_files.update")
-@patch("dags.impl.s3_uploader_impl.get_s3_client")
-@patch("dags.impl.s3_uploader_impl.bucket_exists")
-@patch("dags.impl.s3_uploader_impl._prepare_upload")
-@patch("dags.impl.s3_uploader_impl._upload_files")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_s3_client")
+@patch("pipeline.dags.impl.s3_uploader_impl.bucket_exists")
+@patch("pipeline.dags.impl.s3_uploader_impl._prepare_upload")
+@patch("pipeline.dags.impl.s3_uploader_impl._upload_files")
 def test_upload_raw_file_to_s3_should_raise_on_client_error(  # noqa: PLR0913
     mock_upload_all: MagicMock,
     mock_prepare: MagicMock,
@@ -310,7 +310,7 @@ def test_upload_raw_file_to_s3_should_raise_on_client_error(  # noqa: PLR0913
         upload_raw_file_to_s3(ti, **kwargs)
 
 
-@patch("dags.impl.s3_uploader_impl._get_key_prefix")
+@patch("pipeline.dags.impl.s3_uploader_impl._get_key_prefix")
 def test_prepare_upload_should_create_correct_mapping(
     mock_get_key_prefix: MagicMock,
 ) -> None:
@@ -352,7 +352,7 @@ def test_get_key_prefix_should_return_empty_for_project_file() -> None:
     assert result == ""
 
 
-@patch("dags.impl.s3_uploader_impl.get_created_at_year_month")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_created_at_year_month")
 def test_get_key_prefix_should_include_instrument_and_date_for_fallback(
     mock_get_year_month: MagicMock,
 ) -> None:
@@ -369,7 +369,7 @@ def test_get_key_prefix_should_include_instrument_and_date_for_fallback(
     assert result == "instrument1/2025_01/"
 
 
-@patch("dags.impl.s3_uploader_impl.get_created_at_year_month")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_created_at_year_month")
 def test_get_key_prefix_should_include_file_id_for_wiff_file(
     mock_get_year_month: MagicMock,
 ) -> None:
@@ -398,9 +398,9 @@ def test_get_key_prefix_should_include_file_id_for_wiff_with_project() -> None:
     assert result == "test.wiff/"
 
 
-@patch("dags.impl.s3_uploader_impl.is_upload_needed")
-@patch("dags.impl.s3_uploader_impl.upload_file_to_s3")
-@patch("dags.impl.s3_uploader_impl.get_etag")
+@patch("pipeline.dags.impl.s3_uploader_impl.is_upload_needed")
+@patch("pipeline.dags.impl.s3_uploader_impl.upload_file_to_s3")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_etag")
 def test_upload_files_should_upload_files(
     mock_get_etag: MagicMock,
     mock_upload_file: MagicMock,
@@ -424,9 +424,9 @@ def test_upload_files_should_upload_files(
     assert mock_upload_file.call_count == 2
 
 
-@patch("dags.impl.s3_uploader_impl.is_upload_needed")
-@patch("dags.impl.s3_uploader_impl.upload_file_to_s3")
-@patch("dags.impl.s3_uploader_impl.get_etag")
+@patch("pipeline.dags.impl.s3_uploader_impl.is_upload_needed")
+@patch("pipeline.dags.impl.s3_uploader_impl.upload_file_to_s3")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_etag")
 def test_upload_files_should_skip_when_upload_not_needed(
     mock_get_etag: MagicMock,
     mock_upload_file: MagicMock,
@@ -445,7 +445,7 @@ def test_upload_files_should_skip_when_upload_not_needed(
     mock_get_etag.assert_not_called()
 
 
-@patch("dags.impl.s3_uploader_impl.is_upload_needed")
+@patch("pipeline.dags.impl.s3_uploader_impl.is_upload_needed")
 def test_upload_files_should_raise_on_is_upload_needed_error(
     mock_is_upload_needed: MagicMock,
 ) -> None:
@@ -460,9 +460,9 @@ def test_upload_files_should_raise_on_is_upload_needed_error(
         _upload_files(file_mapping, "test-bucket", mock_transfer_config, mock_s3_client)
 
 
-@patch("dags.impl.s3_uploader_impl.is_upload_needed")
-@patch("dags.impl.s3_uploader_impl.upload_file_to_s3")
-@patch("dags.impl.s3_uploader_impl.get_etag")
+@patch("pipeline.dags.impl.s3_uploader_impl.is_upload_needed")
+@patch("pipeline.dags.impl.s3_uploader_impl.upload_file_to_s3")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_etag")
 def test_upload_files_should_raise_on_etag_mismatch(
     mock_get_etag: MagicMock,
     _mock_upload_file: MagicMock,  # noqa: PT019
@@ -483,10 +483,10 @@ def test_upload_files_should_raise_on_etag_mismatch(
         _upload_files(file_mapping, "test-bucket", mock_transfer_config, mock_s3_client)
 
 
-@patch("dags.impl.s3_uploader_impl.is_upload_needed")
-@patch("dags.impl.s3_uploader_impl.upload_file_to_s3")
-@patch("dags.impl.s3_uploader_impl.get_etag")
-@patch("dags.impl.s3_uploader_impl.S3_FILE_NOT_FOUND_ETAG")
+@patch("pipeline.dags.impl.s3_uploader_impl.is_upload_needed")
+@patch("pipeline.dags.impl.s3_uploader_impl.upload_file_to_s3")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_etag")
+@patch("pipeline.dags.impl.s3_uploader_impl.S3_FILE_NOT_FOUND_ETAG")
 def test_upload_files_should_raise_when_file_not_found_after_upload(
     mock_file_not_found: MagicMock,
     mock_get_etag: MagicMock,
@@ -505,15 +505,15 @@ def test_upload_files_should_raise_when_file_not_found_after_upload(
         _upload_files(file_mapping, "test-bucket", mock_transfer_config, mock_s3_client)
 
 
-@patch("dags.impl.s3_uploader_impl.get_s3_upload_config")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_s3_upload_config")
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.s3_uploader_impl.normalize_bucket_name")
-@patch("dags.impl.s3_uploader_impl.get_transfer_config")
+@patch("pipeline.dags.impl.s3_uploader_impl.normalize_bucket_name")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_transfer_config")
 @patch("shared.db.raw_files.update")
-@patch("dags.impl.s3_uploader_impl.get_s3_client")
-@patch("dags.impl.s3_uploader_impl.bucket_exists")
-@patch("dags.impl.s3_uploader_impl._prepare_upload")
-@patch("dags.impl.s3_uploader_impl._upload_files")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_s3_client")
+@patch("pipeline.dags.impl.s3_uploader_impl.bucket_exists")
+@patch("pipeline.dags.impl.s3_uploader_impl._prepare_upload")
+@patch("pipeline.dags.impl.s3_uploader_impl._upload_files")
 def test_upload_raw_file_to_s3_should_handle_multiple_files(  # noqa: PLR0913
     mock_upload_all: MagicMock,
     mock_prepare: MagicMock,
@@ -558,9 +558,9 @@ def test_upload_raw_file_to_s3_should_handle_multiple_files(  # noqa: PLR0913
     assert len(call_args[0]) == 3
 
 
-@patch("dags.impl.s3_uploader_impl.is_upload_needed")
-@patch("dags.impl.s3_uploader_impl.upload_file_to_s3")
-@patch("dags.impl.s3_uploader_impl.get_etag")
+@patch("pipeline.dags.impl.s3_uploader_impl.is_upload_needed")
+@patch("pipeline.dags.impl.s3_uploader_impl.upload_file_to_s3")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_etag")
 def test_upload_files_should_handle_mixed_upload_needs(
     mock_get_etag: MagicMock,
     mock_upload_file: MagicMock,
@@ -584,16 +584,16 @@ def test_upload_files_should_handle_mixed_upload_needs(
     assert mock_get_etag.call_count == 2
 
 
-@patch("dags.impl.s3_uploader_impl.get_s3_upload_config")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_s3_upload_config")
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.s3_uploader_impl.normalize_bucket_name")
-@patch("dags.impl.s3_uploader_impl.get_transfer_config")
+@patch("pipeline.dags.impl.s3_uploader_impl.normalize_bucket_name")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_transfer_config")
 @patch("shared.db.raw_files.update")
-@patch("dags.impl.s3_uploader_impl.get_s3_client")
-@patch("dags.impl.s3_uploader_impl.bucket_exists")
-@patch("dags.impl.s3_uploader_impl.create_bucket")
-@patch("dags.impl.s3_uploader_impl._prepare_upload")
-@patch("dags.impl.s3_uploader_impl._upload_files")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_s3_client")
+@patch("pipeline.dags.impl.s3_uploader_impl.bucket_exists")
+@patch("pipeline.dags.impl.s3_uploader_impl.create_bucket")
+@patch("pipeline.dags.impl.s3_uploader_impl._prepare_upload")
+@patch("pipeline.dags.impl.s3_uploader_impl._upload_files")
 def test_upload_raw_file_to_s3_should_create_bucket_when_not_found_and_auto_create_enabled(  # noqa: PLR0913
     mock_upload_all: MagicMock,
     mock_prepare: MagicMock,
@@ -644,13 +644,13 @@ def test_upload_raw_file_to_s3_should_create_bucket_when_not_found_and_auto_crea
     )
 
 
-@patch("dags.impl.s3_uploader_impl.get_s3_upload_config")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_s3_upload_config")
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.s3_uploader_impl.normalize_bucket_name")
-@patch("dags.impl.s3_uploader_impl.get_transfer_config")
+@patch("pipeline.dags.impl.s3_uploader_impl.normalize_bucket_name")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_transfer_config")
 @patch("shared.db.raw_files.update")
-@patch("dags.impl.s3_uploader_impl.get_s3_client")
-@patch("dags.impl.s3_uploader_impl.bucket_exists")
+@patch("pipeline.dags.impl.s3_uploader_impl.get_s3_client")
+@patch("pipeline.dags.impl.s3_uploader_impl.bucket_exists")
 def test_upload_raw_file_to_s3_should_raise_when_bucket_not_found_and_auto_create_disabled(
     mock_bucket_exists: MagicMock,
     _mock_get_s3_client: MagicMock,  # noqa: PT019

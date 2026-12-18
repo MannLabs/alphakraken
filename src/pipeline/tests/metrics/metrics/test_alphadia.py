@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pandas as pd
-from lib.metrics.metrics.alphadia import (
+from pipeline.lib.metrics.metrics.alphadia import (
     BasicStats,
     PrecursorStatsAgg,
     PrecursorStatsIntensity,
@@ -15,12 +15,12 @@ from lib.metrics.metrics.alphadia import (
 )
 
 
-@patch("lib.metrics.metrics.alphadia.BasicStats")
-@patch("lib.metrics.metrics.alphadia.PrecursorStatsSum")
-@patch("lib.metrics.metrics.alphadia.PrecursorStatsAgg")
-@patch("lib.metrics.metrics.alphadia.PrecursorStatsIntensity")
-@patch("lib.metrics.metrics.alphadia.PrecursorStatsMeanLenSequence")
-@patch("lib.metrics.metrics.alphadia.InternalStats")
+@patch("pipeline.lib.metrics.metrics.alphadia.BasicStats")
+@patch("pipeline.lib.metrics.metrics.alphadia.PrecursorStatsSum")
+@patch("pipeline.lib.metrics.metrics.alphadia.PrecursorStatsAgg")
+@patch("pipeline.lib.metrics.metrics.alphadia.PrecursorStatsIntensity")
+@patch("pipeline.lib.metrics.metrics.alphadia.PrecursorStatsMeanLenSequence")
+@patch("pipeline.lib.metrics.metrics.alphadia.InternalStats")
 def test_calc_alphadia_metrics_happy_path(  # noqa: PLR0913
     mock_internal_stats: MagicMock,
     mock_precursor_stats_mean_len_sequence: MagicMock,
@@ -83,7 +83,7 @@ def test_calc_alphadia_metrics_happy_path(  # noqa: PLR0913
 #     print(result)
 
 
-@patch("lib.metrics.metrics.alphadia.DataStore")
+@patch("pipeline.lib.metrics.metrics.alphadia.DataStore")
 def test_basic_stats_calculation(mock_datastore: MagicMock) -> None:
     """Test basic stats calculation with alphadia v2 column names."""
     data = {
@@ -119,7 +119,7 @@ def test_basic_stats_calculation(mock_datastore: MagicMock) -> None:
     assert metrics["gradient_length"] == 60.0
 
 
-@patch("lib.metrics.metrics.alphadia.DataStore")
+@patch("pipeline.lib.metrics.metrics.alphadia.DataStore")
 def test_basic_stats_calculation_v1(mock_datastore: MagicMock) -> None:
     """Test basic stats calculation with alphadia v1 column names (backward compatibility)."""
     data = {
@@ -151,7 +151,7 @@ def test_basic_stats_calculation_v1(mock_datastore: MagicMock) -> None:
     assert metrics["gradient_length"] == 60.0
 
 
-@patch("lib.metrics.metrics.alphadia.DataStore")
+@patch("pipeline.lib.metrics.metrics.alphadia.DataStore")
 def test_precursor_stats_calculation(mock_datastore: MagicMock) -> None:
     """Test precursor stats calculation with alphadia v2 column names."""
     mock_df = pd.DataFrame(
@@ -170,7 +170,7 @@ def test_precursor_stats_calculation(mock_datastore: MagicMock) -> None:
     assert metrics["pg.intensity_sum"] == 30.0
 
 
-@patch("lib.metrics.metrics.alphadia.DataStore")
+@patch("pipeline.lib.metrics.metrics.alphadia.DataStore")
 def test_precursor_stats_calculation_column_missing(mock_datastore: MagicMock) -> None:
     """Test precursor stats calculation os gracefully handling a missing column."""
     mock_df = pd.DataFrame(
@@ -188,7 +188,7 @@ def test_precursor_stats_calculation_column_missing(mock_datastore: MagicMock) -
     assert "intensity_sum" not in metrics
 
 
-@patch("lib.metrics.metrics.alphadia.DataStore")
+@patch("pipeline.lib.metrics.metrics.alphadia.DataStore")
 def test_precursor_stats_mean_calculation(mock_datastore: MagicMock) -> None:
     """Test precursor stats mean calculation with alphadia v2 column names."""
     mock_df = pd.DataFrame(
@@ -210,7 +210,7 @@ def test_precursor_stats_mean_calculation(mock_datastore: MagicMock) -> None:
     assert metrics["precursor.proba_mean"] == 0.925
 
 
-@patch("lib.metrics.metrics.alphadia.DataStore")
+@patch("pipeline.lib.metrics.metrics.alphadia.DataStore")
 def test_precursor_stats_sequence_len_mean_calculation(
     mock_datastore: MagicMock,
 ) -> None:
@@ -232,7 +232,7 @@ def test_precursor_stats_sequence_len_mean_calculation(
     assert metrics["precursor.sequence_len_median"] == 1.5
 
 
-@patch("lib.metrics.metrics.alphadia.DataStore")
+@patch("pipeline.lib.metrics.metrics.alphadia.DataStore")
 def test_precursor_stats_intensity_median_calculation(
     mock_datastore: MagicMock,
 ) -> None:

@@ -3,8 +3,8 @@
 from unittest.mock import MagicMock, patch
 
 import pytest
-from common.exceptions import QuantingFailedException, S3UploadFailedException
-from lib.callbacks import on_failure_callback
+from pipeline.lib.common.exceptions import QuantingFailedException, S3UploadFailedException
+from pipeline.lib.callbacks import on_failure_callback
 
 from shared.domain.raw_files import BackupStatus, RawFileStatus
 

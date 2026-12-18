@@ -7,9 +7,9 @@ from unittest.mock import MagicMock, Mock, call, patch
 import pytest
 import pytz
 from airflow.sdk.exceptions import AirflowFailException, AirflowSkipException
-from common.keys import AcquisitionMonitorErrors, DagContext, DagParams, OpArgs
-from common.settings import _INSTRUMENTS
-from dags.impl.handler_impl import (
+from pipeline.lib.common.keys import AcquisitionMonitorErrors, DagContext, DagParams, OpArgs
+from pipeline.lib.common.settings import _INSTRUMENTS
+from pipeline.dags.impl.handler_impl import (
     _count_special_characters,
     _decide_processing,
     _handle_file_copying,
@@ -39,13 +39,13 @@ CREATED_AT = datetime.fromtimestamp(CREATION_TS, tz=pytz.utc)
         {},
     ],
 )
-@patch("dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
-@patch("dags.impl.handler_impl.get_file_mtime", return_value=FINALIZED_TS)
+@patch("pipeline.dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
+@patch("pipeline.dags.impl.handler_impl.get_file_mtime", return_value=FINALIZED_TS)
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.handler_impl.RawFileWrapperFactory")
-@patch("dags.impl.handler_impl.get_file_hash_with_etag")
+@patch("pipeline.dags.impl.handler_impl.RawFileWrapperFactory")
+@patch("pipeline.dags.impl.handler_impl.get_file_hash_with_etag")
 @patch("shared.db.raw_files.update")
-@patch("dags.impl.handler_impl.put_xcom")
+@patch("pipeline.dags.impl.handler_impl.put_xcom")
 def test_compute_checksum_one_file(  # noqa: PLR0913
     mock_put_xcom: MagicMock,
     mock_update_raw_file: MagicMock,
@@ -136,14 +136,14 @@ def test_compute_checksum_one_file(  # noqa: PLR0913
         {},
     ],
 )
-@patch("dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
-@patch("dags.impl.handler_impl.get_file_mtime", return_value=FINALIZED_TS)
+@patch("pipeline.dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
+@patch("pipeline.dags.impl.handler_impl.get_file_mtime", return_value=FINALIZED_TS)
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.handler_impl.RawFileWrapperFactory")
-@patch("dags.impl.handler_impl.is_s3_upload_enabled")
-@patch("dags.impl.handler_impl.get_file_hash_with_etag")
+@patch("pipeline.dags.impl.handler_impl.RawFileWrapperFactory")
+@patch("pipeline.dags.impl.handler_impl.is_s3_upload_enabled")
+@patch("pipeline.dags.impl.handler_impl.get_file_hash_with_etag")
 @patch("shared.db.raw_files.update")
-@patch("dags.impl.handler_impl.put_xcom")
+@patch("pipeline.dags.impl.handler_impl.put_xcom")
 def test_compute_checksum_one_file_s3_upload(  # noqa: PLR0913
     mock_put_xcom: MagicMock,
     mock_update_raw_file: MagicMock,
@@ -224,13 +224,13 @@ def test_compute_checksum_one_file_s3_upload(  # noqa: PLR0913
         {},
     ],
 )
-@patch("dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
-@patch("dags.impl.handler_impl.get_file_mtime", return_value=FINALIZED_TS)
+@patch("pipeline.dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
+@patch("pipeline.dags.impl.handler_impl.get_file_mtime", return_value=FINALIZED_TS)
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.handler_impl.RawFileWrapperFactory")
-@patch("dags.impl.handler_impl.get_file_hash_with_etag")
+@patch("pipeline.dags.impl.handler_impl.RawFileWrapperFactory")
+@patch("pipeline.dags.impl.handler_impl.get_file_hash_with_etag")
 @patch("shared.db.raw_files.update")
-@patch("dags.impl.handler_impl.put_xcom")
+@patch("pipeline.dags.impl.handler_impl.put_xcom")
 def test_compute_checksum_multiple_files(  # noqa: PLR0913
     mock_put_xcom: MagicMock,
     mock_update_raw_file: MagicMock,
@@ -319,13 +319,13 @@ def test_compute_checksum_multiple_files(  # noqa: PLR0913
     )
 
 
-@patch("dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
-@patch("dags.impl.handler_impl.get_file_mtime")
+@patch("pipeline.dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
+@patch("pipeline.dags.impl.handler_impl.get_file_mtime")
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.handler_impl.RawFileWrapperFactory")
-@patch("dags.impl.handler_impl.get_file_hash_with_etag")
+@patch("pipeline.dags.impl.handler_impl.RawFileWrapperFactory")
+@patch("pipeline.dags.impl.handler_impl.get_file_hash_with_etag")
 @patch("shared.db.raw_files.update")
-@patch("dags.impl.handler_impl.put_xcom")
+@patch("pipeline.dags.impl.handler_impl.put_xcom")
 def test_compute_checksum_main_file_missing(  # noqa: PLR0913
     mock_put_xcom: MagicMock,  # noqa: ARG001
     mock_update_raw_file: MagicMock,
@@ -372,10 +372,10 @@ def test_compute_checksum_main_file_missing(  # noqa: PLR0913
     )
 
 
-@patch("dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
+@patch("pipeline.dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.handler_impl.RawFileWrapperFactory")
-@patch("dags.impl.handler_impl.get_file_hash_with_etag")
+@patch("pipeline.dags.impl.handler_impl.RawFileWrapperFactory")
+@patch("pipeline.dags.impl.handler_impl.get_file_hash_with_etag")
 @patch("shared.db.raw_files.update")
 def test_compute_checksum_different_file_info(
     mock_update_raw_file: MagicMock,  # noqa: ARG001
@@ -417,14 +417,14 @@ def test_compute_checksum_different_file_info(
 @pytest.mark.parametrize(
     "airflow_variable_value", ["test_file.raw", "INSTRUMENT_instrument1"]
 )
-@patch("dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
-@patch("dags.impl.handler_impl.get_file_mtime", return_value=FINALIZED_TS)
+@patch("pipeline.dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
+@patch("pipeline.dags.impl.handler_impl.get_file_mtime", return_value=FINALIZED_TS)
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.handler_impl.RawFileWrapperFactory")
-@patch("dags.impl.handler_impl.get_file_hash_with_etag")
+@patch("pipeline.dags.impl.handler_impl.RawFileWrapperFactory")
+@patch("pipeline.dags.impl.handler_impl.get_file_hash_with_etag")
 @patch("shared.db.raw_files.update")
-@patch("dags.impl.handler_impl.get_airflow_variable")
-@patch("dags.impl.handler_impl.put_xcom")
+@patch("pipeline.dags.impl.handler_impl.get_airflow_variable")
+@patch("pipeline.dags.impl.handler_impl.put_xcom")
 def test_compute_checksum_different_file_info_overwrite(  # noqa: PLR0913
     mock_put_xcom: MagicMock,
     mock_get_airflow_variable: MagicMock,
@@ -504,7 +504,7 @@ def test_compute_checksum_different_file_info_overwrite(  # noqa: PLR0913
     )
 
 
-@patch("dags.impl.handler_impl.get_xcom")
+@patch("pipeline.dags.impl.handler_impl.get_xcom")
 @patch("shared.db.raw_files.get")
 @patch("shared.db.raw_files.update")
 def test_compute_checksum_file_got_renamed(
@@ -538,10 +538,10 @@ def test_compute_checksum_file_got_renamed(
     )
 
 
-@patch("dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
-@patch("dags.impl.handler_impl.get_airflow_variable", return_value="")
+@patch("pipeline.dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
+@patch("pipeline.dags.impl.handler_impl.get_airflow_variable", return_value="")
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.handler_impl.RawFileWrapperFactory")
+@patch("pipeline.dags.impl.handler_impl.RawFileWrapperFactory")
 @patch("shared.db.raw_files.update")
 def test_compute_checksum_no_files_found(
     mock_update_raw_file: MagicMock,
@@ -574,10 +574,10 @@ def test_compute_checksum_no_files_found(
     )
 
 
-@patch("dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
-@patch("dags.impl.handler_impl.get_airflow_variable", return_value="test_file.raw")
+@patch("pipeline.dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
+@patch("pipeline.dags.impl.handler_impl.get_airflow_variable", return_value="test_file.raw")
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.handler_impl.RawFileWrapperFactory")
+@patch("pipeline.dags.impl.handler_impl.RawFileWrapperFactory")
 @patch("shared.db.raw_files.update")
 def test_compute_checksum_no_files_found_accepted(
     mock_update_raw_file: MagicMock,
@@ -624,11 +624,11 @@ def test_compute_checksum_no_files_found_accepted(
         ("test_file.raw", AirflowSkipException),
     ],
 )
-@patch("dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
-@patch("dags.impl.handler_impl.get_airflow_variable")
+@patch("pipeline.dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
+@patch("pipeline.dags.impl.handler_impl.get_airflow_variable")
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.handler_impl.RawFileWrapperFactory")
-@patch("dags.impl.handler_impl.get_file_hash_with_etag")
+@patch("pipeline.dags.impl.handler_impl.RawFileWrapperFactory")
+@patch("pipeline.dags.impl.handler_impl.get_file_hash_with_etag")
 @patch("shared.db.raw_files.update")
 def test_compute_checksum_source_missing(  # noqa: PLR0913
     mock_update_raw_file: MagicMock,
@@ -684,10 +684,10 @@ def test_compute_checksum_source_missing(  # noqa: PLR0913
         ("test_file.raw", AirflowSkipException),
     ],
 )
-@patch("dags.impl.handler_impl.get_airflow_variable")
-@patch("dags.impl.handler_impl.get_xcom")
+@patch("pipeline.dags.impl.handler_impl.get_airflow_variable")
+@patch("pipeline.dags.impl.handler_impl.get_xcom")
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.handler_impl._handle_file_copying")
+@patch("pipeline.dags.impl.handler_impl._handle_file_copying")
 @patch("shared.db.raw_files.update")
 def test_copy_raw_file_source_missing(  # noqa: PLR0913
     mock_update_raw_file: MagicMock,
@@ -734,10 +734,10 @@ def test_copy_raw_file_source_missing(  # noqa: PLR0913
         assert disappeared_call not in mock_update_raw_file.call_args_list
 
 
-@patch("dags.impl.handler_impl.get_xcom")
+@patch("pipeline.dags.impl.handler_impl.get_xcom")
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.handler_impl._handle_file_copying")
-@patch("dags.impl.handler_impl._verify_copied_files")
+@patch("pipeline.dags.impl.handler_impl._handle_file_copying")
+@patch("pipeline.dags.impl.handler_impl._verify_copied_files")
 @patch("shared.db.raw_files.update")
 def test_copy_raw_file_calls_update_with_correct_args(
     mock_update_raw_file: MagicMock,
@@ -797,10 +797,10 @@ def test_copy_raw_file_calls_update_with_correct_args(
     )
 
 
-@patch("dags.impl.handler_impl.get_xcom")
+@patch("pipeline.dags.impl.handler_impl.get_xcom")
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.handler_impl._handle_file_copying")
-@patch("dags.impl.handler_impl._verify_copied_files")
+@patch("pipeline.dags.impl.handler_impl._handle_file_copying")
+@patch("pipeline.dags.impl.handler_impl._verify_copied_files")
 @patch("shared.db.raw_files.update")
 def test_copy_raw_file_verify_fails(
     mock_update_raw_file: MagicMock,
@@ -852,10 +852,10 @@ def test_copy_raw_file_verify_fails(
 @pytest.mark.parametrize(
     "airflow_variable_value", ["test_file.raw", "INSTRUMENT_instrument1"]
 )
-@patch("dags.impl.handler_impl.get_xcom")
+@patch("pipeline.dags.impl.handler_impl.get_xcom")
 @patch("shared.db.raw_files.get")
-@patch("dags.impl.handler_impl.get_airflow_variable")
-@patch("dags.impl.handler_impl._handle_file_copying")
+@patch("pipeline.dags.impl.handler_impl.get_airflow_variable")
+@patch("pipeline.dags.impl.handler_impl._handle_file_copying")
 @patch("shared.db.raw_files.update")
 def test_copy_raw_file_calls_update_with_correct_args_overwrite(  # noqa: PLR0913
     mock_update_raw_file: MagicMock,  # noqa: ARG001
@@ -921,7 +921,7 @@ def test_copy_raw_file_calls_update_with_correct_args_overwrite(  # noqa: PLR091
         ("other_file.raw,INSTRUMENT_instrument2", False),
     ],
 )
-@patch("dags.impl.handler_impl.get_airflow_variable")
+@patch("pipeline.dags.impl.handler_impl.get_airflow_variable")
 def test_is_raw_file_listed(
     mock_get_airflow_variable: MagicMock,
     airflow_variable_value: str,
@@ -986,7 +986,7 @@ def test_verify_copied_files_succeeds_when_all_files_match() -> None:
 
 
 @patch.dict(_INSTRUMENTS, {"instrument1": {"file_move_delay_m": 1}})
-@patch("dags.impl.handler_impl.trigger_dag_run")
+@patch("pipeline.dags.impl.handler_impl.trigger_dag_run")
 def test_start_file_mover(mock_trigger_dag_run: MagicMock) -> None:
     """Test start_file_mover."""
     ti = Mock()
@@ -1012,7 +1012,7 @@ def test_start_file_mover(mock_trigger_dag_run: MagicMock) -> None:
 
 
 @patch.dict(_INSTRUMENTS, {"instrument1": {"file_move_delay_m": -1}})
-@patch("dags.impl.handler_impl.trigger_dag_run")
+@patch("pipeline.dags.impl.handler_impl.trigger_dag_run")
 def test_start_file_mover_skipped(mock_trigger_dag_run: MagicMock) -> None:
     """Test start_file_mover skips moving if time delay < 1."""
     ti = Mock()
@@ -1031,8 +1031,8 @@ def test_start_file_mover_skipped(mock_trigger_dag_run: MagicMock) -> None:
     mock_trigger_dag_run.assert_not_called()
 
 
-@patch("dags.impl.handler_impl.get_xcom")
-@patch("dags.impl.handler_impl.trigger_dag_run")
+@patch("pipeline.dags.impl.handler_impl.get_xcom")
+@patch("pipeline.dags.impl.handler_impl.trigger_dag_run")
 def test_start_s3_uploader(
     mock_trigger_dag_run: MagicMock, mock_get_xcom: MagicMock
 ) -> None:
@@ -1064,13 +1064,13 @@ def test_start_s3_uploader(
     assert mock_get_xcom.call_count == 1
 
 
-@patch("dags.impl.handler_impl.get_xcom", return_value=[])
+@patch("pipeline.dags.impl.handler_impl.get_xcom", return_value=[])
 @patch(
     "shared.db.raw_files.get",
     return_value=MagicMock(original_name="some_file.raw", size=1000),
 )
-@patch("dags.impl.handler_impl.get_instrument_settings", return_value=False)
-@patch("dags.impl.handler_impl._is_settings_configured", return_value=True)
+@patch("pipeline.dags.impl.handler_impl.get_instrument_settings", return_value=False)
+@patch("pipeline.dags.impl.handler_impl._is_settings_configured", return_value=True)
 def test__decide_processing_returns_true_if_no_errors(
     mock_is_settings_configured: MagicMock,  # noqa:ARG001
     mock_get_instrument_settings: MagicMock,  # noqa:ARG001
@@ -1085,12 +1085,12 @@ def test__decide_processing_returns_true_if_no_errors(
 
 
 @patch(
-    "dags.impl.handler_impl.get_xcom",
+    "pipeline.dags.impl.handler_impl.get_xcom",
     return_value=[AcquisitionMonitorErrors.MAIN_FILE_MISSING],
 )
 @patch("shared.db.raw_files.get", return_value=MagicMock())
 @patch("shared.db.raw_files.update")
-@patch("dags.impl.handler_impl.get_instrument_settings", return_value=False)
+@patch("pipeline.dags.impl.handler_impl.get_instrument_settings", return_value=False)
 def test__decide_processing_returns_false_if_acquisition_errors_present(
     mock_get_instrument_settings: MagicMock,  # noqa:ARG001
     mock_update_raw_file: MagicMock,
@@ -1110,9 +1110,9 @@ def test__decide_processing_returns_false_if_acquisition_errors_present(
     )
 
 
-@patch("dags.impl.handler_impl.get_xcom", return_value=[])
+@patch("pipeline.dags.impl.handler_impl.get_xcom", return_value=[])
 @patch("shared.db.raw_files.get", return_value=MagicMock(size=0))
-@patch("dags.impl.handler_impl.get_instrument_settings", return_value=False)
+@patch("pipeline.dags.impl.handler_impl.get_instrument_settings", return_value=False)
 @patch("shared.db.raw_files.update")
 def test__decide_processing_returns_false_if_file_size_zero(
     mock_update_raw_file: MagicMock,
@@ -1132,12 +1132,12 @@ def test__decide_processing_returns_false_if_file_size_zero(
     )
 
 
-@patch("dags.impl.handler_impl.get_xcom", return_value=[])
+@patch("pipeline.dags.impl.handler_impl.get_xcom", return_value=[])
 @patch(
     "shared.db.raw_files.get",
     return_value=MagicMock(instrument_id="instrument1"),
 )
-@patch("dags.impl.handler_impl.get_instrument_settings", return_value=True)
+@patch("pipeline.dags.impl.handler_impl.get_instrument_settings", return_value=True)
 @patch("shared.db.raw_files.update")
 def test__decide_processing_returns_false_if_skip_processing_is_set(
     mock_update_raw_file: MagicMock,
@@ -1160,13 +1160,13 @@ def test__decide_processing_returns_false_if_skip_processing_is_set(
     )
 
 
-@patch("dags.impl.handler_impl.get_xcom", return_value=[])
+@patch("pipeline.dags.impl.handler_impl.get_xcom", return_value=[])
 @patch(
     "shared.db.raw_files.get",
     return_value=MagicMock(instrument_id="instrument1"),
 )
-@patch("dags.impl.handler_impl.get_instrument_settings", return_value=False)
-@patch("dags.impl.handler_impl._count_special_characters", return_value=1)
+@patch("pipeline.dags.impl.handler_impl.get_instrument_settings", return_value=False)
+@patch("pipeline.dags.impl.handler_impl._count_special_characters", return_value=1)
 @patch("shared.db.raw_files.update")
 def test__decide_processing_returns_false_if_special_characters(
     mock_update_raw_file: MagicMock,
@@ -1187,11 +1187,11 @@ def test__decide_processing_returns_false_if_special_characters(
     )
 
 
-@patch("dags.impl.handler_impl.get_xcom", return_value=[])
+@patch("pipeline.dags.impl.handler_impl.get_xcom", return_value=[])
 @patch("shared.db.raw_files.get", return_value=MagicMock())
-@patch("dags.impl.handler_impl.get_instrument_settings", return_value=False)
-@patch("dags.impl.handler_impl._count_special_characters", return_value=0)
-@patch("dags.impl.handler_impl.ThermoRawFileMonitorWrapper", return_value=MagicMock())
+@patch("pipeline.dags.impl.handler_impl.get_instrument_settings", return_value=False)
+@patch("pipeline.dags.impl.handler_impl._count_special_characters", return_value=0)
+@patch("pipeline.dags.impl.handler_impl.ThermoRawFileMonitorWrapper", return_value=MagicMock())
 @patch("shared.db.raw_files.update")
 def test__decide_processing_returns_false_if_corrupted_file(  # noqa: PLR0913
     mock_update_raw_file: MagicMock,
@@ -1217,15 +1217,15 @@ def test__decide_processing_returns_false_if_corrupted_file(  # noqa: PLR0913
     )
 
 
-@patch("dags.impl.handler_impl.get_xcom", return_value=[])
+@patch("pipeline.dags.impl.handler_impl.get_xcom", return_value=[])
 @patch(
     "shared.db.raw_files.get",
     return_value=MagicMock(original_name="some_file.raw", size=1000),
 )
-@patch("dags.impl.handler_impl.get_instrument_settings", return_value=False)
-@patch("dags.impl.handler_impl._count_special_characters", return_value=0)
-@patch("dags.impl.handler_impl.ThermoRawFileMonitorWrapper")
-@patch("dags.impl.handler_impl._is_settings_configured", return_value=False)
+@patch("pipeline.dags.impl.handler_impl.get_instrument_settings", return_value=False)
+@patch("pipeline.dags.impl.handler_impl._count_special_characters", return_value=0)
+@patch("pipeline.dags.impl.handler_impl.ThermoRawFileMonitorWrapper")
+@patch("pipeline.dags.impl.handler_impl._is_settings_configured", return_value=False)
 @patch("shared.db.raw_files.update")
 def test__decide_processing_returns_false_if_settings_not_configured(  # noqa: PLR0913
     mock_update_raw_file: MagicMock,
@@ -1269,9 +1269,9 @@ def test_count_special_characters(
         assert _count_special_characters(raw_file_name) == len(raw_file_name)
 
 
-@patch("dags.impl.handler_impl._decide_if_copy_required")
-@patch("dags.impl.handler_impl.copy_file")
-@patch("dags.impl.handler_impl.get_file_size")
+@patch("pipeline.dags.impl.handler_impl._decide_if_copy_required")
+@patch("pipeline.dags.impl.handler_impl.copy_file")
+@patch("pipeline.dags.impl.handler_impl.get_file_size")
 def test_handle_file_copying_success(
     mock_get_file_size: MagicMock,
     mock_copy_file: MagicMock,
@@ -1301,9 +1301,9 @@ def test_handle_file_copying_success(
     mock_get_file_size.assert_not_called()
 
 
-@patch("dags.impl.handler_impl._decide_if_copy_required")
-@patch("dags.impl.handler_impl.copy_file")
-@patch("dags.impl.handler_impl.get_file_size")
+@patch("pipeline.dags.impl.handler_impl._decide_if_copy_required")
+@patch("pipeline.dags.impl.handler_impl.copy_file")
+@patch("pipeline.dags.impl.handler_impl.get_file_size")
 def test_handle_file_copying_copy_not_required(
     mock_get_file_size: MagicMock,
     mock_copy_file: MagicMock,
@@ -1333,9 +1333,9 @@ def test_handle_file_copying_copy_not_required(
     mock_get_file_size.assert_called_once_with(dst_path)
 
 
-@patch("dags.impl.handler_impl._decide_if_copy_required")
-@patch("dags.impl.handler_impl.move_existing_file")
-@patch("dags.impl.handler_impl.copy_file")
+@patch("pipeline.dags.impl.handler_impl._decide_if_copy_required")
+@patch("pipeline.dags.impl.handler_impl.move_existing_file")
+@patch("pipeline.dags.impl.handler_impl.copy_file")
 def test_handle_file_copying_overwrite_move(
     mock_copy_file: MagicMock,
     mock_move_existing_file: MagicMock,
@@ -1368,9 +1368,9 @@ def test_handle_file_copying_overwrite_move(
     mock_move_existing_file.assert_called_once_with(dst_path)
 
 
-@patch("dags.impl.handler_impl._decide_if_copy_required")
-@patch("dags.impl.handler_impl.copy_file")
-@patch("dags.impl.handler_impl.get_file_size")
+@patch("pipeline.dags.impl.handler_impl._decide_if_copy_required")
+@patch("pipeline.dags.impl.handler_impl.copy_file")
+@patch("pipeline.dags.impl.handler_impl.get_file_size")
 def test_handle_file_copying_multiple_files(
     mock_get_file_size: MagicMock,
     mock_copy_file: MagicMock,
@@ -1411,8 +1411,8 @@ def test_handle_file_copying_multiple_files(
     mock_get_file_size.assert_called_once_with(dst_path2)
 
 
-@patch("dags.impl.handler_impl._decide_processing", return_value=True)
-@patch("dags.impl.handler_impl.trigger_dag_run")
+@patch("pipeline.dags.impl.handler_impl._decide_processing", return_value=True)
+@patch("pipeline.dags.impl.handler_impl.trigger_dag_run")
 @patch("shared.db.raw_files.update")
 def test_start_acquisition_processor_with_single_file(
     mock_update_raw_file: MagicMock,
@@ -1445,8 +1445,8 @@ def test_start_acquisition_processor_with_single_file(
     )
 
 
-@patch("dags.impl.handler_impl._decide_processing", return_value=False)
-@patch("dags.impl.handler_impl.trigger_dag_run")
+@patch("pipeline.dags.impl.handler_impl._decide_processing", return_value=False)
+@patch("pipeline.dags.impl.handler_impl.trigger_dag_run")
 @patch("shared.db.raw_files.update")
 def test_start_acquisition_processor_skipped_if_not_suitable(
     mock_update_raw_file: MagicMock,
@@ -1471,9 +1471,9 @@ def test_start_acquisition_processor_skipped_if_not_suitable(
     mock_update_raw_file.assert_not_called()
 
 
-@patch("dags.impl.handler_impl.resolve_scoped_settings", return_value=[MagicMock()])
+@patch("pipeline.dags.impl.handler_impl.resolve_scoped_settings", return_value=[MagicMock()])
 @patch("shared.db.project_settings.find", return_value=[MagicMock()])
-@patch("dags.impl.handler_impl.get_instrument_settings", return_value="thermo")
+@patch("pipeline.dags.impl.handler_impl.get_instrument_settings", return_value="thermo")
 def test_is_settings_configured_returns_true_when_settings_exist(
     mock_get_instrument_settings: MagicMock,  # noqa: ARG001
     mock_get_settings: MagicMock,
@@ -1494,9 +1494,9 @@ def test_is_settings_configured_returns_true_when_settings_exist(
     mock_resolve_scoped.assert_called_once()
 
 
-@patch("dags.impl.handler_impl.resolve_scoped_settings", return_value=[])
+@patch("pipeline.dags.impl.handler_impl.resolve_scoped_settings", return_value=[])
 @patch("shared.db.project_settings.find", return_value=[])
-@patch("dags.impl.handler_impl.get_instrument_settings", return_value="thermo")
+@patch("pipeline.dags.impl.handler_impl.get_instrument_settings", return_value="thermo")
 def test_is_settings_configured_returns_false_when_settings_do_not_exist(
     mock_get_instrument_settings: MagicMock,  # noqa: ARG001
     mock_get_settings: MagicMock,

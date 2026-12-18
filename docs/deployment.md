@@ -50,7 +50,7 @@ Not every pipeline node holds every folder: the data directories exist only on t
     ├── output/                           # -> central file system
     ├── instruments/
     │   └── <instrument_id>/              # -> acquisition PC, one per instrument
-    └── db_backups/                       # target of misc/backup_db.sh, created manually
+    └── db_backups/                       # target of misc/maintenance/backup_db.sh, created manually
 ```
 
 The `mounts` folder must match `MOUNTS_PATH` in `envs/${ENV}.env`, the folder names below it are
@@ -722,13 +722,13 @@ Optionally, you can set up automated backups of the MongoDB database using the p
 
 1. **Configure the backup mount**: Add an additional mount for backup storage to your docker-compose setup. The script expects backup storage at `/home/kraken-user/alphakraken/production/mounts/db_backups`.
 
-2. **Configure the backup script**: Edit `misc/backup_db.sh` and set the correct path for `MONGODB_FOLDER` to point to your MongoDB data directory (typically `mongodb_data_production` or similar).
+2. **Configure the backup script**: Edit `misc/maintenance/backup_db.sh` and set the correct path for `MONGODB_FOLDER` to point to your MongoDB data directory (typically `mongodb_data_production` or similar).
 
 3. **Set up automated backups** using cron:
    ```bash
    # Add to crontab (sudo crontab -e)
-   0 0 * * * /path/to/alphakraken/misc/backup_db.sh nightly    # Daily backup
-   0 * * * * /path/to/alphakraken/misc/backup_db.sh hourly     # Hourly backup
+   0 0 * * * /path/to/alphakraken/misc/maintenance/backup_db.sh nightly    # Daily backup
+   0 * * * * /path/to/alphakraken/misc/maintenance/backup_db.sh hourly     # Hourly backup
    ```
 
 The script creates rotating daily backups (named by weekday) and maintains an hourly backup. All backup operations are logged to the backup directory.

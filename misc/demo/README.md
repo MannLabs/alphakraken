@@ -94,7 +94,7 @@ source file size is free on the instrument mount — twice the file size, for th
 pool backup copy, plus 10% headroom. It retries the same file at the next interval, so a full disk
 pauses the demo instead of breaking it.
 
-Airflow logs under `mounts/airflow_logs` are not pruned (see `misc/archive_airflow_logs.sh`).
+Airflow logs under `mounts/airflow_logs` are not pruned (see `misc/maintenance/archive_airflow_logs.sh`).
 
 
 ## Compose

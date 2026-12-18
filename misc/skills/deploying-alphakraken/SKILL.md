@@ -151,7 +151,7 @@ Conditional:
 | nginx | phase 6: see *nginx: TLS and basic auth* below (`#url-redirect`) |
 | alerting | phase 6: the apprise URLs in `general.notifications.*` of the yaml; thresholds, destinations and cooldowns in `envs/alerts.yaml`, shared by all environments; `enabled: false` there switches a single alert off (`#alerting`) |
 | admin login, API keys | phase 6: `ADMIN_PASSWORD_WEBAPP`, `REST_API_KEY`, `MCP_API_KEY` in `envs/${ENV}.env` on the infrastructure machine (`#rest-api`, `#mcp-servers`) |
-| db backups | phase 6: `misc/backup_db.sh` path + cron (`#automated-mongodb-database-backups`) |
+| db backups | phase 6: `misc/maintenance/backup_db.sh` path + cron (`#automated-mongodb-database-backups`) |
 
 ### Per-host env wiring
 

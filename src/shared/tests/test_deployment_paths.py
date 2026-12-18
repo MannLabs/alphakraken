@@ -22,7 +22,7 @@ _REPO_ROOT = Path(__file__).parents[3]
 # "<host path>:<container path>[:<mode>]", where the host path holds a variable with a colon in it
 _BIND = re.compile(r"^(?P<host>.+?):(?P<container>/opt/airflow/[^:]+)(?::[a-z]+)?$")
 
-# the logs are mounted outside the mounts folder and under a different name, cf. `misc/initial_setup/mount.sh`
+# the logs are mounted outside the mounts folder and under a different name, cf. `misc/setup/mount.sh`
 _LOGS_MOUNT_TARGET = "airflow_logs"
 _LOGS_CONTAINER_PATH = "/opt/airflow/logs"
 

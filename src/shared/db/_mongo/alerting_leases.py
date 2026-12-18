@@ -8,7 +8,7 @@ from pymongo.errors import DuplicateKeyError
 
 from shared.db._mongo.connection import db_backend_function
 
-# named after its first use; the alerting role has write access to it, cf. misc/initial_setup/init-mongo.sh
+# named after its first use; the alerting role has write access to it, cf. misc/setup/init-mongo.sh
 LEASE_COLLECTION = "alerting_active_instance"
 HOLDER_FIELD = "instance"
 EXPIRES_AT_FIELD = "expires_at"

@@ -44,7 +44,7 @@ Not every pipeline node holds every folder: the data directories exist only on t
 │   ├── mongodb_data_<env>/               # MongoDB data
 │   ├── misc/nginx/.htpasswd              # basic auth users for nginx
 │   └── certs/                            # fullchain.pem, privkey.pem for nginx
-└── mounts/                               # = MOUNTS_PATH, all cifs mounts live below (cf. misc/initial_setup/mount.sh)
+└── mounts/                               # = MOUNTS_PATH, all cifs mounts live below (cf. misc/setup/mount.sh)
     ├── airflow_logs/                     # -> central file system, on every node running Airflow
     ├── backup/                           # -> central file system
     ├── output/                           # -> central file system
@@ -77,7 +77,7 @@ e.g. to spin up another pipeline node hosting workers only.
 1. On the pipeline node that will host the Airflow-internal database (this is not the MongoDB!), initialize it and create
 the required Pools and Variables (see [below](#setup-required-pools))
 ```bash
-./misc/initial_setup/bootstrap_airflow.sh --init
+./misc/setup/bootstrap_airflow.sh --init
 ```
 
 2. In the Airflow UI, set up the SSH connection to the compute nodes (see [below](#setup-ssh-connection)).
@@ -265,10 +265,10 @@ containers bind from it. Must be absolute in order to make the docker job engine
 3. Create `fstab` entries for the `backup`, `output`, and `airflow_logs` folders, and all  instruments (here: `test1`).
 This also protects the target folders against a lost mount (see [below](#protect-against-lost-mounts)):
 ```bash
-./misc/initial_setup/mount.sh backup fstab
-./misc/initial_setup/mount.sh output fstab
-./misc/initial_setup/mount.sh airflow_logs fstab
-./misc/initial_setup/mount.sh test1 fstab
+./misc/setup/mount.sh backup fstab
+./misc/setup/mount.sh output fstab
+./misc/setup/mount.sh airflow_logs fstab
+./misc/setup/mount.sh test1 fstab
 ```
 
 4. Add the created entries to the `/etc/fstab` file and set the correct password for each entry.
@@ -295,12 +295,12 @@ This is required, as an automated restart without mounts would leave the system 
 2. Set up all mounts for all instruments (`test1`, ..) and the other folders (you will be asked for passwords):
 ```bash
 for entity in test1 backup output airflow_logs; do
-  ./misc/initial_setup/mount.sh $entity mount
+  ./misc/setup/mount.sh $entity mount
 done
 ```
 
 If you need to remount one of the folders, pass the `umount` flag, e.g.
-`./misc/initial_setup/mount.sh output umount`.
+`./misc/setup/mount.sh output umount`.
 
 3. Start the docker service
 ```bash
@@ -359,7 +359,7 @@ whole pipeline (cf. [maintenance.md](maintenance.md#airflow-variables)). Both ne
 
 Create them with defaults using
 ```bash
-./misc/initial_setup/bootstrap_airflow.sh
+./misc/setup/bootstrap_airflow.sh
 ```
 The script only adds what is missing, so it is safe to re-run.
 Pass `--init` to initialize the airflow database beforehand. Afterwards, review the values in the Airflow UI

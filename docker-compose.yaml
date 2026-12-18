@@ -349,7 +349,7 @@ services:
       - ./mongodb_data_${ENV_NAME:?error}:/data/db
       # init the DB: https://stackoverflow.com/a/53522699
       # Note that this could also be done via python, cf. https://github.com/MannLabs/alphakraken/pull/6#discussion_r1624957906
-      - ./misc/initial_setup/init-mongo.sh:/docker-entrypoint-initdb.d/init-mongo.sh
+      - ./misc/setup/init-mongo.sh:/docker-entrypoint-initdb.d/init-mongo.sh
     environment:
       # deliberately not inheriting *airflow-common-env, cf. the comment on the webapp service.
       # these env vars are required for the init scrip to work

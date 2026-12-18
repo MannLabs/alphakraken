@@ -3,7 +3,7 @@
 # Populate the Airflow Variables and Pools that AlphaKraken requires with defaults.
 # Existing entries are never touched, so this script can be re-run at any time.
 #
-# Usage: export ENV=local; ./misc/initial_setup/bootstrap_airflow.sh [--init]
+# Usage: export ENV=local; ./misc/setup/bootstrap_airflow.sh [--init]
 #
 #   --init  additionally initialize the airflow database and create the UI user before bootstrapping
 #

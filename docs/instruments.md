@@ -38,11 +38,11 @@ and to not accidentally drop the `ro` and `rw` flags as they limit file access r
 
 6. On the pipeline node hosting the workers execute
 ```
-./misc/initial_setup/mount.sh <INSTRUMENT_ID> mount
+./misc/setup/mount.sh <INSTRUMENT_ID> mount
 ```
 to mount the acquisition directory. If you want to create a persistent mount, additionally use
 ```
-./misc/initial_setup/mount.sh <INSTRUMENT_ID> fstab
+./misc/setup/mount.sh <INSTRUMENT_ID> fstab
 ```
 and copy the resulting entry to `/etc/fstab` and set the correct password.
 

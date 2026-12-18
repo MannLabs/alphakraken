@@ -89,7 +89,7 @@ def seed() -> None:
     )
     msqc_v1 = _create_settings("seed_msqc", "msqc")
 
-    # in a deployment, misc/initial_setup/init-mongo.sh creates the fallback project
+    # in a deployment, misc/setup/init-mongo.sh creates the fallback project
     for project_id, name in (
         (FALLBACK_PROJECT_ID, "Fallback"),
         (ACTIVE_PROJECT_ID, "Active project"),

@@ -16,6 +16,11 @@ on:
           - minor
           - major
 
+# the called workflow pushes a branch and opens pull requests
+permissions:
+  contents: write
+  pull-requests: write
+
 jobs:
   bump-version:
     uses: MannLabs/alphashared/.github/workflows/bump_version.yml@v1

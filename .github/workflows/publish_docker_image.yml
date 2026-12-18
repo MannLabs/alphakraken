@@ -9,6 +9,12 @@ on:
         type: string
         required: true
 
+# the called workflow requests these, granting less fails the run
+permissions:
+  contents: read
+  packages: write
+  attestations: write
+
 jobs:
   publish_on_pypi:
     uses: MannLabs/alphashared/.github/workflows/publish_docker.yml@v1

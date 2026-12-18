@@ -31,6 +31,10 @@ except KeyError:
     logging.warning("WEBAPP_URL not found in config")
     APP_URL = None
 
+_WEBAPP_PATH = Path(__file__).parents[1]
+LOGO_PATH = str(_WEBAPP_PATH / "resources" / "alphakraken.png")
+INFO_MESSAGE_PATH = _WEBAPP_PATH / "info_message.txt"
+
 DISABLE_WRITE = False
 
 
@@ -124,11 +128,10 @@ def display_info_message(
     st_display: st.delta_generator.DeltaGenerator | Any = None,
 ) -> None:
     """Read an info message from a file and display it as a streamlit info message."""
-    file_path = Path("/app/webapp/info_message.txt")
-    if not file_path.exists():
+    if not INFO_MESSAGE_PATH.exists():
         return
 
-    with file_path.open() as f:
+    with INFO_MESSAGE_PATH.open() as f:
         content = f.read()
     if content:
         if st_display is None:

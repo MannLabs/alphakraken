@@ -5,7 +5,7 @@ import os
 import streamlit as st
 from webapp.service.components import show_sandbox_message
 from webapp.service.query_params import get_all_query_params
-from webapp.service.utils import APP_URL, _log, display_info_message
+from webapp.service.utils import APP_URL, LOGO_PATH, _log, display_info_message
 
 from shared.display_paths import DISPLAY_PATHS
 from shared.keys import EnvVars
@@ -16,7 +16,7 @@ _log(f"loading {__file__} {get_all_query_params()}")
 
 st.set_page_config(page_title="AlphaKraken: home", layout="wide")
 
-st.image("webapp/resources/alphakraken.png", width=100)
+st.image(LOGO_PATH, width=100)
 
 """
 # Welcome to AlphaKraken!

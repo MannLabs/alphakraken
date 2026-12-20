@@ -10,9 +10,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf 
 WORKDIR /app
 
 # Install Python dependencies
-COPY src/mcp_server/requirements_mcp.txt .
+COPY src/mcp_server/requirements_mcp_server.txt .
 COPY src/shared/requirements_shared.txt .
-RUN pip install --upgrade pip && pip install -r requirements_mcp.txt && pip install -r requirements_shared.txt
+RUN pip install --upgrade pip && pip install -r requirements_mcp_server.txt && pip install -r requirements_shared.txt
 
 COPY src/mcp_server src/mcp_server
 COPY src/shared src/shared

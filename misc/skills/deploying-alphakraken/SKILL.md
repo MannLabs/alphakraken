@@ -31,7 +31,7 @@ Scope: `sandbox` and `production` only. A `local` setup is development, not depl
 5. **You edit config; the operator runs commands.** You may create `config/${ENV}.env` and
    `config/alphakraken.${ENV}.yaml` from `config/env.template` and `config/alphakraken.yaml.template`,
    and edit them, `config/alerts.yaml`, `config/timings.yaml`, `config/.env-airflow`, `config/.env-mongo`, `docker-compose.yaml`,
-   `misc/nginx/nginx.conf`, `misc/nginx/nginx_no_ssl.conf`. You never run `compose.sh`, `mount.sh`, `docker`,
+   `config/nginx/nginx.conf`, `config/nginx/nginx_no_ssl.conf`. You never run `compose.sh`, `mount.sh`, `docker`,
    `sudo`, or touch `/etc/fstab`.
 6. **Passwords by environment.** `sandbox` holds no valuable data: set simple, obvious passwords
    yourself (e.g. `sandbox`) so the operator is not blocked, and say so. `production`: never invent
@@ -202,7 +202,7 @@ Applies to every one of these:
 - `mount_src` of every instrument and every central file system mount in `config/alphakraken.${ENV}.yaml`.
 - `general.notifications.webapp_url` in the yaml — it goes into alerts that people click from
   elsewhere.
-- The `server` lines in `misc/nginx/nginx.conf` (the shipped file uses IPs) and the MCP/REST URLs handed
+- The `server` lines in `config/nginx/nginx.conf` (the shipped file uses IPs) and the MCP/REST URLs handed
   to clients.
 - The host in every `<ssh_connection_id_prefix>_<n>` Airflow connection.
 
@@ -212,16 +212,16 @@ Applies to every one of these:
 
 Two independent choices, four combinations. In every case, put the real addresses into the `server`
 lines of the config you end up using, and start it **after** the upstreams exist — nginx resolves
-them at startup. `misc/nginx/.htpasswd` must exist before the first start (also with auth off, unless
+them at startup. `config/nginx/.htpasswd` must exist before the first start (also with auth off, unless
 its volume is removed too): docker would create it as a folder. `AIRFLOW_BASE_URL` follows the
 choice: `https://<nginx host>:8080` with TLS, `http://…` without. Details in `#url-redirect`.
 
 | TLS | Basic auth | What you do |
 |---|---|---|
-| yes | yes | `misc/nginx/nginx.conf` unchanged (the shipped default); operator adds `certs/fullchain.pem` (leaf **plus** intermediates) + `certs/privkey.pem` and the three `htpasswd` users |
-| no | yes | point the nginx config mount in `docker-compose.yaml` at `misc/nginx/nginx_no_ssl.conf`; the `certs` volume is not needed; webapp on 80/8501 instead of 443 |
-| yes | no | `misc/nginx/nginx.conf` + certs, then comment out **both** `auth_basic` / `auth_basic_user_file` pairs (webapp and REST API) |
-| no | no | `misc/nginx/nginx_no_ssl.conf` with the same edit |
+| yes | yes | `config/nginx/nginx.conf` unchanged (the shipped default); operator adds `certs/fullchain.pem` (leaf **plus** intermediates) + `certs/privkey.pem` and the three `htpasswd` users |
+| no | yes | point the nginx config mount in `docker-compose.yaml` at `config/nginx/nginx_no_ssl.conf`; the `certs` volume is not needed; webapp on 80/8501 instead of 443 |
+| yes | no | `config/nginx/nginx.conf` + certs, then comment out **both** `auth_basic` / `auth_basic_user_file` pairs (webapp and REST API) |
+| no | no | `config/nginx/nginx_no_ssl.conf` with the same edit |
 
 Two consequences to state, not discover later:
 - **Admin actions do not depend on nginx.** They are unlocked by the webapp's own admin login,
@@ -278,7 +278,7 @@ say in the checklist where they will be added.
 
 `config/${ENV}.env` and `config/alphakraken.${ENV}.yaml` are gitignored: they hold the secrets, and
 nothing but the operator carries them to the other machines. Flag what you edited that **is
-tracked by git** (`config/.env-mongo`, `config/alerts.yaml`, `config/timings.yaml`, `docker-compose.yaml`, `misc/nginx*.conf`)
+tracked by git** (`config/.env-mongo`, `config/alerts.yaml`, `config/timings.yaml`, `docker-compose.yaml`, `config/nginx/*.conf`)
 so a filled-in password is not committed and a conflict on the next `git pull` is no surprise.
 
 ## Step 5 — write `DEPLOYMENT_CHECKLIST.md`

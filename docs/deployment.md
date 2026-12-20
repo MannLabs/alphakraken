@@ -39,10 +39,10 @@ Not every pipeline node holds every folder: the data directories exist only on t
 ```
 /home/<user>/alphakraken/<env>/           # e.g. /home/kraken-user/alphakraken/production
 ├── alphakraken/                          # the git clone, all commands are run from here
-│   ├── config/                             # <env>.env, alphakraken.<env>.yaml, alerts.yaml, timings.yaml, .env-airflow
+│   ├── config/                           # <env>.env, alphakraken.<env>.yaml, alerts.yaml, timings.yaml, .env-airflow
 │   ├── airflowdb_data_<env>/             # Airflow postgres data
 │   ├── mongodb_data_<env>/               # MongoDB data
-│   ├── misc/nginx/.htpasswd              # basic auth users for nginx
+│   ├── config/nginx/.htpasswd            # basic auth users for nginx
 │   └── certs/                            # fullchain.pem, privkey.pem for nginx
 └── mounts/                               # = MOUNTS_PATH, all cifs mounts live below (cf. misc/setup/mount.sh)
     ├── airflow_logs/                     # -> central file system, on every node running Airflow
@@ -181,27 +181,27 @@ for display in the Airflow UI.
 
 #### URL redirect
 In case you want to set up a URL redirect from one pipeline node to one or multiple others, do the following on the redirecting node:
-1. Edit `misc/nginx/nginx.conf`: substitute the placeholder IP addresses (e.g. `255.255.0.1`) with the correct ones.
-2. Create the basic auth credentials file `misc/nginx/.htpasswd` (gitignored). The WebApp is served behind HTTP basic auth with two users, `admin` and `kraken`:
+1. Edit `config/nginx/nginx.conf`: substitute the placeholder IP addresses (e.g. `255.255.0.1`) with the correct ones.
+2. Create the basic auth credentials file `config/nginx/.htpasswd` (gitignored). The WebApp is served behind HTTP basic auth with two users, `admin` and `kraken`:
    ```bash
-   htpasswd -cB misc/nginx/.htpasswd admin     # -c creates the file, -B uses bcrypt; prompts for password
-   htpasswd -B  misc/nginx/.htpasswd kraken    # add the second user (no -c, appends)
+   htpasswd -cB config/nginx/.htpasswd admin     # -c creates the file, -B uses bcrypt; prompts for password
+   htpasswd -B  config/nginx/.htpasswd kraken    # add the second user (no -c, appends)
    ```
-   The REST API (port 8090) is also served behind basic auth, with a dedicated API user `kraken-api`. Add it to the same `misc/nginx/.htpasswd` file:
+   The REST API (port 8090) is also served behind basic auth, with a dedicated API user `kraken-api`. Add it to the same `config/nginx/.htpasswd` file:
    ```bash
-   htpasswd -B misc/nginx/.htpasswd kraken-api    # add the API user (no -c, appends)
+   htpasswd -B config/nginx/.htpasswd kraken-api    # add the API user (no -c, appends)
    ```
    The REST API's `/health` endpoint is exempted from auth so liveness probes can poll it.
 
    Note: the file must exist before starting nginx, otherwise docker will auto-create it as an empty directory and nginx will fail to start. Basic auth covers the WebApp (ports 443/8501) and the REST API (8090). Airflow (8080) has its own login. The MCP server (8089) has no login: its reads are open, only its keyed tools need an API key (cf. [MCP Servers](#mcp-servers)).
-3. Provide a TLS certificate. `misc/nginx/nginx.conf` serves all endpoints over HTTPS and mounts the certificate via the `certs` volume in `docker-compose.yaml`, expecting:
+3. Provide a TLS certificate. `config/nginx/nginx.conf` serves all endpoints over HTTPS and mounts the certificate via the `certs` volume in `docker-compose.yaml`, expecting:
    - `certs/fullchain.pem` — the server certificate followed by the intermediate chain (leaf first). A bare leaf certificate will fail verification in strict clients such as the alerting server.
    - `certs/privkey.pem` — the private key.
 
-   If you do not have a certificate, use the plaintext variant instead: point the nginx config mount in `docker-compose.yaml` at `misc/nginx/nginx_no_ssl.conf`. With the no-SSL config the WebApp is served on ports 80/8501 instead of 443, and the `certs` volume is not needed.
+   If you do not have a certificate, use the plaintext variant instead: point the nginx config mount in `docker-compose.yaml` at `config/nginx/nginx_no_ssl.conf`. With the no-SSL config the WebApp is served on ports 80/8501 instead of 443, and the `certs` volume is not needed.
 4. Start the respective container `./compose.sh up nginx --build --force-recreate -d`, view logs with `./compose.sh logs nginx`
 
-To **deactivate** basic auth (e.g. for debugging), comment out the two `auth_basic*` lines in `misc/nginx/nginx.conf` and reload nginx:
+To **deactivate** basic auth (e.g. for debugging), comment out the two `auth_basic*` lines in `config/nginx/nginx.conf` and reload nginx:
 ```bash
 docker compose exec nginx nginx -s reload      # or: ./compose.sh restart nginx
 ```

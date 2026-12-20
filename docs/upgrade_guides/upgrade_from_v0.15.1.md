@@ -14,7 +14,7 @@ Save local edits of tracked files, as they block the pull: `git stash`.
    | Old | New |
    |---|---|
    | `docker-compose.yaml` | same file, paths inside changed |
-   | `misc/nginx.conf`, `misc/nginx_no_ssl.conf` | `misc/nginx/` |
+   | `misc/nginx.conf`, `misc/nginx_no_ssl.conf` | `config/nginx/` |
    | `misc/backup_db.sh` | `misc/maintenance/backup_db.sh` |
    | `envs/alerts.yaml`, `envs/timings.yaml` | `config/` |
    | `webapp/columns_config.yaml` | `src/webapp/columns_config.yaml` |
@@ -23,9 +23,9 @@ Save local edits of tracked files, as they block the pull: `git stash`.
    ```bash
    mv envs/.env-airflow envs/*.env envs/alphakraken.*.yaml config/
    rmdir envs
-   mv misc/.htpasswd misc/nginx/.htpasswd
+   mv misc/.htpasswd config/nginx/.htpasswd
    ```
-   Without `misc/nginx/.htpasswd`, docker creates a folder of that name and basic auth fails.
+   Without `config/nginx/.htpasswd`, docker creates a folder of that name and basic auth fails.
 3. Own modules added to `airflow_src/plugins/` (e.g. custom metrics): move them to `src/pipeline/lib/`.
    All imports are now fully qualified: replace `from plugins.` by `from pipeline.lib.`,
    and prefix bare imports, e.g. `from common.keys` becomes `from pipeline.lib.common.keys`.

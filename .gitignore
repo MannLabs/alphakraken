@@ -177,7 +177,7 @@ config/*.env
 config/alphakraken.*.yaml
 !config/local.env
 !config/alphakraken.local.yaml
-misc/nginx/.htpasswd
+config/nginx/.htpasswd
 certs/
 
 ignore_me

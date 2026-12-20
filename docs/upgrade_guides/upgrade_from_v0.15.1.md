@@ -36,6 +36,8 @@ Save local edits of tracked files, as they block the pull: `git stash`.
    into the old locations (e.g. `/opt/airflow/dags`, `/app/webapp/info_message.txt`).
 6. The compose service `monitoring` is now `alerting`: adapt own commands (e.g. `./compose.sh logs alerting`).
    If the old container was not stopped before the pull, remove it with `./compose.sh down --remove-orphans`.
+   Its lease in the database was renamed, too: while old and new instances run side by side,
+   both are active and alerts are sent twice. Upgrade all PCs in one go.
 
 ### Renamed commands
 | Old | New |

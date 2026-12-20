@@ -10,7 +10,7 @@ thresholds:
   free_space_threshold_gb: 200
   # file systems with a threshold other than free_space_threshold_gb
   file_system_free_space_thresholds_gb: { backup: 500, output: 300 }
-  # local disk of the monitoring host
+  # local disk of the alerting host
   local_free_space_threshold_gb: 10
   # pressure increase over a few files
   pump_pressure_threshold_bar: 20

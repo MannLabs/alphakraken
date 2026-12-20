@@ -1,4 +1,4 @@
-"""Decide when to send alerts based on monitoring checks."""
+"""Decide when to send alerts based on alerting checks."""
 
 import logging
 from datetime import datetime, timedelta

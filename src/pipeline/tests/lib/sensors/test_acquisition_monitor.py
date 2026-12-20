@@ -1,4 +1,4 @@
-"""Unit tests for the acquisition monitor plugin."""
+"""Unit tests for the acquisition monitor."""
 
 from pathlib import Path
 from stat import S_IFDIR, S_IFREG

@@ -1,4 +1,4 @@
-"""Leases of the alerting: exclusive, expiring claims to elect one of several monitoring instances."""
+"""Leases of the alerting: exclusive, expiring claims to elect one of several alerting instances."""
 
 from datetime import datetime, timedelta
 

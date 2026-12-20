@@ -1,4 +1,4 @@
-"""Configuration for the monitoring service."""
+"""Configuration for the alerting service."""
 
 import logging
 import os
@@ -22,7 +22,7 @@ MAX_DETAILS_CHARS = 300
 
 BYTES_PER_GB = 1024**3
 LOCAL_DISK_PATH = (
-    "/etc/hosts"  # always-present path probing the monitoring host's local disk
+    "/etc/hosts"  # always-present path probing the alerting host's local disk
 )
 
 # replaced by the messenger id of the user in the user alerts URL

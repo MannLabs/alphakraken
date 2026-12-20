@@ -1,4 +1,4 @@
-"""Tests for the SSH sensor plugin."""
+"""Tests for the SSH sensor."""
 
 from collections.abc import Callable
 from unittest.mock import MagicMock, call, patch

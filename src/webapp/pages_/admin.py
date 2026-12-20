@@ -192,7 +192,7 @@ st.info(
     - **Identifier**: the exact identifier shown in the alert, e.g. an instrument or raw file id.
     - **Details**: a part of the alert text.
 
-    Expired suppressions no longer apply. Changes take effect with the next monitoring check.
+    Expired suppressions no longer apply. Changes take effect with the next alerting check.
     """,
     icon="ℹ️",  # noqa: RUF001
 )

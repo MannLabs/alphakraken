@@ -11,13 +11,13 @@ from .base_alert import BaseAlert, Issue
 
 
 class LocalDiskSpaceAlert(BaseAlert):
-    """Check the free space of the monitoring host's local disk.
+    """Check the free space of the alerting host's local disk.
 
     Unlike DiskSpaceAlert, this does not rely on KrakenStatus objects from the
     database but probes the local filesystem directly.
     """
 
-    title = "Low local disk space on the monitoring host"
+    title = "Low local disk space on the alerting host"
 
     def _get_issues(
         self, status_objects: list[KrakenStatus], now: datetime

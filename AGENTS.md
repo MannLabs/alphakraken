@@ -67,7 +67,7 @@ ruff bans importing `mongoengine`, `pymongo` and `shared.db._mongo` anywhere els
 except in migration scripts and backend tests.
 
 - `src/shared/domain/` holds the provider-free dataclasses, input types (`inputs.py`) and errors that cross this boundary.
-- The write functions for users, projects, settings, assignments and alert suppressions enforce the data rules (validation, status changes, fallback project protection, duplicates). The other write functions are for the pipeline and monitoring only.
+- The write functions for users, projects, settings, assignments and alert suppressions enforce the data rules (validation, status changes, fallback project protection, duplicates). The other write functions are for the pipeline and alerting only.
 - Rules for REST routes and MCP tools calling the validated writes are in the comment at the top of `src/shared/db/__init__.py`. Read it before adding one.
 - `src/shared/queries.py` composes several `shared.db` reads for the REST API and the MCP server.
 - Webapp, REST API and MCP server all write. Do not reason from "only X calls this".

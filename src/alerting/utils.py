@@ -1,4 +1,4 @@
-"""Utility functions for monitoring and error handling."""
+"""Utility functions for alerting and error handling."""
 
 import hashlib
 import traceback

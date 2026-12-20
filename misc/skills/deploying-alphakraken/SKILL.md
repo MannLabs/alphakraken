@@ -228,7 +228,7 @@ Two consequences to state, not discover later:
   which exists only if `ADMIN_PASSWORD_WEBAPP` is set — with or without basic auth.
 - Basic auth covers the **webapp and the REST API** only. Airflow (8080) has its own login. The MCP
   server (8089) has none: its reads are open to everyone who can reach the port, only its keyed
-  tools need `MCP_API_KEY`. The `/healthz` and `/health` exemptions must stay, or the monitoring
+  tools need `MCP_API_KEY`. The `/healthz` and `/health` exemptions must stay, or the alerting
   service's liveness probes break.
 
 Push back on **no TLS and no auth in `production`**: the webapp and the REST API reads are then

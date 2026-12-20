@@ -1,4 +1,4 @@
-"""Election of the active instance via a lease in the database, so that only one of several monitoring instances runs the DB-backed checks."""
+"""Election of the active instance via a lease in the database, so that only one of several alerting instances runs the DB-backed checks."""
 
 import logging
 from datetime import datetime, timedelta
@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from shared.db import alerting_leases as alerting_lease_store
 from shared.domain.errors import DatabaseError
 
-ACTIVE_INSTANCE_LEASE = "monitoring"
+ACTIVE_INSTANCE_LEASE = "alerting"
 
 
 class ActiveInstanceElection:

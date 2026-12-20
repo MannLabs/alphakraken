@@ -36,7 +36,7 @@ from shared.keys import EnvVars
 
 
 def main() -> None:
-    """Main monitoring loop."""
+    """Main alerting loop."""
     logging.info(
         f"Starting KrakenStatus monitor (check interval: {CHECK_INTERVAL_SECONDS}s, "
         f"stale threshold: {STALE_STATUS_THRESHOLD_MINUTES}m)"
@@ -51,7 +51,7 @@ def main() -> None:
     # sent by every instance, to see which ones are running
     alert_manager.send_once(
         "startup",
-        Message("Monitoring started.", type=AlertTypes.INFO),
+        Message("Alerting started.", type=AlertTypes.INFO),
         SPECIAL_ALERT_COOLDOWN_MINUTES,
         datetime.now(pytz.UTC),
     )

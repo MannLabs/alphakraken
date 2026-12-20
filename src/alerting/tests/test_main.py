@@ -1,4 +1,4 @@
-"""Unit tests for the monitoring main loop."""
+"""Unit tests for the alerting main loop."""
 
 from unittest.mock import Mock, patch
 

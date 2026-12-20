@@ -34,13 +34,13 @@ def test_try_acquire_claims_or_renews_expired_or_own_lease_atomically(
     mock_collection.find_one_and_update.return_value = {"instance": "me"}
 
     # when
-    acquired = alerting_leases.try_acquire("monitoring", "me", ttl=TTL, now=NOW)
+    acquired = alerting_leases.try_acquire("alerting", "me", ttl=TTL, now=NOW)
 
     # then
     assert acquired is True
     query, update = mock_collection.find_one_and_update.call_args.args
     assert query == {
-        "_id": "monitoring",
+        "_id": "alerting",
         "$or": [{"instance": "me"}, {"expires_at": {"$lt": NOW}}],
     }
     assert update == {"$set": {"instance": "me", "expires_at": NOW + TTL}}
@@ -53,7 +53,7 @@ def test_try_acquire_fails_when_held_by_another_holder(
     """A valid lease of another holder makes the upsert collide on the _id."""
     mock_collection.find_one_and_update.side_effect = DuplicateKeyError("dup")
 
-    assert alerting_leases.try_acquire("monitoring", "me", ttl=TTL, now=NOW) is False
+    assert alerting_leases.try_acquire("alerting", "me", ttl=TTL, now=NOW) is False
 
 
 def test_try_acquire_fails_when_returned_lease_belongs_to_another_holder(
@@ -62,7 +62,7 @@ def test_try_acquire_fails_when_returned_lease_belongs_to_another_holder(
     """Holding the lease is derived from the holder in the returned document."""
     mock_collection.find_one_and_update.return_value = {"instance": "other"}
 
-    assert alerting_leases.try_acquire("monitoring", "me", ttl=TTL, now=NOW) is False
+    assert alerting_leases.try_acquire("alerting", "me", ttl=TTL, now=NOW) is False
 
 
 def test_try_acquire_raises_when_lease_cannot_be_written(
@@ -74,4 +74,4 @@ def test_try_acquire_raises_when_lease_cannot_be_written(
     )
 
     with pytest.raises(DatabaseError, match="not authorized"):
-        alerting_leases.try_acquire("monitoring", "me", ttl=TTL, now=NOW)
+        alerting_leases.try_acquire("alerting", "me", ttl=TTL, now=NOW)

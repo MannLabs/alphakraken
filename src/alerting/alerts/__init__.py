@@ -1,4 +1,4 @@
-"""Alert checker classes for different types of monitoring alerts."""
+"""Alert checker classes for different types of alerts."""
 
 from .base_alert import BaseAlert
 from .disk_space_alert import DiskSpaceAlert

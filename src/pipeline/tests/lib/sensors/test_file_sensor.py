@@ -1,4 +1,4 @@
-"""Unit tests for the file sensor plugin."""
+"""Unit tests for the file sensor."""
 
 from datetime import datetime
 

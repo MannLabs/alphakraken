@@ -160,7 +160,7 @@ class User(Document):
 
 
 class AlertIssue(Document):
-    """An issue found by the monitoring, and when it was last notified.
+    """An issue found by the alerting, and when it was last notified.
 
     One document per issue key, kept as the notification memory across checks and restarts:
     an issue that disappears and comes back is subject to its cooldown like any other. The
@@ -173,7 +173,7 @@ class AlertIssue(Document):
 
     # alert class name, e.g. "DiskSpaceAlert"
     alert = StringField(required=True, max_length=64)
-    # stable per issue within an alert, cf. `Issue.key` in the monitoring
+    # stable per issue within an alert, cf. `Issue.key` in the alerting
     key = StringField(required=True, max_length=512)
 
     first_seen = DateTimeField(required=True)
@@ -182,9 +182,9 @@ class AlertIssue(Document):
 
 
 class AlertSuppression(Document):
-    """Schema for a rule muting monitoring alerts; an issue is muted if all fields match.
+    """Schema for a rule muting alerts; an issue is muted if all fields match.
 
-    The match fields mirror those of `Issue` in the monitoring.
+    The match fields mirror those of `Issue` in the alerting.
     """
 
     meta: ClassVar = {"strict": False}

@@ -14,10 +14,10 @@ Migration steps:
 4. Convert INACTIVE status to ARCHIVED
 
 Usage:
-    python -m shared.migrations.migrate_settings_to_standalone --dry-run
-    python -m shared.migrations.migrate_settings_to_standalone --execute
-    python -m shared.migrations.migrate_settings_to_standalone --verify
-    set -a; source envs/sandbox.env ; set +a; python shared/_migrations/migrate_settings_to_standalone.py --dry-run
+    set -a; source config/sandbox.env ; set +a;
+    PYTHONPATH=src python src/shared/_migrations/from_0.6.0/_migrate_settings_to_standalone.py --dry-run
+    PYTHONPATH=src python src/shared/_migrations/from_0.6.0/_migrate_settings_to_standalone.py --execute
+    PYTHONPATH=src python src/shared/_migrations/from_0.6.0/_migrate_settings_to_standalone.py --verify
 """
 
 # ruff: noqa

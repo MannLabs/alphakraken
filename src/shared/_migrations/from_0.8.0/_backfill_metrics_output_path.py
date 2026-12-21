@@ -4,8 +4,8 @@ Constructs the output_path from a given base path and the raw file / metrics met
 using the same logic as get_output_folder_rel_path.
 
 # Usage (export DB credentials as env vars first):
-    PYTHONPATH=. python shared/_migrations/from_0.8.0/_backfill_metrics_output_path.py --output-base-path /data/output --dry-run
-    PYTHONPATH=. python shared/_migrations/from_0.8.0/_backfill_metrics_output_path.py --output-base-path /data/output
+    PYTHONPATH=src python src/shared/_migrations/from_0.8.0/_backfill_metrics_output_path.py --output-base-path /data/output --dry-run
+    PYTHONPATH=src python src/shared/_migrations/from_0.8.0/_backfill_metrics_output_path.py --output-base-path /data/output
 """
 
 import argparse

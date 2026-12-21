@@ -5,8 +5,8 @@ Sets it to the current `display_paths.backup` from alphakraken.yaml for all copi
 these were copied.
 
 # Usage (in a worker container, which holds alphakraken.yaml and the DB credentials):
-    ./compose.sh exec -w /opt/airflow -e PYTHONPATH=/opt/airflow airflow-worker-file-mover python shared/_migrations/from_0.12.0/_backfill_backup_display_base_path.py --dry-run
-    ./compose.sh exec -w /opt/airflow -e PYTHONPATH=/opt/airflow airflow-worker-file-mover python shared/_migrations/from_0.12.0/_backfill_backup_display_base_path.py
+    ./compose.sh exec -w /opt/airflow/src -e PYTHONPATH=/opt/airflow/src airflow-worker-file-mover python shared/_migrations/from_0.12.0/_backfill_backup_display_base_path.py --dry-run
+    ./compose.sh exec -w /opt/airflow/src -e PYTHONPATH=/opt/airflow/src airflow-worker-file-mover python shared/_migrations/from_0.12.0/_backfill_backup_display_base_path.py
 """
 
 import argparse

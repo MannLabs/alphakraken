@@ -17,8 +17,8 @@ there doubles the quanting load for that project unless an exclusion is added. I
 their types are read from alphakraken.yaml, so run it against the converted yaml.
 
 # Usage (export DB credentials as env vars first):
-    PYTHONPATH=. python shared/_migrations/from_0.10.0/_migrate_project_settings_scopes.py --dry-run
-    PYTHONPATH=. python shared/_migrations/from_0.10.0/_migrate_project_settings_scopes.py
+    PYTHONPATH=src python src/shared/_migrations/from_0.10.0/_migrate_project_settings_scopes.py --dry-run
+    PYTHONPATH=src python src/shared/_migrations/from_0.10.0/_migrate_project_settings_scopes.py
 """
 
 import argparse

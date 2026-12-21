@@ -38,6 +38,8 @@ Save local edits of tracked files, as they block the pull: `git stash`.
    If the old container was not stopped before the pull, remove it with `./compose.sh down --remove-orphans`.
    Its lease in the database was renamed, too: while old and new instances run side by side,
    both are active and alerts are sent twice. Upgrade all PCs in one go.
+7. Migration commands of older upgrade guides no longer work as written: use the ones in the scripts' docstrings
+   (`src/shared/_migrations/from_<version>/`); in a container, with `-w /opt/airflow/src -e PYTHONPATH=/opt/airflow/src`.
 
 ### Renamed commands
 | Old | New |

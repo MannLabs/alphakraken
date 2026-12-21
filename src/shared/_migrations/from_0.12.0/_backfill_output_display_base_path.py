@@ -4,8 +4,8 @@ Sets it to the current `display_paths.output` from alphakraken.yaml for all Metr
 Only correct if the output file system has not changed since these were written.
 
 # Usage (in a worker container, which holds alphakraken.yaml and the DB credentials):
-    ./compose.sh exec -w /opt/airflow -e PYTHONPATH=/opt/airflow airflow-worker-file-mover python shared/_migrations/from_0.12.0/_backfill_output_display_base_path.py --dry-run
-    ./compose.sh exec -w /opt/airflow -e PYTHONPATH=/opt/airflow airflow-worker-file-mover python shared/_migrations/from_0.12.0/_backfill_output_display_base_path.py
+    ./compose.sh exec -w /opt/airflow/src -e PYTHONPATH=/opt/airflow/src airflow-worker-file-mover python shared/_migrations/from_0.12.0/_backfill_output_display_base_path.py --dry-run
+    ./compose.sh exec -w /opt/airflow/src -e PYTHONPATH=/opt/airflow/src airflow-worker-file-mover python shared/_migrations/from_0.12.0/_backfill_output_display_base_path.py
 """
 
 import argparse

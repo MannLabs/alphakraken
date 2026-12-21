@@ -15,7 +15,7 @@ A deployment whose settings entries use another engine needs a runner named afte
 `_ENGINE_TO_RUNNER` in `_migrate_job_engine_to_runner.py`: copy the block and adapt `engine`.
 
 # Usage:
-    PYTHONPATH=. python shared/_migrations/from_0.10.0/_convert_alphakraken_yaml.py envs/alphakraken.*.yaml
+    PYTHONPATH=src python src/shared/_migrations/from_0.10.0/_convert_alphakraken_yaml.py config/alphakraken.*.yaml
 """
 
 import argparse

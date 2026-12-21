@@ -10,8 +10,8 @@ each runner that ever ran. A document whose output_path starts with none of them
 left untouched: add the missing base path and rerun.
 
 # Usage (export DB credentials as env vars first):
-    PYTHONPATH=. python shared/_migrations/from_0.10.0/_migrate_paths_to_relative.py --output-base-path /fs/pool-2/output --dry-run
-    PYTHONPATH=. python shared/_migrations/from_0.10.0/_migrate_paths_to_relative.py --output-base-path /fs/pool-2/output /other/output
+    PYTHONPATH=src python src/shared/_migrations/from_0.10.0/_migrate_paths_to_relative.py --output-base-path /fs/pool-2/output --dry-run
+    PYTHONPATH=src python src/shared/_migrations/from_0.10.0/_migrate_paths_to_relative.py --output-base-path /fs/pool-2/output /other/output
 """
 
 import argparse

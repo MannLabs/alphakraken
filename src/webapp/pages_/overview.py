@@ -367,7 +367,7 @@ def _display_table_and_plots(  # noqa: PLR0915,C901,PLR0912 (too many statements
     # ########################################### DISPLAY: Lag time
 
     lag_times, lag_time = get_lag_time(filtered_df)
-    if lag_time:
+    if lag_times is not None and lag_time:
         st.markdown(
             f"⏱️ Average lag time*: **{lag_time / 60:.1f} minutes** [*from start of acquisition to end of quanting, for last 10 'done' files in selection]"
         )

@@ -104,6 +104,7 @@ class AuditWrites:
         if tool not in self._write_tools:
             return await call_next(ctx)
 
+        assert ctx.params is not None  # checked by _called_tool()
         arguments = truncated(
             repr(ctx.params.get("arguments")), MAX_LOGGED_ARGUMENTS_LENGTH
         )

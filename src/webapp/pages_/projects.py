@@ -190,7 +190,7 @@ with c_assign1:
 
                 update_help = (
                     f"Update to version {latest.version}"
-                    if has_newer_version
+                    if has_newer_version and latest is not None
                     else "Already at latest version"
                 )
                 if col_update.button(

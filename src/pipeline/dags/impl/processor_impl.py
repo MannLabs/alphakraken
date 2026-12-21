@@ -185,7 +185,8 @@ def _create_quanting_env(
         else ""
     )
 
-    return QuantingEnv(
+    # ty expects the aliases as arguments, not the field names (pydantic's `populate_by_name`)
+    return QuantingEnv(  # ty: ignore[missing-argument]
         raw_file_path=str(raw_file_path),
         settings_path=str(settings_path),
         output_path=str(output_path),
@@ -198,9 +199,9 @@ def _create_quanting_env(
         metrics_type=settings.metrics_type,
         custom_command=custom_command,
         # job parameters
-        slurm_cpus_per_task=settings.slurm_cpus_per_task,
-        slurm_mem=settings.slurm_mem,
-        slurm_time=settings.slurm_time,
+        slurm_cpus_per_task=settings.slurm_cpus_per_task,  # ty: ignore[unknown-argument]
+        slurm_mem=settings.slurm_mem,  # ty: ignore[unknown-argument]
+        slurm_time=settings.slurm_time,  # ty: ignore[unknown-argument]
         slurm_partition=settings.slurm_partition,
         slurm_nodelist=settings.slurm_nodelist,
         slurm_exclude=settings.slurm_exclude,
@@ -210,9 +211,11 @@ def _create_quanting_env(
         project_id=raw_file.project_id,
         settings_name=settings.name,
         settings_version=settings.version,
-        relative_raw_file_path=str(relative_raw_file_path),
-        config_params=substituted_params,
-        runner_name=settings.runner_name,
+        relative_raw_file_path=str(
+            relative_raw_file_path
+        ),  # ty: ignore[unknown-argument]
+        config_params=substituted_params,  # ty: ignore[unknown-argument]
+        runner_name=settings.runner_name,  # ty: ignore[unknown-argument]
     )
 
 

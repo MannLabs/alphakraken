@@ -40,31 +40,6 @@ repos:
         entry: uvx ty==0.0.1-alpha.25 check
         args: ["--output-format", "concise"]
         language: system
-        # TODO: temporary, remove file by file. With fully qualified imports ty resolves more
-        # types and reports issues in these files.
-        exclude: |
-          (?x)^(
-            src/alerting/messenger\.py|
-            tests/alerting/alerts/test_pump_pressure_alert\.py|
-            src/mcp_server/middleware\.py|
-            src/pipeline/dags/acquisition_processor\.py|
-            src/pipeline/dags/impl/handler_impl\.py|
-            src/pipeline/dags/impl/mover_impl\.py|
-            src/pipeline/dags/impl/processor_impl\.py|
-            src/pipeline/dags/impl/remover_impl\.py|
-            src/pipeline/dags/impl/watcher_impl\.py|
-            src/shared/_migrations/pre_0\.1\.0/_add_file_info\.py|
-            src/pipeline/lib/file_handling/file_operations\.py|
-            src/pipeline/lib/sensors/acquisition_monitor\.py|
-            tests/pipeline/lib/jobs/test_docker_job_handler\.py|
-            tests/pipeline/lib/jobs/test_job_handler\.py|
-            tests/pipeline/lib/metrics/test_metrics_calculator\.py|
-            src/webapp/pages_/impl/admin_utils\.py|
-            src/webapp/pages_/impl/overview_plotting\.py|
-            src/webapp/pages_/overview\.py|
-            src/webapp/pages_/projects\.py|
-            src/webapp/pages_/status\.py
-          )$
   #        # run only if python files changed
   #        files: |
   #          (?x)^(?!.*/test_.*py)(.*py)$

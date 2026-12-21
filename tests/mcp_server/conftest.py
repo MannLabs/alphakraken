@@ -1,10 +1,6 @@
 """Shared code for all tests."""
 
-# ruff: noqa: E402, I001  # the environment must be set before the server module is imported
 import os
-
-os.environ["ENV_NAME"] = "_test_"
-
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from unittest.mock import MagicMock, patch

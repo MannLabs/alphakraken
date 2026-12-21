@@ -340,6 +340,24 @@ def test_prepare_upload_should_create_correct_mapping(
     }
 
 
+@pytest.mark.parametrize(
+    "file_info_item",
+    [(123.0, "hash1"), (123.0, "hash1", None)],
+    ids=["no_etag", "etag_none"],
+)
+@patch("pipeline.dags.impl.s3_uploader_impl._get_key_prefix")
+def test_prepare_upload_should_raise_when_etag_is_missing(
+    mock_get_key_prefix: MagicMock,
+    file_info_item: tuple,
+) -> None:
+    """Test _prepare_upload raises for a file without etag."""
+    mock_get_key_prefix.return_value = "prefix/"
+    mock_raw_file = raw_file(file_info={"file1.raw": file_info_item})
+
+    with pytest.raises(ValueError, match="No etag in file_info of file1.raw"):
+        _prepare_upload(mock_raw_file, Path("/dst/backup"))
+
+
 def test_get_key_prefix_should_return_empty_for_project_file() -> None:
     """Test _get_key_prefix returns empty string for file with project."""
     mock_raw_file = MagicMock()

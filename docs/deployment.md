@@ -704,7 +704,7 @@ Admin actions (e.g. fallback project edits) are not supported through the REST A
 The service is started automatically with the `local` and `infrastructure` profiles. It connects to MongoDB as
 `MONGO_USER_REST_API` (cf. [MongoDB User Management](#mongodb-user-management)); a database created before version 0.2.0
 needs this user set up, cf. the [upgrade guide](upgrade_guides/upgrade_from_v0.13.0.md#rest-api-new-mongodb-user-required).
-See [nbs/rest_api_demo.ipynb](../nbs/rest_api_demo.ipynb) for usage examples of the reads and of the writes with the API key.
+See [nbs/rest_api_client_example.ipynb](../nbs/rest_api_client_example.ipynb) for usage examples of the reads and of the writes with the API key.
 
 ### API key
 The writes and `GET /users/` need the header `X-API-Key` with the value of `REST_API_KEY` (`config/<ENV>.env`):

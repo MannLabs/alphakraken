@@ -40,9 +40,9 @@ Not every pipeline node holds every folder: the data directories exist only on t
 /home/<user>/alphakraken/<env>/           # e.g. /home/kraken-user/alphakraken/production
 ├── alphakraken/                          # the git clone, all commands are run from here
 │   ├── config/                           # <env>.env, alphakraken.<env>.yaml, alerts.yaml, timings.yaml, .env-airflow
+│   ├── config/nginx                      # nginx config
 │   ├── airflowdb_data_<env>/             # Airflow postgres data
 │   ├── mongodb_data_<env>/               # MongoDB data
-│   ├── config/nginx/.htpasswd            # basic auth users for nginx
 │   └── certs/                            # fullchain.pem, privkey.pem for nginx
 └── mounts/                               # = MOUNTS_PATH, all cifs mounts live below (cf. misc/setup/mount.sh)
     ├── airflow_logs/                     # -> central file system, on every node running Airflow

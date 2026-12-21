@@ -6,6 +6,8 @@ from fnmatch import fnmatch
 from urllib.parse import quote
 
 import pandas as pd
+
+from shared.domain.raw_files import TERMINAL_STATUSES
 from webapp.service.columns import Column
 from webapp.service.components import get_display_time
 from webapp.service.data_handling import get_combined_raw_files_and_metrics_df
@@ -17,8 +19,6 @@ from webapp.service.utils import (
     METRICS_TYPE_SEPARATOR,
     Cols,
 )
-
-from shared.domain.raw_files import TERMINAL_STATUSES
 
 EXPLANATION_STATUS = """
             #### Explanation of 'status' information

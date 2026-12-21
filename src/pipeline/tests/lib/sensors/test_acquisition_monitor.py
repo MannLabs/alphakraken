@@ -7,7 +7,9 @@ from stat import S_IFDIR, S_IFREG
 from unittest.mock import MagicMock, PropertyMock, call, patch
 
 import pytest
+
 from pipeline.lib.common.keys import DagContext, DagParams
+from pipeline.lib.raw_file_wrapper_factory import SciexRawFileMonitorWrapper
 from pipeline.lib.sensors.acquisition_monitor import (
     FILES_SETTLE_TIME_S,
     FILES_UNCHANGED_TIMEOUT_M,
@@ -17,7 +19,6 @@ from pipeline.lib.sensors.acquisition_monitor import (
     ZENO_ZT_SCAN_FILE_THRESHOLD_BYTES,
     AcquisitionMonitor,
 )
-from pipeline.lib.raw_file_wrapper_factory import SciexRawFileMonitorWrapper
 
 FILES_UNCHANGED_TIMEOUT_S = FILES_UNCHANGED_TIMEOUT_M * 60
 FINALIZATION_TIMEOUT_S = FINALIZATION_TIMEOUT_M * 60
@@ -737,7 +738,9 @@ youngest_age = (OLD_FILE_THRESHOLD_H * 3600) + oldest_age + 1.0
 intermediate_age = youngest_age // 2
 
 
-@patch("pipeline.lib.sensors.acquisition_monitor.get_airflow_variable", return_value="True")
+@patch(
+    "pipeline.lib.sensors.acquisition_monitor.get_airflow_variable", return_value="True"
+)
 @patch("pipeline.lib.sensors.acquisition_monitor.get_file_ctime")
 @patch("pipeline.lib.sensors.acquisition_monitor.RawFileWrapperFactory")
 @patch("shared.db.raw_files.update")

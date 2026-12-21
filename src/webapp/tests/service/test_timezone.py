@@ -7,6 +7,7 @@ from unittest.mock import patch
 import pandas as pd
 import pytest
 import pytz
+
 from webapp.service.timezone import display_now, floor_to_seconds, to_display_timezone
 
 BERLIN = pytz.timezone("Europe/Berlin")

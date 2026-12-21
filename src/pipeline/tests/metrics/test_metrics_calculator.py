@@ -5,6 +5,7 @@ from unittest.mock import MagicMock, patch
 
 import numpy as np
 import pytest
+
 from pipeline.lib.metrics.metrics_calculator import (
     REPORTED_METRICS_FILE_NAME,
     _clean_metrics,
@@ -12,7 +13,6 @@ from pipeline.lib.metrics.metrics_calculator import (
     _get_reported_metrics,
     calc_metrics,
 )
-
 from shared.keys import MetricsTypes
 
 

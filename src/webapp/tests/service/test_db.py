@@ -6,6 +6,11 @@ from unittest.mock import MagicMock, patch
 
 import pandas as pd
 import pytz
+
+from shared.db import status as status_store
+from shared.db.raw_files import RawFileFilter
+from shared.domain.raw_files import TERMINAL_STATUSES
+from shared.tests.factories import kraken_status, metrics, raw_file
 from webapp.service.db import (
     df_from_db_data,
     get_full_raw_file_data,
@@ -14,11 +19,6 @@ from webapp.service.db import (
     get_raw_files_for_throughput_per_day,
 )
 from webapp.service.timezone import DISPLAY_TIMEZONE
-
-from shared.db import status as status_store
-from shared.db.raw_files import RawFileFilter
-from shared.domain.raw_files import TERMINAL_STATUSES
-from shared.tests.factories import kraken_status, metrics, raw_file
 
 
 @patch("shared.db.raw_files.find")
@@ -231,7 +231,9 @@ def test_get_output_folders_no_metrics(
     ]
 
 
-@patch("webapp.service.db.get_display_backup_path", side_effect=lambda r: f"/backup/{r.id}")
+@patch(
+    "webapp.service.db.get_display_backup_path", side_effect=lambda r: f"/backup/{r.id}"
+)
 @patch("shared.db.raw_files.find")
 def test_get_full_raw_file_data_adds_the_backup_path(
     mock_find: MagicMock,

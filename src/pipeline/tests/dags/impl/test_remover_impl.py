@@ -7,8 +7,7 @@ from unittest.mock import MagicMock, call, patch
 
 import pytest
 from airflow.sdk.exceptions import AirflowFailException
-from pipeline.lib.common.keys import XComKeys
-from pipeline.lib.common.settings import _INSTRUMENTS
+
 from pipeline.dags.impl.remover_impl import (
     FileRemovalError,
     _change_folder_permissions,
@@ -22,8 +21,12 @@ from pipeline.dags.impl.remover_impl import (
     get_raw_files_to_remove,
     remove_raw_files,
 )
-from pipeline.lib.raw_file_wrapper_factory import RawFileStemEmptyError, RemovePathProvider
-
+from pipeline.lib.common.keys import XComKeys
+from pipeline.lib.common.settings import _INSTRUMENTS
+from pipeline.lib.raw_file_wrapper_factory import (
+    RawFileStemEmptyError,
+    RemovePathProvider,
+)
 from shared.db.raw_files import RawFileFilter
 from shared.domain.raw_files import InstrumentFileStatus
 from shared.domain.status import KrakenStatusValues
@@ -121,7 +124,10 @@ def test_get_raw_files_to_remove(
     },
     clear=True,
 )
-@patch("pipeline.dags.impl.remover_impl.get_purging_verification_type", return_value="local")
+@patch(
+    "pipeline.dags.impl.remover_impl.get_purging_verification_type",
+    return_value="local",
+)
 @patch("pipeline.dags.impl.remover_impl.get_airflow_variable")
 @patch("pipeline.dags.impl.remover_impl._decide_on_raw_files_to_remove")
 @patch("pipeline.dags.impl.remover_impl.put_xcom")
@@ -174,7 +180,10 @@ def test_get_raw_files_to_remove_with_instrument_overrides(
     },
     clear=True,
 )
-@patch("pipeline.dags.impl.remover_impl.get_purging_verification_type", return_value="local")
+@patch(
+    "pipeline.dags.impl.remover_impl.get_purging_verification_type",
+    return_value="local",
+)
 @patch("pipeline.dags.impl.remover_impl.get_airflow_variable")
 @patch("pipeline.dags.impl.remover_impl.put_xcom")
 def test_get_raw_files_to_remove_switched_off(
@@ -206,7 +215,10 @@ def test_get_raw_files_to_remove_switched_off(
 
 
 @patch.dict(_INSTRUMENTS, {"instrument1": {}, "instrument2": {}}, clear=True)
-@patch("pipeline.dags.impl.remover_impl.get_purging_verification_type", return_value="local")
+@patch(
+    "pipeline.dags.impl.remover_impl.get_purging_verification_type",
+    return_value="local",
+)
 @patch("pipeline.dags.impl.remover_impl.get_airflow_variable")
 @patch("pipeline.dags.impl.remover_impl._decide_on_raw_files_to_remove")
 @patch("pipeline.dags.impl.remover_impl.put_xcom")
@@ -638,7 +650,10 @@ def test_change_folder_permissions() -> None:
     sub_path_2.chmod.assert_not_called()
 
 
-@patch("pipeline.dags.impl.remover_impl.get_purging_verification_type", return_value="local")
+@patch(
+    "pipeline.dags.impl.remover_impl.get_purging_verification_type",
+    return_value="local",
+)
 @patch("pipeline.dags.impl.remover_impl._update_file_remover_status")
 @patch("pipeline.dags.impl.remover_impl.get_xcom")
 @patch("pipeline.dags.impl.remover_impl._safe_remove_files")
@@ -660,7 +675,10 @@ def test_remove_raw_files_success(
     mock_update_status.assert_called_once_with(KrakenStatusValues.OK)
 
 
-@patch("pipeline.dags.impl.remover_impl.get_purging_verification_type", return_value="local")
+@patch(
+    "pipeline.dags.impl.remover_impl.get_purging_verification_type",
+    return_value="local",
+)
 @patch("pipeline.dags.impl.remover_impl._update_file_remover_status")
 @patch("pipeline.dags.impl.remover_impl.get_xcom")
 @patch("pipeline.dags.impl.remover_impl._safe_remove_files")
@@ -686,7 +704,10 @@ def test_remove_raw_files_upstream_task_failed(
     )
 
 
-@patch("pipeline.dags.impl.remover_impl.get_purging_verification_type", return_value="local")
+@patch(
+    "pipeline.dags.impl.remover_impl.get_purging_verification_type",
+    return_value="local",
+)
 @patch("pipeline.dags.impl.remover_impl._update_file_remover_status")
 @patch("pipeline.dags.impl.remover_impl.get_xcom")
 @patch("pipeline.dags.impl.remover_impl._safe_remove_files")
@@ -709,7 +730,10 @@ def test_remove_raw_files_tolerated_error(
     mock_update_status.assert_called_once_with(KrakenStatusValues.OK)
 
 
-@patch("pipeline.dags.impl.remover_impl.get_purging_verification_type", return_value="local")
+@patch(
+    "pipeline.dags.impl.remover_impl.get_purging_verification_type",
+    return_value="local",
+)
 @patch("pipeline.dags.impl.remover_impl._update_file_remover_status")
 @patch("pipeline.dags.impl.remover_impl.get_xcom")
 @patch("pipeline.dags.impl.remover_impl._safe_remove_files")

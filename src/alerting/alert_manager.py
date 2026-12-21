@@ -26,7 +26,6 @@ from alerting.alerts.recipients import get_messenger_ids_by_initials, get_recipi
 from alerting.alerts.suppressions import is_muted
 from alerting.messenger import Message, send
 from alerting.utils import extract_error_line
-
 from shared.db import alerts as alert_store
 from shared.db import status as status_store
 from shared.domain.alerts import AlertIssue, AlertSuppression

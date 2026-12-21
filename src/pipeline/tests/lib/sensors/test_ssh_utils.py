@@ -5,6 +5,7 @@ from unittest.mock import MagicMock, call, patch
 import pytest
 from airflow.sdk.exceptions import AirflowFailException, AirflowNotFoundException
 from paramiko.ssh_exception import SSHException
+
 from pipeline.lib.sensors.ssh_utils import (
     get_cluster_ssh_hook,
     ssh_execute,

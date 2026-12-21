@@ -1,6 +1,7 @@
 """Tests for the user_input module."""
 
 import pytest
+
 from webapp.service.user_input import parse_user_row
 
 

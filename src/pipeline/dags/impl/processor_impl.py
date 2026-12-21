@@ -8,6 +8,7 @@ from pathlib import Path, PurePath
 from airflow.sdk.exceptions import AirflowFailException
 from airflow.sdk.execution_time.task_runner import RuntimeTaskInstance as TaskInstance
 from airflow.utils.state import TaskInstanceState
+
 from pipeline.lib.common.constants import (
     ERROR_CODE_TO_STRING,
     AlphaDiaConstants,
@@ -43,7 +44,6 @@ from pipeline.lib.jobs.job_handler import (
     get_job_result,
     start_job,
 )
-
 from shared.config_params import (
     ConfigParamPlaceholders,
     check_config_params,

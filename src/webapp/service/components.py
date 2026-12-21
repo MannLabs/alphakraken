@@ -17,13 +17,17 @@ import plotly.graph_objects as go
 import streamlit as st
 import streamlit.delta_generator
 from matplotlib import pyplot as plt
-from webapp.service.session_state import SessionStateKeys, copy_session_state
-from webapp.service.timezone import DISPLAY_TIMEZONE, DISPLAY_TIMEZONE_NAME, display_now
-from webapp.service.utils import BASELINE_PREFIX, DEFAULT_MAX_AGE_STATUS, display_plotly_chart
 
 from shared.domain.raw_files import TERMINAL_STATUSES, RawFileStatus
 from shared.domain.status import KrakenStatusEntities
 from shared.keys import EnvVars, InstrumentTypes
+from webapp.service.session_state import SessionStateKeys, copy_session_state
+from webapp.service.timezone import DISPLAY_TIMEZONE, DISPLAY_TIMEZONE_NAME, display_now
+from webapp.service.utils import (
+    BASELINE_PREFIX,
+    DEFAULT_MAX_AGE_STATUS,
+    display_plotly_chart,
+)
 
 
 def _re_filter(text: Any, filter_: str) -> bool:

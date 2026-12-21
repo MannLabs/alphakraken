@@ -31,9 +31,7 @@ class TestInstrumentStallAlert:
         assert InstrumentStallAlert()._get_issues([], NOW) == []
         mock_find.assert_not_called()
 
-    @patch(
-        "alerting.alerts.instrument_stall_alert.INSTRUMENT_STALL_THRESHOLD_HOURS", 2
-    )
+    @patch("alerting.alerts.instrument_stall_alert.INSTRUMENT_STALL_THRESHOLD_HOURS", 2)
     @patch(
         "alerting.alerts.instrument_stall_alert.INSTRUMENT_STALL_INSTRUMENT_IDS",
         {"inst1"},
@@ -70,9 +68,7 @@ class TestInstrumentStallAlert:
             [raw_file(original_name="fresh.raw", created_at=NOW - timedelta(hours=1))],
         ],
     )
-    @patch(
-        "alerting.alerts.instrument_stall_alert.INSTRUMENT_STALL_THRESHOLD_HOURS", 2
-    )
+    @patch("alerting.alerts.instrument_stall_alert.INSTRUMENT_STALL_THRESHOLD_HOURS", 2)
     @patch(
         "alerting.alerts.instrument_stall_alert.INSTRUMENT_STALL_INSTRUMENT_IDS",
         {"inst1"},

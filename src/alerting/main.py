@@ -16,6 +16,7 @@ from time import sleep
 from uuid import uuid4
 
 import pytz
+
 from alerting.active_instance import ActiveInstanceElection
 from alerting.alert_manager import AlertManager
 from alerting.alerts.config import (
@@ -25,7 +26,6 @@ from alerting.alerts.config import (
     STALE_STATUS_THRESHOLD_MINUTES,
 )
 from alerting.messenger import AlertTypes, Message
-
 from shared import db
 from shared.domain.errors import DatabaseUnavailableError
 from shared.keys import EnvVars

@@ -6,6 +6,8 @@ from datetime import timedelta
 
 from airflow.providers.standard.operators.python import PythonOperator
 from airflow.sdk import DAG, Param, ParamsDict
+
+from pipeline.dags.impl.mover_impl import get_files_to_move, move_files
 from pipeline.lib.common.constants import (
     AIRFLOW_QUEUE_PREFIX,
 )
@@ -20,7 +22,6 @@ from pipeline.lib.common.settings import (
     Timings,
     get_instrument_ids,
 )
-from pipeline.dags.impl.mover_impl import get_files_to_move, move_files
 
 
 def create_file_mover_dag(instrument_id: str) -> None:

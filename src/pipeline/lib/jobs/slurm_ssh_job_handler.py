@@ -7,13 +7,13 @@ from pathlib import PurePath
 
 import pytz
 from airflow.sdk.exceptions import AirflowFailException
+
 from pipeline.lib.common.constants import DUMMY_TIME_ELAPSED, SLURM_JOB_SCRIPT_NAME
 from pipeline.lib.common.keys import JobStates
 from pipeline.lib.common.quanting_env import QuantingEnv
 from pipeline.lib.common.settings import Timings
 from pipeline.lib.jobs.job_handler import JobHandler, posix_export_lines
 from pipeline.lib.sensors.ssh_utils import ssh_execute
-
 from shared.db import slurm_jobs as slurm_job_store
 from shared.domain.slurm_jobs import SlurmJobQueueStates
 

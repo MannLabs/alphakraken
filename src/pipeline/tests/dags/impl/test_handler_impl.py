@@ -7,8 +7,7 @@ from unittest.mock import MagicMock, Mock, call, patch
 import pytest
 import pytz
 from airflow.sdk.exceptions import AirflowFailException, AirflowSkipException
-from pipeline.lib.common.keys import AcquisitionMonitorErrors, DagContext, DagParams, OpArgs
-from pipeline.lib.common.settings import _INSTRUMENTS
+
 from pipeline.dags.impl.handler_impl import (
     _count_special_characters,
     _decide_processing,
@@ -22,7 +21,13 @@ from pipeline.dags.impl.handler_impl import (
     start_file_mover,
     start_s3_uploader,
 )
-
+from pipeline.lib.common.keys import (
+    AcquisitionMonitorErrors,
+    DagContext,
+    DagParams,
+    OpArgs,
+)
+from pipeline.lib.common.settings import _INSTRUMENTS
 from shared.domain.raw_files import BackupStatus, InstrumentFileStatus, RawFileStatus
 from shared.tests.factories import raw_file
 
@@ -39,7 +44,10 @@ CREATED_AT = datetime.fromtimestamp(CREATION_TS, tz=pytz.utc)
         {},
     ],
 )
-@patch("pipeline.dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
+@patch(
+    "pipeline.dags.impl.handler_impl.get_file_creation_timestamp",
+    return_value=CREATION_TS,
+)
 @patch("pipeline.dags.impl.handler_impl.get_file_mtime", return_value=FINALIZED_TS)
 @patch("shared.db.raw_files.get")
 @patch("pipeline.dags.impl.handler_impl.RawFileWrapperFactory")
@@ -136,7 +144,10 @@ def test_compute_checksum_one_file(  # noqa: PLR0913
         {},
     ],
 )
-@patch("pipeline.dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
+@patch(
+    "pipeline.dags.impl.handler_impl.get_file_creation_timestamp",
+    return_value=CREATION_TS,
+)
 @patch("pipeline.dags.impl.handler_impl.get_file_mtime", return_value=FINALIZED_TS)
 @patch("shared.db.raw_files.get")
 @patch("pipeline.dags.impl.handler_impl.RawFileWrapperFactory")
@@ -224,7 +235,10 @@ def test_compute_checksum_one_file_s3_upload(  # noqa: PLR0913
         {},
     ],
 )
-@patch("pipeline.dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
+@patch(
+    "pipeline.dags.impl.handler_impl.get_file_creation_timestamp",
+    return_value=CREATION_TS,
+)
 @patch("pipeline.dags.impl.handler_impl.get_file_mtime", return_value=FINALIZED_TS)
 @patch("shared.db.raw_files.get")
 @patch("pipeline.dags.impl.handler_impl.RawFileWrapperFactory")
@@ -319,7 +333,10 @@ def test_compute_checksum_multiple_files(  # noqa: PLR0913
     )
 
 
-@patch("pipeline.dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
+@patch(
+    "pipeline.dags.impl.handler_impl.get_file_creation_timestamp",
+    return_value=CREATION_TS,
+)
 @patch("pipeline.dags.impl.handler_impl.get_file_mtime")
 @patch("shared.db.raw_files.get")
 @patch("pipeline.dags.impl.handler_impl.RawFileWrapperFactory")
@@ -372,7 +389,10 @@ def test_compute_checksum_main_file_missing(  # noqa: PLR0913
     )
 
 
-@patch("pipeline.dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
+@patch(
+    "pipeline.dags.impl.handler_impl.get_file_creation_timestamp",
+    return_value=CREATION_TS,
+)
 @patch("shared.db.raw_files.get")
 @patch("pipeline.dags.impl.handler_impl.RawFileWrapperFactory")
 @patch("pipeline.dags.impl.handler_impl.get_file_hash_with_etag")
@@ -417,7 +437,10 @@ def test_compute_checksum_different_file_info(
 @pytest.mark.parametrize(
     "airflow_variable_value", ["test_file.raw", "INSTRUMENT_instrument1"]
 )
-@patch("pipeline.dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
+@patch(
+    "pipeline.dags.impl.handler_impl.get_file_creation_timestamp",
+    return_value=CREATION_TS,
+)
 @patch("pipeline.dags.impl.handler_impl.get_file_mtime", return_value=FINALIZED_TS)
 @patch("shared.db.raw_files.get")
 @patch("pipeline.dags.impl.handler_impl.RawFileWrapperFactory")
@@ -538,7 +561,10 @@ def test_compute_checksum_file_got_renamed(
     )
 
 
-@patch("pipeline.dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
+@patch(
+    "pipeline.dags.impl.handler_impl.get_file_creation_timestamp",
+    return_value=CREATION_TS,
+)
 @patch("pipeline.dags.impl.handler_impl.get_airflow_variable", return_value="")
 @patch("shared.db.raw_files.get")
 @patch("pipeline.dags.impl.handler_impl.RawFileWrapperFactory")
@@ -574,8 +600,13 @@ def test_compute_checksum_no_files_found(
     )
 
 
-@patch("pipeline.dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
-@patch("pipeline.dags.impl.handler_impl.get_airflow_variable", return_value="test_file.raw")
+@patch(
+    "pipeline.dags.impl.handler_impl.get_file_creation_timestamp",
+    return_value=CREATION_TS,
+)
+@patch(
+    "pipeline.dags.impl.handler_impl.get_airflow_variable", return_value="test_file.raw"
+)
 @patch("shared.db.raw_files.get")
 @patch("pipeline.dags.impl.handler_impl.RawFileWrapperFactory")
 @patch("shared.db.raw_files.update")
@@ -624,7 +655,10 @@ def test_compute_checksum_no_files_found_accepted(
         ("test_file.raw", AirflowSkipException),
     ],
 )
-@patch("pipeline.dags.impl.handler_impl.get_file_creation_timestamp", return_value=CREATION_TS)
+@patch(
+    "pipeline.dags.impl.handler_impl.get_file_creation_timestamp",
+    return_value=CREATION_TS,
+)
 @patch("pipeline.dags.impl.handler_impl.get_airflow_variable")
 @patch("shared.db.raw_files.get")
 @patch("pipeline.dags.impl.handler_impl.RawFileWrapperFactory")
@@ -1191,7 +1225,10 @@ def test__decide_processing_returns_false_if_special_characters(
 @patch("shared.db.raw_files.get", return_value=MagicMock())
 @patch("pipeline.dags.impl.handler_impl.get_instrument_settings", return_value=False)
 @patch("pipeline.dags.impl.handler_impl._count_special_characters", return_value=0)
-@patch("pipeline.dags.impl.handler_impl.ThermoRawFileMonitorWrapper", return_value=MagicMock())
+@patch(
+    "pipeline.dags.impl.handler_impl.ThermoRawFileMonitorWrapper",
+    return_value=MagicMock(),
+)
 @patch("shared.db.raw_files.update")
 def test__decide_processing_returns_false_if_corrupted_file(  # noqa: PLR0913
     mock_update_raw_file: MagicMock,
@@ -1471,7 +1508,10 @@ def test_start_acquisition_processor_skipped_if_not_suitable(
     mock_update_raw_file.assert_not_called()
 
 
-@patch("pipeline.dags.impl.handler_impl.resolve_scoped_settings", return_value=[MagicMock()])
+@patch(
+    "pipeline.dags.impl.handler_impl.resolve_scoped_settings",
+    return_value=[MagicMock()],
+)
 @patch("shared.db.project_settings.find", return_value=[MagicMock()])
 @patch("pipeline.dags.impl.handler_impl.get_instrument_settings", return_value="thermo")
 def test_is_settings_configured_returns_true_when_settings_exist(

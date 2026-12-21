@@ -12,10 +12,10 @@ import plotly.graph_objects as go
 import streamlit as st
 import streamlit.delta_generator
 from PIL import Image
-from webapp.service.query_params import QueryParams, is_query_param_true
 
 from shared.domain.errors import InvalidInputError
 from shared.yamlsettings import YamlKeys, get_notification_setting
+from webapp.service.query_params import QueryParams, is_query_param_true
 
 # mapping of filter strings to url query parameters
 FILTER_MAPPING: dict[str, str] = {

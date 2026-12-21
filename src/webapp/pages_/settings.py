@@ -6,26 +6,6 @@ from typing import Any
 import pandas as pd
 import streamlit as st
 import streamlit.delta_generator
-from webapp.pages_.impl.settings_utils import (
-    SETTINGS_NAME_PLACEHOLDER,
-    build_form_items,
-    get_settings_using_software,
-    show_help,
-    show_placeholder_info,
-    show_software_examples,
-)
-from webapp.service.components import show_filter, show_sandbox_message
-from webapp.service.db import (
-    df_from_db_data,
-)
-from webapp.service.owner import OWNER_COLUMN, add_owner_initials, show_owner_selectbox
-from webapp.service.query_params import get_all_query_params
-from webapp.service.utils import (
-    DISABLE_WRITE,
-    _log,
-    flush_pending_toasts,
-    toast_result,
-)
 
 from shared.db import project_settings as project_settings_store
 from shared.db import projects as project_store
@@ -46,6 +26,26 @@ from shared.keys import (
 )
 from shared.path_views import Locations
 from shared.runners import RUNNERS, get_runner
+from webapp.pages_.impl.settings_utils import (
+    SETTINGS_NAME_PLACEHOLDER,
+    build_form_items,
+    get_settings_using_software,
+    show_help,
+    show_placeholder_info,
+    show_software_examples,
+)
+from webapp.service.components import show_filter, show_sandbox_message
+from webapp.service.db import (
+    df_from_db_data,
+)
+from webapp.service.owner import OWNER_COLUMN, add_owner_initials, show_owner_selectbox
+from webapp.service.query_params import get_all_query_params
+from webapp.service.utils import (
+    DISABLE_WRITE,
+    _log,
+    flush_pending_toasts,
+    toast_result,
+)
 
 SHOW_RUNNER_SELECT = True
 

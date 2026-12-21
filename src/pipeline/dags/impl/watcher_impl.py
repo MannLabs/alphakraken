@@ -9,6 +9,8 @@ import pytz
 from airflow.exceptions import DagNotFound
 from airflow.sdk.exceptions import AirflowFailException
 from airflow.sdk.execution_time.task_runner import RuntimeTaskInstance as TaskInstance
+
+from pipeline.dags.impl.project_id_handler import get_unique_project_id
 from pipeline.lib.common.constants import COLLISION_FLAG_SEP
 from pipeline.lib.common.keys import (
     DAG_DELIMITER,
@@ -19,11 +21,17 @@ from pipeline.lib.common.keys import (
     Tasks,
     XComKeys,
 )
-from pipeline.lib.common.utils import get_airflow_variable, get_xcom, put_xcom, trigger_dag_run
+from pipeline.lib.common.utils import (
+    get_airflow_variable,
+    get_xcom,
+    put_xcom,
+    trigger_dag_run,
+)
 from pipeline.lib.file_handling import get_file_creation_timestamp, get_file_size
-from pipeline.dags.impl.project_id_handler import get_unique_project_id
-from pipeline.lib.raw_file_wrapper_factory import RawFileWrapperFactory, get_main_file_size_from_db
-
+from pipeline.lib.raw_file_wrapper_factory import (
+    RawFileWrapperFactory,
+    get_main_file_size_from_db,
+)
 from shared.db import projects as project_store
 from shared.db import raw_files as raw_file_store
 from shared.domain.errors import AlreadyExistsError

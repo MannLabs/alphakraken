@@ -6,11 +6,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from webapp.service.session_state import SessionStateKeys
 from streamlit.testing.v1 import AppTest
 
 from shared.keys import MetricsTypes
 from shared.tests.factories import kraken_status, metrics, raw_file
+from webapp.service.session_state import SessionStateKeys
 
 PAGES_FOLDER = Path(__file__).parent / Path("../../pages_")
 

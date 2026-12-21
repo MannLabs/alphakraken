@@ -5,8 +5,8 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pipeline.lib.common.keys import InstrumentKeys
 
+from pipeline.lib.common.keys import InstrumentKeys
 from shared.keys import EnvVars, InternalPaths
 from shared.yamlsettings import YAMLSETTINGS, YamlKeys
 

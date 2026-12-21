@@ -29,12 +29,12 @@ from pathlib import Path, PurePosixPath
 
 import docker
 from airflow.sdk.exceptions import AirflowFailException
-from pipeline.lib.common.keys import JobStates
-from pipeline.lib.common.quanting_env import QuantingEnv
 from docker.errors import ImageNotFound, NotFound
 from docker.models.containers import Container
-from pipeline.lib.jobs.job_handler import JobHandler
 
+from pipeline.lib.common.keys import JobStates
+from pipeline.lib.common.quanting_env import QuantingEnv
+from pipeline.lib.jobs.job_handler import JobHandler
 from shared.path_views import AIRFLOW_CONTAINER_VIEW, Locations, View
 
 CONTAINER_NAME_PREFIX = "kraken"

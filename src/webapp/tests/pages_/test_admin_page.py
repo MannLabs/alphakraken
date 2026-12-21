@@ -5,12 +5,12 @@ from typing import Any
 from unittest.mock import MagicMock, call, patch
 
 import pytest
-from webapp.service.session_state import SessionStateKeys
 from streamlit.testing.v1 import AppTest
 
 from shared.domain.alerts import NewSuppression
 from shared.domain.users import NewUser, UserStatus, UserUpdate
 from shared.tests.factories import alert_suppression
+from webapp.service.session_state import SessionStateKeys
 
 PAGES_FOLDER = Path(__file__).parent / Path("../../pages_")
 

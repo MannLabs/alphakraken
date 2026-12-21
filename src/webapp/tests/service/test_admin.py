@@ -1,10 +1,10 @@
 """Tests for the admin login."""
 
 import pytest
-from webapp.service.session_state import SessionStateKeys
 from streamlit.testing.v1 import AppTest
 
 from shared.keys import EnvVars
+from webapp.service.session_state import SessionStateKeys
 
 ADMIN_PASSWORD = "secret"  # noqa: S105  #Possible hardcoded password
 

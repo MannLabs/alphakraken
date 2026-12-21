@@ -6,6 +6,7 @@ from unittest.mock import MagicMock, Mock, patch
 import pytest
 from boto3.s3.transfer import TransferConfig
 from botocore.exceptions import ClientError
+
 from pipeline.lib.s3.client import (
     BUCKET_CONFIG_MAX_RETRIES,
     BUCKET_TAG_MANAGED_BY_KEY,

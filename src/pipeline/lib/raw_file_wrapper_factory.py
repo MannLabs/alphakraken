@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Union
 
 from airflow.sdk.exceptions import AirflowFailException
+
 from pipeline.lib.common.keys import InstrumentKeys
 from pipeline.lib.common.paths import (
     get_internal_backup_path,
@@ -24,7 +25,6 @@ from pipeline.lib.common.settings import (
     INSTRUMENT_BACKUP_FOLDER_NAME,
     get_instrument_settings,
 )
-
 from shared.domain.raw_files import RawFile
 from shared.keys import InstrumentTypes
 from shared.path_layout import get_raw_file_folder_rel_path

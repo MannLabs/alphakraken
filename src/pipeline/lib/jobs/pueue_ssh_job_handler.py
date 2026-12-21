@@ -26,12 +26,12 @@ from pathlib import PurePath
 from typing import Any
 
 from airflow.sdk.exceptions import AirflowFailException
+
 from pipeline.lib.common.constants import LOG_FILE_NAME
 from pipeline.lib.common.keys import JobStates
 from pipeline.lib.common.quanting_env import QuantingEnv
 from pipeline.lib.jobs.job_handler import JobHandler, posix_export_lines
 from pipeline.lib.sensors.ssh_utils import ssh_execute
-
 from shared.runners import OperatingSystems
 
 PUEUE_EXE = "pueue"

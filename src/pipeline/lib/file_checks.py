@@ -5,11 +5,11 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 
 from airflow.providers.amazon.aws.hooks.base_aws import BaseAwsConnection
+
 from pipeline.lib.file_handling import ETAG_SEPARATOR, get_file_hash, get_file_size
+from pipeline.lib.raw_file_wrapper_factory import CopyPathProvider
 from pipeline.lib.s3.client import S3_FILE_NOT_FOUND_ETAG, get_etag
 from pipeline.lib.s3.s3_utils import parse_s3_upload_path
-from pipeline.lib.raw_file_wrapper_factory import CopyPathProvider
-
 from shared.domain.raw_files import BackupStatus, RawFile
 
 

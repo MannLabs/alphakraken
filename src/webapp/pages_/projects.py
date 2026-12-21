@@ -5,18 +5,6 @@ from typing import Any
 import pandas as pd
 import streamlit as st
 import streamlit.delta_generator
-from webapp.pages_.impl.projects_utils import get_resolved_settings_df
-from webapp.service.admin import is_admin
-from webapp.service.components import show_filter, show_sandbox_message
-from webapp.service.db import df_from_db_data
-from webapp.service.owner import OWNER_COLUMN, add_owner_initials, show_owner_selectbox
-from webapp.service.query_params import get_all_query_params
-from webapp.service.utils import (
-    DISABLE_WRITE,
-    _log,
-    flush_pending_toasts,
-    toast_result,
-)
 
 from shared.db import project_settings as project_settings_store
 from shared.db import projects as project_store
@@ -29,6 +17,18 @@ from shared.keys import DEFAULT_SCOPE, FALLBACK_PROJECT_ID
 from shared.path_views import Locations
 from shared.settings_scope_resolver import known_scopes
 from shared.yamlsettings import get_instruments
+from webapp.pages_.impl.projects_utils import get_resolved_settings_df
+from webapp.service.admin import is_admin
+from webapp.service.components import show_filter, show_sandbox_message
+from webapp.service.db import df_from_db_data
+from webapp.service.owner import OWNER_COLUMN, add_owner_initials, show_owner_selectbox
+from webapp.service.query_params import get_all_query_params
+from webapp.service.utils import (
+    DISABLE_WRITE,
+    _log,
+    flush_pending_toasts,
+    toast_result,
+)
 
 SCOPE_OPTIONS = known_scopes()
 DEFAULT_SCOPE_DISPLAY = "(all)"

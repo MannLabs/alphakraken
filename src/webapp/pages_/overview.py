@@ -8,6 +8,9 @@ import pandas as pd
 # ruff: noqa: PD002 # `inplace=True` should be avoided; it has inconsistent behavior
 import streamlit as st
 from matplotlib import pyplot as plt
+from streamlit.delta_generator import DeltaGenerator
+
+from shared.yamlsettings import get_instruments
 from webapp.pages_.impl.overview_file_selection import (
     _show_file_paths_controls,
     _show_file_selection,
@@ -31,7 +34,10 @@ from webapp.service.components import (
     show_filter,
     show_sandbox_message,
 )
-from webapp.service.data_handling import get_combined_raw_files_and_metrics_df, get_lag_time
+from webapp.service.data_handling import (
+    get_combined_raw_files_and_metrics_df,
+    get_lag_time,
+)
 from webapp.service.query_params import (
     QueryParams,
     get_all_query_params,
@@ -57,9 +63,6 @@ from webapp.service.utils import (
     _log,
     display_info_message,
 )
-from streamlit.delta_generator import DeltaGenerator
-
-from shared.yamlsettings import get_instruments
 
 _log(f"loading {__file__} {get_all_query_params()}")
 

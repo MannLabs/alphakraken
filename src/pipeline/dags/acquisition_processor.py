@@ -7,6 +7,15 @@ from typing import TYPE_CHECKING
 
 from airflow.sdk import DAG, Param, ParamsDict, task, task_group
 from airflow.task.trigger_rule import TriggerRule
+
+from pipeline.dags.impl.processor_impl import (
+    check_job_result,
+    compute_metrics,
+    finalize_raw_file_status,
+    prepare_job,
+    resolve_settings,
+    submit_job,
+)
 from pipeline.lib.callbacks import on_failure_callback
 from pipeline.lib.common.constants import AIRFLOW_QUEUE_PREFIX
 from pipeline.lib.common.keys import (
@@ -22,19 +31,10 @@ from pipeline.lib.common.settings import (
     get_instrument_ids_with_value,
 )
 from pipeline.lib.common.utils import get_minutes_since_fixed_time_point
-from pipeline.dags.impl.processor_impl import (
-    check_job_result,
-    compute_metrics,
-    finalize_raw_file_status,
-    prepare_job,
-    resolve_settings,
-    submit_job,
-)
 from pipeline.lib.sensors.ssh_sensor import (
     WaitForJobFinishSensor,
     WaitForJobStartSensor,
 )
-
 from shared.yamlsettings import YamlKeys
 
 if TYPE_CHECKING:

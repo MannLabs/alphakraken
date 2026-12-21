@@ -8,8 +8,7 @@ from unittest.mock import MagicMock, mock_open, patch
 import pytest
 import pytz
 from airflow.sdk.exceptions import AirflowFailException
-from pipeline.lib.common.quanting_env import QuantingEnv
-from pipeline.lib.common.settings import _INSTRUMENTS
+
 from pipeline.dags.impl.processor_impl import (
     _PREPARE_JOB_TASK_ID,
     _STRICTLY_CHECKED_FIELDS,
@@ -36,7 +35,8 @@ from pipeline.lib.common.keys import (
     Tasks,
     XComKeys,
 )
-
+from pipeline.lib.common.quanting_env import QuantingEnv
+from pipeline.lib.common.settings import _INSTRUMENTS
 from pipeline.tests.helpers import container_locations, runner_view
 from shared.domain.raw_files import RawFileStatus
 from shared.keys import JobEngines

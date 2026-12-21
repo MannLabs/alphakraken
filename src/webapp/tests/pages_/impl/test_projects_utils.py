@@ -2,13 +2,12 @@
 
 from unittest.mock import MagicMock, patch
 
+from shared.domain.settings import Settings
+from shared.tests.factories import project_settings, settings
 from webapp.pages_.impl.projects_utils import (
     SAME_SOFTWARE_TYPE_WARNING,
     get_resolved_settings_df,
 )
-
-from shared.domain.settings import Settings
-from shared.tests.factories import project_settings, settings
 
 _INSTRUMENT_TYPES = {"instr1": "thermo", "instr2": "bruker"}
 

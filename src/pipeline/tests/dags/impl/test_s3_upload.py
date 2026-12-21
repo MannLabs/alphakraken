@@ -6,15 +6,15 @@ from unittest.mock import MagicMock, patch
 import pytest
 from airflow.sdk.exceptions import AirflowFailException
 from botocore.exceptions import BotoCoreError, ClientError
-from pipeline.lib.common.exceptions import S3UploadFailedException
-from pipeline.lib.common.keys import DagContext, DagParams
+
 from pipeline.dags.impl.s3_uploader_impl import (
     _get_key_prefix,
     _prepare_upload,
     _upload_files,
     upload_raw_file_to_s3,
 )
-
+from pipeline.lib.common.exceptions import S3UploadFailedException
+from pipeline.lib.common.keys import DagContext, DagParams
 from shared.domain.raw_files import BackupStatus
 from shared.tests.factories import raw_file
 

@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pandas as pd
+
 from pipeline.lib.metrics.metrics.alphadia import (
     BasicStats,
     PrecursorStatsAgg,

@@ -7,6 +7,8 @@ from datetime import timedelta
 import pendulum
 from airflow.providers.standard.operators.python import PythonOperator
 from airflow.sdk import DAG
+
+from pipeline.dags.impl.remover_impl import get_raw_files_to_remove, remove_raw_files
 from pipeline.lib.common.constants import (
     AIRFLOW_QUEUE_PREFIX,
 )
@@ -18,7 +20,6 @@ from pipeline.lib.common.settings import (
     Concurrency,
     Timings,
 )
-from pipeline.dags.impl.remover_impl import get_raw_files_to_remove, remove_raw_files
 
 
 def create_file_remover_dag() -> None:

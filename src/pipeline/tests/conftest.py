@@ -8,6 +8,7 @@ os.environ["MOUNTS_PATH"] = "./tmp/test/mounts"
 from collections.abc import Callable
 
 import pytest
+
 from pipeline.lib.common.quanting_env import QuantingEnv
 
 _QUANTING_ENV_DEFAULTS = {

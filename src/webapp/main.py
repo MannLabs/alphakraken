@@ -3,19 +3,15 @@
 import os
 
 import streamlit as st
-from webapp.service.admin import is_admin, show_admin_login
-from webapp.service.utils import LOGO_PATH, _log
 
 from shared.keys import EnvVars
+from webapp.service.admin import is_admin, show_admin_login
+from webapp.service.utils import LOGO_PATH, _log
 
 _log(f"loading {__file__}")
 
 
-page_icon = (
-    LOGO_PATH
-    if os.environ.get(EnvVars.ENV_NAME) == "production"
-    else "🦑"
-)
+page_icon = LOGO_PATH if os.environ.get(EnvVars.ENV_NAME) == "production" else "🦑"
 
 # Set page config
 st.set_page_config(

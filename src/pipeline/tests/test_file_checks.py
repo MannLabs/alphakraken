@@ -5,13 +5,13 @@ from pathlib import Path
 from unittest.mock import MagicMock, call, patch
 
 import pytest
+
 from pipeline.lib.file_checks import (
     FileIdentifier,
     S3FileIdentifier,
     create_file_identifier,
 )
 from pipeline.lib.s3.client import S3_FILE_NOT_FOUND_ETAG
-
 from shared.domain.raw_files import BackupStatus
 from shared.tests import factories
 

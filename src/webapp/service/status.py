@@ -1,10 +1,10 @@
 """Module to display status warnings in the Streamlit app."""
 
 import streamlit as st
-from webapp.service.db import df_from_db_data
 
 from shared.db import status as status_store
 from shared.domain.status import KrakenStatusEntities, KrakenStatusValues
+from webapp.service.db import df_from_db_data
 
 
 def display_status_warning() -> None:

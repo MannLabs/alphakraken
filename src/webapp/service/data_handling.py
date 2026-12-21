@@ -7,14 +7,17 @@ from typing import Any
 import pandas as pd
 import streamlit as st
 from pandas import DataFrame
-from webapp.service.columns import build_alternative_names_mapping, load_columns_from_yaml
-from webapp.service.db import df_from_db_data, get_raw_file_and_metrics_data
-from webapp.service.timezone import floor_to_seconds, to_display_timezone
-from webapp.service.utils import METRICS_TYPE_SEPARATOR, Cols
 
 from shared.domain.metrics import Metrics
 from shared.domain.raw_files import RawFileStatus
 from shared.keys import MetricsTypes
+from webapp.service.columns import (
+    build_alternative_names_mapping,
+    load_columns_from_yaml,
+)
+from webapp.service.db import df_from_db_data, get_raw_file_and_metrics_data
+from webapp.service.timezone import floor_to_seconds, to_display_timezone
+from webapp.service.utils import METRICS_TYPE_SEPARATOR, Cols
 
 _ALTERNATIVE_NAMES_MAPPING = build_alternative_names_mapping(load_columns_from_yaml())
 

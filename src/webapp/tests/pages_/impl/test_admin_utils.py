@@ -3,10 +3,10 @@
 from datetime import date, datetime, timedelta
 
 import pytz
-from webapp.pages_.impl.admin_utils import end_of_day, get_suppressions_df
-from webapp.service.timezone import DISPLAY_TIMEZONE
 
 from shared.tests.factories import alert_suppression
+from webapp.pages_.impl.admin_utils import end_of_day, get_suppressions_df
+from webapp.service.timezone import DISPLAY_TIMEZONE
 
 
 def test_end_of_day_should_return_last_moment_of_day_in_display_timezone() -> None:

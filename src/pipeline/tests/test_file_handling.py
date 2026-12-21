@@ -7,8 +7,9 @@ from unittest.mock import MagicMock, mock_open, patch
 import pytest
 from _pytest._py.path import LocalPath
 from airflow.sdk.exceptions import AirflowFailException
-from pipeline.lib.common.settings import _INSTRUMENTS
+
 from pipeline.lib.common.constants import BYTES_TO_GB
+from pipeline.lib.common.settings import _INSTRUMENTS
 from pipeline.lib.file_handling import (
     FileChangedDuringHashingError,
     HashMismatchError,

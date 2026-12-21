@@ -8,6 +8,7 @@ import pytest
 import pytz
 from airflow.exceptions import DagNotFound
 from airflow.sdk.exceptions import AirflowFailException
+
 from pipeline.dags.impl.watcher_impl import (
     _add_raw_file_to_db,
     _file_meets_age_criterion,
@@ -19,7 +20,6 @@ from pipeline.dags.impl.watcher_impl import (
     start_acquisition_handler,
 )
 from pipeline.lib.common.keys import OpArgs, XComKeys
-
 from shared.db.raw_files import RawFileFilter
 from shared.domain.errors import AlreadyExistsError
 from shared.domain.projects import ProjectStatus

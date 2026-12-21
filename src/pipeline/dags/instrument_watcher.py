@@ -7,6 +7,12 @@ from datetime import timedelta
 import pendulum
 from airflow.providers.standard.operators.python import PythonOperator
 from airflow.sdk import DAG
+
+from pipeline.dags.impl.watcher_impl import (
+    decide_raw_file_handling,
+    get_unknown_raw_files,
+    start_acquisition_handler,
+)
 from pipeline.lib.callbacks import on_failure_callback
 from pipeline.lib.common.constants import AIRFLOW_QUEUE_PREFIX
 from pipeline.lib.common.keys import (
@@ -16,11 +22,6 @@ from pipeline.lib.common.keys import (
     Tasks,
 )
 from pipeline.lib.common.settings import Timings, get_instrument_ids
-from pipeline.dags.impl.watcher_impl import (
-    decide_raw_file_handling,
-    get_unknown_raw_files,
-    start_acquisition_handler,
-)
 from pipeline.lib.sensors.file_sensor import FileCreationSensor
 
 

@@ -12,6 +12,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 import pytz
+
 from pipeline.lib.common.settings import _INSTRUMENTS
 from pipeline.lib.raw_file_wrapper_factory import (
     BrukerRawFileMonitorWrapper,
@@ -29,7 +30,6 @@ from pipeline.lib.raw_file_wrapper_factory import (
     ThermoRawFileWriteWrapper,
     get_main_file_size_from_db,
 )
-
 from shared.keys import InstrumentTypes
 from shared.tests import factories
 
@@ -223,7 +223,9 @@ def test_remove_path_provider(mock_raw_file: RawFile) -> None:
         (InstrumentTypes.BRUKER, BrukerRawFileWriteWrapper),
     ],
 )
-@patch("pipeline.lib.raw_file_wrapper_factory.RawFileWrapperFactory.create_monitor_wrapper")
+@patch(
+    "pipeline.lib.raw_file_wrapper_factory.RawFileWrapperFactory.create_monitor_wrapper"
+)
 def test_raw_file_wrapper_factory_instantiation_copier(
     mock_create_monitor_wrapper: MagicMock,  # noqa: ARG001
     mock_raw_file: MagicMock,
@@ -670,7 +672,9 @@ def test_bruker_get_files_to_move(tmp_path: Path, *, folder_exists: bool) -> Non
         ),  # collision, main file name differs from original name
     ],
 )
-@patch("pipeline.lib.raw_file_wrapper_factory.RawFileWrapperFactory.create_monitor_wrapper")
+@patch(
+    "pipeline.lib.raw_file_wrapper_factory.RawFileWrapperFactory.create_monitor_wrapper"
+)
 def test_get_main_file_size_from_db(
     mock_create_monitor_wrapper: MagicMock,
     raw_file_id: str,
@@ -699,7 +703,9 @@ def test_get_main_file_size_from_db(
     assert size == 1024
 
 
-@patch("pipeline.lib.raw_file_wrapper_factory.RawFileWrapperFactory.create_monitor_wrapper")
+@patch(
+    "pipeline.lib.raw_file_wrapper_factory.RawFileWrapperFactory.create_monitor_wrapper"
+)
 def test_get_main_file_size_from_db_file_missing(
     mock_create_monitor_wrapper: MagicMock,
 ) -> None:

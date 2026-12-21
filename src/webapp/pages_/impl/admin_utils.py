@@ -3,9 +3,9 @@
 from datetime import date, datetime, time
 
 import pandas as pd
-from webapp.service.timezone import DISPLAY_TIMEZONE, display_now
 
 from shared.domain.alerts import AlertSuppression
+from webapp.service.timezone import DISPLAY_TIMEZONE, display_now
 
 
 def end_of_day(day: date) -> datetime:

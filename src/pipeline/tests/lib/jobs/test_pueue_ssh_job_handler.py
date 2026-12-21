@@ -8,11 +8,11 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from airflow.sdk.exceptions import AirflowFailException
+
 from pipeline.lib.common.constants import LOG_FILE_NAME
 from pipeline.lib.common.keys import JobStates
 from pipeline.lib.common.quanting_env import QuantingEnv
 from pipeline.lib.jobs.pueue_ssh_job_handler import STATUS_CMD, PueueSSHJobHandler
-
 from shared.keys import SoftwareTypes
 from shared.runners import OperatingSystems
 

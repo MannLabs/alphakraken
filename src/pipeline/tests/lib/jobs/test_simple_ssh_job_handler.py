@@ -8,6 +8,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from airflow.sdk.exceptions import AirflowFailException
+
 from pipeline.lib.common.constants import EXIT_CODE_FILE_NAME, LOG_FILE_NAME
 from pipeline.lib.common.keys import JobStates
 from pipeline.lib.common.quanting_env import QuantingEnv
@@ -16,7 +17,6 @@ from pipeline.lib.jobs.simple_ssh_job_handler import (
     _PosixDialect,
     _WindowsDialect,
 )
-
 from shared.keys import SoftwareTypes
 from shared.path_views import Locations, View
 from shared.runners import OperatingSystems

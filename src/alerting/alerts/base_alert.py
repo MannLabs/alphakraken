@@ -11,7 +11,6 @@ from alerting.alerts.config import (
     ALERT_DESTINATIONS,
     MAX_DETAILS_CHARS,
 )
-
 from shared.domain.status import KrakenStatus, KrakenStatusEntities
 
 # covariant: Issue is immutable, so e.g. Issue[str] is an Issue[str | None]

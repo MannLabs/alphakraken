@@ -2,9 +2,8 @@
 
 from unittest.mock import MagicMock, patch
 
-from webapp.service.utils import toast_result
-
 from shared.domain.errors import InvalidInputError
+from webapp.service.utils import toast_result
 
 
 @patch("webapp.service.utils.show_success_toast")

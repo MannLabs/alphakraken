@@ -8,6 +8,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 import pytz
 from airflow.sdk.exceptions import AirflowFailException
+
 from pipeline.lib.common.quanting_env import QuantingEnv
 from pipeline.lib.jobs.slurm_ssh_job_handler import SlurmSSHJobHandler
 

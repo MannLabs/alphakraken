@@ -8,10 +8,10 @@ from urllib.parse import unquote
 
 import apprise
 import requests
-from alerting.alerts import config
-from alerting.alerts.config import Destinations
 from apprise.decorators import notify as apprise_notify
 
+from alerting.alerts import config
+from alerting.alerts.config import Destinations
 from shared.keys import EnvVars
 
 _CHANNEL_URLS = {

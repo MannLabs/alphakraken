@@ -4,8 +4,9 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
-from webapp.service.session_state import SessionStateKeys
 from streamlit.testing.v1 import AppTest
+
+from webapp.service.session_state import SessionStateKeys
 
 WEBAPP_FILE = Path(__file__).parent / Path("../main.py")
 ADMIN_PAGE_TITLE = "🔧 Admin"

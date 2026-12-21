@@ -1,9 +1,12 @@
 """Tests for the settings page utilities."""
 
 import pandas as pd
-from webapp.pages_.impl.settings_utils import build_form_items, get_settings_using_software
 
 from shared.keys import SoftwareTypes
+from webapp.pages_.impl.settings_utils import (
+    build_form_items,
+    get_settings_using_software,
+)
 
 
 def _settings_df() -> pd.DataFrame:

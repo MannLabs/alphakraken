@@ -6,13 +6,13 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
-from webapp.service.session_state import SessionStateKeys
 from streamlit.testing.v1 import AppTest
 
 from shared.domain.projects import NewProject
 from shared.domain.settings import SettingsStatus
 from shared.keys import FALLBACK_PROJECT_ID
 from shared.tests.factories import project, project_settings, settings, user
+from webapp.service.session_state import SessionStateKeys
 
 PAGES_FOLDER = Path(__file__).parent / Path("../../pages_")
 
@@ -83,7 +83,9 @@ ASSIGN_BUTTON_LABEL = "Assign selected settings to project _FALLBACK"
 
 
 @pytest.mark.parametrize("is_admin", [False, True])
-@patch("webapp.pages_.impl.projects_utils.get_resolved_settings_df", side_effect=ValueError)
+@patch(
+    "webapp.pages_.impl.projects_utils.get_resolved_settings_df", side_effect=ValueError
+)
 @patch("shared.db.project_settings.assign")
 @patch("shared.db.settings.find")
 @patch("shared.db.projects.find")
@@ -157,7 +159,9 @@ def test_add_project_passes_selected_owner(
     )
 
 
-@patch("webapp.pages_.impl.projects_utils.get_resolved_settings_df", side_effect=ValueError)
+@patch(
+    "webapp.pages_.impl.projects_utils.get_resolved_settings_df", side_effect=ValueError
+)
 @patch("shared.db.project_settings.update_to_latest")
 @patch("shared.db.settings.latest_active")
 @patch("shared.db.settings.find", return_value=[])

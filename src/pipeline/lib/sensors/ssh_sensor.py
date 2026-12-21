@@ -7,6 +7,7 @@ from abc import ABC, abstractmethod
 from typing import Any, cast
 
 from airflow.sdk import BaseSensorOperator
+
 from pipeline.lib.common.keys import JobStates, XComKeys
 from pipeline.lib.common.quanting_env import QuantingEnv
 from pipeline.lib.common.utils import get_xcom

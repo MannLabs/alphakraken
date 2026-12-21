@@ -2,8 +2,9 @@
 
 from unittest.mock import MagicMock, call, patch
 
-from pipeline.dags.impl.poller_impl import _parse_squeue_output, poll_slurm_job_states
 from paramiko.ssh_exception import SSHException
+
+from pipeline.dags.impl.poller_impl import _parse_squeue_output, poll_slurm_job_states
 
 SSH_PREFIX = "some_cluster_ssh"
 

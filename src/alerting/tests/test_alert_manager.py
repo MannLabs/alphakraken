@@ -7,10 +7,9 @@ from unittest.mock import Mock, call, patch
 import pytest
 import pytz
 
-from alerting.messenger import Message
-
 from alerting.alert_manager import AlertManager, _dispatch, _is_due
 from alerting.alerts.base_alert import Issue
+from alerting.messenger import Message
 from shared.domain.alerts import AlertIssue
 from shared.tests.factories import alert_issue
 

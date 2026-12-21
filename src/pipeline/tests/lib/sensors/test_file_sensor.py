@@ -7,12 +7,12 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytz
+
 from pipeline.lib.sensors.file_sensor import (
     FileCreationSensor,
     _check_health,
     _check_path_health,
 )
-
 from shared.domain.status import KrakenStatusValues
 
 

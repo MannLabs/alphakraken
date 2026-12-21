@@ -1,6 +1,7 @@
 """Tests for the project_id_handler module."""
 
 import pytest
+
 from pipeline.dags.impl.project_id_handler import get_unique_project_id
 
 

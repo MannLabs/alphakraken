@@ -10,6 +10,7 @@ from typing import Any
 from airflow.providers.amazon.aws.hooks.base_aws import BaseAwsConnection
 from airflow.sdk.exceptions import AirflowFailException
 from airflow.sdk.execution_time.task_runner import RuntimeTaskInstance as TaskInstance
+
 from pipeline.lib.common.constants import (
     BYTES_TO_GB,
     DEFAULT_MIN_FREE_SPACE_GB,
@@ -25,15 +26,14 @@ from pipeline.lib.common.settings import (
     get_instrument_settings,
 )
 from pipeline.lib.common.utils import get_airflow_variable, get_xcom, put_xcom
-from pipeline.lib.file_handling import get_disk_usage, get_file_size
 from pipeline.lib.file_checks import create_file_identifier
-from pipeline.lib.s3.client import get_s3_client
+from pipeline.lib.file_handling import get_disk_usage, get_file_size
 from pipeline.lib.raw_file_wrapper_factory import (
     RawFileStemEmptyError,
     RawFileWrapperFactory,
     RemovePathProvider,
 )
-
+from pipeline.lib.s3.client import get_s3_client
 from shared.db import raw_files as raw_file_store
 from shared.db import status as status_store
 from shared.domain.raw_files import InstrumentFileStatus, RawFile

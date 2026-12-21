@@ -7,11 +7,14 @@ from time import monotonic, sleep
 from typing import TYPE_CHECKING
 
 from airflow.sdk.exceptions import AirflowException
-from pipeline.lib.common.constants import CLUSTER_SSH_COMMAND_TIMEOUT, SLURM_QUEUE_STATES_CMD
-from pipeline.lib.common.settings import Timings
 from paramiko.ssh_exception import SSHException
-from pipeline.lib.sensors.ssh_utils import get_cluster_ssh_hook
 
+from pipeline.lib.common.constants import (
+    CLUSTER_SSH_COMMAND_TIMEOUT,
+    SLURM_QUEUE_STATES_CMD,
+)
+from pipeline.lib.common.settings import Timings
+from pipeline.lib.sensors.ssh_utils import get_cluster_ssh_hook
 from shared.db import slurm_jobs as slurm_job_store
 
 if TYPE_CHECKING:

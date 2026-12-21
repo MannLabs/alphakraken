@@ -44,9 +44,7 @@ class TestS3UploadFailureAlert:
         )
 
     @patch("shared.db.raw_files.find")
-    @patch(
-        "alerting.alerts.s3_upload_failure_alert.RAW_FILE_STATUS_LOOKBACK_HOURS", 24
-    )
+    @patch("alerting.alerts.s3_upload_failure_alert.RAW_FILE_STATUS_LOOKBACK_HOURS", 24)
     def test_get_issues_should_query_recent_failed_files(self, mock_find: Mock) -> None:
         """Only files in UPLOAD_FAILED status updated within the lookback are queried."""
         # given

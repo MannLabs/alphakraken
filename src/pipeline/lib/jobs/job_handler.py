@@ -8,8 +8,8 @@ import abc
 import logging
 
 from airflow.sdk.exceptions import AirflowFailException
-from pipeline.lib.common.quanting_env import QuantingEnv
 
+from pipeline.lib.common.quanting_env import QuantingEnv
 from shared.keys import EnvVars, JobEngines
 from shared.path_views import DOCKER_HOST_VIEW, Locations
 from shared.runners import Runner, get_runner
@@ -76,7 +76,9 @@ def _get_job_handler(runner: Runner) -> "JobHandler":
         )
 
     if engine == JobEngines.FILE_BASED:
-        from pipeline.lib.jobs._experimental.file_based_job_handler import FileBasedJobHandler
+        from pipeline.lib.jobs._experimental.file_based_job_handler import (
+            FileBasedJobHandler,
+        )
 
         logging.info("Using FileBasedJobHandler")
         return FileBasedJobHandler()

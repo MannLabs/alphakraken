@@ -4,6 +4,7 @@ from collections.abc import Callable
 from unittest.mock import MagicMock, call, patch
 
 import pytest
+
 from pipeline.lib.common.keys import JobStates, XComKeys
 from pipeline.lib.common.quanting_env import QuantingEnv
 from pipeline.lib.sensors.ssh_sensor import WaitForJobFinishSensor

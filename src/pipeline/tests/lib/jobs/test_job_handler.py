@@ -8,13 +8,13 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from airflow.sdk.exceptions import AirflowFailException
+
 from pipeline.lib.common.quanting_env import QuantingEnv
 from pipeline.lib.jobs._experimental.file_based_job_handler import FileBasedJobHandler
 from pipeline.lib.jobs.job_handler import _get_job_handler, start_job
 from pipeline.lib.jobs.pueue_ssh_job_handler import PueueSSHJobHandler
 from pipeline.lib.jobs.simple_ssh_job_handler import _OS_TO_DIALECT, SimpleSSHJobHandler
 from pipeline.lib.jobs.slurm_ssh_job_handler import SlurmSSHJobHandler
-
 from shared.keys import JobEngines
 from shared.path_views import DOCKER_HOST_VIEW, Locations, View
 from shared.runners import OperatingSystems, Runner, get_runner
@@ -109,7 +109,9 @@ def test_get_job_handler_docker_without_optional_dependency() -> None:
     """Test that a missing optional `docker` dependency points to the requirements file."""
     # a None entry in sys.modules makes the import of that module raise an ImportError
     with (
-        patch.dict(sys.modules, {"docker": None, "pipeline.lib.jobs.docker_job_handler": None}),
+        patch.dict(
+            sys.modules, {"docker": None, "pipeline.lib.jobs.docker_job_handler": None}
+        ),
         pytest.raises(AirflowFailException, match="requirements_docker_job_engine"),
     ):
         _get_job_handler(get_runner(JobEngines.DOCKER))

@@ -6,9 +6,9 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from airflow.sdk.exceptions import AirflowFailException
+
 from pipeline.lib.common.keys import JobStates
 from pipeline.lib.common.quanting_env import QuantingEnv
-
 from shared.keys import SoftwareTypes
 from shared.path_views import Locations, View
 

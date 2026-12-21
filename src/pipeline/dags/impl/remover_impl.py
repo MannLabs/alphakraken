@@ -34,15 +34,15 @@ from pipeline.lib.file_handling.raw_file_wrapper_factory import (
     RemovePathProvider,
 )
 from pipeline.lib.s3.client import get_s3_client
-from shared.db import raw_files as raw_file_store
-from shared.db import status as status_store
-from shared.domain.raw_files import InstrumentFileStatus, RawFile
-from shared.domain.status import KrakenStatusEntities, KrakenStatusValues
-from shared.settings.yamlsettings import (
+from shared.config.yamlsettings import (
     S3_SWITCH,
     get_purging_verification_type,
     get_s3_upload_config,
 )
+from shared.db import raw_files as raw_file_store
+from shared.db import status as status_store
+from shared.domain.raw_files import InstrumentFileStatus, RawFile
+from shared.domain.status import KrakenStatusEntities, KrakenStatusValues
 
 # Note: the parent DAG does not have callbacks configured yet
 

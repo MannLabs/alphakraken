@@ -26,6 +26,7 @@ from shared.api.api_responses import (
     StatusResponse,
     UserResponse,
 )
+from shared.config.runners import RUNNERS
 from shared.db import raw_files as raw_file_store
 from shared.db import status as status_store
 from shared.domain.errors import InvalidInputError
@@ -34,8 +35,7 @@ from shared.domain.settings import selectable_metrics_types
 from shared.keys import SOFTWARE_TYPE_TO_DEFAULT_RESOURCE_PARAMS, SoftwareTypes
 from shared.paths.display_paths import get_display_backup_path
 from shared.settings.runner_checks import check_runner_supports_software_type
-from shared.settings.runners import RUNNERS
-from shared.settings.settings_scope_resolver import known_scopes
+from shared.settings.scope_resolver import known_scopes
 
 logger = logging.getLogger(__name__)
 

@@ -2,10 +2,10 @@
 
 import logging
 
+from shared.config.yamlsettings import get_instruments
 from shared.domain.projects import ProjectSettings
 from shared.domain.settings import Settings
 from shared.keys import DEFAULT_SCOPE, KNOWN_INSTRUMENT_TYPES
-from shared.settings.yamlsettings import get_instruments
 
 
 def known_scopes() -> list[str]:

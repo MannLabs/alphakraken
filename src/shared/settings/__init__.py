@@ -1,1 +1,1 @@
-"""The alphakraken.yaml settings, runners, and helpers for settings entries."""
+"""Rules for settings entries: config params, runner support, scopes."""

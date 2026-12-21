@@ -7,15 +7,15 @@ from unittest.mock import MagicMock, patch
 import pytest
 import pytz
 
-from shared.keys import JobEngines
-from shared.paths.path_layout import get_output_folder_rel_path, get_raw_file_rel_path
-from shared.paths.path_views import Locations
-from shared.settings.runners import (
+from shared.config.runners import (
     RUNNERS,
     OperatingSystems,
     _build_runners,
     get_runner,
 )
+from shared.keys import JobEngines
+from shared.paths.path_layout import get_output_folder_rel_path, get_raw_file_rel_path
+from shared.paths.path_views import Locations
 from tests.shared import factories
 
 _SLURM_VIEW = {

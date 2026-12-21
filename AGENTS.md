@@ -57,7 +57,7 @@ metrics), `file_mover`, `s3_uploader`. `cluster_job_poller` and `file_remover` r
 
 - All DAG/task/XCom/Airflow-variable names are constants in `src/pipeline/lib/common/keys.py`; cross-component constants in `src/shared/keys.py`.
 - Instrument-type differences (Thermo `.raw` file, Sciex `.wiff` files, Bruker `.d` folder) are encapsulated in `lib/file_handling/raw_file_wrapper_factory.py`. "raw file" = what the instrument produces; "main file" = the one physical file monitored for size.
-- Job execution is abstracted by `lib/jobs/job_handler.py` (Slurm via SSH, simple SSH, pueue, Docker, file-based). Runners are named and configured in `alphakraken.yaml` (`src/shared/settings/runners.py`).
+- Job execution is abstracted by `lib/jobs/job_handler.py` (Slurm via SSH, simple SSH, pueue, Docker, file-based). Runners are named and configured in `alphakraken.yaml` (`src/shared/config/runners.py`).
 - Metrics: either read from a `metrics.csv` written by the software, or calculated in `lib/metrics/`; cf. `docs/customization.md`.
 
 ### Database layer
@@ -74,7 +74,7 @@ except in migration scripts and backend tests.
 
 ### Configuration
 
-- `config/alphakraken.<ENV_NAME>.yaml` (template: `config/alphakraken.yaml.template`): instruments, mounts, runners, notifications. Loaded by `src/shared/settings/yamlsettings.py` at import time; `ENV_NAME=_test_` yields built-in test settings.
+- `config/alphakraken.<ENV_NAME>.yaml` (template: `config/alphakraken.yaml.template`): instruments, mounts, runners, notifications. Loaded by `src/shared/config/yamlsettings.py` at import time; `ENV_NAME=_test_` yields built-in test settings.
 - `config/<ENV>.env`: credentials and env vars for compose.
 - `src/webapp/columns_config.yaml`: webapp columns and plots.
 

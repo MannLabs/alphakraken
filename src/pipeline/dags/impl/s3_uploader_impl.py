@@ -29,9 +29,9 @@ from pipeline.lib.s3.s3_utils import (
     is_upload_needed,
     normalize_bucket_name,
 )
+from shared.config.yamlsettings import get_s3_upload_config
 from shared.db import raw_files as raw_file_store
 from shared.domain.raw_files import BackupStatus, RawFile, get_created_at_year_month
-from shared.settings.yamlsettings import get_s3_upload_config
 
 
 def upload_raw_file_to_s3(ti: TaskInstance, **kwargs) -> None:

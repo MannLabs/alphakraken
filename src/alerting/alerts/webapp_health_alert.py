@@ -7,8 +7,8 @@ from http import HTTPStatus
 import requests
 import requests.exceptions
 
+from shared.config.yamlsettings import YamlKeys, get_notification_setting
 from shared.domain.status import KrakenStatus
-from shared.settings.yamlsettings import YamlKeys, get_notification_setting
 
 from .base_alert import BaseAlert, Issue
 

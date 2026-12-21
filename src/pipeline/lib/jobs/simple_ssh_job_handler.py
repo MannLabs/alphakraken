@@ -33,8 +33,8 @@ from pipeline.lib.common.keys import JobStates
 from pipeline.lib.common.quanting_env import QuantingEnv
 from pipeline.lib.jobs.job_handler import JobHandler, posix_export_lines
 from pipeline.lib.sensors.ssh_utils import ssh_execute
+from shared.config.runners import OperatingSystems
 from shared.paths.path_views import AIRFLOW_CONTAINER_VIEW, Locations
-from shared.settings.runners import OperatingSystems
 
 JOB_ID_SEPARATOR = ":"  # cannot occur in a relative output path, cf. shared.validation
 

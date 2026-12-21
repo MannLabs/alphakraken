@@ -52,6 +52,7 @@ from pipeline.lib.file_handling.raw_file_wrapper_factory import (
     RawFileWrapperFactory,
     ThermoRawFileMonitorWrapper,
 )
+from shared.config.yamlsettings import is_s3_upload_enabled
 from shared.db import project_settings as project_settings_store
 from shared.db import raw_files as raw_file_store
 from shared.domain.raw_files import (
@@ -63,8 +64,7 @@ from shared.domain.raw_files import (
     parse_file_info_item,
 )
 from shared.paths.display_paths import get_current_backup_display_base_path
-from shared.settings.settings_scope_resolver import resolve_scoped_settings
-from shared.settings.yamlsettings import is_s3_upload_enabled
+from shared.settings.scope_resolver import resolve_scoped_settings
 from shared.validation import FORBIDDEN_RAW_FILE_NAME_CHARACTERS_PATTERN
 
 # special mode that does not copy (e.g. because another instance handles it)

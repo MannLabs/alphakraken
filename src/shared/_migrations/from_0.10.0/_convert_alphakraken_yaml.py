@@ -39,7 +39,7 @@ _DISPLAY_LOCATIONS = (
     Locations.SOFTWARE,
 )
 
-# the locations a slurm runner needs, cf. `_REQUIRED_LOCATIONS` in `shared.settings.runners`
+# the locations a slurm runner needs, cf. `_REQUIRED_LOCATIONS` in `shared.config.runners`
 _VIEW_LOCATIONS = (
     Locations.BACKUP,
     Locations.OUTPUT,
@@ -48,7 +48,7 @@ _VIEW_LOCATIONS = (
 )
 
 _RUNNER_NAME = JobEngines.SLURM
-_RUNNER_OS = "linux"  # `shared.settings.runners.OperatingSystems`, not imported: it reads the yaml at import
+_RUNNER_OS = "linux"  # `shared.config.runners.OperatingSystems`, not imported: it reads the yaml at import
 _SSH_CONNECTION_ID_PREFIX = "cluster_ssh_connection"
 
 _CONVERTED_SUFFIX = ".converted"

@@ -8,7 +8,7 @@ from shared.domain.errors import InvalidInputError, NotFoundError
 from shared.domain.projects import NewAssignment, ProjectSettings, ProjectStatus
 from shared.domain.settings import SettingsStatus
 from shared.keys import FALLBACK_PROJECT_ID
-from shared.settings.settings_scope_resolver import fully_excluded_scopes, known_scopes
+from shared.settings.scope_resolver import fully_excluded_scopes, known_scopes
 
 
 def find(project_ids: list[str] | None = None) -> list[ProjectSettings]:

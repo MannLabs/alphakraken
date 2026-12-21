@@ -7,11 +7,11 @@ and metrics, respectively, to record which file system holds the data.
 
 from typing import Any
 
+from shared.config.yamlsettings import YAMLSETTINGS, YamlKeys
 from shared.domain.metrics import Metrics
 from shared.domain.raw_files import RawFile
 from shared.paths.path_layout import get_raw_file_folder_rel_path
 from shared.paths.path_views import Locations
-from shared.settings.yamlsettings import YAMLSETTINGS, YamlKeys
 
 _REQUIRED_LOCATIONS = (
     Locations.BACKUP,

@@ -12,9 +12,9 @@ from pydantic import (
     model_validator,
 )
 
+from shared.config.yamlsettings import YAMLSETTINGS, YamlKeys
 from shared.keys import ConstantsClass, JobEngines
 from shared.paths.path_views import Locations, View
-from shared.settings.yamlsettings import YAMLSETTINGS, YamlKeys
 
 
 class OperatingSystems(metaclass=ConstantsClass):

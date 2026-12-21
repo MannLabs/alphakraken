@@ -7,6 +7,7 @@ import pandas as pd
 import streamlit as st
 import streamlit.delta_generator
 
+from shared.config.runners import RUNNERS, get_runner
 from shared.db import project_settings as project_settings_store
 from shared.db import projects as project_store
 from shared.db import settings as settings_store
@@ -25,7 +26,6 @@ from shared.keys import (
 )
 from shared.paths.display_paths import DISPLAY_PATHS, get_display_settings_path
 from shared.paths.path_views import Locations
-from shared.settings.runners import RUNNERS, get_runner
 from webapp.pages_.impl.settings_utils import (
     SETTINGS_NAME_PLACEHOLDER,
     build_form_items,

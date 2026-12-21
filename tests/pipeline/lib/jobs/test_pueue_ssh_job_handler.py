@@ -13,8 +13,8 @@ from pipeline.lib.common.constants import LOG_FILE_NAME
 from pipeline.lib.common.keys import JobStates
 from pipeline.lib.common.quanting_env import QuantingEnv
 from pipeline.lib.jobs.pueue_ssh_job_handler import STATUS_CMD, PueueSSHJobHandler
+from shared.config.runners import OperatingSystems
 from shared.keys import SoftwareTypes
-from shared.settings.runners import OperatingSystems
 
 MODULE = "pipeline.lib.jobs.pueue_ssh_job_handler"
 

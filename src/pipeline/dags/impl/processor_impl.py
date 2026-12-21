@@ -44,6 +44,7 @@ from pipeline.lib.jobs.job_handler import (
     get_job_result,
     start_job,
 )
+from shared.config.runners import get_runner
 from shared.db import metrics as metrics_store
 from shared.db import project_settings as project_settings_store
 from shared.db import raw_files as raw_file_store
@@ -59,8 +60,7 @@ from shared.settings.config_params import (
     check_config_params,
     substitute_placeholders,
 )
-from shared.settings.runners import get_runner
-from shared.settings.settings_scope_resolver import resolve_scoped_settings
+from shared.settings.scope_resolver import resolve_scoped_settings
 from shared.validation import check_for_malicious_content
 
 

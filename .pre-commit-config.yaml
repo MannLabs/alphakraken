@@ -58,7 +58,7 @@ repos:
             src/pipeline/lib/sensors/acquisition_monitor\.py|
             tests/pipeline/lib/jobs/test_docker_job_handler\.py|
             tests/pipeline/lib/jobs/test_job_handler\.py|
-            tests/pipeline/metrics/test_metrics_calculator\.py|
+            tests/pipeline/lib/metrics/test_metrics_calculator\.py|
             src/webapp/pages_/impl/admin_utils\.py|
             src/webapp/pages_/impl/overview_plotting\.py|
             src/webapp/pages_/overview\.py|

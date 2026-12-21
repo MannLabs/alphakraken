@@ -9,10 +9,10 @@ from fastapi import status
 from fastapi.testclient import TestClient
 
 from rest_api.main import app
-from shared.api_responses import DATABASE_ERROR_DETAIL, DATABASE_UNAVAILABLE_DETAIL
+from shared.api.api_responses import DATABASE_ERROR_DETAIL, DATABASE_UNAVAILABLE_DETAIL
+from shared.api.queries import ProjectWithAssignments, RawFileWithMetrics
 from shared.db.raw_files import RawFileFilter
 from shared.domain.errors import DatabaseError, DatabaseUnavailableError, NotFoundError
-from shared.queries import ProjectWithAssignments, RawFileWithMetrics
 from tests.shared.factories import project, project_settings, raw_file, settings
 
 client = TestClient(app)

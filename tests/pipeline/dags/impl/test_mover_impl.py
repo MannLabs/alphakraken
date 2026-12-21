@@ -15,7 +15,7 @@ from pipeline.dags.impl.mover_impl import (
 )
 from pipeline.lib.common.keys import DagContext, DagParams, XComKeys
 from pipeline.lib.common.settings import _INSTRUMENTS
-from pipeline.lib.raw_file_wrapper_factory import MovePathProvider
+from pipeline.lib.files.raw_file_wrapper_factory import MovePathProvider
 from shared.domain.raw_files import InstrumentFileStatus
 
 

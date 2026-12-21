@@ -6,10 +6,10 @@ from unittest.mock import MagicMock, patch
 import pytest
 from mcp.server.mcpserver import MCPServer
 
-from shared.api_keys import INVALID_API_KEY_MESSAGE
+from shared.api.api_keys import INVALID_API_KEY_MESSAGE
+from shared.api.queries import ProjectWithAssignments
 from shared.domain.errors import AlreadyExistsError, InvalidInputError, NotFoundError
 from shared.domain.projects import NewProject
-from shared.queries import ProjectWithAssignments
 from tests.mcp_server.conftest import BEARER
 from tests.mcp_server.protocol_client import call_tool_over_http
 from tests.shared.factories import project
@@ -30,7 +30,7 @@ def mock_add() -> Iterator[MagicMock]:
     )
     with (
         patch("shared.db.projects.add") as add,
-        patch("shared.queries.get_project", return_value=stored),
+        patch("shared.api.queries.get_project", return_value=stored),
     ):
         yield add
 

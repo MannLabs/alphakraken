@@ -5,7 +5,7 @@ from dataclasses import fields
 import pytest
 from pydantic import BaseModel
 
-from shared.api_responses import (
+from shared.api.api_responses import (
     OUTPUT_PATH_KEY,
     ProjectResponse,
     RawFileResponse,

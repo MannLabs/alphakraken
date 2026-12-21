@@ -4,8 +4,8 @@ from pathlib import Path
 
 from shared.domain.raw_files import RawFile
 from shared.domain.settings import Settings
-from shared.path_layout import get_output_folder_rel_path
-from shared.path_views import AIRFLOW_CONTAINER_VIEW, Locations
+from shared.paths.path_layout import get_output_folder_rel_path
+from shared.paths.path_views import AIRFLOW_CONTAINER_VIEW, Locations
 
 
 def get_internal_instrument_data_path(instrument_id: str) -> Path:

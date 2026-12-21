@@ -10,7 +10,7 @@ from typing import Any
 import yaml
 
 from shared.keys import EnvVars, InternalPaths
-from shared.yamlsettings import YamlKeys, get_notification_setting
+from shared.settings.yamlsettings import YamlKeys, get_notification_setting
 
 # Hardcoded constants
 # cooldown_minutes in alerts.yaml that notifies an issue only once

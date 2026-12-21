@@ -13,8 +13,8 @@ from pydantic import (
 )
 
 from shared.keys import ConstantsClass, JobEngines
-from shared.path_views import Locations, View
-from shared.yamlsettings import YAMLSETTINGS, YamlKeys
+from shared.paths.path_views import Locations, View
+from shared.settings.yamlsettings import YAMLSETTINGS, YamlKeys
 
 
 class OperatingSystems(metaclass=ConstantsClass):

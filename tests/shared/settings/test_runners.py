@@ -8,9 +8,14 @@ import pytest
 import pytz
 
 from shared.keys import JobEngines
-from shared.path_layout import get_output_folder_rel_path, get_raw_file_rel_path
-from shared.path_views import Locations
-from shared.runners import RUNNERS, OperatingSystems, _build_runners, get_runner
+from shared.paths.path_layout import get_output_folder_rel_path, get_raw_file_rel_path
+from shared.paths.path_views import Locations
+from shared.settings.runners import (
+    RUNNERS,
+    OperatingSystems,
+    _build_runners,
+    get_runner,
+)
 from tests.shared import factories
 
 _SLURM_VIEW = {

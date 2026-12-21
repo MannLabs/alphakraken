@@ -4,7 +4,7 @@ import logging
 
 import pytest
 
-from shared.api_logging import log_from_info_level
+from shared.api.api_logging import log_from_info_level
 
 
 @pytest.fixture(autouse=True)

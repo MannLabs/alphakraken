@@ -4,15 +4,15 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from shared.domain.errors import NotFoundError
-from shared.domain.settings import SettingsStatus
-from shared.queries import (
+from shared.api.queries import (
     ProjectWithAssignments,
     get_project,
     get_projects,
     get_settings,
     get_settings_by_unique_name,
 )
+from shared.domain.errors import NotFoundError
+from shared.domain.settings import SettingsStatus
 from tests.shared.factories import project, project_settings, settings
 
 
@@ -59,7 +59,7 @@ def test_get_projects_filters_by_id(
     mock_count.assert_called_once_with(ids=["P1"])
 
 
-@patch("shared.queries.get_projects")
+@patch("shared.api.queries.get_projects")
 def test_get_project_returns_first_match(mock_get_projects: MagicMock) -> None:
     """A single project is looked up by ID."""
     found = ProjectWithAssignments(project(), [])
@@ -69,7 +69,7 @@ def test_get_project_returns_first_match(mock_get_projects: MagicMock) -> None:
     mock_get_projects.assert_called_once_with(project_id="P1", limit=1)
 
 
-@patch("shared.queries.get_projects")
+@patch("shared.api.queries.get_projects")
 def test_get_project_raises_if_missing(mock_get_projects: MagicMock) -> None:
     """Unknown IDs, and deleted projects, which the query leaves out, are not found."""
     mock_get_projects.return_value = ([], 0)

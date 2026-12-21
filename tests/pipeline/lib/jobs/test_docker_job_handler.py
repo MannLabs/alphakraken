@@ -10,7 +10,7 @@ from airflow.sdk.exceptions import AirflowFailException
 from pipeline.lib.common.keys import JobStates
 from pipeline.lib.common.quanting_env import QuantingEnv
 from shared.keys import SoftwareTypes
-from shared.path_views import Locations, View
+from shared.paths.path_views import Locations, View
 
 # `docker` is an optional dependency, cf. requirements_docker_job_engine.txt
 pytest.importorskip("docker")

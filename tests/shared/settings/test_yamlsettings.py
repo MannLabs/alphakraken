@@ -15,15 +15,15 @@ def mock_env_for_import() -> Generator[None, None, None]:
         yield
 
 
-@patch("shared.yamlsettings.os.getenv")
-@patch("shared.yamlsettings.Path")
+@patch("shared.settings.yamlsettings.os.getenv")
+@patch("shared.settings.yamlsettings.Path")
 def test_loads_alphakraken_yaml_successfully(
     mock_path: MagicMock,
     mock_get_env_variable: MagicMock,
 ) -> None:
     """Test that the settings are loaded successfully from a YAML file."""
     # Clear any existing instance to ensure fresh test
-    from shared.yamlsettings import YamlSettings
+    from shared.settings.yamlsettings import YamlSettings
 
     mock_get_env_variable.return_value = "sandbox"
 
@@ -54,14 +54,14 @@ def test_loads_alphakraken_yaml_successfully(
     }
 
 
-@patch("shared.yamlsettings.os.getenv")
-@patch("shared.yamlsettings.Path")
+@patch("shared.settings.yamlsettings.os.getenv")
+@patch("shared.settings.yamlsettings.Path")
 def test_raises_file_not_found_error_if_file_does_not_exist(
     mock_path: MagicMock,
     mock_get_env_variable: MagicMock,
 ) -> None:
     """Test that a FileNotFoundError is raised if the settings file does not exist."""
-    from shared.yamlsettings import YamlSettings
+    from shared.settings.yamlsettings import YamlSettings
 
     mock_get_env_variable.return_value = "sandbox"
     mock_path.return_value.__truediv__.return_value.exists.return_value = False
@@ -70,12 +70,12 @@ def test_raises_file_not_found_error_if_file_does_not_exist(
         YamlSettings.load_alphakraken_yaml()
 
 
-@patch("shared.yamlsettings.os.getenv")
+@patch("shared.settings.yamlsettings.os.getenv")
 def test_returns_test_settings_for_test_environment(
     mock_get_env_variable: MagicMock,
 ) -> None:
     """Test that test settings are returned when the environment is set to test."""
-    from shared.yamlsettings import YamlSettings
+    from shared.settings.yamlsettings import YamlSettings
 
     mock_get_env_variable.return_value = "_test_"
 
@@ -140,12 +140,12 @@ class TestGetPurgingVerificationType:
     """Tests for get_purging_verification_type cross-validation."""
 
     @patch(
-        "shared.yamlsettings.YAMLSETTINGS",
+        "shared.settings.yamlsettings.YAMLSETTINGS",
         {"backup": {"backup_type": "s3", "purging_verification_type": "local"}},
     )
     def test_raises_on_local_with_s3_backup(self) -> None:
         """Test that local purging verification with s3 backup raises ValueError."""
-        from shared.yamlsettings import get_purging_verification_type
+        from shared.settings.yamlsettings import get_purging_verification_type
 
         with pytest.raises(
             ValueError, match="purging_verification_type='local' is not allowed"
@@ -153,22 +153,22 @@ class TestGetPurgingVerificationType:
             get_purging_verification_type()
 
     @patch(
-        "shared.yamlsettings.YAMLSETTINGS",
+        "shared.settings.yamlsettings.YAMLSETTINGS",
         {"backup": {"backup_type": "s3", "purging_verification_type": "force_local"}},
     )
     def test_force_local_with_s3_backup(self) -> None:
         """Test that force_local is allowed with s3 backup."""
-        from shared.yamlsettings import get_purging_verification_type
+        from shared.settings.yamlsettings import get_purging_verification_type
 
         assert get_purging_verification_type() == "force_local"
 
     @patch(
-        "shared.yamlsettings.YAMLSETTINGS",
+        "shared.settings.yamlsettings.YAMLSETTINGS",
         {"backup": {"backup_type": "s3", "purging_verification_type": "s3"}},
     )
     def test_s3_with_s3_backup(self) -> None:
         """Test that s3 purging verification with s3 backup is allowed."""
-        from shared.yamlsettings import get_purging_verification_type
+        from shared.settings.yamlsettings import get_purging_verification_type
 
         assert get_purging_verification_type() == "s3"
 
@@ -177,27 +177,29 @@ class TestGetTimezone:
     """Tests for the get_timezone function."""
 
     @patch(
-        "shared.yamlsettings.YAMLSETTINGS", {"general": {"timezone": "Europe/Berlin"}}
+        "shared.settings.yamlsettings.YAMLSETTINGS",
+        {"general": {"timezone": "Europe/Berlin"}},
     )
     def test_returns_configured_timezone(self) -> None:
         """Test that the configured timezone is returned."""
-        from shared.yamlsettings import get_timezone
+        from shared.settings.yamlsettings import get_timezone
 
         assert str(get_timezone()) == "Europe/Berlin"
 
-    @patch("shared.yamlsettings.YAMLSETTINGS", {"general": {}})
+    @patch("shared.settings.yamlsettings.YAMLSETTINGS", {"general": {}})
     def test_defaults_to_utc(self) -> None:
         """Test that UTC is returned if no timezone is configured."""
-        from shared.yamlsettings import get_timezone
+        from shared.settings.yamlsettings import get_timezone
 
         assert str(get_timezone()) == "UTC"
 
     @patch(
-        "shared.yamlsettings.YAMLSETTINGS", {"general": {"timezone": "Mars/Olympus"}}
+        "shared.settings.yamlsettings.YAMLSETTINGS",
+        {"general": {"timezone": "Mars/Olympus"}},
     )
     def test_raises_on_unknown_timezone(self) -> None:
         """Test that an unknown timezone name raises."""
-        from shared.yamlsettings import get_timezone
+        from shared.settings.yamlsettings import get_timezone
 
         with pytest.raises(UnknownTimeZoneError):
             get_timezone()
@@ -207,19 +209,19 @@ class TestGetInstruments:
     """Tests for the get_instruments function."""
 
     @patch(
-        "shared.yamlsettings.YAMLSETTINGS",
+        "shared.settings.yamlsettings.YAMLSETTINGS",
         {"instruments": {"test1": {"type": "thermo"}, "test2": {}}},
     )
     def test_returns_type_by_instrument_id(self) -> None:
         """Test that each instrument is returned with its type, empty if none is configured."""
-        from shared.yamlsettings import get_instruments
+        from shared.settings.yamlsettings import get_instruments
 
         assert get_instruments() == {"test1": "thermo", "test2": ""}
 
-    @patch("shared.yamlsettings.YAMLSETTINGS", {})
+    @patch("shared.settings.yamlsettings.YAMLSETTINGS", {})
     def test_returns_nothing_without_instruments(self) -> None:
         """Test that a yaml without instruments yields no instrument."""
-        from shared.yamlsettings import get_instruments
+        from shared.settings.yamlsettings import get_instruments
 
         assert get_instruments() == {}
 
@@ -228,26 +230,30 @@ class TestGetNotificationSetting:
     """Tests for the get_notification_setting function."""
 
     @patch(
-        "shared.yamlsettings.YAMLSETTINGS",
+        "shared.settings.yamlsettings.YAMLSETTINGS",
         {"general": {"notifications": {"pump_pressure_threshold_bar": 30}}},
     )
     def test_returns_configured_value_over_default(self) -> None:
         """Test that a configured value wins over the default."""
-        from shared.yamlsettings import get_notification_setting
+        from shared.settings.yamlsettings import get_notification_setting
 
         assert get_notification_setting("pump_pressure_threshold_bar", 20) == 30
 
-    @patch("shared.yamlsettings.YAMLSETTINGS", {"general": {"notifications": {}}})
+    @patch(
+        "shared.settings.yamlsettings.YAMLSETTINGS", {"general": {"notifications": {}}}
+    )
     def test_returns_default_if_not_configured(self) -> None:
         """Test that the default is returned for a missing optional setting."""
-        from shared.yamlsettings import get_notification_setting
+        from shared.settings.yamlsettings import get_notification_setting
 
         assert get_notification_setting("pump_pressure_threshold_bar", 20) == 20
 
-    @patch("shared.yamlsettings.YAMLSETTINGS", {"general": {"notifications": {}}})
+    @patch(
+        "shared.settings.yamlsettings.YAMLSETTINGS", {"general": {"notifications": {}}}
+    )
     def test_raises_if_required_setting_missing(self) -> None:
         """Test that a missing setting without default raises."""
-        from shared.yamlsettings import get_notification_setting
+        from shared.settings.yamlsettings import get_notification_setting
 
         with pytest.raises(KeyError):
             get_notification_setting("ops_alerts_url")

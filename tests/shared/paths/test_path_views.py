@@ -7,7 +7,7 @@ from unittest.mock import patch
 import pytest
 
 from shared.keys import EnvVars
-from shared.path_views import (
+from shared.paths.path_views import (
     AIRFLOW_CONTAINER_VIEW,
     Locations,
     View,

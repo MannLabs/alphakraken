@@ -5,14 +5,14 @@ from typing import TYPE_CHECKING, Any, Generic, Self, TypeVar
 
 from pydantic import BaseModel
 
-from shared.display_paths import get_display_output_path
 from shared.domain.metrics import Metrics
 from shared.domain.projects import ProjectSettings
 from shared.domain.settings import unique_settings_name
+from shared.paths.display_paths import get_display_output_path
 
 if TYPE_CHECKING:
-    # `shared.queries` imports this module
-    from shared.queries import ProjectWithAssignments, RawFileWithMetrics
+    # `shared.api.queries` imports this module
+    from shared.api.queries import ProjectWithAssignments, RawFileWithMetrics
 
 OUTPUT_PATH_KEY = "output_path"
 SETTINGS_ID_KEY = "settings_id"

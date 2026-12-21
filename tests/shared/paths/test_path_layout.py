@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytz
 
-from shared.path_layout import (
+from shared.paths.path_layout import (
     get_output_folder_rel_path,
     get_raw_file_folder_rel_path,
     get_raw_file_rel_path,

@@ -39,8 +39,8 @@ from pipeline.lib.common.quanting_env import QuantingEnv
 from pipeline.lib.common.settings import _INSTRUMENTS
 from shared.domain.raw_files import RawFileStatus
 from shared.keys import JobEngines
-from shared.path_views import Locations, View
-from shared.runners import RUNNERS, OperatingSystems, Runner, get_runner
+from shared.paths.path_views import Locations, View
+from shared.settings.runners import RUNNERS, OperatingSystems, Runner, get_runner
 from tests.pipeline.helpers import container_locations, runner_view
 from tests.shared import factories
 

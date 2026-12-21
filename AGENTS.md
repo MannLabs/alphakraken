@@ -56,8 +56,8 @@ acquisition, checksum, copy to backup) → `acquisition_processor` (resolve sett
 metrics), `file_mover`, `s3_uploader`. `cluster_job_poller` and `file_remover` run on their own.
 
 - All DAG/task/XCom/Airflow-variable names are constants in `src/pipeline/lib/common/keys.py`; cross-component constants in `src/shared/keys.py`.
-- Instrument-type differences (Thermo `.raw` file, Sciex `.wiff` files, Bruker `.d` folder) are encapsulated in `lib/raw_file_wrapper_factory.py`. "raw file" = what the instrument produces; "main file" = the one physical file monitored for size.
-- Job execution is abstracted by `lib/jobs/job_handler.py` (Slurm via SSH, simple SSH, pueue, Docker, file-based). Runners are named and configured in `alphakraken.yaml` (`src/shared/runners.py`).
+- Instrument-type differences (Thermo `.raw` file, Sciex `.wiff` files, Bruker `.d` folder) are encapsulated in `lib/files/raw_file_wrapper_factory.py`. "raw file" = what the instrument produces; "main file" = the one physical file monitored for size.
+- Job execution is abstracted by `lib/jobs/job_handler.py` (Slurm via SSH, simple SSH, pueue, Docker, file-based). Runners are named and configured in `alphakraken.yaml` (`src/shared/settings/runners.py`).
 - Metrics: either read from a `metrics.csv` written by the software, or calculated in `lib/metrics/`; cf. `docs/customization.md`.
 
 ### Database layer
@@ -69,12 +69,12 @@ except in migration scripts and backend tests.
 - `src/shared/domain/` holds the provider-free dataclasses, input types (`inputs.py`) and errors that cross this boundary.
 - The write functions for users, projects, settings, assignments and alert suppressions enforce the data rules (validation, status changes, fallback project protection, duplicates). The other write functions are for the pipeline and alerting only.
 - Rules for REST routes and MCP tools calling the validated writes are in the comment at the top of `src/shared/db/__init__.py`. Read it before adding one.
-- `src/shared/queries.py` composes several `shared.db` reads for the REST API and the MCP server.
+- `src/shared/api/queries.py` composes several `shared.db` reads for the REST API and the MCP server.
 - Webapp, REST API and MCP server all write. Do not reason from "only X calls this".
 
 ### Configuration
 
-- `config/alphakraken.<ENV_NAME>.yaml` (template: `config/alphakraken.yaml.template`): instruments, mounts, runners, notifications. Loaded by `src/shared/yamlsettings.py` at import time; `ENV_NAME=_test_` yields built-in test settings.
+- `config/alphakraken.<ENV_NAME>.yaml` (template: `config/alphakraken.yaml.template`): instruments, mounts, runners, notifications. Loaded by `src/shared/settings/yamlsettings.py` at import time; `ENV_NAME=_test_` yields built-in test settings.
 - `config/<ENV>.env`: credentials and env vars for compose.
 - `src/webapp/columns_config.yaml`: webapp columns and plots.
 

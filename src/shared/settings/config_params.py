@@ -3,7 +3,7 @@
 import re
 
 from shared.keys import ConstantsClass
-from shared.path_views import Locations
+from shared.paths.path_views import Locations
 from shared.validation import check_for_malicious_content
 
 # stand-in for a placeholder value, used where the real values are not known yet

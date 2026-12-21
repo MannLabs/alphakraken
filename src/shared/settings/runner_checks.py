@@ -1,7 +1,7 @@
 """Checks of settings entries against the runners of alphakraken.yaml."""
 
 from shared.keys import JobEngines, SoftwareTypes
-from shared.runners import RUNNERS
+from shared.settings.runners import RUNNERS
 
 # these engines run the `software` as given, which only the custom software type provides
 _ENGINES_SUPPORTING_ONLY_CUSTOM = (

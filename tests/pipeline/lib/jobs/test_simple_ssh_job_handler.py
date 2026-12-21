@@ -18,8 +18,8 @@ from pipeline.lib.jobs.simple_ssh_job_handler import (
     _WindowsDialect,
 )
 from shared.keys import SoftwareTypes
-from shared.path_views import Locations, View
-from shared.runners import OperatingSystems
+from shared.paths.path_views import Locations, View
+from shared.settings.runners import OperatingSystems
 from shared.validation import check_for_malicious_content
 
 MODULE = "pipeline.lib.jobs.simple_ssh_job_handler"

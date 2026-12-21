@@ -35,7 +35,7 @@ from pipeline.lib.sensors.ssh_sensor import (
     WaitForJobFinishSensor,
     WaitForJobStartSensor,
 )
-from shared.yamlsettings import YamlKeys
+from shared.settings.yamlsettings import YamlKeys
 
 if TYPE_CHECKING:
     from airflow.sdk.execution_time.task_runner import (

@@ -10,7 +10,7 @@ from airflow.sdk.exceptions import AirflowFailException
 
 from pipeline.lib.common.constants import BYTES_TO_GB
 from pipeline.lib.common.settings import _INSTRUMENTS
-from pipeline.lib.file_handling import (
+from pipeline.lib.files.file_handling import (
     FileChangedDuringHashingError,
     HashMismatchError,
     _decide_if_copy_required,
@@ -122,7 +122,7 @@ def test_get_file_size_no_default_raises() -> None:
         get_file_size(mock_path)
 
 
-@patch("pipeline.lib.file_handling.shutil.disk_usage")
+@patch("pipeline.lib.files.file_handling.shutil.disk_usage")
 def test_get_disk_usage_returns_correct_values(mock_disk_usage: MagicMock) -> None:
     """Test get_disk_usage returns the expected values."""
     mock_disk_usage.return_value = (1000, 600, 400)
@@ -133,9 +133,9 @@ def test_get_disk_usage_returns_correct_values(mock_disk_usage: MagicMock) -> No
     assert free_gb == 400 * BYTES_TO_GB
 
 
-@patch("pipeline.lib.file_handling.os.fstat", return_value=MagicMock(st_size=17))
-@patch("pipeline.lib.file_handling.get_file_size", return_value=123)
-@patch("pipeline.lib.file_handling.Path.open", new_callable=mock_open)
+@patch("pipeline.lib.files.file_handling.os.fstat", return_value=MagicMock(st_size=17))
+@patch("pipeline.lib.files.file_handling.get_file_size", return_value=123)
+@patch("pipeline.lib.files.file_handling.Path.open", new_callable=mock_open)
 def test_get_file_hash(
     mock_file_open: MagicMock,
     mock_get_file_size: MagicMock,  # noqa: ARG001
@@ -150,9 +150,9 @@ def test_get_file_hash(
     assert return_value == "faff66b0fba39e3a4961b45dc5f9826c"
 
 
-@patch("pipeline.lib.file_handling.os.fstat", return_value=MagicMock(st_size=17))
-@patch("pipeline.lib.file_handling.get_file_size", return_value=123)
-@patch("pipeline.lib.file_handling.Path.open", new_callable=mock_open)
+@patch("pipeline.lib.files.file_handling.os.fstat", return_value=MagicMock(st_size=17))
+@patch("pipeline.lib.files.file_handling.get_file_size", return_value=123)
+@patch("pipeline.lib.files.file_handling.Path.open", new_callable=mock_open)
 def test_get_file_hash_chunks(
     mock_file_open: MagicMock,
     mock_get_file_size: MagicMock,  # noqa: ARG001
@@ -172,9 +172,9 @@ def test_get_file_hash_chunks(
     assert return_value == "faff66b0fba39e3a4961b45dc5f9826c"
 
 
-@patch("pipeline.lib.file_handling.os.fstat", return_value=MagicMock(st_size=17))
-@patch("pipeline.lib.file_handling.get_file_size", return_value=123)
-@patch("pipeline.lib.file_handling.Path.open", new_callable=mock_open)
+@patch("pipeline.lib.files.file_handling.os.fstat", return_value=MagicMock(st_size=17))
+@patch("pipeline.lib.files.file_handling.get_file_size", return_value=123)
+@patch("pipeline.lib.files.file_handling.Path.open", new_callable=mock_open)
 def test_get_file_hash_with_etag(
     mock_file_open: MagicMock,
     mock_get_file_size: MagicMock,  # noqa: ARG001
@@ -195,9 +195,9 @@ def test_get_file_hash_with_etag(
     )
 
 
-@patch("pipeline.lib.file_handling.os.fstat", return_value=MagicMock(st_size=17))
-@patch("pipeline.lib.file_handling.get_file_size", return_value=123)
-@patch("pipeline.lib.file_handling.Path.open", new_callable=mock_open)
+@patch("pipeline.lib.files.file_handling.os.fstat", return_value=MagicMock(st_size=17))
+@patch("pipeline.lib.files.file_handling.get_file_size", return_value=123)
+@patch("pipeline.lib.files.file_handling.Path.open", new_callable=mock_open)
 def test_get_file_hash_with_etag_chunks(
     mock_file_open: MagicMock,
     mock_get_file_size: MagicMock,  # noqa: ARG001
@@ -223,8 +223,8 @@ def test_get_file_hash_with_etag_chunks(
     )
 
 
-@patch("pipeline.lib.file_handling.os.fstat", return_value=MagicMock(st_size=18))
-@patch("pipeline.lib.file_handling.Path.open", new_callable=mock_open)
+@patch("pipeline.lib.files.file_handling.os.fstat", return_value=MagicMock(st_size=18))
+@patch("pipeline.lib.files.file_handling.Path.open", new_callable=mock_open)
 def test_get_file_hash_with_etag_raises_if_file_changed(
     mock_file_open: MagicMock,
     mock_fstat: MagicMock,  # noqa: ARG001
@@ -290,10 +290,10 @@ def test_md5hashes_to_etag_multipart_many_parts() -> None:
     assert result == "d493286dbbb40d11add825ca2181a83b-42__43"
 
 
-@patch("pipeline.lib.file_handling.get_file_hash")
-@patch("pipeline.lib.file_handling._decide_if_copy_required")
+@patch("pipeline.lib.files.file_handling.get_file_hash")
+@patch("pipeline.lib.files.file_handling._decide_if_copy_required")
 @patch("shutil.copy2")
-@patch("pipeline.lib.file_handling.get_file_size")
+@patch("pipeline.lib.files.file_handling.get_file_size")
 def test_copy_file_copies_file_and_checks_hash(
     mock_get_file_size: MagicMock,
     mock_copy2: MagicMock,
@@ -317,10 +317,10 @@ def test_copy_file_copies_file_and_checks_hash(
     dst_path.parent.mkdir.assert_not_called()
 
 
-@patch("pipeline.lib.file_handling.get_file_hash")
-@patch("pipeline.lib.file_handling._decide_if_copy_required")
+@patch("pipeline.lib.files.file_handling.get_file_hash")
+@patch("pipeline.lib.files.file_handling._decide_if_copy_required")
 @patch("shutil.copy2")
-@patch("pipeline.lib.file_handling.get_file_size")
+@patch("pipeline.lib.files.file_handling.get_file_size")
 def test_copy_file_copies_file_and_checks_hash_hash_mismatch_raises(
     mock_get_file_size: MagicMock,
     mock_copy2: MagicMock,  # noqa: ARG001
@@ -341,10 +341,10 @@ def test_copy_file_copies_file_and_checks_hash_hash_mismatch_raises(
         copy_file(src_path, dst_path, "some_hash")
 
 
-@patch("pipeline.lib.file_handling.get_file_hash")
-@patch("pipeline.lib.file_handling._decide_if_copy_required")
+@patch("pipeline.lib.files.file_handling.get_file_hash")
+@patch("pipeline.lib.files.file_handling._decide_if_copy_required")
 @patch("shutil.copy2")
-@patch("pipeline.lib.file_handling.get_file_size")
+@patch("pipeline.lib.files.file_handling.get_file_size")
 def test_copy_file_copies_file_and_creates_directory(
     mock_get_file_size: MagicMock,
     mock_copy2: MagicMock,
@@ -369,7 +369,7 @@ def test_copy_file_copies_file_and_creates_directory(
     dst_path.parent.mkdir.assert_called_once_with(parents=True, exist_ok=True)
 
 
-@patch("pipeline.lib.file_handling._identical_copy_exists")
+@patch("pipeline.lib.files.file_handling._identical_copy_exists")
 def test_decide_if_copy_required_yes(
     mock_identical_copy_exists: MagicMock,
 ) -> None:
@@ -385,7 +385,7 @@ def test_decide_if_copy_required_yes(
     assert result
 
 
-@patch("pipeline.lib.file_handling._identical_copy_exists")
+@patch("pipeline.lib.files.file_handling._identical_copy_exists")
 def test_decide_if_copy_required_no(
     mock_identical_copy_exists: MagicMock,
 ) -> None:
@@ -401,8 +401,8 @@ def test_decide_if_copy_required_no(
     assert not result
 
 
-@patch("pipeline.lib.file_handling._identical_copy_exists")
-@patch("pipeline.lib.file_handling.get_file_size")
+@patch("pipeline.lib.files.file_handling._identical_copy_exists")
+@patch("pipeline.lib.files.file_handling.get_file_size")
 def test_decide_if_copy_required_hash_mismatch_no_overwrite_file(
     mock_get_file_size: MagicMock,
     mock_identical_copy_exists: MagicMock,
@@ -419,8 +419,8 @@ def test_decide_if_copy_required_hash_mismatch_no_overwrite_file(
         _ = _decide_if_copy_required(src_path, dst_path, "some_hash", overwrite=False)
 
 
-@patch("pipeline.lib.file_handling._identical_copy_exists")
-@patch("pipeline.lib.file_handling.get_file_size")
+@patch("pipeline.lib.files.file_handling._identical_copy_exists")
+@patch("pipeline.lib.files.file_handling.get_file_size")
 def test_decide_if_copy_required_hash_mismatch_overwrite_file(
     mock_get_file_size: MagicMock,
     mock_identical_copy_exists: MagicMock,
@@ -438,7 +438,7 @@ def test_decide_if_copy_required_hash_mismatch_overwrite_file(
     assert result
 
 
-@patch("pipeline.lib.file_handling.get_file_hash")
+@patch("pipeline.lib.files.file_handling.get_file_hash")
 @patch.object(Path, "exists")
 def test_identical_copy_exists_file_not_existing(
     mock_exists: MagicMock, mock_get_file_hash: MagicMock
@@ -454,7 +454,7 @@ def test_identical_copy_exists_file_not_existing(
     assert not result
 
 
-@patch("pipeline.lib.file_handling.get_file_hash")
+@patch("pipeline.lib.files.file_handling.get_file_hash")
 @patch.object(Path, "exists")
 def test_identical_copy_exists_hashes_match(
     mock_exists: MagicMock, mock_get_file_hash: MagicMock
@@ -471,7 +471,7 @@ def test_identical_copy_exists_hashes_match(
     assert result
 
 
-@patch("pipeline.lib.file_handling.get_file_hash")
+@patch("pipeline.lib.files.file_handling.get_file_hash")
 @patch.object(Path, "exists")
 def test_identical_copy_exists_hashes_dont_match(
     mock_exists: MagicMock, mock_get_file_hash: MagicMock

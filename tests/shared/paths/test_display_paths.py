@@ -4,7 +4,7 @@ from datetime import datetime
 
 import pytest
 
-from shared.display_paths import (
+from shared.paths.display_paths import (
     DISPLAY_PATHS,
     _build_display_paths,
     _display_path,

@@ -13,7 +13,6 @@ from pydantic import (
     model_validator,
 )
 
-from shared.config_params import check_config_params
 from shared.domain.inputs import (
     InputModel,
     OptionalStr,
@@ -29,6 +28,7 @@ from shared.keys import (
     MetricsTypes,
     SoftwareTypes,
 )
+from shared.settings.config_params import check_config_params
 from shared.validation import check_for_malicious_content
 
 

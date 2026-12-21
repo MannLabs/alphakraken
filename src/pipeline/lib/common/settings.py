@@ -8,7 +8,7 @@ import yaml
 
 from pipeline.lib.common.keys import InstrumentKeys
 from shared.keys import EnvVars, InternalPaths
-from shared.yamlsettings import YAMLSETTINGS, YamlKeys
+from shared.settings.yamlsettings import YAMLSETTINGS, YamlKeys
 
 
 class TimingsYamlKeys:

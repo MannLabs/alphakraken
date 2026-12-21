@@ -26,9 +26,9 @@ from pipeline.lib.common.settings import (
     get_instrument_settings,
 )
 from pipeline.lib.common.utils import get_airflow_variable, get_xcom, put_xcom
-from pipeline.lib.file_checks import create_file_identifier
-from pipeline.lib.file_handling import get_disk_usage, get_file_size
-from pipeline.lib.raw_file_wrapper_factory import (
+from pipeline.lib.files.file_checks import create_file_identifier
+from pipeline.lib.files.file_handling import get_disk_usage, get_file_size
+from pipeline.lib.files.raw_file_wrapper_factory import (
     RawFileStemEmptyError,
     RawFileWrapperFactory,
     RemovePathProvider,
@@ -38,7 +38,7 @@ from shared.db import raw_files as raw_file_store
 from shared.db import status as status_store
 from shared.domain.raw_files import InstrumentFileStatus, RawFile
 from shared.domain.status import KrakenStatusEntities, KrakenStatusValues
-from shared.yamlsettings import (
+from shared.settings.yamlsettings import (
     S3_SWITCH,
     get_purging_verification_type,
     get_s3_upload_config,
@@ -300,7 +300,7 @@ def _is_file_on_backup(  # noqa: PLR0913
     # uncomment this in case the backup filesystem has changed
     # optional mount for a backup file system cutover, cf. docs/deployment.md
     # from shared.keys import InternalPaths
-    # from shared.path_layout import get_raw_file_folder_rel_path
+    # from shared.paths.path_layout import get_raw_file_folder_rel_path
     # internal_backup_previous_path = Path(InternalPaths.MOUNTS_PATH) / "backup_previous"
     # logging.info(f"Retrying check of {file_path_to_remove} against previous backup ..")
     # file_identifier.internal_backup_path = (

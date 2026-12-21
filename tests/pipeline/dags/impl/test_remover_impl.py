@@ -23,7 +23,7 @@ from pipeline.dags.impl.remover_impl import (
 )
 from pipeline.lib.common.keys import XComKeys
 from pipeline.lib.common.settings import _INSTRUMENTS
-from pipeline.lib.raw_file_wrapper_factory import (
+from pipeline.lib.files.raw_file_wrapper_factory import (
     RawFileStemEmptyError,
     RemovePathProvider,
 )

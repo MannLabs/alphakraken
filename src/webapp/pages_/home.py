@@ -4,9 +4,9 @@ import os
 
 import streamlit as st
 
-from shared.display_paths import DISPLAY_PATHS
 from shared.keys import EnvVars
-from shared.path_views import Locations
+from shared.paths.display_paths import DISPLAY_PATHS
+from shared.paths.path_views import Locations
 from shared.validation import ALLOWED_RAW_FILE_NAME_CHARACTERS_PRETTY
 from webapp.service.components import show_sandbox_message
 from webapp.service.query_params import get_all_query_params

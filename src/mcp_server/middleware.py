@@ -7,7 +7,7 @@ from typing import Any
 from mcp.server.context import CallNext, HandlerResult, ServerRequestContext
 from mcp_types import CallToolResult, TextContent
 
-from shared.api_keys import INVALID_API_KEY_MESSAGE, is_configured_key
+from shared.api.api_keys import INVALID_API_KEY_MESSAGE, is_configured_key
 from shared.domain.inputs import truncated
 
 API_KEY_ENV_VAR = "MCP_API_KEY"

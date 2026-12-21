@@ -6,9 +6,9 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from shared.api.queries import RawFileWithMetrics, get_raw_files_with_metrics
 from shared.db.raw_files import RawFileFilter
 from shared.keys import MetricsTypes
-from shared.queries import RawFileWithMetrics, get_raw_files_with_metrics
 from tests.shared.factories import SOME_TIME, metrics, raw_file
 
 CREATED_AT = datetime(2025, 1, 2, 3, 4, 5, tzinfo=UTC)
@@ -22,9 +22,9 @@ def mock_db() -> Iterator[dict[str, MagicMock]]:
         patch("shared.db.raw_files.find") as find,
         patch("shared.db.raw_files.count", return_value=7) as count,
         patch("shared.db.metrics.latest_by_raw_file") as latest,
-        patch("shared.queries.get_display_backup_path", return_value="/backup/f1"),
+        patch("shared.api.queries.get_display_backup_path", return_value="/backup/f1"),
         patch(
-            "shared.api_responses.get_display_output_path",
+            "shared.api.api_responses.get_display_output_path",
             side_effect=lambda m: m.relative_output_path and "/output/f1",
         ),
     ):

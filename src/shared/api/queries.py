@@ -3,19 +3,19 @@
 from dataclasses import dataclass
 from typing import Any
 
-from shared.api_responses import to_metrics_dict
+from shared.api.api_responses import to_metrics_dict
 from shared.db import metrics as metrics_store
 from shared.db import project_settings as project_settings_store
 from shared.db import projects as project_store
 from shared.db import raw_files as raw_file_store
 from shared.db import settings as settings_store
 from shared.db import users as user_store
-from shared.display_paths import get_display_backup_path
 from shared.domain.errors import NotFoundError
 from shared.domain.projects import Project, ProjectSettings
 from shared.domain.raw_files import RawFile
 from shared.domain.settings import Settings, SettingsStatus
 from shared.domain.users import User
+from shared.paths.display_paths import get_display_backup_path
 
 
 @dataclass(frozen=True)

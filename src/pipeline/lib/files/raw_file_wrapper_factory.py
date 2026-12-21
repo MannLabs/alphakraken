@@ -27,7 +27,7 @@ from pipeline.lib.common.settings import (
 )
 from shared.domain.raw_files import RawFile
 from shared.keys import InstrumentTypes
-from shared.path_layout import get_raw_file_folder_rel_path
+from shared.paths.path_layout import get_raw_file_folder_rel_path
 
 MONITOR = "monitor"
 COPIER = "copier"

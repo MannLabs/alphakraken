@@ -11,8 +11,8 @@ from airflow.sdk.exceptions import AirflowFailException
 
 from pipeline.lib.common.quanting_env import QuantingEnv
 from shared.keys import EnvVars, JobEngines
-from shared.path_views import DOCKER_HOST_VIEW, Locations
-from shared.runners import Runner, get_runner
+from shared.paths.path_views import DOCKER_HOST_VIEW, Locations
+from shared.settings.runners import Runner, get_runner
 
 
 def posix_export_lines(environment: dict[str, str]) -> list[str]:

@@ -14,7 +14,7 @@ from pipeline.lib.common.keys import JobStates
 from pipeline.lib.common.quanting_env import QuantingEnv
 from pipeline.lib.jobs.pueue_ssh_job_handler import STATUS_CMD, PueueSSHJobHandler
 from shared.keys import SoftwareTypes
-from shared.runners import OperatingSystems
+from shared.settings.runners import OperatingSystems
 
 MODULE = "pipeline.lib.jobs.pueue_ssh_job_handler"
 

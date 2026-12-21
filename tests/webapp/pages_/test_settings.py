@@ -11,7 +11,7 @@ from pandas import Timestamp
 from streamlit.testing.v1 import AppTest
 
 from shared.domain.errors import InvalidInputError
-from shared.runners import RUNNERS
+from shared.settings.runners import RUNNERS
 
 PAGES_FOLDER = Path(__file__).parents[3] / "src/webapp/pages_"
 

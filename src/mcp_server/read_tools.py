@@ -14,8 +14,8 @@ from typing import Annotated, Any
 from pydantic import BaseModel, Field
 
 from mcp_server.results import compact
-from shared import queries
-from shared.api_responses import (
+from shared.api import queries
+from shared.api.api_responses import (
     CREATED_AT_KEY,
     METRICS_TYPE_KEY,
     SETTINGS_ID_KEY,
@@ -28,14 +28,14 @@ from shared.api_responses import (
 )
 from shared.db import raw_files as raw_file_store
 from shared.db import status as status_store
-from shared.display_paths import get_display_backup_path
 from shared.domain.errors import InvalidInputError
 from shared.domain.metrics import GRADIENT_LENGTH_KEY
 from shared.domain.settings import selectable_metrics_types
 from shared.keys import SOFTWARE_TYPE_TO_DEFAULT_RESOURCE_PARAMS, SoftwareTypes
-from shared.runner_checks import check_runner_supports_software_type
-from shared.runners import RUNNERS
-from shared.settings_scope_resolver import known_scopes
+from shared.paths.display_paths import get_display_backup_path
+from shared.settings.runner_checks import check_runner_supports_software_type
+from shared.settings.runners import RUNNERS
+from shared.settings.settings_scope_resolver import known_scopes
 
 logger = logging.getLogger(__name__)
 

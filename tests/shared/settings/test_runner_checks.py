@@ -5,8 +5,8 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from shared.keys import JobEngines, SoftwareTypes
-from shared.runner_checks import check_runner_supports_software_type
-from shared.runners import RUNNERS
+from shared.settings.runner_checks import check_runner_supports_software_type
+from shared.settings.runners import RUNNERS
 
 _RUNNERS = {
     "cluster": MagicMock(engine=JobEngines.SLURM),

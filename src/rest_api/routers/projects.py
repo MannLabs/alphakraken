@@ -7,10 +7,10 @@ from fastapi import APIRouter, Depends, Query, status
 from rest_api.auth import require_api_key
 from rest_api.query_params import Pagination
 from rest_api.schemas import CONFLICT, NOT_FOUND, UNAUTHORIZED
-from shared.api_responses import Page, ProjectResponse
+from shared.api.api_responses import Page, ProjectResponse
+from shared.api.queries import get_project, get_projects
 from shared.db import projects as project_store
 from shared.domain.projects import NewProject
-from shared.queries import get_project, get_projects
 
 router = APIRouter(prefix="/projects")
 

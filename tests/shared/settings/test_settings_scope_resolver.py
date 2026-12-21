@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from shared.keys import KNOWN_INSTRUMENT_TYPES
-from shared.settings_scope_resolver import (
+from shared.settings.settings_scope_resolver import (
     _scopes_match,
     fully_excluded_scopes,
     known_scopes,
@@ -238,7 +238,7 @@ def test_raw_file_id_filters_ignored_when_raw_file_id_is_none() -> None:
 
 
 @patch.dict(
-    "shared.yamlsettings.YAMLSETTINGS",
+    "shared.settings.yamlsettings.YAMLSETTINGS",
     {"instruments": {"test1": {}, "test2": {}}},
     clear=True,
 )
@@ -262,7 +262,7 @@ def test_known_scopes() -> None:
     ],
 )
 @patch.dict(
-    "shared.yamlsettings.YAMLSETTINGS",
+    "shared.settings.yamlsettings.YAMLSETTINGS",
     {
         "instruments": {
             "test1": {"type": "thermo"},

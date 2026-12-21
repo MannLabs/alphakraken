@@ -2,7 +2,7 @@
 
 import pytest
 
-from shared.config_params import (
+from shared.settings.config_params import (
     PLACEHOLDER_DESCRIPTIONS,
     ConfigParamPlaceholders,
     check_config_params,

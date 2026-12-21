@@ -26,12 +26,12 @@ from typing import Any
 import yaml
 
 from shared.keys import JobEngines
-from shared.path_views import Locations
+from shared.paths.path_views import Locations
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
 
-# the locations shown to users, cf. `_REQUIRED_LOCATIONS` in `shared.display_paths`
+# the locations shown to users, cf. `_REQUIRED_LOCATIONS` in `shared.paths.display_paths`
 _DISPLAY_LOCATIONS = (
     Locations.BACKUP,
     Locations.OUTPUT,
@@ -39,7 +39,7 @@ _DISPLAY_LOCATIONS = (
     Locations.SOFTWARE,
 )
 
-# the locations a slurm runner needs, cf. `_REQUIRED_LOCATIONS` in `shared.runners`
+# the locations a slurm runner needs, cf. `_REQUIRED_LOCATIONS` in `shared.settings.runners`
 _VIEW_LOCATIONS = (
     Locations.BACKUP,
     Locations.OUTPUT,
@@ -48,7 +48,7 @@ _VIEW_LOCATIONS = (
 )
 
 _RUNNER_NAME = JobEngines.SLURM
-_RUNNER_OS = "linux"  # `shared.runners.OperatingSystems`, not imported: it reads the yaml at import
+_RUNNER_OS = "linux"  # `shared.settings.runners.OperatingSystems`, not imported: it reads the yaml at import
 _SSH_CONNECTION_ID_PREFIX = "cluster_ssh_connection"
 
 _CONVERTED_SUFFIX = ".converted"

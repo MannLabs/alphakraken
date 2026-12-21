@@ -13,7 +13,7 @@ from pipeline.lib.common.constants import AIRFLOW_QUEUE_PREFIX
 from pipeline.lib.common.keys import Dags, Tasks
 from pipeline.lib.common.settings import Timings
 from shared.keys import JobEngines
-from shared.runners import RUNNERS
+from shared.settings.runners import RUNNERS
 
 
 def create_cluster_job_poller_dag(ssh_connection_id_prefixes: list[str]) -> None:

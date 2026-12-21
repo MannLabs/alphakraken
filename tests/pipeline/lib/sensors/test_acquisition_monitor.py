@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, PropertyMock, call, patch
 import pytest
 
 from pipeline.lib.common.keys import DagContext, DagParams
-from pipeline.lib.raw_file_wrapper_factory import SciexRawFileMonitorWrapper
+from pipeline.lib.files.raw_file_wrapper_factory import SciexRawFileMonitorWrapper
 from pipeline.lib.sensors.acquisition_monitor import (
     FILES_SETTLE_TIME_S,
     FILES_UNCHANGED_TIMEOUT_M,

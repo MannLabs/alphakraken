@@ -16,8 +16,8 @@ from pipeline.lib.common.paths import (
     get_internal_backup_path,
     get_internal_backup_path_for_instrument,
 )
-from pipeline.lib.file_handling import get_file_hash, get_file_size
-from pipeline.lib.raw_file_wrapper_factory import RawFileWrapperFactory
+from pipeline.lib.files.file_handling import get_file_hash, get_file_size
+from pipeline.lib.files.raw_file_wrapper_factory import RawFileWrapperFactory
 from shared.db._mongo.connection import connect_db
 from shared.db._mongo.models import RawFile
 from shared.domain.raw_files import RawFileStatus, get_created_at_year_month

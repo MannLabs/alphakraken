@@ -1,6 +1,6 @@
 """Add missing file_info to RawFile objects.
 
-IMPORTANT: read notes in __init__.py!
+IMPORTANT: read ../README.migrations.md!
 
 To run the update:
 - Start bash in an airflow worker container

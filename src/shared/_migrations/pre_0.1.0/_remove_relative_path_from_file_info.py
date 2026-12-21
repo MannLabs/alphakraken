@@ -1,6 +1,6 @@
 """Remove path from file_info in RawFile objects.
 
-IMPORTANT: read notes in __init__.py!
+IMPORTANT: read ../README.migrations.md!
 
 To run the update:
  - Start bash in a airflow worker container

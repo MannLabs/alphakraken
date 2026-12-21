@@ -49,7 +49,6 @@ ignore = [
 # connects to the test database without credentials and drops it
 "tests/shared/integration_database.py" = ["TID251"]
 "src/shared/_migrations/**" = ["TID251"]
-"src/pipeline/lib/_db_migrations/**" = ["TID251"]
 "src/pipeline/lib/celery_config.py" = ["TID251"]
 # manual DB interventions work on the documents, like the migration scripts
 "nbs/access_db.ipynb" = ["TID251", "T201"]

@@ -66,7 +66,7 @@ def on_failure_callback(context: dict[str, Any], **kwargs) -> None:
 
     raw_file_store.update(
         raw_file_id,
-        **update_args,  # type: ignore[invalid-argument-type]
+        **update_args,  # ty: ignore[invalid-argument-type]
     )
 
 

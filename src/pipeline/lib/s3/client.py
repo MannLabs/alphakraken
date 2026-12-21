@@ -75,7 +75,7 @@ def bucket_exists(
 
     """
     try:
-        s3_client.head_bucket(Bucket=bucket_name)  # ty: ignore[unresolved-attribute]
+        s3_client.head_bucket(Bucket=bucket_name)  # ty: ignore[missing-union-attribute]
         logging.info(f"Bucket {bucket_name} exists and is accessible")
     except ClientError as e:
         error_code = e.response.get("Error", {}).get("Code", "n/a")
@@ -107,7 +107,7 @@ def create_bucket(bucket_name: str, region: str, s3_client: BaseAwsConnection) -
         create_kwargs["CreateBucketConfiguration"] = {"LocationConstraint": region}
 
     try:
-        s3_client.create_bucket(**create_kwargs)  # ty: ignore[unresolved-attribute]
+        s3_client.create_bucket(**create_kwargs)  # ty: ignore[missing-union-attribute]
     except ClientError as e:
         error_code = e.response.get("Error", {}).get("Code", "")
         if error_code != "BucketAlreadyOwnedByYou":
@@ -148,14 +148,14 @@ def _configure_bucket(bucket_name: str, s3_client: BaseAwsConnection) -> None:
     logging.info(f"Configuring bucket {bucket_name} ..")
     try:
         logging.info("put_bucket_versioning ..")
-        s3_client.put_bucket_versioning(  # ty: ignore[unresolved-attribute]
+        s3_client.put_bucket_versioning(  # ty: ignore[missing-union-attribute]
             Bucket=bucket_name,
             VersioningConfiguration={"Status": "Enabled"},
         )
         status["put_bucket_versioning"] = "OK"
 
         logging.info("put_bucket_encryption ..")
-        s3_client.put_bucket_encryption(  # ty: ignore[unresolved-attribute]
+        s3_client.put_bucket_encryption(  # ty: ignore[missing-union-attribute]
             Bucket=bucket_name,
             ServerSideEncryptionConfiguration={
                 "Rules": [
@@ -170,7 +170,7 @@ def _configure_bucket(bucket_name: str, s3_client: BaseAwsConnection) -> None:
         status["put_bucket_encryption"] = "OK"
 
         logging.info("put_public_access_block ..")
-        s3_client.put_public_access_block(  # ty: ignore[unresolved-attribute]
+        s3_client.put_public_access_block(  # ty: ignore[missing-union-attribute]
             Bucket=bucket_name,
             PublicAccessBlockConfiguration={
                 "BlockPublicAcls": True,
@@ -182,7 +182,7 @@ def _configure_bucket(bucket_name: str, s3_client: BaseAwsConnection) -> None:
         status["put_public_access_block"] = "OK"
 
         logging.info("put_bucket_tagging ..")
-        s3_client.put_bucket_tagging(  # ty: ignore[unresolved-attribute]
+        s3_client.put_bucket_tagging(  # ty: ignore[missing-union-attribute]
             Bucket=bucket_name,
             Tagging={
                 "TagSet": [
@@ -221,7 +221,7 @@ def get_etag(
 
     """
     try:
-        response = s3_client.head_object(  # ty: ignore[unresolved-attribute]
+        response = s3_client.head_object(  # ty: ignore[missing-union-attribute]
             Bucket=bucket_name, Key=s3_key
         )
         etag = response.get("ETag", "").strip('"')
@@ -256,7 +256,7 @@ def upload_file_to_s3(
     logging.info(f"Uploading {file_path} to s3://{bucket_name}/{s3_key}")
 
     with file_path.open("rb") as f:
-        s3_client.upload_fileobj(  # ty: ignore[unresolved-attribute]
+        s3_client.upload_fileobj(  # ty: ignore[missing-union-attribute]
             f,
             bucket_name,
             s3_key,

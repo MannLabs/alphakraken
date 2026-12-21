@@ -30,7 +30,7 @@ class QueryParams:
 
 
 def set_query_param_from_session_state(
-    key: str, query_param: str, default: str
+    key: str, query_param: str, default: str | float
 ) -> None:
     """Clear or set a query parameter from session state."""
     value = get_session_state(key)

@@ -115,14 +115,13 @@ class SettingsAssignmentResponse(DomainResponse):
     raw_file_id_exclude_filter: list[str]
 
     @classmethod
-    def of(cls, entity: ProjectSettings, **joined: Any) -> Self:
+    def of_assignment(cls, assignment: ProjectSettings) -> Self:
         """Build the response of an assignment, with its settings as their id, name and version."""
-        return super().of(
-            entity,
-            settings_id=entity.settings.id,
-            name=entity.settings.name,
-            version=entity.settings.version,
-            **joined,
+        return cls.of(
+            assignment,
+            settings_id=assignment.settings.id,
+            name=assignment.settings.name,
+            version=assignment.settings.version,
         )
 
 
@@ -142,7 +141,9 @@ class ProjectResponse(DomainResponse):
         """Build the response of a project with its assignments."""
         return cls.of(
             item.project,
-            settings=[SettingsAssignmentResponse.of(a) for a in item.assignments],
+            settings=[
+                SettingsAssignmentResponse.of_assignment(a) for a in item.assignments
+            ],
         )
 
 

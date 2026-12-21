@@ -3,7 +3,7 @@
 import logging
 import os
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 import pytz
 import yaml
@@ -132,7 +132,7 @@ class YamlSettings:
             return yaml.safe_load(file)
 
 
-YAMLSETTINGS: dict[str, Any] = cast(dict[str, Any], YamlSettings())
+YAMLSETTINGS: dict[str, Any] = YamlSettings()
 
 
 _REQUIRED = object()
@@ -169,7 +169,7 @@ DEFAULT_TIMEZONE = "UTC"
 
 def get_timezone() -> BaseTzInfo:
     """Get the timezone that the webapp displays timestamps in."""
-    timezone_name = YAMLSETTINGS.get(YamlKeys.GENERAL, {}).get(  # type: ignore[possibly-unbound-attribute]
+    timezone_name = YAMLSETTINGS.get(YamlKeys.GENERAL, {}).get(
         YamlKeys.TIMEZONE, DEFAULT_TIMEZONE
     )
     return pytz.timezone(timezone_name)
@@ -180,12 +180,12 @@ S3_SWITCH = "s3"
 
 def is_s3_upload_enabled() -> bool:
     """Return whether S3 backup is enabled in the yaml settings."""
-    return YAMLSETTINGS.get("backup", {}).get("backup_type", "local") == S3_SWITCH  # type: ignore[possibly-unbound-attribute]
+    return YAMLSETTINGS.get("backup", {}).get("backup_type", "local") == S3_SWITCH
 
 
 def get_purging_verification_type() -> str:
     """Return the purging verification type from the yaml settings."""
-    backup_config = YAMLSETTINGS.get("backup", {})  # type: ignore[possibly-unbound-attribute]
+    backup_config = YAMLSETTINGS.get("backup", {})
 
     backup_type = backup_config["backup_type"]
     purging_verification_type = backup_config["purging_verification_type"]
@@ -204,4 +204,4 @@ def get_purging_verification_type() -> str:
 
 def get_s3_upload_config() -> dict[str, Any]:
     """Get the S3 backup configuration from the yaml settings."""
-    return YAMLSETTINGS.get("backup", {}).get("s3", {})  # type: ignore[possibly-unbound-attribute]
+    return YAMLSETTINGS.get("backup", {}).get("s3", {})

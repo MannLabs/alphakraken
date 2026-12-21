@@ -63,7 +63,7 @@ class RawFile(Document):
     """Schema for a raw file."""
 
     meta: ClassVar = {"strict": False}
-    objects: ClassVar[QuerySet[RawFile]]
+    objects: ClassVar[QuerySet]
 
     # Unique identifier of the file. Either the raw file name or, in case of a collision,
     # the raw file name with a unique prefix.
@@ -114,7 +114,7 @@ class Metrics(DynamicDocument):
     cf. https://docs.mongoengine.org/guide/defining-documents.html#dynamic-document-schemas
     """
 
-    objects: ClassVar[QuerySet[Metrics]]
+    objects: ClassVar[QuerySet]
 
     # https://docs.mongoengine.org/guide/defining-documents.html#reference-fields
     raw_file = ReferenceField(RawFile)
@@ -143,7 +143,7 @@ class User(Document):
 
     # uniqueness of initials is only checked in the interface, a race between concurrent writes is accepted
     meta: ClassVar = {"strict": False, "auto_create_index": False}
-    objects: ClassVar[QuerySet[User]]
+    objects: ClassVar[QuerySet]
 
     email = StringField(
         required=True, primary_key=True, max_length=128, regex=USER_EMAIL_REGEX
@@ -169,7 +169,7 @@ class AlertIssue(Document):
     """
 
     meta: ClassVar = {"strict": False, "auto_create_index": False}
-    objects: ClassVar[QuerySet[AlertIssue]]
+    objects: ClassVar[QuerySet]
 
     # alert class name, e.g. "DiskSpaceAlert"
     alert = StringField(required=True, max_length=64)
@@ -188,7 +188,7 @@ class AlertSuppression(Document):
     """
 
     meta: ClassVar = {"strict": False}
-    objects: ClassVar[QuerySet[AlertSuppression]]
+    objects: ClassVar[QuerySet]
 
     # alert class name, e.g. "PumpPressureHighAlert"
     alert = StringField(
@@ -218,7 +218,7 @@ class Project(Document):
     """Schema for a project."""
 
     meta: ClassVar = {"strict": False}
-    objects: ClassVar[QuerySet[Project]]
+    objects: ClassVar[QuerySet]
 
     id = StringField(
         required=True,
@@ -244,7 +244,7 @@ class Settings(Document):
         "indexes": [{"fields": ["name", "version"], "unique": True}],
         "auto_create_index": False,  # to avoid adding write rights to read-only connections
     }
-    objects: ClassVar[QuerySet[Settings]]
+    objects: ClassVar[QuerySet]
 
     # unique number for each settings
     number = IntField(
@@ -294,7 +294,7 @@ class ProjectSettings(Document):
     """Intermediate model for M:N Project-Settings assignments."""
 
     meta: ClassVar = {"strict": False, "auto_create_index": False}
-    objects: ClassVar[QuerySet[ProjectSettings]]
+    objects: ClassVar[QuerySet]
 
     project = ReferenceField(Project, required=True)
     settings = ReferenceField(Settings, required=True)
@@ -311,7 +311,7 @@ class KrakenStatus(Document):
     """Schema for the AlphaKraken status, representing health, status details, free space, entity type, and last update time."""
 
     meta: ClassVar = {"strict": False}
-    objects: ClassVar[QuerySet[KrakenStatus]]
+    objects: ClassVar[QuerySet]
 
     id = StringField(max_length=64, required=True, primary_key=True)
 
@@ -335,7 +335,7 @@ class SlurmJob(Document):
             {"fields": ["updated_at_"], "expireAfterSeconds": SLURM_JOB_EXPIRY_S},
         ],
     }
-    objects: ClassVar[QuerySet[SlurmJob]]
+    objects: ClassVar[QuerySet]
 
     # "<cluster id>/<job id>", cf. `get_slurm_job_db_id`
     id = StringField(max_length=128, required=True, primary_key=True)

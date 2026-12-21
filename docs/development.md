@@ -96,7 +96,7 @@ pre-commit run --all-files
 ### Type checking
 The code can be type-checked by
 ```bash
-uvx ty==0.0.1-alpha.25 check
+uvx ty==1.5.0 check
 ```
 
 ### A note on importing and PYTHONPATH

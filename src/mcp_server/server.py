@@ -60,7 +60,7 @@ HTTP_APP_OPTIONS: dict[str, Any] = {
 PYDANTIC_ERROR_URLS_ENV_VAR = "PYDANTIC_ERRORS_INCLUDE_URL"
 DISABLED = "0"
 
-OPEN_TOOLS = (
+OPEN_TOOLS: tuple[FunctionType, ...] = (
     get_projects,
     get_settings,
     get_settings_by_id,
@@ -69,7 +69,7 @@ OPEN_TOOLS = (
     get_options,
 )
 # refused without the API key, cf. `RequireApiKey`
-KEYED_READ_TOOLS = (get_users,)
+KEYED_READ_TOOLS: tuple[FunctionType, ...] = (get_users,)
 # keyed, and registered only if a key is configured
 WRITE_TOOLS = (
     create_project,
@@ -168,7 +168,7 @@ def main() -> None:
     elif mcp_transport == "streamable-http":
         mcp.run(
             transport="streamable-http",
-            port=int(os.getenv(PORT_ENV_VAR, None)),
+            port=int(os.environ[PORT_ENV_VAR]),
             **HTTP_APP_OPTIONS,
         )
     elif mcp_transport == "disabled":

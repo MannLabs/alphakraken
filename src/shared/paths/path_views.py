@@ -23,20 +23,20 @@ class Locations(metaclass=ConstantsClass):
 
 
 # the path flavor a view is expressed in, `Path` for the machine this code runs on
-_P = TypeVar("_P", bound=PurePath)
+_P_co = TypeVar("_P_co", bound=PurePath, covariant=True)
 
 # the locations that are mounted into the containers, cf. docker-compose.yaml
 _MOUNTED_LOCATIONS = (Locations.INSTRUMENTS, Locations.BACKUP, Locations.OUTPUT)
 
 
-class View(Generic[_P]):
+class View(Generic[_P_co]):
     """The absolute paths of the data directories as seen from one machine (container, cluster, ..).
 
     Not every location is reachable from every machine.
     """
 
     def __init__(
-        self, name: str, locations: dict[str, str], path_class: type[_P]
+        self, name: str, locations: dict[str, str], path_class: type[_P_co]
     ) -> None:
         """Initialize the View.
 
@@ -53,7 +53,7 @@ class View(Generic[_P]):
         """Whether the given `location` is reachable in this view."""
         return location in self._locations
 
-    def resolve(self, location: str, rel_path: PurePath | str = "") -> _P:
+    def resolve(self, location: str, rel_path: PurePath | str = "") -> _P_co:
         """Get the absolute path of `rel_path`, which is relative to `location`, in this view."""
         try:
             return self._locations[location] / rel_path

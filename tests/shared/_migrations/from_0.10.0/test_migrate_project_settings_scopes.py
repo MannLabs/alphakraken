@@ -16,8 +16,10 @@ _SCRIPT = (
 _spec = importlib.util.spec_from_file_location(
     "migrate_project_settings_scopes", _SCRIPT
 )
-migration: Any = importlib.util.module_from_spec(_spec)  # type: ignore[arg-type]
-_spec.loader.exec_module(migration)  # type: ignore[union-attr]
+assert _spec is not None
+assert _spec.loader is not None
+migration: Any = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(migration)
 
 
 def _collection(docs: list[dict]) -> MagicMock:

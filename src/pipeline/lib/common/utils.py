@@ -39,7 +39,7 @@ def get_xcom(
     key: str,
     *,
     task_ids: str | Iterable[str],
-    default: _xcom_types | None = _NO_DEFAULT,
+    default: Any = _NO_DEFAULT,
     map_indexes: int | Iterable[int] | None = None,
 ) -> Any:
     """Get the value of an XCom with `key`.

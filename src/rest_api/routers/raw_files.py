@@ -35,7 +35,7 @@ def list_raw_files(
         include_file_info=include_file_info,
     )
 
-    return Page(
+    return Page[RawFileResponse](
         total=total,
         offset=page.offset,
         limit=page.limit,

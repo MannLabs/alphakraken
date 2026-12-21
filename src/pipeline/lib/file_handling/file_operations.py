@@ -47,7 +47,7 @@ def _get_file_birth_timestamp(path: Path) -> float:
     """
     # TODO: replace by os.statx() once Python 3.15 is available.
     try:
-        xattr = os.getxattr(  # ty: ignore[unresolved-attribute]
+        xattr = os.getxattr(  # ty: ignore[missing-attribute]
             path, CIFS_CREATION_TIME_XATTR
         )
         filetime = int.from_bytes(xattr, "little")
@@ -77,7 +77,7 @@ def get_file_creation_timestamp(
         _get_file_birth_timestamp(raw_file_path), raw_file_path.stat().st_mtime
     )
     logging.info(
-        f"File {raw_file_name} has {file_creation_ts=} {datetime.fromtimestamp(file_creation_ts, tz=pytz.UTC)}"
+        f"File {raw_file_name} has {file_creation_ts=} {datetime.fromtimestamp(file_creation_ts, tz=pytz.utc)}"
     ) if verbose else None
     return file_creation_ts
 

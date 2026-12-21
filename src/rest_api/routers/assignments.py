@@ -24,7 +24,7 @@ def create_assignment(new: NewAssignment) -> SettingsAssignmentResponse:
     instruments), the others may be empty.
     """
     assignment = project_settings_store.assign(new, allow_fallback=False)
-    return SettingsAssignmentResponse.of(assignment)
+    return SettingsAssignmentResponse.of_assignment(assignment)
 
 
 @router.delete(
@@ -48,4 +48,4 @@ def update_assignment_to_latest(assignment_id: str) -> SettingsAssignmentRespons
     updated = project_settings_store.update_to_latest(
         assignment_id, allow_fallback=False
     )
-    return SettingsAssignmentResponse.of(updated)
+    return SettingsAssignmentResponse.of_assignment(updated)

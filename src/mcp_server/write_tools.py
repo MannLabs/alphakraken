@@ -156,7 +156,7 @@ def create_assignment(new: NewAssignment) -> dict[str, Any]:
 
     """
     return compact(
-        SettingsAssignmentResponse.of(
+        SettingsAssignmentResponse.of_assignment(
             project_settings_store.assign(new, allow_fallback=False)
         )
     )
@@ -173,7 +173,7 @@ def update_assignment_to_latest(assignment_id: str) -> dict[str, Any]:
 
     """
     return compact(
-        SettingsAssignmentResponse.of(
+        SettingsAssignmentResponse.of_assignment(
             project_settings_store.update_to_latest(assignment_id, allow_fallback=False)
         )
     )

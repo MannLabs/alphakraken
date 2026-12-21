@@ -59,7 +59,7 @@ def test_input_type_is_immutable() -> None:
 def test_input_type_reports_every_invalid_field() -> None:
     """Each invalid field gets one entry, prefixed with its name."""
     with pytest.raises(InvalidInputError) as e:
-        _Input(name="reserved", size="big")  # ty: ignore[invalid-argument-type]
+        _Input(name="reserved", size="big")
 
     assert e.value.errors == [
         "name: is reserved.",
@@ -121,7 +121,7 @@ def test_input_type_rejects_unknown_field() -> None:
 def test_input_type_rejects_field_named_self() -> None:
     """A field named like the first parameter of a method is an unknown field, not a crash."""
     with pytest.raises(InvalidInputError) as e:
-        _Input(name="abc", self=1)  # ty: ignore[unknown-argument]
+        _Input(name="abc", self=1)  # ty: ignore[positional-only-parameter-as-kwarg]
 
     assert e.value.errors == ["self: Extra inputs are not permitted"]
 

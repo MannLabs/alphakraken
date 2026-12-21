@@ -1,6 +1,7 @@
 """Tests for the response shapes shared by the read APIs."""
 
 from dataclasses import fields
+from typing import Any
 
 import pytest
 from pydantic import BaseModel
@@ -83,7 +84,10 @@ def test_settings_response_of_legacy_settings() -> None:
     ],
 )
 def test_response_returns_every_domain_field(
-    domain: type, not_returned: set[str], response: type[BaseModel], joined: set[str]
+    domain: type[Any],
+    not_returned: set[str],
+    response: type[BaseModel],
+    joined: set[str],
 ) -> None:
     """A field added to a domain type must be added to its response, or be left out here on purpose."""
     domain_fields = {field.name for field in fields(domain)}

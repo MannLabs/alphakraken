@@ -13,8 +13,10 @@ _SCRIPT = (
 
 # the migrations folder is no package, so the script is loaded by path
 _spec = importlib.util.spec_from_file_location("convert_alphakraken_yaml", _SCRIPT)
-converter: Any = importlib.util.module_from_spec(_spec)  # type: ignore[arg-type]
-_spec.loader.exec_module(converter)  # type: ignore[union-attr]
+assert _spec is not None
+assert _spec.loader is not None
+converter: Any = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(converter)
 
 
 def _config(**overrides: Any) -> dict:

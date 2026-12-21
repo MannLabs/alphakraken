@@ -12,7 +12,7 @@ for Bruker, it is the "analysis.tdf_bin" file within the ".d" folder.
 import logging
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import Union
+from typing import Union, cast
 
 from airflow.sdk.exceptions import AirflowFailException
 
@@ -43,6 +43,9 @@ class RawFileStemEmptyError(Exception):
             f"This case is not handled by AlphaKraken. Please take care of this file manually.\n"
             f"Important: think twice before renaming it on the acquisition folder (cf. Readme!)."
         )
+
+
+_BRUKER_MAIN_FILE_NAME = "analysis.tdf_bin"
 
 
 class RawFileMonitorWrapper(ABC):
@@ -108,6 +111,13 @@ class RawFileMonitorWrapper(ABC):
 
         return self._main_file_path()
 
+    @property
+    def _original_name(self) -> str:
+        """The original name of the raw file; raises if neither a raw file nor its name was given."""
+        if self._raw_file_original_name is None:
+            raise ValueError("Raw file name not set.")
+        return self._raw_file_original_name
+
     @abstractmethod
     def _main_file_path(self) -> Path:
         """Get the (absolute) path to the raw file to monitor."""
@@ -162,7 +172,7 @@ class ThermoRawFileMonitorWrapper(RawFileMonitorWrapper):
 
     def _main_file_path(self) -> Path:
         """Get the (absolute) path to the raw file to monitor."""
-        return self._instrument_path / self._raw_file_original_name
+        return self._instrument_path / self._original_name
 
     @classmethod
     def get_associated_paths(cls, folder: Path, file_name: str) -> list[Path]:
@@ -174,7 +184,7 @@ class ThermoRawFileMonitorWrapper(RawFileMonitorWrapper):
 
         Only the Thermo acquisition software does these renamings on certain acquisition failures.
         """
-        return f"{Path(self._raw_file_original_name).stem}{self._corrupted_file_suffix}"
+        return f"{Path(self._original_name).stem}{self._corrupted_file_suffix}"
 
     @classmethod
     def is_corrupted_file_name(cls, file_name: str) -> bool:
@@ -217,13 +227,11 @@ class BrukerRawFileMonitorWrapper(RawFileMonitorWrapper):
     """RawFileMonitorWrapper for Bruker instruments."""
 
     _raw_file_extension = ".d"
-    main_file_name = "analysis.tdf_bin"
+    main_file_name = _BRUKER_MAIN_FILE_NAME
 
     def _main_file_path(self) -> Path:
         """Get the (absolute) path to the main raw data file to monitor."""
-        return (
-            self._instrument_path / self._raw_file_original_name / self.main_file_name
-        )
+        return self._instrument_path / self._original_name / _BRUKER_MAIN_FILE_NAME
 
     @classmethod
     def get_associated_paths(cls, folder: Path, file_name: str) -> list[Path]:
@@ -581,11 +589,14 @@ class RawFileWrapperFactory:
         :param raw_file: The RawFile instance of the raw file to monitor
         :return: An instance of the appropriate RawFileMonitorWrapper subclass
         """
-        return cls._create_handler(
-            MONITOR,
-            instrument_id,
-            raw_file=raw_file,
-            raw_file_original_name=raw_file_original_name,
+        return cast(
+            "RawFileMonitorWrapper",
+            cls._create_handler(
+                MONITOR,
+                instrument_id,
+                raw_file=raw_file,
+                raw_file_original_name=raw_file_original_name,
+            ),
         )
 
     @classmethod
@@ -600,15 +611,18 @@ class RawFileWrapperFactory:
         :param path_provider: the path provider class for the operation
         """
         instrument_id = raw_file.instrument_id
-        return cls._create_handler(
-            COPIER,
-            instrument_id,
-            raw_file=raw_file,
-            path_provider=path_provider,
+        return cast(
+            "RawFileWriteWrapper",
+            cls._create_handler(
+                COPIER,
+                instrument_id,
+                raw_file=raw_file,
+                path_provider=path_provider,
+            ),
         )
 
 
-def get_main_file_size_from_db(raw_file: RawFile) -> int | None:
+def get_main_file_size_from_db(raw_file: RawFile) -> float | None:
     """Get the size in bytes of the main file from the `raw_file` object in the database.
 
     Returns None if the main file is not found in the `raw_file.file_info` dictionary.

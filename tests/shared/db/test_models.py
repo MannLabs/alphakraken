@@ -31,7 +31,7 @@ from shared.domain.users import NewUser
 
 def test_parse_file_info_item_empty_tuple() -> None:
     """Test parse_file_info_item with empty tuple."""
-    result = parse_file_info_item(())  # type: ignore[invalid-argument-type]
+    result = parse_file_info_item(())  # ty: ignore[invalid-argument-type]
 
     assert result == ()
 
@@ -59,7 +59,7 @@ def test_parse_file_info_item_invalid_length_raises() -> None:
     item = (1024.0,)
 
     with pytest.raises(ValueError, match="Invalid file_info item length 1"):
-        parse_file_info_item(item)  # type: ignore[invalid-argument-type]
+        parse_file_info_item(item)  # ty: ignore[invalid-argument-type]
 
 
 def test_unique_name() -> None:
@@ -111,7 +111,7 @@ def test_alert_issue_validates_with_required_fields() -> None:
     AlertIssue(
         alert="DiskSpaceAlert",
         key="inst1",
-        first_seen=datetime(2024, 1, 1, tzinfo=pytz.UTC),
+        first_seen=datetime(2024, 1, 1, tzinfo=pytz.utc),
     ).validate()
 
 
@@ -120,7 +120,7 @@ def test_alert_issue_rejects_missing_key() -> None:
     with pytest.raises(ValidationError):
         AlertIssue(
             alert="DiskSpaceAlert",
-            first_seen=datetime(2024, 1, 1, tzinfo=pytz.UTC),
+            first_seen=datetime(2024, 1, 1, tzinfo=pytz.utc),
         ).validate()
 
 

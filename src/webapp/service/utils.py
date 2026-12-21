@@ -3,7 +3,7 @@
 import io
 import logging
 import traceback
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
@@ -65,7 +65,7 @@ def show_error_toast(msg: str) -> None:
 
 
 @contextmanager
-def toast_result(success_msg: str) -> Iterator[None]:
+def toast_result(success_msg: str) -> Generator[None]:
     """Show the success message as toast after the block, or the exception it raised as error toast."""
     try:
         yield

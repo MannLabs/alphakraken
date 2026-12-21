@@ -12,8 +12,10 @@ _SCRIPT = (
 
 # the migrations folder is no package, so the script is loaded by path
 _spec = importlib.util.spec_from_file_location("migrate_paths_to_relative", _SCRIPT)
-migration: Any = importlib.util.module_from_spec(_spec)  # type: ignore[arg-type]
-_spec.loader.exec_module(migration)  # type: ignore[union-attr]
+assert _spec is not None
+assert _spec.loader is not None
+migration: Any = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(migration)
 
 
 def test_strip_base_path_uses_the_matching_base_and_tolerates_a_trailing_slash() -> (

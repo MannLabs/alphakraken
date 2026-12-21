@@ -4,8 +4,8 @@ from fastapi import APIRouter, Depends
 
 from rest_api.auth import require_api_key
 from rest_api.schemas import UNAUTHORIZED
-from shared.api_responses import Page, UserResponse
-from shared.queries import get_possible_owners
+from shared.api.api_responses import Page, UserResponse
+from shared.api.queries import get_possible_owners
 
 router = APIRouter(prefix="/users")
 

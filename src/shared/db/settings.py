@@ -12,7 +12,7 @@ from shared.domain.errors import (
 )
 from shared.domain.projects import ProjectStatus
 from shared.domain.settings import NewSettings, Settings, SettingsStatus
-from shared.runner_checks import check_runner_supports_software_type
+from shared.settings.runner_checks import check_runner_supports_software_type
 
 
 def find(

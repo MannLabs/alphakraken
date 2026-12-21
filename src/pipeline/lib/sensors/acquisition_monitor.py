@@ -33,8 +33,8 @@ from pipeline.lib.common.keys import (
 )
 from pipeline.lib.common.paths import get_internal_instrument_data_path
 from pipeline.lib.common.utils import get_airflow_variable, get_timestamp, put_xcom
-from pipeline.lib.file_handling import get_file_ctime, get_file_size
-from pipeline.lib.raw_file_wrapper_factory import (
+from pipeline.lib.file_handling.file_operations import get_file_ctime, get_file_size
+from pipeline.lib.file_handling.raw_file_wrapper_factory import (
     RawFileMonitorWrapper,
     RawFileWrapperFactory,
     SciexRawFileMonitorWrapper,

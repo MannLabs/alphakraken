@@ -5,8 +5,8 @@ from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
 from unittest.mock import patch
 
-from shared.path_views import AIRFLOW_CONTAINER_VIEW
-from shared.runners import RUNNERS
+from shared.config.runners import RUNNERS
+from shared.paths.path_views import AIRFLOW_CONTAINER_VIEW
 
 
 @contextmanager

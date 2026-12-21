@@ -17,8 +17,8 @@ from pipeline.lib.common.paths import (
     get_internal_output_path,
 )
 from pipeline.lib.common.utils import get_timestamp
-from pipeline.lib.file_handling import get_disk_usage
-from pipeline.lib.raw_file_wrapper_factory import RawFileWrapperFactory
+from pipeline.lib.file_handling.file_operations import get_disk_usage
+from pipeline.lib.file_handling.raw_file_wrapper_factory import RawFileWrapperFactory
 from shared.db import status as status_store
 from shared.domain.status import KrakenStatusEntities, KrakenStatusValues
 from shared.keys import InternalPaths

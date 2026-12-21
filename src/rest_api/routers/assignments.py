@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, status
 
 from rest_api.auth import require_api_key
 from rest_api.schemas import NOT_FOUND, UNAUTHORIZED
-from shared.api_responses import SettingsAssignmentResponse
+from shared.api.api_responses import SettingsAssignmentResponse
 from shared.db import project_settings as project_settings_store
 from shared.domain.projects import NewAssignment
 

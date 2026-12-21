@@ -32,7 +32,7 @@ from pipeline.lib.common.keys import JobStates
 from pipeline.lib.common.quanting_env import QuantingEnv
 from pipeline.lib.jobs.job_handler import JobHandler, posix_export_lines
 from pipeline.lib.sensors.ssh_utils import ssh_execute
-from shared.runners import OperatingSystems
+from shared.config.runners import OperatingSystems
 
 PUEUE_EXE = "pueue"
 STATUS_CMD = f"{PUEUE_EXE} status --json"

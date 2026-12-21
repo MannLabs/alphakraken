@@ -6,17 +6,17 @@ import pandas as pd
 import streamlit as st
 import streamlit.delta_generator
 
+from shared.config.yamlsettings import get_instruments
 from shared.db import project_settings as project_settings_store
 from shared.db import projects as project_store
 from shared.db import settings as settings_store
-from shared.display_paths import DISPLAY_PATHS
 from shared.domain.inputs import max_length
 from shared.domain.projects import NewAssignment, NewProject, ProjectStatus
 from shared.domain.settings import SettingsStatus
 from shared.keys import DEFAULT_SCOPE, FALLBACK_PROJECT_ID
-from shared.path_views import Locations
-from shared.settings_scope_resolver import known_scopes
-from shared.yamlsettings import get_instruments
+from shared.paths.display_paths import DISPLAY_PATHS
+from shared.paths.path_views import Locations
+from shared.settings.scope_resolver import known_scopes
 from webapp.pages_.impl.projects_utils import get_resolved_settings_df
 from webapp.service.admin import is_admin
 from webapp.service.components import show_filter, show_sandbox_message

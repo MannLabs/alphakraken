@@ -6,13 +6,16 @@ import pandas as pd
 import streamlit as st
 import streamlit.delta_generator
 
-from shared.config_params import PLACEHOLDER_DESCRIPTIONS, PLACEHOLDER_LOCATIONS
-from shared.display_paths import DISPLAY_PATHS, get_display_settings_path
+from shared.config.runners import get_runner
 from shared.domain.inputs import max_length
 from shared.domain.settings import NewSettings
 from shared.keys import JobEngines, SoftwareTypes
-from shared.path_views import Locations
-from shared.runners import get_runner
+from shared.paths.display_paths import DISPLAY_PATHS, get_display_settings_path
+from shared.paths.path_views import Locations
+from shared.settings.config_params import (
+    PLACEHOLDER_DESCRIPTIONS,
+    PLACEHOLDER_LOCATIONS,
+)
 
 # stand-in shown where the settings name is not known yet
 SETTINGS_NAME_PLACEHOLDER = "<settings name>"

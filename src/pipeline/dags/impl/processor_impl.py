@@ -44,23 +44,23 @@ from pipeline.lib.jobs.job_handler import (
     get_job_result,
     start_job,
 )
-from shared.config_params import (
-    ConfigParamPlaceholders,
-    check_config_params,
-    substitute_placeholders,
-)
+from shared.config.runners import get_runner
 from shared.db import metrics as metrics_store
 from shared.db import project_settings as project_settings_store
 from shared.db import raw_files as raw_file_store
 from shared.db import settings as settings_store
-from shared.display_paths import get_current_output_display_base_path
 from shared.domain.raw_files import RawFile, RawFileStatus
 from shared.domain.settings import Settings
 from shared.keys import SoftwareTypes
-from shared.path_layout import get_output_folder_rel_path, get_raw_file_rel_path
-from shared.path_views import Locations, View
-from shared.runners import get_runner
-from shared.settings_scope_resolver import resolve_scoped_settings
+from shared.paths.display_paths import get_current_output_display_base_path
+from shared.paths.path_layout import get_output_folder_rel_path, get_raw_file_rel_path
+from shared.paths.path_views import Locations, View
+from shared.settings.config_params import (
+    ConfigParamPlaceholders,
+    check_config_params,
+    substitute_placeholders,
+)
+from shared.settings.scope_resolver import resolve_scoped_settings
 from shared.validation import check_for_malicious_content
 
 

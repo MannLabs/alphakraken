@@ -35,7 +35,7 @@ from docker.models.containers import Container
 from pipeline.lib.common.keys import JobStates
 from pipeline.lib.common.quanting_env import QuantingEnv
 from pipeline.lib.jobs.job_handler import JobHandler
-from shared.path_views import AIRFLOW_CONTAINER_VIEW, Locations, View
+from shared.paths.path_views import AIRFLOW_CONTAINER_VIEW, Locations, View
 
 CONTAINER_NAME_PREFIX = "kraken"
 # docker accepts only [a-zA-Z0-9][a-zA-Z0-9_.-]* as container name, but raw file names may

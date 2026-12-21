@@ -10,8 +10,8 @@ from typing import Any
 from mcp.server.mcpserver.exceptions import ToolError
 
 from mcp_server.results import compact
-from shared import queries
-from shared.api_responses import (
+from shared.api import queries
+from shared.api.api_responses import (
     ProjectResponse,
     SettingsAssignmentResponse,
     SettingsResponse,

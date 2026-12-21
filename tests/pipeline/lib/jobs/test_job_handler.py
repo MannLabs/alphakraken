@@ -15,9 +15,9 @@ from pipeline.lib.jobs.job_handler import _get_job_handler, start_job
 from pipeline.lib.jobs.pueue_ssh_job_handler import PueueSSHJobHandler
 from pipeline.lib.jobs.simple_ssh_job_handler import _OS_TO_DIALECT, SimpleSSHJobHandler
 from pipeline.lib.jobs.slurm_ssh_job_handler import SlurmSSHJobHandler
+from shared.config.runners import OperatingSystems, Runner, get_runner
 from shared.keys import JobEngines
-from shared.path_views import DOCKER_HOST_VIEW, Locations, View
-from shared.runners import OperatingSystems, Runner, get_runner
+from shared.paths.path_views import DOCKER_HOST_VIEW, Locations, View
 
 # `docker` is an optional dependency, cf. requirements_docker_job_engine.txt
 HAS_DOCKER = importlib.util.find_spec("docker") is not None

@@ -2,7 +2,7 @@
 
 from unittest.mock import MagicMock, patch
 
-from shared.api_responses import DATABASE_ERROR_DETAIL
+from shared.api.api_responses import DATABASE_ERROR_DETAIL
 from shared.db.raw_files import RawFileFilter
 from shared.domain.errors import DatabaseError
 from tests.mcp_server.protocol_client import call_tool, over_protocol

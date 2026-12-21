@@ -5,7 +5,7 @@ from typing import cast
 
 import pandas as pd
 
-from shared.yamlsettings import get_timezone
+from shared.config.yamlsettings import get_timezone
 
 DISPLAY_TIMEZONE = get_timezone()
 DISPLAY_TIMEZONE_NAME = str(DISPLAY_TIMEZONE)

@@ -3,13 +3,13 @@
 import pandas as pd
 import streamlit as st
 
+from shared.config.yamlsettings import get_instruments
 from shared.db import alerts as alert_store
 from shared.db import users as user_store
 from shared.domain.alerts import NewSuppression
 from shared.domain.inputs import max_length
 from shared.domain.users import NewUser, UserStatus, UserUpdate
 from shared.keys import ALERT_SUPPRESSION_WILDCARD
-from shared.yamlsettings import get_instruments
 from webapp.pages_.impl.admin_utils import end_of_day, get_suppressions_df
 from webapp.service.admin import is_admin
 from webapp.service.query_params import get_all_query_params

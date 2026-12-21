@@ -8,7 +8,7 @@ import pytest
 from mcp.server.mcpserver import MCPServer
 
 from mcp_server.write_tools import DESTRUCTIVE_TOOLS_ENV_VAR
-from shared.api_keys import INVALID_API_KEY_MESSAGE
+from shared.api.api_keys import INVALID_API_KEY_MESSAGE
 from shared.domain.errors import AlreadyExistsError, InvalidInputError, NotFoundError
 from shared.domain.settings import NewSettings
 from tests.mcp_server.conftest import BEARER

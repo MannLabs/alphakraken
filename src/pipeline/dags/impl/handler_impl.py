@@ -38,7 +38,7 @@ from pipeline.lib.common.utils import (
     put_xcom,
     trigger_dag_run,
 )
-from pipeline.lib.file_handling import (
+from pipeline.lib.file_handling.file_operations import (
     _decide_if_copy_required,
     copy_file,
     get_file_creation_timestamp,
@@ -47,14 +47,14 @@ from pipeline.lib.file_handling import (
     get_file_size,
     move_existing_file,
 )
-from pipeline.lib.raw_file_wrapper_factory import (
+from pipeline.lib.file_handling.raw_file_wrapper_factory import (
     CopyPathProvider,
     RawFileWrapperFactory,
     ThermoRawFileMonitorWrapper,
 )
+from shared.config.yamlsettings import is_s3_upload_enabled
 from shared.db import project_settings as project_settings_store
 from shared.db import raw_files as raw_file_store
-from shared.display_paths import get_current_backup_display_base_path
 from shared.domain.raw_files import (
     BackupStatus,
     FileInfoItem,
@@ -63,9 +63,9 @@ from shared.domain.raw_files import (
     RawFileStatus,
     parse_file_info_item,
 )
-from shared.settings_scope_resolver import resolve_scoped_settings
+from shared.paths.display_paths import get_current_backup_display_base_path
+from shared.settings.scope_resolver import resolve_scoped_settings
 from shared.validation import FORBIDDEN_RAW_FILE_NAME_CHARACTERS_PATTERN
-from shared.yamlsettings import is_s3_upload_enabled
 
 # special mode that does not copy (e.g. because another instance handles it)
 # point the `backup` location of the runner views to the folder where the files can be picked up for quanting # TODO: check is this is still true

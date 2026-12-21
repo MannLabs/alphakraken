@@ -10,7 +10,7 @@ import streamlit as st
 from matplotlib import pyplot as plt
 from streamlit.delta_generator import DeltaGenerator
 
-from shared.yamlsettings import get_instruments
+from shared.config.yamlsettings import get_instruments
 from webapp.pages_.impl.overview_file_selection import (
     _show_file_paths_controls,
     _show_file_selection,

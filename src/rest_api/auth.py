@@ -8,7 +8,7 @@ from fastapi.security import APIKeyHeader
 from starlette.datastructures import Headers
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from shared.api_keys import INVALID_API_KEY_MESSAGE, is_configured_key
+from shared.api.api_keys import INVALID_API_KEY_MESSAGE, is_configured_key
 
 API_KEY_ENV_VAR = "REST_API_KEY"
 API_KEY_HEADER = "X-API-Key"

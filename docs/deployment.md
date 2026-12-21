@@ -224,7 +224,7 @@ Each worker needs two 'views' on the raw and output data.
 The first view ("pipeline node view") enables read/write access from the worker containers.
 This is achieved by mounting on the pipeline node a specific network folder of the central file system (e.g. `\\pool-backup\pool-backup` or `\\pool-output\pool-output`)
 using `cifs` mounts (wrapped by `mount.sh`) to a local target folder and then mapping this target folder to a worker container
-in `docker-compose.yaml`, such that it can be accessed in a unified manner from within the containers (cf. the `AIRFLOW_CONTAINER_VIEW` view in `src/shared/path_views.py`).
+in `docker-compose.yaml`, such that it can be accessed in a unified manner from within the containers (cf. the `AIRFLOW_CONTAINER_VIEW` view in `src/shared/paths/path_views.py`).
 
 The second view ("runner view") is the location of the data on the central file system as seen from the compute nodes of the respective runner
 which is required to set the paths for the analysis jobs correctly.

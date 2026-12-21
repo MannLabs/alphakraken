@@ -16,8 +16,8 @@ from rest_api.auth import RejectWritesWithoutApiKey
 from rest_api.routers import assignments, projects, raw_files, settings, users
 from rest_api.routers import status as status_router
 from rest_api.schemas import INVALID_INPUT
-from shared.api_logging import log_from_info_level
-from shared.api_responses import DATABASE_ERROR_DETAIL, DATABASE_UNAVAILABLE_DETAIL
+from shared.api.api_logging import log_from_info_level
+from shared.api.api_responses import DATABASE_ERROR_DETAIL, DATABASE_UNAVAILABLE_DETAIL
 from shared.domain.errors import (
     AlreadyExistsError,
     DatabaseError,

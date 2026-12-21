@@ -8,9 +8,9 @@ import pytz
 
 from shared.db import metrics as metrics_store
 from shared.db import raw_files as raw_file_store
-from shared.display_paths import get_display_backup_path, get_display_output_path
 from shared.domain.metrics import Metrics
 from shared.domain.raw_files import TERMINAL_STATUSES, RawFile
+from shared.paths.display_paths import get_display_backup_path, get_display_output_path
 from webapp.service.timezone import display_now, to_display_timezone
 from webapp.service.utils import _log
 

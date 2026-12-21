@@ -11,11 +11,11 @@ from pathlib import Path
 import pytest
 import yaml
 
-from shared.display_paths import _REQUIRED_LOCATIONS, _build_display_paths
+from shared.config.runners import _build_runners
+from shared.config.yamlsettings import YamlKeys
 from shared.keys import InternalPaths, JobEngines
-from shared.path_views import AIRFLOW_CONTAINER_VIEW, Locations
-from shared.runners import _build_runners
-from shared.yamlsettings import YamlKeys
+from shared.paths.display_paths import _REQUIRED_LOCATIONS, _build_display_paths
+from shared.paths.path_views import AIRFLOW_CONTAINER_VIEW, Locations
 
 _REPO_ROOT = Path(__file__).parents[2]
 

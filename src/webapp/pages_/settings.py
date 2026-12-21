@@ -7,10 +7,10 @@ import pandas as pd
 import streamlit as st
 import streamlit.delta_generator
 
+from shared.config.runners import RUNNERS, get_runner
 from shared.db import project_settings as project_settings_store
 from shared.db import projects as project_store
 from shared.db import settings as settings_store
-from shared.display_paths import DISPLAY_PATHS, get_display_settings_path
 from shared.domain.inputs import max_length
 from shared.domain.projects import ProjectStatus
 from shared.domain.settings import (
@@ -24,8 +24,8 @@ from shared.keys import (
     MetricsTypes,
     SoftwareTypes,
 )
-from shared.path_views import Locations
-from shared.runners import RUNNERS, get_runner
+from shared.paths.display_paths import DISPLAY_PATHS, get_display_settings_path
+from shared.paths.path_views import Locations
 from webapp.pages_.impl.settings_utils import (
     SETTINGS_NAME_PLACEHOLDER,
     build_form_items,

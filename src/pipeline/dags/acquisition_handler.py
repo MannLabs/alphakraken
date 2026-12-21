@@ -36,7 +36,7 @@ from pipeline.lib.common.settings import (
     get_instrument_ids,
 )
 from pipeline.lib.sensors.acquisition_monitor import AcquisitionMonitor
-from shared.yamlsettings import is_s3_upload_enabled
+from shared.config.yamlsettings import is_s3_upload_enabled
 
 
 def create_acquisition_handler_dag(instrument_id: str) -> None:

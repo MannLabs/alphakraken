@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 
 from rest_api.main import app
 from rest_api.schemas import ErrorResponse, InvalidInputResponse
-from shared.api_responses import RawFileResponse
+from shared.api.api_responses import RawFileResponse
 
 
 def test_openapi_lists_all_raw_file_fields() -> None:

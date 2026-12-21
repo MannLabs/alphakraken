@@ -10,7 +10,7 @@ from starlette.datastructures import Headers
 
 from mcp_server.middleware import API_KEY_ENV_VAR, AuditWrites, RequireApiKey
 from mcp_server.server import KEYED_READ_TOOLS, OPEN_TOOLS
-from shared.api_keys import INVALID_API_KEY_MESSAGE
+from shared.api.api_keys import INVALID_API_KEY_MESSAGE
 from tests.mcp_server.protocol_client import (
     call_tool,
     call_tool_over_http,

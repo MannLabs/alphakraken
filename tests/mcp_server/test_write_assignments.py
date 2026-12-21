@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from mcp.server.mcpserver import MCPServer
 
-from shared.api_keys import INVALID_API_KEY_MESSAGE
+from shared.api.api_keys import INVALID_API_KEY_MESSAGE
 from shared.domain.errors import InvalidInputError, NotFoundError
 from shared.domain.projects import NewAssignment
 from tests.mcp_server.conftest import BEARER

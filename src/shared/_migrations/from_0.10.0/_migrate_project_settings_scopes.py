@@ -26,10 +26,10 @@ import logging
 from collections import defaultdict
 from typing import Any
 
+from shared.config.yamlsettings import YAMLSETTINGS, YamlKeys
 from shared.db._mongo.connection import connect_db
 from shared.db._mongo.models import ProjectSettings, Settings
 from shared.keys import DEFAULT_SCOPE, KNOWN_INSTRUMENT_TYPES
-from shared.yamlsettings import YAMLSETTINGS, YamlKeys
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)

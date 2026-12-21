@@ -33,7 +33,7 @@ from mcp_server.write_tools import (
     destructive_tools_enabled,
     update_assignment_to_latest,
 )
-from shared.api_logging import log_from_info_level
+from shared.api.api_logging import log_from_info_level
 
 TRANSPORT_ENV_VAR = "MCP_TRANSPORT"
 PORT_ENV_VAR = "MCP_PORT"

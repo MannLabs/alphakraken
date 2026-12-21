@@ -14,8 +14,8 @@ import logging
 
 from shared.db._mongo.connection import connect_db
 from shared.db._mongo.models import RawFile
-from shared.display_paths import get_current_backup_display_base_path
 from shared.domain.raw_files import BackupStatus
+from shared.paths.display_paths import get_current_backup_display_base_path
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)

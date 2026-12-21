@@ -7,7 +7,7 @@ import pandas as pd
 from shared.db import project_settings as project_settings_store
 from shared.domain.projects import ProjectSettings
 from shared.domain.settings import Settings
-from shared.settings_scope_resolver import resolve_scoped_settings
+from shared.settings.scope_resolver import resolve_scoped_settings
 
 SAME_SOFTWARE_TYPE_WARNING = "⚠️ same software type as another settings on this instrument. Check this is intended and/or make sure the file name filters separate them."
 

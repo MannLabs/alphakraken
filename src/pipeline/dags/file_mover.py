@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import timedelta
 
 from airflow.providers.standard.operators.python import PythonOperator
-from airflow.sdk import DAG, Param, ParamsDict
+from airflow.sdk import DAG, Param, ParamsDict  # ty: ignore[missing-module-member]
 
 from pipeline.dags.impl.mover_impl import get_files_to_move, move_files
 from pipeline.lib.common.constants import (

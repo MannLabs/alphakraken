@@ -1,7 +1,7 @@
 """The database of the integration tests: a real MongoDB, seeded, that `shared.db` is connected to."""
 
 import os
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from unittest.mock import patch
 
@@ -23,7 +23,7 @@ CI_ENV_VAR = "CI"
 
 
 @contextmanager
-def seeded_database() -> Iterator[None]:
+def seeded_database() -> Generator[None]:
     """Connect `shared.db` to a freshly seeded database; drop it afterwards.
 
     Without a MongoDB the calling tests are skipped; in CI they fail.
@@ -42,8 +42,8 @@ def seeded_database() -> Iterator[None]:
         _disconnect()
         message = f"No MongoDB at {MONGO_HOST}:{port}, cf. tests/rest_api/integration/README.md"
         if os.environ.get(CI_ENV_VAR):
-            pytest.fail(message, pytrace=False)
-        pytest.skip(message)
+            pytest.fail(message, pytrace=False)  # type: ignore[ty:invalid-argument-type, ty:parameter-already-assigned]
+        pytest.skip(message)  # type: ignore[ty:invalid-argument-type, ty:too-many-positional-arguments]
 
     try:
         # `shared.db` would connect with the credentials of a deployment

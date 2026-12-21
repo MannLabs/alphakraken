@@ -6,7 +6,7 @@ import logging
 from abc import ABC, abstractmethod
 from typing import Any, cast
 
-from airflow.sdk import BaseSensorOperator
+from airflow.sdk import BaseSensorOperator, Context
 
 from pipeline.lib.common.keys import JobStates, XComKeys
 from pipeline.lib.common.quanting_env import QuantingEnv
@@ -63,11 +63,11 @@ class JobStatusSensorOperator(BaseSensorOperator, ABC):
         )
         self._runner_name = QuantingEnv.from_dict(quanting_env_dict).runner_name
 
-    def poke(self, context: dict[str, Any]) -> bool:
+    def poke(self, context: Context) -> bool:
         """Check the output of the ssh command."""
         del context  # unused
 
-        job_status = get_job_status(self._job_id, self._runner_name)
+        job_status = get_job_status(self._job_id, self._runner_name)  # type: ignore[ty:invalid-argument-type]
         logging.info(f"job_status: '{job_status}'")
 
         return job_status not in self.states

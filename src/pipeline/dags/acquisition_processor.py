@@ -5,7 +5,13 @@ from __future__ import annotations
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
-from airflow.sdk import DAG, Param, ParamsDict, task, task_group
+from airflow.sdk import (
+    DAG,
+    Param,
+    ParamsDict,  # ty: ignore[missing-module-member]
+    task,
+    task_group,
+)
 from airflow.task.trigger_rule import TriggerRule
 
 from pipeline.dags.impl.processor_impl import (
@@ -134,15 +140,15 @@ def create_acquisition_processor_dag(instrument_id: str) -> None:
                 )
 
             quanting_env = prepare_job_task(settings_id)
-            job_id = submit_job_task(quanting_env)
+            job_id = submit_job_task(quanting_env)  # ty: ignore[invalid-argument-type]
 
             job_id >> wait_ >> monitor_
 
-            check_result = check_result_task(quanting_env, job_id)
+            check_result = check_result_task(quanting_env, job_id)  # type: ignore[ty:invalid-argument-type]
 
             monitor_ >> check_result
 
-            compute_metrics_task(quanting_env, check_result["time_elapsed"])
+            compute_metrics_task(quanting_env, check_result["time_elapsed"])  # type: ignore[ty:invalid-argument-type, ty:not-subscriptable]
 
         @task(
             task_id=Tasks.FINALIZE_STATUS,

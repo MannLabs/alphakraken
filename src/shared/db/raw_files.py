@@ -190,6 +190,6 @@ def update(  # noqa: PLR0913
         "finalized_at": finalized_at,
         "created_at": created_at,
     }
-    changes = RawFileUpdate(**{k: v for k, v in fields_.items() if v is not NO_UPDATE})
+    changes = RawFileUpdate(**{k: v for k, v in fields_.items() if v is not NO_UPDATE})  # type: ignore[ty:invalid-argument-type]
     # only the given fields, None included: it clears a field
     _backend.update(raw_file_id, changes.model_dump(exclude_unset=True))

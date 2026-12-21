@@ -369,9 +369,9 @@ with c1.expander("Click here for help ..."):
 c1.markdown("## Add new project")
 
 with c1.form("create_project_form"):
-    project_name = st.text_input(**form_items["project_name"])
-    project_id = st.text_input(**form_items["project_id"])
-    project_description = st.text_area(**form_items["project_description"])
+    project_name = st.text_input(**form_items["project_name"])  # type: ignore[ty:no-matching-overload]
+    project_id = st.text_input(**form_items["project_id"])  # type: ignore[ty:no-matching-overload]
+    project_description = st.text_area(**form_items["project_description"])  # type: ignore[ty:no-matching-overload]
     owner_email = show_owner_selectbox(st)
 
     st.write(r"\* Required fields")

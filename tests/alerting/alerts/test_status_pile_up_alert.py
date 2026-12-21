@@ -11,7 +11,7 @@ from shared.db.raw_files import RawFileFilter
 from shared.domain.raw_files import TERMINAL_STATUSES
 from shared.domain.status import KrakenStatusEntities
 
-NOW = datetime(2024, 1, 15, 12, 0, tzinfo=pytz.UTC)
+NOW = datetime(2024, 1, 15, 12, 0, tzinfo=pytz.utc)
 
 
 class TestStatusPileUpAlert:
@@ -127,7 +127,7 @@ class TestStatusPileUpAlert:
         mock_rawfile.side_effect = mock_rawfile_side_effect
 
         # when
-        result = alert._get_issues(status_objects, NOW)
+        result = alert._get_issues(status_objects, NOW)  # type: ignore[ty:invalid-argument-type]
 
         # then
         # Should only check instruments and return those with pile-ups
@@ -240,7 +240,7 @@ class TestStatusPileUpAlert:
         mock_rawfile.side_effect = mock_rawfile_side_effect
 
         # when
-        result = alert._get_issues(status_objects, NOW)
+        result = alert._get_issues(status_objects, NOW)  # type: ignore[ty:invalid-argument-type]
 
         # then
         assert result == []
@@ -278,7 +278,7 @@ class TestStatusPileUpAlert:
         mock_rawfile.return_value = {"processing": 8}  # Above threshold
 
         # when
-        result = alert._get_issues(status_objects, NOW)
+        result = alert._get_issues(status_objects, NOW)  # type: ignore[ty:invalid-argument-type]
 
         # then - only the instrument is queried
         mock_rawfile.assert_called_once_with(

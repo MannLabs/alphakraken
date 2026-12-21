@@ -8,7 +8,7 @@ from airflow.providers.standard.operators.python import (
     PythonOperator,
     ShortCircuitOperator,
 )
-from airflow.sdk import DAG, Param, ParamsDict
+from airflow.sdk import DAG, Param, ParamsDict  # ty: ignore[missing-module-member]
 from airflow.task.trigger_rule import TriggerRule
 
 from pipeline.dags.impl.handler_impl import (

@@ -38,7 +38,8 @@ repos:
       - id: ty
         name: ty
         entry: uvx ty==1.5.0 check
-        args: ["--output-format", "concise"]
+        # an ignore needed with the dependencies installed is unused without them (CI), and vice versa
+        args: ["--output-format", "concise", "--exit-zero-on-warning"]
         language: system
   #        # run only if python files changed
   #        files: |

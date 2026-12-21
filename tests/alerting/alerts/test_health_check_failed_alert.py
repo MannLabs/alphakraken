@@ -10,7 +10,7 @@ from alerting.alerts.base_alert import Issue
 from alerting.alerts.health_check_failed_alert import HealthCheckFailedAlert
 from shared.domain.status import KrakenStatusValues
 
-NOW = datetime(2024, 1, 15, 12, 0, tzinfo=pytz.UTC)
+NOW = datetime(2024, 1, 15, 12, 0, tzinfo=pytz.utc)
 
 
 class TestHealthCheckFailedAlert:
@@ -39,7 +39,7 @@ class TestHealthCheckFailedAlert:
         status_objects = [mock_status1]
 
         # when
-        result = alert._get_issues(status_objects, NOW)
+        result = alert._get_issues(status_objects, NOW)  # type: ignore[ty:invalid-argument-type]
 
         # then
         assert result == []
@@ -68,7 +68,7 @@ class TestHealthCheckFailedAlert:
         status_objects = [mock_status1, mock_status2, mock_status3]
 
         # when
-        result = alert._get_issues(status_objects, NOW)
+        result = alert._get_issues(status_objects, NOW)  # type: ignore[ty:invalid-argument-type]
 
         # then
         assert result == [

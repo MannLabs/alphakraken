@@ -56,7 +56,7 @@ def test_poke_executes_ssh_command_and_checks_returned_state(
             ),
         ]
     )
-    assert not operator.poke(context)
+    assert not operator.poke(context)  # ty: ignore[invalid-argument-type]
     mock_get_job_status.assert_called_once_with("12345", RUNNER_NAME)
 
 
@@ -118,5 +118,5 @@ def test_poke_returns_true_when_state_not_in_running_states(
             ),
         ]
     )
-    assert operator.poke(context) is expected_poke
+    assert operator.poke(context) is expected_poke  # ty: ignore[invalid-argument-type]
     mock_get_job_status.assert_called_once_with("12345", RUNNER_NAME)

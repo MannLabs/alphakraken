@@ -22,7 +22,7 @@ DESTRUCTIVE = {tool.__name__ for tool in DESTRUCTIVE_TOOLS}
 def _listed(server: MCPServer) -> dict[str, bool | None]:
     """Return the destructive hint of every listed tool."""
     return {
-        tool.name: tool.annotations.destructive_hint
+        tool.name: tool.annotations.destructive_hint  # type: ignore[ty:missing-union-attribute]
         for tool in over_protocol(lambda client: client.list_tools(), server).tools
     }
 
@@ -31,7 +31,7 @@ def test_reads_carry_the_read_only_hint(write_server: MCPServer) -> None:
     """A client can tell the reads from the writes, which would otherwise all count as destructive."""
     listed = over_protocol(lambda client: client.list_tools(), write_server).tools
 
-    assert {tool.name for tool in listed if tool.annotations.read_only_hint} == READS
+    assert {tool.name for tool in listed if tool.annotations.read_only_hint} == READS  # type: ignore[ty:missing-union-attribute]
 
 
 @pytest.mark.parametrize(

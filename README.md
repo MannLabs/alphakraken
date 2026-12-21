@@ -14,7 +14,7 @@ A robust and scalable pipeline for fully automated proteomics raw data analysis:
 - runs any analysis software that has a command-line interface (CLI) and stores quality metrics in a database
 - serves the results through a WebApp, a REST API and an MCP server, and sends alerts
 
-<img src="docs/overview.jpg" alt="overview" style="max-width: 600px;"/>
+<img src="docs/overview.svg" alt="overview" style="max-width: 600px;"/>
 
 Currently supported:
 - analysis software: [AlphaDIA](https://github.com/MannLabs/alphadia), the [MSQC-extractor](./src/msqc-extractor), and any other software that offers a CLI

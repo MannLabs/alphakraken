@@ -60,6 +60,7 @@ def test_get_job_handler_injects_job_script_dir_and_ssh_prefix() -> None:
     """Test that the Slurm handler gets the runner's software location and SSH prefix."""
     handler = _get_job_handler(_runner(JobEngines.SLURM))
 
+    assert isinstance(handler, SlurmSSHJobHandler)
     assert handler._job_script_dir == SOFTWARE_DIR
     assert handler._ssh_connection_id_prefix == SSH_PREFIX
 
@@ -68,6 +69,7 @@ def test_get_job_handler_injects_output_dir_os_and_ssh_prefix() -> None:
     """Test that the simple_ssh handler gets the runner's output location, os and SSH prefix."""
     handler = _get_job_handler(_runner(JobEngines.SIMPLE_SSH))
 
+    assert isinstance(handler, SimpleSSHJobHandler)
     assert handler._output_dir == OUTPUT_DIR
     assert handler._dialect is _OS_TO_DIALECT[OperatingSystems.LINUX]
     assert handler._ssh_connection_id_prefix == SSH_PREFIX
@@ -77,6 +79,7 @@ def test_get_job_handler_injects_output_dir_and_ssh_prefix_into_pueue_handler() 
     """Test that the pueue handler gets the runner's output location and SSH prefix."""
     handler = _get_job_handler(_runner(JobEngines.PUEUE_SSH))
 
+    assert isinstance(handler, PueueSSHJobHandler)
     assert handler._output_dir == OUTPUT_DIR
     assert handler._ssh_connection_id_prefix == SSH_PREFIX
 
@@ -87,8 +90,11 @@ def test_get_job_handler_injects_docker_host_view(
     mock_from_env: MagicMock,  # noqa: ARG001
 ) -> None:
     """Test that the factory hands the docker host view to the docker handler."""
+    from pipeline.lib.jobs.docker_job_handler import DockerJobHandler
+
     handler = _get_job_handler(get_runner(JobEngines.DOCKER))
 
+    assert isinstance(handler, DockerJobHandler)
     assert handler._docker_host_view is DOCKER_HOST_VIEW
 
 

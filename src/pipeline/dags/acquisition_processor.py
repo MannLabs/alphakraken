@@ -120,6 +120,7 @@ def create_acquisition_processor_dag(instrument_id: str) -> None:
                 quanting_env: dict, job_id: str, ti: TaskInstance | None = None
             ) -> dict:
                 """Check quanting result and return dict with time_elapsed."""
+                assert ti is not None
                 return check_job_result(
                     quanting_env_dict=quanting_env, job_id=job_id, ti=ti
                 )
@@ -152,6 +153,7 @@ def create_acquisition_processor_dag(instrument_id: str) -> None:
         ) -> None:
             """Set final raw file status based on all branch outcomes."""
             assert params is not None
+            assert ti is not None
             finalize_raw_file_status(
                 ti=ti,
                 raw_file_id=params[DagParams.RAW_FILE_ID],

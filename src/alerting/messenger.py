@@ -15,7 +15,8 @@ from alerting.alerts.config import Destinations
 from shared.keys import EnvVars
 
 _CHANNEL_URLS = {
-    Destinations.OPS: config.OPS_ALERTS_URL,
+    # config exits if the URL is missing, which ty does not see
+    Destinations.OPS: config.OPS_ALERTS_URL,  # ty: ignore[possibly-missing-attribute]
     Destinations.BUSINESS: config.BUSINESS_ALERTS_URL,
 }
 # services without a footer ignore this apprise URL argument

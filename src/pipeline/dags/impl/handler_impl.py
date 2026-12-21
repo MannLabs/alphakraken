@@ -375,6 +375,7 @@ def _handle_file_copying(
     copied_files: dict[Path, tuple[float, str]] = {}
     for src_path, dst_path in files_dst_paths.items():
         src_size, src_hash = parse_file_info_item(files_size_and_hashsum[src_path])
+        assert src_hash is not None
 
         copy_required = _decide_if_copy_required(
             src_path, dst_path, src_hash, overwrite=overwrite

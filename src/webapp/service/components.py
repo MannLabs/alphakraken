@@ -285,7 +285,7 @@ def show_time_in_status_table(
 
 def show_throughput_per_day_plot(  # noqa: PLR0913
     throughput_df: pd.DataFrame,
-    display: st.delta_generator.DeltaGenerator,
+    display: st.delta_generator.DeltaGenerator | Any,
     value_column: str,
     y_label: str,
     mean_unit: str = "",

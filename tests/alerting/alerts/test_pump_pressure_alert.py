@@ -122,6 +122,7 @@ class TestDetectIncrease:
         result = _detect_increase(points, window_size=5, threshold=20)
 
         # then - file2 (124) vs file7 (100) is the first pair above 20 bar
+        assert result is not None
         assert result == PressureChange(points[1], points[6])
         assert result.increase == 24.0
 

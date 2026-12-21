@@ -23,7 +23,9 @@ BUCKET_TAG_MANAGED_BY_VALUE = "alphakraken"
 BUCKET_CONFIG_MAX_RETRIES = 3
 
 
-def get_s3_client(region: str, aws_conn_id: str = "aws_default") -> BaseAwsConnection:
+def get_s3_client(
+    region: str | None, aws_conn_id: str = "aws_default"
+) -> BaseAwsConnection:
     """Get boto3 S3 client using Airflow AWS connection.
 
     Args:

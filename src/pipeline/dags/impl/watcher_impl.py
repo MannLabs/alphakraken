@@ -233,7 +233,7 @@ def decide_raw_file_handling(ti: TaskInstance, **kwargs) -> None:
         project.id for project in project_store.find(statuses=[ProjectStatus.ACTIVE])
     ]
 
-    raw_file_names_with_decisions: dict[str, tuple[str, bool, bool]] = {}
+    raw_file_names_with_decisions: dict[str, tuple[str | None, bool, bool]] = {}
     for raw_file_name, is_collision in raw_file_names_to_process.items():
         project_id = get_unique_project_id(raw_file_name, all_project_ids)
 

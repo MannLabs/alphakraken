@@ -10,7 +10,9 @@ from webapp.service.timezone import DISPLAY_TIMEZONE, display_now
 
 def end_of_day(day: date) -> datetime:
     """Return the last moment of the given day in the display timezone."""
-    return DISPLAY_TIMEZONE.localize(datetime.combine(day, time.max))
+    # pytz defines localize() only on the subclasses of BaseTzInfo
+    last_moment = datetime.combine(day, time.max)
+    return DISPLAY_TIMEZONE.localize(last_moment)  # ty: ignore[unresolved-attribute]
 
 
 def get_suppressions_df(suppressions: list[AlertSuppression]) -> pd.DataFrame:

@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from pathlib import Path, PurePosixPath
+from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -47,7 +48,7 @@ DEFAULT_STATE = {
 
 
 @pytest.fixture
-def handler() -> MagicMock:
+def handler() -> Any:
     """Create a DockerJobHandler with a mocked docker client."""
     with patch(f"{MODULE}.docker.from_env") as mock_from_env:
         from pipeline.lib.jobs.docker_job_handler import DockerJobHandler

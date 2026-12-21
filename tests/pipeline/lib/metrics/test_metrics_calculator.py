@@ -1,6 +1,7 @@
 """Tests for metrics calculation."""
 
 from pathlib import Path
+from typing import Any
 from unittest.mock import MagicMock, patch
 
 import numpy as np
@@ -181,7 +182,7 @@ def test_convert_numpy_types_raises_not_implemented_for_set() -> None:
 
 def test__clean_metrics() -> None:
     """Test _clean_metrics stringifies keys, replaces dots and converts numpy values."""
-    input_data = {
+    input_data: dict[Any, Any] = {
         "fwhm.rt": np.float32(4.2),
         "a.b.c": 1,
         1.5: "non_string_key",

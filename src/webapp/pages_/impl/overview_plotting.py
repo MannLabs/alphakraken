@@ -191,7 +191,7 @@ def _draw_overlay_plot(
     _display_plot_headline(column.name)
 
     fig = go.Figure()
-    for col_name in column.matched_columns:
+    for col_name in column.matched_columns or []:
         if col_name not in df.columns:
             continue
 

@@ -5,7 +5,7 @@ import os
 from collections.abc import Iterable
 from datetime import datetime, timedelta
 from http import HTTPStatus
-from typing import Any
+from typing import Any, overload
 
 import pytz
 from airflow.exceptions import DagNotFound
@@ -41,7 +41,7 @@ def get_xcom(
     task_ids: str | Iterable[str],
     default: _xcom_types | None = _NO_DEFAULT,
     map_indexes: int | Iterable[int] | None = None,
-) -> _xcom_types | None:
+) -> Any:
     """Get the value of an XCom with `key`.
 
     :param task_ids: The task(s) that pushed the value.
@@ -70,9 +70,17 @@ def get_xcom(
     return value
 
 
+@overload
+def get_airflow_variable(key: str, default: str = ...) -> str: ...
+
+
+@overload
+def get_airflow_variable(key: str, default: float) -> str | float: ...
+
+
 def get_airflow_variable(
     key: str, default: str | float = "__DEFAULT_NOT_SET"
-) -> str | int | float:
+) -> str | float:
     """Get the value of an Airflow Variable with `key` with an optional default.
 
     Will return non-`str` types only in case the default is returned.

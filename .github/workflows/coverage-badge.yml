@@ -1,9 +1,7 @@
-# publish the unit test coverage of main as a shields.io endpoint on the 'badges' branch
+# publish the unit test coverage as a shields.io endpoint on the 'badges' branch
 name: coverage-badge
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

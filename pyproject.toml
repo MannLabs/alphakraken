@@ -44,17 +44,17 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 # the Mongo backend, its tests and the migration scripts
-"shared/db/_mongo/**" = ["TID251"]
-"shared/tests/db/**" = ["TID251"]
+"src/shared/db/_mongo/**" = ["TID251"]
+"src/shared/tests/db/**" = ["TID251"]
 # connects to the test database without credentials and drops it
-"shared/tests/integration_database.py" = ["TID251"]
-"shared/_migrations/**" = ["TID251"]
-"airflow_src/plugins/_db_migrations/**" = ["TID251"]
-"airflow_src/plugins/celery_config.py" = ["TID251"]
+"src/shared/tests/integration_database.py" = ["TID251"]
+"src/shared/_migrations/**" = ["TID251"]
+"src/pipeline/lib/_db_migrations/**" = ["TID251"]
+"src/pipeline/lib/celery_config.py" = ["TID251"]
 # manual DB interventions work on the documents, like the migration scripts
 "nbs/access_db.ipynb" = ["TID251", "T201"]
 # the API modules are the only importers of the backend
-"shared/db/*.py" = ["TID251"]
+"src/shared/db/*.py" = ["TID251"]
 "*.ipynb" = [
     "T201" # use of 'print' detected
 ]
@@ -65,14 +65,8 @@ ignore = [
 
 [tool.pytest.ini_options]
 pythonpath = [
-# cf. README.md:A note on importing
-    "./airflow_src/dags",
-    "./airflow_src/plugins",
-    "./shared",
-    # this is to enable importing in tests as `from dags.impl. ...` rather than `from impl. ...`
-    "./airflow_src",
-    # note that package names must be unique in the airflow_src and webapp directories to not confuse the imports in pytest
-    "./webapp"
+# cf. docs/development.md: A note on importing
+    "./src"
 ]
 
 [tool.coverage.run]

@@ -34,15 +34,15 @@ stored in any case.)
 Use this when the software cannot be changed, e.g. for a third-party search engine that only
 leaves its own output files behind. Look for "dummy code for adding new metrics" and code along the example.
 
-1. Add a module in `airflow_src/plugins/metrics/metrics/`, using
+1. Add a module in `src/pipeline/lib/metrics/metrics/`, using
    `example_metrics.py` as the starting point and `msqc.py` as a full example.
 
-2. Add the metrics type to `MetricsTypes` in `shared/keys.py`, and wire the new function into the
-   dispatch in `calc_metrics()` in `airflow_src/plugins/metrics/metrics_calculator.py`.
+2. Add the metrics type to `MetricsTypes` in `src/shared/keys.py`, and wire the new function into the
+   dispatch in `calc_metrics()` in `src/pipeline/lib/metrics/metrics_calculator.py`.
 
 
 Notes:
 - Metrics are stored in a `DynamicDocument`, so no database migration is needed for new metrics.
 - New metrics show up in the WebApp table on their own, appended after the configured columns. Add
-  them to `webapp/columns_config.yaml` to control their position and to give them a color gradient
+  them to `src/webapp/columns_config.yaml` to control their position and to give them a color gradient
   and/or a plot.

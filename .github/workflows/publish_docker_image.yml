@@ -23,6 +23,6 @@ jobs:
       docker_username: ${{ secrets.DOCKER_USERNAME }}
     with:
       package_name: alphakraken-mcp-server
-      src_folder: mcp_server
-      dockerfile_path: ./mcp_server/Dockerfile
+      src_folder: src/mcp_server
+      dockerfile_path: ./src/mcp_server/Dockerfile
       tag_to_release: ${{ inputs.tag_to_release }}

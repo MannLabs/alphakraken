@@ -25,7 +25,7 @@ The documentation uses these terms. Identifiers in code and configuration partly
 | FileRemover | DAG (optional): purges raw files from the acquisition PC after verifying the copy | `file_remover` |
 | FileUploader | DAG (optional): uploads raw files to a cloud storage with an AWS S3 interface | `s3_uploader` |
 | WebApp | Streamlit application for users ("web application" in the manuscript) | `webapp` |
-| alerting server | sends alerts to users and operators | `monitoring` |
+| alerting server | sends alerts to users and operators | `alerting` |
 
 Two more DAGs exist: `file_mover` moves copied raw files to the `Backup` folder of the acquisition directory, from where the FileRemover purges them,
 and `cluster_job_poller` (optional) collects the states of the jobs on a Slurm cluster.

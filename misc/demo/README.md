@@ -1,7 +1,7 @@
 # Self-contained AlphaKraken demo
 
 Runs the whole pipeline on a single Linux or macOS host. A feeder script simulates an instrument acquiring one Thermo `.raw` file about every
-3 minutes, the `docker` job engine runs the [msqc-extractor](../../msqc-extractor) in a container, and
+3 minutes, the `docker` job engine runs the [msqc-extractor](../../src/msqc-extractor) in a container, and
 all four components are served behind one nginx under a single path prefix.
 
 ## Prerequisites
@@ -94,7 +94,7 @@ source file size is free on the instrument mount — twice the file size, for th
 pool backup copy, plus 10% headroom. It retries the same file at the next interval, so a full disk
 pauses the demo instead of breaking it.
 
-Airflow logs under `mounts/airflow_logs` are not pruned (see `misc/archive_airflow_logs.sh`).
+Airflow logs under `mounts/airflow_logs` are not pruned (see `misc/maintenance/archive_airflow_logs.sh`).
 
 
 ## Compose

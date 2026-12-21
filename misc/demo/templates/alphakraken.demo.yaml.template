@@ -1,4 +1,4 @@
-# Configuration file for alphakraken (environment: demo), see `envs/alphakraken.yaml.template`
+# Configuration file for alphakraken (environment: demo), see `config/alphakraken.yaml.template`
 # for a commented version.
 #
 # GENERATED FILE -- do not edit, it is overwritten by misc/demo/setup_demo.sh.

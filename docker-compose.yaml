@@ -33,26 +33,26 @@ x-logging: &default-logging
 # Long syntax, as the short one would create a folder in place of a missing file.
 x-alphakraken-yaml: &alphakraken-yaml
   type: bind
-  source: ./envs/alphakraken.${ENV_NAME:?error}.yaml
-  target: /opt/airflow/envs/alphakraken.${ENV_NAME:?error}.yaml
+  source: ./config/alphakraken.${ENV_NAME:?error}.yaml
+  target: /opt/airflow/alphakraken_config/alphakraken.${ENV_NAME:?error}.yaml
   read_only: true
 
 x-alerts-yaml: &alerts-yaml
   type: bind
-  source: ./envs/alerts.yaml
-  target: /opt/airflow/envs/alerts.yaml
+  source: ./config/alerts.yaml
+  target: /opt/airflow/alphakraken_config/alerts.yaml
   read_only: true
 
 x-timings-yaml: &timings-yaml
   type: bind
-  source: ./envs/timings.yaml
-  target: /opt/airflow/envs/timings.yaml
+  source: ./config/timings.yaml
+  target: /opt/airflow/alphakraken_config/timings.yaml
   read_only: true
 
 x-airflow-common: &airflow-common
   build:
     context: .
-    dockerfile: airflow_src/Dockerfile
+    dockerfile: src/pipeline/Dockerfile
     args:
       # set to "true" to install the optional requirements of the `docker` job engine
       INSTALL_DOCKER_ENGINE: ${INSTALL_DOCKER_ENGINE:-false}
@@ -66,7 +66,7 @@ x-airflow-common: &airflow-common
     AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql+psycopg://${POSTGRES_USER:?error}:${POSTGRES_PASSWORD:?error}@${POSTGRES_HOST:?error}:${POSTGRES_PORT:?error}/${POSTGRES_DB:?error}
     AIRFLOW__CELERY__BROKER_URL: redis://:@${REDIS_HOST:?error}:${REDIS_PORT:?error}/0
     # preloads heavy libraries to speed up task startup, cf. celery_config.py
-    AIRFLOW__CELERY__CELERY_CONFIG_OPTIONS: celery_config.CELERY_CONFIG
+    AIRFLOW__CELERY__CELERY_CONFIG_OPTIONS: pipeline.lib.celery_config.CELERY_CONFIG
     AIRFLOW__API__SECRET_KEY: "some-random-string-here"
     # signs the JWTs between api-server, workers and UI; must be identical on all machines
     AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_JWT_SECRET:?error}
@@ -110,10 +110,10 @@ x-airflow-common: &airflow-common
     - *timings-yaml
     #    # Uncomment for local development so that changes to DAGs and Tasks are immediately active
     #    # Note that this part is defined another time for the airflow-worker-test1
-    #- ./airflow_src/dags:/opt/airflow/dags
-    #- ./airflow_src/config:/opt/airflow/config
-    #- ./airflow_src/plugins:/opt/airflow/plugins
-    #- ./shared:/opt/airflow/shared
+    #- ./src/pipeline/dags:/opt/airflow/src/pipeline/dags
+    #- ./src/pipeline/config:/opt/airflow/config
+    #- ./src/pipeline/lib:/opt/airflow/src/pipeline/lib
+    #- ./src/shared:/opt/airflow/src/shared
 
 x-airflow-worker:
   # This is the configuration for the production workers. For the test worker, the volume mapping is overwritten.
@@ -289,8 +289,8 @@ services:
           echo "   https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html#before-you-begin"
           echo
         fi
-        mkdir -p /sources/logs /sources/dags /sources/plugins
-        chown -R "${AIRFLOW_UID}:0" /sources/{logs,dags,plugins}
+        mkdir -p /sources/logs /sources/dags /sources/lib
+        chown -R "${AIRFLOW_UID}:0" /sources/{logs,dags,lib}
         exec /entrypoint airflow version
     # yamllint enable rule:line-length
     environment:
@@ -301,7 +301,7 @@ services:
       _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_PASSWORD:?error}
     user: "0:0"
     volumes:
-      - ./airflow_src:/sources
+      - ./src/pipeline:/sources
       - *alphakraken-yaml
       - *timings-yaml
     depends_on:
@@ -349,7 +349,7 @@ services:
       - ./mongodb_data_${ENV_NAME:?error}:/data/db
       # init the DB: https://stackoverflow.com/a/53522699
       # Note that this could also be done via python, cf. https://github.com/MannLabs/alphakraken/pull/6#discussion_r1624957906
-      - ./misc/init-mongo.sh:/docker-entrypoint-initdb.d/init-mongo.sh
+      - ./misc/setup/init-mongo.sh:/docker-entrypoint-initdb.d/init-mongo.sh
     environment:
       # deliberately not inheriting *airflow-common-env, cf. the comment on the webapp service.
       # these env vars are required for the init scrip to work
@@ -366,7 +366,7 @@ services:
       MONGO_USER_MCP: ${MONGO_USER_MCP:?error}
       MONGO_PASSWORD_MCP: ${MONGO_PASSWORD_MCP:?error}
     env_file:
-      - ./envs/.env-mongo
+      - ./config/.env-mongo
     healthcheck:
       test:
         ["CMD", "mongosh", "--eval", '''db.runCommand("ping").ok''', "--quiet"]
@@ -381,7 +381,7 @@ services:
     profiles: ["local", "infrastructure"]
     build:
       context: .
-      dockerfile: webapp/Dockerfile
+      dockerfile: src/webapp/Dockerfile
     deploy:
       replicas: 1 # if more than 1, set WEBAPP_PORT to a range, e.g. WEBAPP_PORT=8501-8503 (and make sure nginx is configured to handle this)
       resources:
@@ -409,8 +409,8 @@ services:
     volumes:
       - *alphakraken-yaml
       # Uncomment for local development so that changes to webapp are immediately active
-      # - ./webapp:/app/webapp
-      # - ./shared:/app/webapp/shared
+      # - ./src/webapp:/app/src/webapp
+      # - ./src/shared:/app/src/shared
 
   nginx:
     image: nginx:latest
@@ -423,19 +423,19 @@ services:
       - "8089:8089" # for serving MCP server
       - "8090:8090" # for serving REST API
     volumes:
-      - ./misc/.htpasswd:/etc/nginx/.htpasswd:ro # for basic auth
-      - ./misc/nginx_no_ssl.conf:/etc/nginx/nginx.conf:ro
+      - ./config/nginx/.htpasswd:/etc/nginx/.htpasswd:ro # for basic auth
+      - ./config/nginx/nginx_no_ssl.conf:/etc/nginx/nginx.conf:ro
       # alternative: with SSL
-      #- ./misc/nginx.conf:/etc/nginx/nginx.conf:ro
+      #- ./config/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       #- ./certs:/etc/nginx/certs:ro # SSL certificates (fullchain.pem + privkey.pem)
     logging: *default-logging
     restart: always
 
-  monitoring:
+  alerting:
     build:
       context: .
-      dockerfile: monitoring/Dockerfile
-    profiles: ["infrastructure", "workers", "dbs"] # have monitoring running on all machines
+      dockerfile: src/alerting/Dockerfile
+    profiles: ["infrastructure", "workers", "dbs"] # have alerting running on all machines
     environment:
       # deliberately not inheriting *airflow-common-env, cf. the comment on the webapp service.
       ENV_NAME: ${ENV_NAME:?error}
@@ -454,7 +454,7 @@ services:
     profiles: ["local", "infrastructure"]
     build:
       context: .
-      dockerfile: mcp_server/Dockerfile
+      dockerfile: src/mcp_server/Dockerfile
     ports:
       - ${MCP_PORT:-8089}:8089
     environment:
@@ -490,7 +490,7 @@ services:
     profiles: ["local", "infrastructure"]
     build:
       context: .
-      dockerfile: rest_api/Dockerfile
+      dockerfile: src/rest_api/Dockerfile
     ports:
       - ${REST_API_PORT:-8090}:8090
     environment:
@@ -540,10 +540,10 @@ services:
       # to write the raw file data to the backup pool:
       - ${MOUNTS_PATH:?error}/backup/test1:/opt/airflow/mounts/backup/test1:rw
       # for the test1 worker, changes to DAGs and Tasks are immediately active
-      - ./airflow_src/dags:/opt/airflow/dags
-      - ./airflow_src/config:/opt/airflow/config
-      - ./airflow_src/plugins:/opt/airflow/plugins
-      - ./shared:/opt/airflow/shared
+      - ./src/pipeline/dags:/opt/airflow/src/pipeline/dags
+      - ./src/pipeline/config:/opt/airflow/config
+      - ./src/pipeline/lib:/opt/airflow/src/pipeline/lib
+      - ./src/shared:/opt/airflow/src/shared
 
   ########################################## FILE MOVER/REMOVER WORKERS ##########################################
 

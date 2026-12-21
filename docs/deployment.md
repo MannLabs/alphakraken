@@ -6,7 +6,7 @@ Upfront, set an environment variable `ENV`, which is either `local`, `sandbox`, 
 ```bash
 ENV=local && export ENV=$ENV
 ```
-This will use the environment variables defined in `envs/${ENV}.env` and point shell scripts to the correct configuration.
+This will use the environment variables defined in `config/${ENV}.env` and point shell scripts to the correct configuration.
 
 ### Overview
 <img src="deployment.jpg" alt="deployment overview" style="max-width: 600px;"/>
@@ -39,22 +39,22 @@ Not every pipeline node holds every folder: the data directories exist only on t
 ```
 /home/<user>/alphakraken/<env>/           # e.g. /home/kraken-user/alphakraken/production
 ├── alphakraken/                          # the git clone, all commands are run from here
-│   ├── envs/                             # <env>.env, alphakraken.<env>.yaml, alerts.yaml, timings.yaml, .env-airflow
+│   ├── config/                           # <env>.env, alphakraken.<env>.yaml, alerts.yaml, timings.yaml, .env-airflow
+│   ├── config/nginx                      # nginx config
 │   ├── airflowdb_data_<env>/             # Airflow postgres data
 │   ├── mongodb_data_<env>/               # MongoDB data
-│   ├── misc/.htpasswd                    # basic auth users for nginx
 │   └── certs/                            # fullchain.pem, privkey.pem for nginx
-└── mounts/                               # = MOUNTS_PATH, all cifs mounts live below (cf. mount.sh)
+└── mounts/                               # = MOUNTS_PATH, all cifs mounts live below (cf. misc/setup/mount.sh)
     ├── airflow_logs/                     # -> central file system, on every node running Airflow
     ├── backup/                           # -> central file system
     ├── output/                           # -> central file system
     ├── instruments/
     │   └── <instrument_id>/              # -> acquisition PC, one per instrument
-    └── db_backups/                       # target of misc/backup_db.sh, created manually
+    └── db_backups/                       # target of misc/maintenance/backup_db.sh, created manually
 ```
 
-The `mounts` folder must match `MOUNTS_PATH` in `envs/${ENV}.env`, the folder names below it are
-fixed by `docker-compose.yaml` and the `mounts` section of `envs/alphakraken.${ENV}.yaml`.
+The `mounts` folder must match `MOUNTS_PATH` in `config/${ENV}.env`, the folder names below it are
+fixed by `docker-compose.yaml` and the `mounts` section of `config/alphakraken.${ENV}.yaml`.
 
 #### Setting up a new pipeline node (workers and/or infrastructure)
 The following steps are required for both the `local` and the `sandbox`/`production` deployments.
@@ -67,7 +67,7 @@ For the latter, additional steps are required, see [here](#additional-steps-requ
 3. Set the current user as the user within the airflow containers and get the correct permissions on the "logs"
 directory (otherwise, `root` would be used)
 ```bash
-echo -e "AIRFLOW_UID=$(id -u)" > envs/.env-airflow
+echo -e "AIRFLOW_UID=$(id -u)" > config/.env-airflow
 ```
 
 #### One-time initialization of Airflow infrastructure
@@ -77,7 +77,7 @@ e.g. to spin up another pipeline node hosting workers only.
 1. On the pipeline node that will host the Airflow-internal database (this is not the MongoDB!), initialize it and create
 the required Pools and Variables (see [below](#setup-required-pools))
 ```bash
-./misc/bootstrap_airflow.sh --init
+./misc/setup/bootstrap_airflow.sh --init
 ```
 
 2. In the Airflow UI, set up the SSH connection to the compute nodes (see [below](#setup-ssh-connection)).
@@ -113,10 +113,10 @@ whereas `sandbox`/`production` is per default distributed over two pipeline node
 Only the `local` configuration is part of the repository. For `sandbox`/`production`, create it from the templates
 (on every pipeline node) and replace every `<placeholder>`, see the comments there. The copies are ignored by git.
 ```bash
-cp envs/env.template envs/${ENV}.env
-cp envs/alphakraken.yaml.template envs/alphakraken.${ENV}.yaml
+cp config/env.template config/${ENV}.env
+cp config/alphakraken.yaml.template config/alphakraken.${ENV}.yaml
 ```
-`envs/alphakraken.${ENV}.yaml`, `envs/alerts.yaml` and `envs/timings.yaml` are mounted read-only into the containers: after a change,
+`config/alphakraken.${ENV}.yaml`, `config/alerts.yaml` and `config/timings.yaml` are mounted read-only into the containers: after a change,
 restart the services (no rebuild needed).
 
 The pipeline components can be distributed over several pipeline nodes. The only important thing is that there
@@ -126,7 +126,7 @@ and Airflow infrastructure (scheduler, dag-processor & api-server), workers and 
 This is the current setup in the docker-compose, which is reflected by the
 profiles `dbs`, and `infrastructure`/`workers`/`webapp`, respectively. If you move one of the stateful components
 to another pipeline node, you might need to adjust the `*_HOST` variables in the
-`envs/${ENV}.env` files (see comments there). Of course, one pipeline node could also host them all.
+`config/${ENV}.env` files (see comments there). Of course, one pipeline node could also host them all.
 Every task needs the api-server: `AIRFLOW_APISERVER_HOST`/`AIRFLOW_APISERVER_PORT` must be reachable from all pipeline nodes
 running workers, and `AIRFLOW_BASE_URL` is the URL of the UI as seen from the browser. `AIRFLOW_JWT_SECRET` must be
 identical on all pipeline nodes.
@@ -134,7 +134,7 @@ identical on all pipeline nodes.
 Make sure that the time is in sync between all pipeline nodes, e.g. by using the same NTP time server.
 
 For production: set strong passwords for `AIRFLOW_PASSWORD`, `MONGO_PASSWORD`, `POSTGRES_PASSWORD` and `AIRFLOW_JWT_SECRET`
-in `envs/production.env` and `MONGO_INITDB_ROOT_PASSWORD` in `envs/.env-mongo`.
+in `config/production.env` and `MONGO_INITDB_ROOT_PASSWORD` in `config/.env-mongo`.
 Make sure they don't contain special characters (e.g. '\', '#', '@', '$', ..) as they might interfere with name resolution in `docker-compose.yaml`.
 Optionally set `ADMIN_PASSWORD_WEBAPP` to enable the WebApp's admin login (sidebar), which unlocks admin-only actions (e.g. assigning the fallback project on the Projects page).
 
@@ -181,27 +181,27 @@ for display in the Airflow UI.
 
 #### URL redirect
 In case you want to set up a URL redirect from one pipeline node to one or multiple others, do the following on the redirecting node:
-1. Edit `misc/nginx.conf`: substitute the placeholder IP addresses (e.g. `255.255.0.1`) with the correct ones.
-2. Create the basic auth credentials file `misc/.htpasswd` (gitignored). The WebApp is served behind HTTP basic auth with two users, `admin` and `kraken`:
+1. Edit `config/nginx/nginx.conf`: substitute the placeholder IP addresses (e.g. `255.255.0.1`) with the correct ones.
+2. Create the basic auth credentials file `config/nginx/.htpasswd` (gitignored). The WebApp is served behind HTTP basic auth with two users, `admin` and `kraken`:
    ```bash
-   htpasswd -cB misc/.htpasswd admin     # -c creates the file, -B uses bcrypt; prompts for password
-   htpasswd -B  misc/.htpasswd kraken    # add the second user (no -c, appends)
+   htpasswd -cB config/nginx/.htpasswd admin     # -c creates the file, -B uses bcrypt; prompts for password
+   htpasswd -B  config/nginx/.htpasswd kraken    # add the second user (no -c, appends)
    ```
-   The REST API (port 8090) is also served behind basic auth, with a dedicated API user `kraken-api`. Add it to the same `misc/.htpasswd` file:
+   The REST API (port 8090) is also served behind basic auth, with a dedicated API user `kraken-api`. Add it to the same `config/nginx/.htpasswd` file:
    ```bash
-   htpasswd -B misc/.htpasswd kraken-api    # add the API user (no -c, appends)
+   htpasswd -B config/nginx/.htpasswd kraken-api    # add the API user (no -c, appends)
    ```
    The REST API's `/health` endpoint is exempted from auth so liveness probes can poll it.
 
    Note: the file must exist before starting nginx, otherwise docker will auto-create it as an empty directory and nginx will fail to start. Basic auth covers the WebApp (ports 443/8501) and the REST API (8090). Airflow (8080) has its own login. The MCP server (8089) has no login: its reads are open, only its keyed tools need an API key (cf. [MCP Servers](#mcp-servers)).
-3. Provide a TLS certificate. `misc/nginx.conf` serves all endpoints over HTTPS and mounts the certificate via the `certs` volume in `docker-compose.yaml`, expecting:
+3. Provide a TLS certificate. `config/nginx/nginx.conf` serves all endpoints over HTTPS and mounts the certificate via the `certs` volume in `docker-compose.yaml`, expecting:
    - `certs/fullchain.pem` — the server certificate followed by the intermediate chain (leaf first). A bare leaf certificate will fail verification in strict clients such as the alerting server.
    - `certs/privkey.pem` — the private key.
 
-   If you do not have a certificate, use the plaintext variant instead: point the nginx config mount in `docker-compose.yaml` at `misc/nginx_no_ssl.conf`. With the no-SSL config the WebApp is served on ports 80/8501 instead of 443, and the `certs` volume is not needed.
+   If you do not have a certificate, use the plaintext variant instead: point the nginx config mount in `docker-compose.yaml` at `config/nginx/nginx_no_ssl.conf`. With the no-SSL config the WebApp is served on ports 80/8501 instead of 443, and the `certs` volume is not needed.
 4. Start the respective container `./compose.sh up nginx --build --force-recreate -d`, view logs with `./compose.sh logs nginx`
 
-To **deactivate** basic auth (e.g. for debugging), comment out the two `auth_basic*` lines in `misc/nginx.conf` and reload nginx:
+To **deactivate** basic auth (e.g. for debugging), comment out the two `auth_basic*` lines in `config/nginx/nginx.conf` and reload nginx:
 ```bash
 docker compose exec nginx nginx -s reload      # or: ./compose.sh restart nginx
 ```
@@ -209,7 +209,7 @@ docker compose exec nginx nginx -s reload      # or: ./compose.sh restart nginx
 #### On the compute nodes (Slurm cluster)
 1. Log into the cluster using the `kraken-read` user.
 2. Copy the cluster run script `submit_slurm_job.sh` to the `software` location of the `slurm` runner
-(`view.software` in the `runners:` block of `envs/alphakraken.${ENV}.yaml`)
+(`view.software` in the `runners:` block of `config/alphakraken.${ENV}.yaml`)
 and adapt the `partition` (and optionally `nodelist`) directives.
 These are the defaults: settings with a partition, node list or excluded nodes ("Resource parameters") override them per job.
 Make sure to update also this file when deploying a new version of the AlphaKraken.
@@ -224,7 +224,7 @@ Each worker needs two 'views' on the raw and output data.
 The first view ("pipeline node view") enables read/write access from the worker containers.
 This is achieved by mounting on the pipeline node a specific network folder of the central file system (e.g. `\\pool-backup\pool-backup` or `\\pool-output\pool-output`)
 using `cifs` mounts (wrapped by `mount.sh`) to a local target folder and then mapping this target folder to a worker container
-in `docker-compose.yaml`, such that it can be accessed in a unified manner from within the containers (cf. the `AIRFLOW_CONTAINER_VIEW` view in `shared/path_views.py`).
+in `docker-compose.yaml`, such that it can be accessed in a unified manner from within the containers (cf. the `AIRFLOW_CONTAINER_VIEW` view in `src/shared/path_views.py`).
 
 The second view ("runner view") is the location of the data on the central file system as seen from the compute nodes of the respective runner
 which is required to set the paths for the analysis jobs correctly.
@@ -233,11 +233,11 @@ references as "X:\pool-output" or "\\pool-output\pool-output".
 
 For acquisition PCs, only the first type of view is required, as the compute nodes never see them directly.
 
-The DB stores paths relative to these locations. The `display_paths` section of `envs/alphakraken.${ENV}.yaml`
+The DB stores paths relative to these locations. The `display_paths` section of `config/alphakraken.${ENV}.yaml`
 holds the absolute paths users see, which the WebApp and the REST API prepend for display (and show as upload
 and software folders on the settings page).
 
-All paths are configured in the `locations` section of the `envs/alphakraken.${ENV}.yaml` file (see comments in `alphakraken.yaml.template`
+All paths are configured in the `locations` section of the `config/alphakraken.${ENV}.yaml` file (see comments in `alphakraken.yaml.template`
 for details).
 
 ### Set up network bind mounts
@@ -248,7 +248,7 @@ and to the acquisition PCs.
 This section describes the setup of the bind mounts via `/etc/fstab`, see [below](#alternative-non-persistent-mounts)
 for an alternative.
 
-IMPORTANT NOTE: it is absolutely crucial that the mounts are set correctly (as provided by the `envs/alphakraken.${ENV}.yaml` file)
+IMPORTANT NOTE: it is absolutely crucial that the mounts are set correctly (as provided by the `config/alphakraken.${ENV}.yaml` file)
 as the workers operate only on docker-internal paths and cannot verify the correctness of the mounts.
 
 0. (on demand) Install the `cifs-utils` package (otherwise you might get errors like
@@ -259,16 +259,16 @@ sudo apt install cifs-utils
 
 1. Create folders `settings`, `output`, and `airflow_logs` in the desired location(s) on the central file system, e.g. under `/fs/pool/pool-alphakraken`.
 
-2. Make sure `MOUNTS_PATH` in the `envs/${ENV}.env` file is set correctly: `mount.sh` creates mounts below it and the
+2. Make sure `MOUNTS_PATH` in the `config/${ENV}.env` file is set correctly: `mount.sh` creates mounts below it and the
 containers bind from it. Must be absolute in order to make the docker job engine and fstab mounting work properlt (can be relative in local test setups).
 
 3. Create `fstab` entries for the `backup`, `output`, and `airflow_logs` folders, and all  instruments (here: `test1`).
 This also protects the target folders against a lost mount (see [below](#protect-against-lost-mounts)):
 ```bash
-./mount.sh backup fstab
-./mount.sh output fstab
-./mount.sh airflow_logs fstab
-./mount.sh test1 fstab
+./misc/setup/mount.sh backup fstab
+./misc/setup/mount.sh output fstab
+./misc/setup/mount.sh airflow_logs fstab
+./misc/setup/mount.sh test1 fstab
 ```
 
 4. Add the created entries to the `/etc/fstab` file and set the correct password for each entry.
@@ -295,12 +295,12 @@ This is required, as an automated restart without mounts would leave the system 
 2. Set up all mounts for all instruments (`test1`, ..) and the other folders (you will be asked for passwords):
 ```bash
 for entity in test1 backup output airflow_logs; do
-  ./mount.sh $entity mount
+  ./misc/setup/mount.sh $entity mount
 done
 ```
 
 If you need to remount one of the folders, pass the `umount` flag, e.g.
-`./mount.sh output umount`.
+`./misc/setup/mount.sh output umount`.
 
 3. Start the docker service
 ```bash
@@ -359,7 +359,7 @@ whole pipeline (cf. [maintenance.md](maintenance.md#airflow-variables)). Both ne
 
 Create them with defaults using
 ```bash
-./misc/bootstrap_airflow.sh
+./misc/setup/bootstrap_airflow.sh
 ```
 The script only adds what is missing, so it is safe to re-run.
 Pass `--init` to initialize the airflow database beforehand. Afterwards, review the values in the Airflow UI
@@ -396,11 +396,11 @@ Any software with a CLI can be used as analysis software. `submit_slurm_job.sh` 
 ```
 <software location>/<software> <config_params>
 ```
-where `<software location>` is the runner's `view.software` (`runners:` block in `envs/alphakraken.${ENV}.yaml`),
+where `<software location>` is the runner's `view.software` (`runners:` block in `config/alphakraken.${ENV}.yaml`),
 and `software` and `config_params` come from the settings entry (the WebApp lists the available `{{PLACEHOLDER}}`s).
 
 Your job as an operator is to provide the executable in the `software` location. Anything that is not a single
-binary needs a wrapper script there. Example for the MSQC-extractor (`msqc-extractor/`, whose CLI is
+binary needs a wrapper script there. Example for the MSQC-extractor (`src/msqc-extractor/`, whose CLI is
 `main.py <raw_file_path> <output_path> <num_threads>`), assuming `<software location>` is `/fs/home/kraken-read/software`:
 
 1. Copy the `msqc-extractor` folder to `/fs/home/kraken-read/software/alphakraken/`.
@@ -419,7 +419,7 @@ adapt `SOFTWARE_DIR` and `CONDA_ENV` in it, if they differ from the above.
 `RAW_FILE_PATH`, `OUTPUT_PATH` and `NUM_THREADS` that are set for every job.
 
 The MSQC-extractor is a good first analysis software to configure on a new deployment: it needs no spectral library, fasta or config file,
-and its resource defaults are small (cf. `shared/keys.py:SOFTWARE_TYPE_TO_DEFAULT_RESOURCE_PARAMS`), so a failing job points at
+and its resource defaults are small (cf. `src/shared/keys.py:SOFTWARE_TYPE_TO_DEFAULT_RESOURCE_PARAMS`), so a failing job points at
 the connection to the compute nodes rather than at the analysis.
 
 For a runner with the `docker` engine, `software` is an image name instead, see [below](#single-machine-deployment-without-compute-nodes).
@@ -429,19 +429,19 @@ If AlphaKraken has no metrics calculation for your software, let it report its o
 
 ### Single-machine deployment without compute nodes
 For deployments without compute nodes, analysis jobs can be run in Docker containers on a
-pipeline node, using a runner with the `docker` engine (`runners:` block in `envs/alphakraken.${ENV}.yaml`,
-cf. `airflow_src/plugins/jobs/docker_job_handler.py`).
-Currently the MSQC-extractor (`msqc-extractor/`) is available for this.
+pipeline node, using a runner with the `docker` engine (`runners:` block in `config/alphakraken.${ENV}.yaml`,
+cf. `src/pipeline/lib/jobs/docker_job_handler.py`).
+Currently the MSQC-extractor (`src/msqc-extractor/`) is available for this.
 
-0. The engine needs the optional requirements in `airflow_src/requirements_docker_job_engine.txt`, which
+0. The engine needs the optional requirements in `src/pipeline/requirements_docker_job_engine.txt`, which
 the airflow image does not install unless the build argument `INSTALL_DOCKER_ENGINE=true`. Set it in
-`envs/${ENV}.env` and rebuild the airflow image (e.g. `./compose.sh up --build ...`).
+`config/${ENV}.env` and rebuild the airflow image (e.g. `./compose.sh up --build ...`).
 1. Build the image on the pipeline node that runs the workers. The name is free to choose, it just has to
 match the `software` field of the settings that use the image (see below):
 ```bash
-docker build -t alphakraken-msqc msqc-extractor
+docker build -t alphakraken-msqc src/msqc-extractor
 ```
-2. On Linux hosts, allow the workers to talk to the docker daemon: set `DOCKER_GID` in `envs/${ENV}.env`
+2. On Linux hosts, allow the workers to talk to the docker daemon: set `DOCKER_GID` in `config/${ENV}.env`
 to the group id of the docker socket:
 ```bash
 stat -c '%g' /var/run/docker.sock
@@ -451,7 +451,7 @@ container, so the default `DOCKER_GID=0` already grants access.
 Note that the docker socket is mounted into the workers that start the analysis jobs, which is equivalent to root access on
 the pipeline node. This is acceptable for a single-machine deployment (`compose.sh` already runs
 `docker compose` with `sudo`), but it should not be enabled on a production setup with several pipeline nodes.
-3. Make sure `MOUNTS_PATH` in `envs/${ENV}.env` is absolute: the docker daemon resolves the job containers'
+3. Make sure `MOUNTS_PATH` in `config/${ENV}.env` is absolute: the docker daemon resolves the job containers'
 bind mounts on the host and rejects relative sources.
 4. In the WebApp, create a settings entry with
     - software type `custom` (the only type the `docker` engine is allowed for) and the metrics type
@@ -551,10 +551,10 @@ AlphaKraken calculates nothing at all for that software.
 
 ### Summary
 The following files need to be edited to customize your deployment:
-- `envs/.env-airflow`: set the current user as the user within the airflow containers
-- `envs/.env-mongo`: set the MongoDB root password
-- `envs/${ENV}.env` (copy of `envs/env.template`): set the environment variables for the basic wiring of components
-- `envs/alphakraken.${ENV}.yaml` (copy of `envs/alphakraken.yaml.template`): set up the paths and add a configuration for each instrument
+- `config/.env-airflow`: set the current user as the user within the airflow containers
+- `config/.env-mongo`: set the MongoDB root password
+- `config/${ENV}.env` (copy of `config/env.template`): set the environment variables for the basic wiring of components
+- `config/alphakraken.${ENV}.yaml` (copy of `config/alphakraken.yaml.template`): set up the paths and add a configuration for each instrument
 - `docker-compose.yaml`: add a worker for each instrument
 - `misc/software/submit_slurm_job.sh` make a cluster-local copy and configure partition and nodelist
 
@@ -574,7 +574,7 @@ and once to `infrastructure`.
 could be in an `error` state though. Check after a few hours if some files are stuck and resolve the issues with the Airflow UI.
 
 ## Alerting
-The alerting server (`monitoring` service) sends alerts to users and operators via [apprise](https://github.com/caronc/apprise) (e.g. to a Slack or MS Teams channel), among others in the following cases
+The alerting server (`alerting` service) sends alerts to users and operators via [apprise](https://github.com/caronc/apprise) (e.g. to a Slack or MS Teams channel), among others in the following cases
 - MongoDB is not reachable
 - last heartbeat of a worker is older than 15 minutes
 - a pile up of non-terminal status (e.g. "quanting") is detected
@@ -583,11 +583,11 @@ The alerting server (`monitoring` service) sends alerts to users and operators v
 
 The pump pressure alerts need metrics of type `msqc`: they read `evosep_pump_hp_pressure_max` and
 `gradient_length` from them. So the raw files must be processed with settings of that metrics type, e.g. the
-MSQC-extractor (`msqc-extractor/`). A raw file without the pressure is ignored by both alerts; one without the
+MSQC-extractor (`src/msqc-extractor/`). A raw file without the pressure is ignored by both alerts; one without the
 gradient length is not compared with others for an increase.
 
 This component allows to detect issues early and to react before they become critical.
-See the `monitoring` folder for details.
+See the `alerting` folder for details.
 
 ## MongoDB User Management
 AlphaKraken implements a role-based access control system for MongoDB with six user types:
@@ -633,7 +633,7 @@ Admin actions (e.g. fallback project edits) are not supported through the MCP se
 
 #### API key of the MCP server
 The keyed tools need the header `Authorization: Bearer <api_key>` with the value of `MCP_API_KEY`
-(`envs/<ENV>.env`, identical on every pipeline node running `mcp-server`); without it they answer `Invalid or missing API key`.
+(`config/<ENV>.env`, identical on every pipeline node running `mcp-server`); without it they answer `Invalid or missing API key`.
 If `MCP_API_KEY` is not set, the write tools are not offered at all and `get_users` is always refused, i.e. the
 server only reads.
 
@@ -675,7 +675,7 @@ Set up a local MCP server using the following configuration:
   }
 }
 ```
-where the variables need to be set according to the `envs/${ENV}.env` file.
+where the variables need to be set according to the `config/${ENV}.env` file.
 A local server does not require the API key: what it may do is decided by its MongoDB user. It offers the write
 tools only if `MCP_API_KEY` is set to any value (`-e MCP_API_KEY=...`), and they work only with a MongoDB user
 that may write, e.g. `MONGO_USER_MCP`.
@@ -683,7 +683,7 @@ that may write, e.g. `MONGO_USER_MCP`.
 
 Alternatively, create the image yourself. First build the `alphakraken-mcp-server` container
 ```
-docker build -t alphakraken-mcp-server -f mcp_server/Dockerfile .
+docker build -t alphakraken-mcp-server -f src/mcp_server/Dockerfile .
 ```
 and check if it start without errors
 ```bash
@@ -707,7 +707,7 @@ needs this user set up, cf. the [upgrade guide](upgrade_guides/upgrade_from_v0.1
 See [nbs/rest_api_demo.ipynb](../nbs/rest_api_demo.ipynb) for usage examples of the reads and of the writes with the API key.
 
 ### API key
-The writes and `GET /users/` need the header `X-API-Key` with the value of `REST_API_KEY` (`envs/<ENV>.env`):
+The writes and `GET /users/` need the header `X-API-Key` with the value of `REST_API_KEY` (`config/<ENV>.env`):
 ```bash
 curl -X POST "http://<alphakraken_ip_address>:8090/projects/" -H "X-API-Key: <api_key>" -H "Content-Type: application/json" -d '{"project_id": "P1234", "name": "My project"}'
 ```
@@ -722,13 +722,13 @@ Optionally, you can set up automated backups of the MongoDB database using the p
 
 1. **Configure the backup mount**: Add an additional mount for backup storage to your docker-compose setup. The script expects backup storage at `/home/kraken-user/alphakraken/production/mounts/db_backups`.
 
-2. **Configure the backup script**: Edit `misc/backup_db.sh` and set the correct path for `MONGODB_FOLDER` to point to your MongoDB data directory (typically `mongodb_data_production` or similar).
+2. **Configure the backup script**: Edit `misc/maintenance/backup_db.sh` and set the correct path for `MONGODB_FOLDER` to point to your MongoDB data directory (typically `mongodb_data_production` or similar).
 
 3. **Set up automated backups** using cron:
    ```bash
    # Add to crontab (sudo crontab -e)
-   0 0 * * * /path/to/alphakraken/misc/backup_db.sh nightly    # Daily backup
-   0 * * * * /path/to/alphakraken/misc/backup_db.sh hourly     # Hourly backup
+   0 0 * * * /path/to/alphakraken/misc/maintenance/backup_db.sh nightly    # Daily backup
+   0 * * * * /path/to/alphakraken/misc/maintenance/backup_db.sh hourly     # Hourly backup
    ```
 
 The script creates rotating daily backups (named by weekday) and maintains an hourly backup. All backup operations are logged to the backup directory.
@@ -741,7 +741,7 @@ AlphaKraken supports uploading raw files to a cloud storage with an AWS S3 inter
 
 ### Configuration
 
-1. **Enable S3 in YAML config** (`envs/alphakraken.${ENV}.yaml`):
+1. **Enable S3 in YAML config** (`config/alphakraken.${ENV}.yaml`):
 ```yaml
 backup:
   backup_type: s3  # Change from 'local' to 's3'

@@ -24,7 +24,7 @@ KEEP_LAST=${KEEP_LAST:-2}
 
 # Deletes all but the KEEP_LAST newest entries at exactly $2 levels below $1. If $3 is given, an
 # entry is kept as long as a file or folder of the same name still exists in that folder.
-# Raw file names cannot contain spaces (cf. shared/validation.py), so line-based handling is safe.
+# Raw file names cannot contain spaces (cf. src/shared/validation.py), so line-based handling is safe.
 prune_tree() {
   local root=$1
   local depth=$2

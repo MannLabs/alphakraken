@@ -169,7 +169,7 @@ Log into the DB as admin user:
 ```
 ./compose.sh exec mongodb-service mongosh -u <MONGO_INITDB_ROOT_USERNAME> -p <MONGO_INITDB_ROOT_PASSWORD>
 ```
-using the credentials from `envs/.env-mongo`.
+using the credentials from `config/.env-mongo`.
 
 
 Query to find all files for a given instrument with a given status that are younger than a given date
@@ -290,7 +290,7 @@ Airflow writes task logs to disk under `dag_id=<name>/run_id=<id>/` directories.
 The `archive_airflow_logs.sh` script compresses all run directories for a given DAG and month into a single `.tar.gz` file, and can optionally delete the originals after archiving.
 
 First, go to the folder containing the Airflow Logs, e.g. `cd /fs/pool-2/airflow_logs`
-Then use the `misc/archive_airflow_logs.sh` script to move dedicated folders to an archive (see the help message there).
+Then use the `misc/maintenance/archive_airflow_logs.sh` script to move dedicated folders to an archive (see the help message there).
 Note: this is a destructive operation!
 
 Alternatively, delete the logs manually: `rm -rf /fs/pool-2/airflow_logs/dag_id\=*/run_id\=*__2025-12*`

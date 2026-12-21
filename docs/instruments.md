@@ -6,7 +6,7 @@ Note that some parts of the pipeline rely on convention, so make sure to use exa
 
 1. On the acquisition PC, create a folder named `Backup` (capital B!) in the acquisition directory.
 
-2. Add the following block to the end of the `instruments` section in `envs/alphakraken.${ENV}.yaml` (mind the correct indentation!):
+2. Add the following block to the end of the `instruments` section in `config/alphakraken.${ENV}.yaml` (mind the correct indentation!):
 ```bash
    <INSTRUMENT_ID>:
     type: <INSTRUMENT_TYPE>
@@ -38,11 +38,11 @@ and to not accidentally drop the `ro` and `rw` flags as they limit file access r
 
 6. On the pipeline node hosting the workers execute
 ```
-./mount.sh <INSTRUMENT_ID> mount
+./misc/setup/mount.sh <INSTRUMENT_ID> mount
 ```
 to mount the acquisition directory. If you want to create a persistent mount, additionally use
 ```
-./mount.sh <INSTRUMENT_ID> fstab
+./misc/setup/mount.sh <INSTRUMENT_ID> fstab
 ```
 and copy the resulting entry to `/etc/fstab` and set the correct password.
 

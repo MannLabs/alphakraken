@@ -37,4 +37,4 @@ values = ["dev", "final"]
 optional_value = "final"
 
 [[tool.bumpversion.files]]
-filename = "./airflow_src/__init__.py"
+filename = "./src/pipeline/__init__.py"

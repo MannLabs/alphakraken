@@ -17,9 +17,9 @@ pip install apache-airflow==${AIRFLOW_VERSION} --constraint "https://raw.githubu
 
 2. Install all requirements for running, developing and testing with
 ```bash
-pip install -r airflow_src/requirements_airflow.txt
-pip install -r shared/requirements_shared.txt
-pip install -r webapp/requirements_webapp.txt
+pip install -r src/pipeline/requirements_pipeline.txt
+pip install -r src/shared/requirements_shared.txt
+pip install -r src/webapp/requirements_webapp.txt
 pip install -r misc/requirements_development.txt
 ```
 
@@ -45,7 +45,7 @@ This allows testing most of the functionality on your local machine. A
 special worker ("test1") is used that has the `local_test/mounts` folder mounted (instead of the acquisition directory and the central file system).
 
 1. Run the `docker compose` (`./compose.sh`) command for the local setup (cf. above) and log into the Airflow UI.
-2. (one-time setup) Create the required pools and variables with `./misc/bootstrap_airflow.sh`
+2. (one-time setup) Create the required pools and variables with `./misc/setup/bootstrap_airflow.sh`
 (cf. [here](deployment.md#setup-required-pools)).
 In the WebApp, create a project with the name `P123`, and add settings to it that use a runner reachable from
 your machine, e.g. the `docker` runner (cf. the deployment guide, "Single-machine deployment without compute nodes").
@@ -65,7 +65,7 @@ and triggers an `acquisition_handler` DAG. Here again, you can mark the `monitor
 
 ### Connect to the DB
 Use e.g. MongoDB Compass to connect to the MongoDB running in Docker using the url `<hostname>:27017` (e.g. `localhost:27017`),
-the credentials (defined in `envs/${ENV}.env`) and make sure the "Authentication Database" is "`krakendb`".
+the credentials (defined in `config/${ENV}.env`) and make sure the "Authentication Database" is "`krakendb`".
 
 #### Changing the DB 'schema'
 Although MongoDB is schema-less in principle, the use of `mongoengine` enforces a schema-like structure.
@@ -100,14 +100,13 @@ uvx ty==0.0.1-alpha.25 check
 ```
 
 ### A note on importing and PYTHONPATH
-Airflow adds the folders `dags` and `plugins` to the `PYTHONPATH`
-by default (cf. [here](https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/modules_management.html#built-in-pythonpath-entries-in-airflow)).
-To enable a consistent importing of modules, we need to do the same for the WebApp (done in the Dockerfile) and for `pytest` (done in `pyproject.toml`).
+All components live in `src/`, which is the only folder added to the `PYTHONPATH`:
+in the Dockerfiles for the images, and in `pyproject.toml` for `pytest`.
+All imports are fully qualified, e.g. `from pipeline.lib.common.keys import ...` or `from shared.keys import ...`.
 
-In addition, in order to import the `shared` module consistently, we need to add the root directory to the `PYTHONPATH`,
-for Airflow (done in the Dockerfile), the WebApp (done in the Dockerfile), and for `pytest` (done in `pyproject.toml`).
-Note: beware of name clashes when introducing new top-level packages in addition to `shared`, cf.
-[here](https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/modules_management.html#best-practices-for-your-code-naming).
+Note: Airflow adds the DAG folder (cf. [here](https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/modules_management.html#built-in-pythonpath-entries-in-airflow)),
+and Streamlit the folder of the main script, to the `PYTHONPATH`. Do not rely on this:
+importing a module by two different paths yields two module objects.
 
 To have your IDE recognize the imports correctly, you might need to take some action.
-E.g. in PyCharm, you need to mark `dags`, `plugins`, `shared`, and `airflow_src` as "Sources Root".
+E.g. in PyCharm, you need to mark `src` as "Sources Root".

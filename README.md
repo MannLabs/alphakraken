@@ -17,7 +17,7 @@ A robust and scalable pipeline for fully automated proteomics raw data analysis:
 <img src="docs/overview.jpg" alt="overview" style="max-width: 600px;"/>
 
 Currently supported:
-- analysis software: [AlphaDIA](https://github.com/MannLabs/alphadia), the [MSQC-extractor](./msqc-extractor), and any other software that offers a CLI
+- analysis software: [AlphaDIA](https://github.com/MannLabs/alphadia), the [MSQC-extractor](./src/msqc-extractor), and any other software that offers a CLI
 - compute nodes: [Slurm](https://slurm.schedmd.com/documentation.html) cluster (`slurm`), Linux/Windows/macOS machine via SSH (`simple_ssh`),
 the same with a [pueue](https://github.com/Nukesor/pueue) queue (`pueue_ssh`), Docker container on a pipeline node (`docker`), file based (experimental)
 - instrument vendors: Thermo Fisher (`.raw` file), Bruker (`.d` folder), SCIEX (`.wiff` files)
@@ -52,7 +52,7 @@ start the [self-contained demo](misc/demo/README.md).
 For local development and testing, this gets you started quickly:
 ```bash
 git clone https://github.com/MannLabs/alphakraken.git && cd alphakraken
-echo -e "AIRFLOW_UID=$(id -u)" > envs/.env-airflow
+echo -e "AIRFLOW_UID=$(id -u)" > config/.env-airflow
 ENV=local && export ENV=$ENV
 ./compose.sh --profile dbs up airflow-init
 ./compose.sh --profile local up --build -d
@@ -78,7 +78,7 @@ For detailed information, please refer to the following documentation files:
 The `alphakraken.yaml` file offers some options regarding the behavior of the system,
 `alerts.yaml` allows to customize the alerting behavior,
 `timings.yaml` allows to customize the timings of the pipeline,
-and `webapp/columns_config.yaml` allows to customize the columns and plots shown in the web application.
+and `src/webapp/columns_config.yaml` allows to customize the columns and plots shown in the web application.
 
 Currently, some customizations require changes to the source code.
 However, many components (e.g. around quanting, metrics calculation) are already designed to be easily customizable,

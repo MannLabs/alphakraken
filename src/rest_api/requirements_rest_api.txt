@@ -1,0 +1,4 @@
+# requirements for the REST API
+# versions of packages also in the airflow constraint file must equal the ones there (cf. src/pipeline/requirements_pipeline.txt)
+fastapi==0.165.2
+uvicorn[standard]==0.55.0

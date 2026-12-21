@@ -70,7 +70,7 @@ services:
   mcp-server:
     profiles: ["demo"]
 
-  monitoring:
+  alerting:
     profiles: ["demo"]
 
   airflow-worker-file-mover:

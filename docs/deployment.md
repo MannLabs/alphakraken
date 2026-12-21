@@ -439,7 +439,7 @@ the airflow image does not install unless the build argument `INSTALL_DOCKER_ENG
 1. Build the image on the pipeline node that runs the workers. The name is free to choose, it just has to
 match the `software` field of the settings that use the image (see below):
 ```bash
-docker build -t alphakraken-msqc msqc-extractor
+docker build -t alphakraken-msqc src/msqc-extractor
 ```
 2. On Linux hosts, allow the workers to talk to the docker daemon: set `DOCKER_GID` in `config/${ENV}.env`
 to the group id of the docker socket:

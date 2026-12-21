@@ -1,7 +1,7 @@
 # Self-contained AlphaKraken demo
 
 Runs the whole pipeline on a single Linux or macOS host. A feeder script simulates an instrument acquiring one Thermo `.raw` file about every
-3 minutes, the `docker` job engine runs the [msqc-extractor](../../msqc-extractor) in a container, and
+3 minutes, the `docker` job engine runs the [msqc-extractor](../../src/msqc-extractor) in a container, and
 all four components are served behind one nginx under a single path prefix.
 
 ## Prerequisites

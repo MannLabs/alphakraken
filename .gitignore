@@ -17,8 +17,7 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-!src/pipeline/lib/
+/lib/
 lib64/
 parts/
 sdist/

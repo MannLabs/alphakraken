@@ -47,6 +47,15 @@ def test_plain_machine_runner_rejects_non_custom_software_type(
     assert engine in errors[0]
 
 
+@pytest.mark.parametrize("runner_name", ["box", "ssh_box", "pueue_box"])
+@patch.dict(RUNNERS, _RUNNERS, clear=True)
+def test_runner_accepts_software_type_without_built_in_behaviour(
+    runner_name: str,
+) -> None:
+    """Test that a software type declared in software.yaml only is treated like the custom one."""
+    assert check_runner_supports_software_type(runner_name, "other") == []
+
+
 @pytest.mark.parametrize("runner_name", ["ssh_box", "pueue_box"])
 @patch.dict(RUNNERS, _RUNNERS, clear=True)
 def test_plain_machine_runner_accepts_custom_software_type(runner_name: str) -> None:

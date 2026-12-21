@@ -30,7 +30,7 @@ Scope: `sandbox` and `production` only. A `local` setup is development, not depl
    instrument ids and profiles — no placeholders they have to resolve themselves.
 5. **You edit config; the operator runs commands.** You may create `config/${ENV}.env` and
    `config/alphakraken.${ENV}.yaml` from `config/env.template` and `config/alphakraken.yaml.template`,
-   and edit them, `config/alerts.yaml`, `config/timings.yaml`, `config/.env-airflow`, `config/.env-mongo`, `docker-compose.yaml`,
+   and edit them, `config/alerts.yaml`, `config/timings.yaml`, `config/software.yaml`, `config/.env-airflow`, `config/.env-mongo`, `docker-compose.yaml`,
    `config/nginx/nginx.conf`, `config/nginx/nginx_no_ssl.conf`. You never run `compose.sh`, `mount.sh`, `docker`,
    `sudo`, or touch `/etc/fstab`.
 6. **Passwords by environment.** `sandbox` holds no valuable data: set simple, obvious passwords
@@ -130,7 +130,7 @@ Map answers to steps. Always in the checklist:
 | Install Docker + `python3`, clone repo at the same commit | every | 0 | `#setting-up-a-new-pipeline-node-workers-andor-infrastructure` |
 | `echo -e "AIRFLOW_UID=$(id -u)" > config/.env-airflow` — per machine, never copied | every | 0 | same |
 | `export ENV=<env>` in every shell that runs `compose.sh`/`mount.sh` | every | 0 | `#deployment` |
-| `config/${ENV}.env` and `config/alphakraken.${ENV}.yaml` exist (copies of the templates, gitignored) with no `<placeholder>` left; `config/alerts.yaml` and `config/timings.yaml` present | every | 0 | `#additional-steps-required-for-initial-sandboxproduction-deployment` |
+| `config/${ENV}.env` and `config/alphakraken.${ENV}.yaml` exist (copies of the templates, gitignored) with no `<placeholder>` left; `config/alerts.yaml`, `config/timings.yaml` and `config/software.yaml` present | every | 0 | `#additional-steps-required-for-initial-sandboxproduction-deployment` |
 | `./misc/setup/bootstrap_airflow.sh --init` (once, ever — db init + Pools + Variables) | db host | 1 | `#one-time-initialization-of-airflow-infrastructure` |
 | Review the bootstrapped Pools and Variables | UI | 1 | `#setup-required-pools` |
 
@@ -178,7 +178,7 @@ Decide and state, per machine, in the checklist:
 - Ports — only meaningful on the machine that serves them.
 
 Identical on all machines, and copied by hand as git no longer carries them:
-`config/alphakraken.${ENV}.yaml`, `config/alerts.yaml`, `config/timings.yaml` (only if changed) and the edited
+`config/alphakraken.${ENV}.yaml`, `config/alerts.yaml`, `config/timings.yaml`, `config/software.yaml` (only if changed) and the edited
 `docker-compose.yaml`. The yaml files are bind-mounted read-only into the containers: a change
 needs a restart of the services, not a rebuild, and a missing file makes `compose.sh up` fail.
 
@@ -278,7 +278,7 @@ say in the checklist where they will be added.
 
 `config/${ENV}.env` and `config/alphakraken.${ENV}.yaml` are gitignored: they hold the secrets, and
 nothing but the operator carries them to the other machines. Flag what you edited that **is
-tracked by git** (`config/.env-mongo`, `config/alerts.yaml`, `config/timings.yaml`, `docker-compose.yaml`, `config/nginx/*.conf`)
+tracked by git** (`config/.env-mongo`, `config/alerts.yaml`, `config/timings.yaml`, `config/software.yaml`, `docker-compose.yaml`, `config/nginx/*.conf`)
 so a filled-in password is not committed and a conflict on the next `git pull` is no surprise.
 
 ## Step 5 — write `DEPLOYMENT_CHECKLIST.md`
@@ -408,7 +408,7 @@ Use these rather than inventing weaker ones:
 | filling `config/${ENV}.env` | `grep -n '<' config/${ENV}.env` finds no placeholder, no `#…_PASSWORD` line is left commented |
 | filling `config/${ENV}.env` on a non-db machine | from that machine, each db port answers: `nc -z <db-ip-or-fqdn> 27017`, then `5432`, then `6379` |
 | filling `config/${ENV}.env` on a worker machine | once the infrastructure is up: `nc -z <AIRFLOW_APISERVER_HOST> <AIRFLOW_APISERVER_PORT>` |
-| editing `config/alphakraken.${ENV}.yaml`, `config/alerts.yaml` or `config/timings.yaml` | the same file on every machine (`md5sum`), and the affected services restarted |
+| editing `config/alphakraken.${ENV}.yaml`, `config/alerts.yaml`, `config/timings.yaml` or `config/software.yaml` | the same file on every machine (`md5sum`), and the affected services restarted |
 | writing any cross-machine address | it is an IP or an FQDN, and it resolves **from inside a container**, not only in the shell: `docker run --rm busybox ping -c1 <address>` |
 | `compose.sh … up` | `./compose.sh ps` — every service `healthy`/`running`, none restarting; `./compose.sh logs <svc>` free of errors |
 | `dbs` profile | mongo logs show the six users created (`#mongodb-user-management`) |

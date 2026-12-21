@@ -13,6 +13,7 @@ from pydantic import (
     model_validator,
 )
 
+from shared.config.software import SOFTWARE
 from shared.domain.inputs import (
     InputModel,
     OptionalStr,
@@ -26,7 +27,6 @@ from shared.keys import (
     SOFTWARE_TYPE_TO_DEFAULT_RESOURCE_PARAMS,
     SOFTWARE_TYPE_TO_METRICS_TYPES,
     MetricsTypes,
-    SoftwareTypes,
 )
 from shared.settings.config_params import check_config_params
 from shared.validation import check_for_malicious_content
@@ -113,7 +113,13 @@ def selectable_metrics_types(software_type: str) -> list[str]:
     # metrics can always be switched off, cf. MetricsTypes.CUSTOM
     return list(
         dict.fromkeys(
-            [*SOFTWARE_TYPE_TO_METRICS_TYPES[software_type], MetricsTypes.CUSTOM]
+            [
+                # a software type without built-in behaviour is not tied to any metrics, like a custom one
+                *SOFTWARE_TYPE_TO_METRICS_TYPES.get(
+                    software_type, MetricsTypes.get_values()
+                ),
+                MetricsTypes.CUSTOM,
+            ]
         )
     )
 
@@ -231,10 +237,10 @@ class NewSettings(InputModel):
     @field_validator("software_type")
     @classmethod
     def _known_software_type(cls, value: str) -> str:
-        """Reject a software type that is not in `SoftwareTypes`."""
-        if value not in SoftwareTypes.get_values():
+        """Reject a software type that is not declared in software.yaml."""
+        if value not in SOFTWARE:
             raise ValueError(
-                f"Unknown software type '{value}', known are: {SoftwareTypes.get_values()}."
+                f"Unknown software type '{value}', declared in software.yaml are: {list(SOFTWARE)}."
             )
         return value
 

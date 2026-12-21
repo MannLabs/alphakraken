@@ -1,6 +1,7 @@
 """Tests for the domain.settings module."""
 
 from typing import Any
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -84,6 +85,15 @@ def test_new_settings_with_unknown_software_type_reports_only_that() -> None:
     assert [error.split(",")[0] for error in e.value.errors] == [
         "software_type: Unknown software type 'other'"
     ]
+
+
+@patch.dict("shared.domain.settings.SOFTWARE", {"other": MagicMock()})
+def test_new_settings_accepts_software_type_declared_in_software_yaml() -> None:
+    """A software type without built-in behaviour is treated like the custom one."""
+    new = _new(**{**CUSTOM, "software_type": "other"})
+
+    assert new.software_type == "other"
+    assert (new.slurm_mem, new.slurm_time) == ("62G", "02:00:00")
 
 
 def test_new_settings_lower_cases_owner_email() -> None:
@@ -191,6 +201,8 @@ def test_new_settings_accepts_custom_metrics_for_any_software_type(
     [
         ("alphadia", ["alphadia", "custom"]),
         ("custom", ["custom", "alphadia", "msqc", "skyline", "diann", "peaks"]),
+        # a software type declared in software.yaml only
+        ("other", ["custom", "alphadia", "msqc", "skyline", "diann", "peaks"]),
     ],
 )
 def test_selectable_metrics_types(software_type: str, expected: list[str]) -> None:

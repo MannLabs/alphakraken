@@ -78,6 +78,7 @@ For detailed information, please refer to the following documentation files:
 The `alphakraken.yaml` file offers some options regarding the behavior of the system,
 `alerts.yaml` allows to customize the alerting behavior,
 `timings.yaml` allows to customize the timings of the pipeline,
+`software.yaml` defines the software types and how errors are found in their log files,
 and `src/webapp/columns_config.yaml` allows to customize the columns and plots shown in the web application.
 
 Currently, some customizations require changes to the source code.

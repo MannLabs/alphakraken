@@ -1,6 +1,25 @@
 
 ## Customization
 
+### Adding a software type
+
+The software types that settings can have are the entries of `config/software.yaml` (no code change).
+A new type behaves like `custom`: the settings hold an executable and its parameters, and any metrics type can be selected.
+
+```yaml
+- software: some_software
+  log_file: "**/log*.txt"   # optional, relative to the output path
+  error_mapping:            # optional, error code -> regular expression
+    "LICENSE_ISSUE": "license (expired|missing)"
+```
+
+If a job fails, each line of the log file(s) is searched for the regular expressions (Python `re.search`), last line first.
+The first match gives the error code that is shown for the raw file. Without a match, the error is `__UNKNOWN_ERROR`
+(`__NO_LOG_FILE` if there is no log file) and the Airflow task fails, to make new errors visible.
+Without `log_file`, the error is just `FAILED`.
+
+The file is the same on all machines; restart the Airflow services, the WebApp, the REST API and the MCP server after a change.
+
 ### Adding metrics
 
 There are two ways to get metrics for a raw file into AlphaKraken. Both store them under the

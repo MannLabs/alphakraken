@@ -102,6 +102,7 @@ uvx ty==0.0.1-alpha.25 check
 ### A note on importing and PYTHONPATH
 All components live in `src/`, which is the only folder added to the `PYTHONPATH`:
 in the Dockerfiles for the images, and in `pyproject.toml` for `pytest`.
+The tests are in `tests/<component>/`, mirroring `src/`; they are not part of the images.
 All imports are fully qualified, e.g. `from pipeline.lib.common.keys import ...` or `from shared.keys import ...`.
 
 Note: Airflow adds the DAG folder (cf. [here](https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/modules_management.html#built-in-pythonpath-entries-in-airflow)),

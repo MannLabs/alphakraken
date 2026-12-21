@@ -45,7 +45,7 @@ jobs:
           pip check
           airflow db migrate
           pip freeze
-          python -m pytest src/shared src/webapp src/pipeline src/rest_api src/mcp_server src/alerting --ignore=src/rest_api/tests/integration --ignore=src/mcp_server/tests/integration
+          python -m pytest tests --ignore=tests/rest_api/integration --ignore=tests/mcp_server/integration
 
   integration-tests:
     name: Run integration tests
@@ -69,7 +69,7 @@ jobs:
           pip install -r src/shared/requirements_shared.txt
           pip install -r src/rest_api/requirements_rest_api.txt
           pip install -r src/mcp_server/requirements_mcp_server.txt
-          python -m pytest src/rest_api/tests/integration src/mcp_server/tests/integration
+          python -m pytest tests/rest_api/integration tests/mcp_server/integration
 
   docker-compose-test:
     runs-on: ubuntu-latest

@@ -41,6 +41,8 @@ repos:
         # an ignore needed with the dependencies installed is unused without them (CI), and vice versa
         args: ["--output-format", "concise", "--exit-zero-on-warning"]
         language: system
+        # ty parses every file it is given as Python
+        types: [python]
   #        # run only if python files changed
   #        files: |
   #          (?x)^(?!.*/test_.*py)(.*py)$

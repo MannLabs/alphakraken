@@ -27,8 +27,11 @@ from pipeline.lib.common.utils import (
     put_xcom,
     trigger_dag_run,
 )
-from pipeline.lib.files.file_handling import get_file_creation_timestamp, get_file_size
-from pipeline.lib.files.raw_file_wrapper_factory import (
+from pipeline.lib.file_handling.file_operations import (
+    get_file_creation_timestamp,
+    get_file_size,
+)
+from pipeline.lib.file_handling.raw_file_wrapper_factory import (
     RawFileWrapperFactory,
     get_main_file_size_from_db,
 )

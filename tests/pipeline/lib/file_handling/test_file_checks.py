@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, call, patch
 
 import pytest
 
-from pipeline.lib.files.file_checks import (
+from pipeline.lib.file_handling.file_checks import (
     FileIdentifier,
     S3FileIdentifier,
     create_file_identifier,
@@ -16,9 +16,9 @@ from shared.domain.raw_files import BackupStatus
 from tests.shared import factories
 
 
-@patch("pipeline.lib.files.file_checks.CopyPathProvider")
-@patch("pipeline.lib.files.file_checks.get_file_size")
-@patch("pipeline.lib.files.file_checks.get_file_hash")
+@patch("pipeline.lib.file_handling.file_checks.CopyPathProvider")
+@patch("pipeline.lib.file_handling.file_checks.get_file_size")
+@patch("pipeline.lib.file_handling.file_checks.get_file_hash")
 @patch("pathlib.Path.exists")
 def test_check_file_success(
     mock_path_exists: MagicMock,
@@ -63,7 +63,7 @@ def test_check_file_success(
     )
 
 
-@patch("pipeline.lib.files.file_checks.CopyPathProvider")
+@patch("pipeline.lib.file_handling.file_checks.CopyPathProvider")
 @patch("pathlib.Path.exists")
 def test_check_file_not_existing_on_pool_backup(
     mock_path_exists: MagicMock,
@@ -87,9 +87,9 @@ def test_check_file_not_existing_on_pool_backup(
 @pytest.mark.parametrize(
     ("file_size", "file_hash"), [(200, "some_hash"), (100, "some_other_hash")]
 )
-@patch("pipeline.lib.files.file_checks.CopyPathProvider")
-@patch("pipeline.lib.files.file_checks.get_file_size")
-@patch("pipeline.lib.files.file_checks.get_file_hash")
+@patch("pipeline.lib.file_handling.file_checks.CopyPathProvider")
+@patch("pipeline.lib.file_handling.file_checks.get_file_size")
+@patch("pipeline.lib.file_handling.file_checks.get_file_hash")
 @patch("pathlib.Path.exists")
 def test_check_file_mismatch_instrument(  # noqa: PLR0913
     mock_path_exists: MagicMock,
@@ -119,9 +119,9 @@ def test_check_file_mismatch_instrument(  # noqa: PLR0913
 @pytest.mark.parametrize(
     ("file_size", "file_hash"), [(200, "some_hash"), (100, "some_other_hash")]
 )
-@patch("pipeline.lib.files.file_checks.CopyPathProvider")
-@patch("pipeline.lib.files.file_checks.get_file_size")
-@patch("pipeline.lib.files.file_checks.get_file_hash")
+@patch("pipeline.lib.file_handling.file_checks.CopyPathProvider")
+@patch("pipeline.lib.file_handling.file_checks.get_file_size")
+@patch("pipeline.lib.file_handling.file_checks.get_file_hash")
 @patch("pathlib.Path.exists")
 def test_check_file_mismatch_pool(  # noqa: PLR0913
     mock_path_exists: MagicMock,
@@ -149,7 +149,7 @@ def test_check_file_mismatch_pool(  # noqa: PLR0913
     assert not FileIdentifier(raw_file).check_file(file_path_to_check, rel_file_path)
 
 
-@patch("pipeline.lib.files.file_checks.CopyPathProvider")
+@patch("pipeline.lib.file_handling.file_checks.CopyPathProvider")
 @patch("pathlib.Path.exists")
 def test_check_file_raises_when_size_is_none(
     mock_path_exists: MagicMock,
@@ -172,7 +172,7 @@ def test_check_file_raises_when_size_is_none(
         FileIdentifier(raw_file).check_file(file_path_to_check, rel_file_path)
 
 
-@patch("pipeline.lib.files.file_checks.CopyPathProvider")
+@patch("pipeline.lib.file_handling.file_checks.CopyPathProvider")
 @patch("pathlib.Path.exists")
 def test_check_file_raises_when_hash_is_none(
     mock_path_exists: MagicMock,
@@ -195,7 +195,7 @@ def test_check_file_raises_when_hash_is_none(
         FileIdentifier(raw_file).check_file(file_path_to_check, rel_file_path)
 
 
-@patch("pipeline.lib.files.file_checks.CopyPathProvider")
+@patch("pipeline.lib.file_handling.file_checks.CopyPathProvider")
 @patch("pathlib.Path.exists")
 def test_check_file_raises_when_key_is_missing(
     mock_path_exists: MagicMock,
@@ -220,10 +220,10 @@ def test_check_file_raises_when_key_is_missing(
 # --- S3FileIdentifier tests ---
 
 
-@patch("pipeline.lib.files.file_checks.CopyPathProvider")
-@patch("pipeline.lib.files.file_checks.get_file_size")
-@patch("pipeline.lib.files.file_checks.get_file_hash")
-@patch("pipeline.lib.files.file_checks.get_etag")
+@patch("pipeline.lib.file_handling.file_checks.CopyPathProvider")
+@patch("pipeline.lib.file_handling.file_checks.get_file_size")
+@patch("pipeline.lib.file_handling.file_checks.get_file_hash")
+@patch("pipeline.lib.file_handling.file_checks.get_etag")
 def test_s3_check_file_success(
     mock_get_etag: MagicMock,
     mock_get_file_hash: MagicMock,
@@ -256,8 +256,8 @@ def test_s3_check_file_success(
     )
 
 
-@patch("pipeline.lib.files.file_checks.CopyPathProvider")
-@patch("pipeline.lib.files.file_checks.get_etag")
+@patch("pipeline.lib.file_handling.file_checks.CopyPathProvider")
+@patch("pipeline.lib.file_handling.file_checks.get_etag")
 def test_s3_check_file_not_found_on_s3(
     mock_get_etag: MagicMock,
     mock_copy_path_provider: MagicMock,
@@ -281,10 +281,10 @@ def test_s3_check_file_not_found_on_s3(
     assert result is False
 
 
-@patch("pipeline.lib.files.file_checks.CopyPathProvider")
-@patch("pipeline.lib.files.file_checks.get_file_size")
-@patch("pipeline.lib.files.file_checks.get_file_hash")
-@patch("pipeline.lib.files.file_checks.get_etag")
+@patch("pipeline.lib.file_handling.file_checks.CopyPathProvider")
+@patch("pipeline.lib.file_handling.file_checks.get_file_size")
+@patch("pipeline.lib.file_handling.file_checks.get_file_hash")
+@patch("pipeline.lib.file_handling.file_checks.get_etag")
 def test_s3_check_file_size_mismatch(
     mock_get_etag: MagicMock,
     mock_get_file_hash: MagicMock,
@@ -312,10 +312,10 @@ def test_s3_check_file_size_mismatch(
     assert result is False
 
 
-@patch("pipeline.lib.files.file_checks.CopyPathProvider")
-@patch("pipeline.lib.files.file_checks.get_file_size")
-@patch("pipeline.lib.files.file_checks.get_file_hash")
-@patch("pipeline.lib.files.file_checks.get_etag")
+@patch("pipeline.lib.file_handling.file_checks.CopyPathProvider")
+@patch("pipeline.lib.file_handling.file_checks.get_file_size")
+@patch("pipeline.lib.file_handling.file_checks.get_file_hash")
+@patch("pipeline.lib.file_handling.file_checks.get_etag")
 def test_s3_check_file_etag_mismatch(
     mock_get_etag: MagicMock,
     mock_get_file_hash: MagicMock,
@@ -343,10 +343,10 @@ def test_s3_check_file_etag_mismatch(
     assert result is False
 
 
-@patch("pipeline.lib.files.file_checks.get_file_size")
-@patch("pipeline.lib.files.file_checks.get_file_hash")
-@patch("pipeline.lib.files.file_checks.CopyPathProvider")
-@patch("pipeline.lib.files.file_checks.get_etag")
+@patch("pipeline.lib.file_handling.file_checks.get_file_size")
+@patch("pipeline.lib.file_handling.file_checks.get_file_hash")
+@patch("pipeline.lib.file_handling.file_checks.CopyPathProvider")
+@patch("pipeline.lib.file_handling.file_checks.get_etag")
 def test_s3_check_file_no_etag_in_file_info(
     mock_get_etag: MagicMock,
     mock_copy_path_provider: MagicMock,
@@ -375,7 +375,7 @@ def test_s3_check_file_no_etag_in_file_info(
     assert result is False
 
 
-@patch("pipeline.lib.files.file_checks.CopyPathProvider")
+@patch("pipeline.lib.file_handling.file_checks.CopyPathProvider")
 def test_s3_check_file_backup_status_not_upload_done(
     mock_copy_path_provider: MagicMock,
 ) -> None:
@@ -397,7 +397,7 @@ def test_s3_check_file_backup_status_not_upload_done(
     assert result is False
 
 
-@patch("pipeline.lib.files.file_checks.CopyPathProvider")
+@patch("pipeline.lib.file_handling.file_checks.CopyPathProvider")
 def test_s3_check_file_s3_upload_path_not_set(
     mock_copy_path_provider: MagicMock,
 ) -> None:
@@ -419,8 +419,8 @@ def test_s3_check_file_s3_upload_path_not_set(
     assert result is False
 
 
-@patch("pipeline.lib.files.file_checks.CopyPathProvider")
-@patch("pipeline.lib.files.file_checks.get_etag")
+@patch("pipeline.lib.file_handling.file_checks.CopyPathProvider")
+@patch("pipeline.lib.file_handling.file_checks.get_etag")
 def test_s3_check_file_s3_error_skipped_gracefully(
     mock_get_etag: MagicMock,
     mock_copy_path_provider: MagicMock,
@@ -447,7 +447,7 @@ def test_s3_check_file_s3_error_skipped_gracefully(
 # --- Factory tests ---
 
 
-@patch("pipeline.lib.files.file_checks.CopyPathProvider")
+@patch("pipeline.lib.file_handling.file_checks.CopyPathProvider")
 def test_create_file_identifier_returns_file_identifier_when_no_s3_client(
     mock_copy_path_provider: MagicMock,
 ) -> None:
@@ -463,7 +463,7 @@ def test_create_file_identifier_returns_file_identifier_when_no_s3_client(
     assert not isinstance(result, S3FileIdentifier)
 
 
-@patch("pipeline.lib.files.file_checks.CopyPathProvider")
+@patch("pipeline.lib.file_handling.file_checks.CopyPathProvider")
 def test_create_file_identifier_returns_s3_file_identifier_when_s3_client_provided(
     mock_copy_path_provider: MagicMock,
 ) -> None:

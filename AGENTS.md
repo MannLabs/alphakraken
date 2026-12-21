@@ -56,7 +56,7 @@ acquisition, checksum, copy to backup) → `acquisition_processor` (resolve sett
 metrics), `file_mover`, `s3_uploader`. `cluster_job_poller` and `file_remover` run on their own.
 
 - All DAG/task/XCom/Airflow-variable names are constants in `src/pipeline/lib/common/keys.py`; cross-component constants in `src/shared/keys.py`.
-- Instrument-type differences (Thermo `.raw` file, Sciex `.wiff` files, Bruker `.d` folder) are encapsulated in `lib/files/raw_file_wrapper_factory.py`. "raw file" = what the instrument produces; "main file" = the one physical file monitored for size.
+- Instrument-type differences (Thermo `.raw` file, Sciex `.wiff` files, Bruker `.d` folder) are encapsulated in `lib/file_handling/raw_file_wrapper_factory.py`. "raw file" = what the instrument produces; "main file" = the one physical file monitored for size.
 - Job execution is abstracted by `lib/jobs/job_handler.py` (Slurm via SSH, simple SSH, pueue, Docker, file-based). Runners are named and configured in `alphakraken.yaml` (`src/shared/settings/runners.py`).
 - Metrics: either read from a `metrics.csv` written by the software, or calculated in `lib/metrics/`; cf. `docs/customization.md`.
 

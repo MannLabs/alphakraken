@@ -9,8 +9,8 @@ from airflow.sdk.execution_time.task_runner import RuntimeTaskInstance as TaskIn
 
 from pipeline.lib.common.keys import DagContext, DagParams, Tasks, XComKeys
 from pipeline.lib.common.utils import get_xcom, put_xcom
-from pipeline.lib.files.file_handling import compare_paths, get_file_size
-from pipeline.lib.files.raw_file_wrapper_factory import (
+from pipeline.lib.file_handling.file_operations import compare_paths, get_file_size
+from pipeline.lib.file_handling.raw_file_wrapper_factory import (
     MovePathProvider,
     RawFileWrapperFactory,
     get_main_file_size_from_db,

@@ -38,7 +38,7 @@ from pipeline.lib.common.utils import (
     put_xcom,
     trigger_dag_run,
 )
-from pipeline.lib.files.file_handling import (
+from pipeline.lib.file_handling.file_operations import (
     _decide_if_copy_required,
     copy_file,
     get_file_creation_timestamp,
@@ -47,7 +47,7 @@ from pipeline.lib.files.file_handling import (
     get_file_size,
     move_existing_file,
 )
-from pipeline.lib.files.raw_file_wrapper_factory import (
+from pipeline.lib.file_handling.raw_file_wrapper_factory import (
     CopyPathProvider,
     RawFileWrapperFactory,
     ThermoRawFileMonitorWrapper,

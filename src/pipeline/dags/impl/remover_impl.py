@@ -26,9 +26,9 @@ from pipeline.lib.common.settings import (
     get_instrument_settings,
 )
 from pipeline.lib.common.utils import get_airflow_variable, get_xcom, put_xcom
-from pipeline.lib.files.file_checks import create_file_identifier
-from pipeline.lib.files.file_handling import get_disk_usage, get_file_size
-from pipeline.lib.files.raw_file_wrapper_factory import (
+from pipeline.lib.file_handling.file_checks import create_file_identifier
+from pipeline.lib.file_handling.file_operations import get_disk_usage, get_file_size
+from pipeline.lib.file_handling.raw_file_wrapper_factory import (
     RawFileStemEmptyError,
     RawFileWrapperFactory,
     RemovePathProvider,

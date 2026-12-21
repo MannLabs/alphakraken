@@ -54,7 +54,7 @@ repos:
             src/pipeline/dags/impl/remover_impl\.py|
             src/pipeline/dags/impl/watcher_impl\.py|
             src/shared/_migrations/pre_0\.1\.0/_add_file_info\.py|
-            src/pipeline/lib/files/file_handling\.py|
+            src/pipeline/lib/file_handling/file_operations\.py|
             src/pipeline/lib/sensors/acquisition_monitor\.py|
             tests/pipeline/lib/jobs/test_docker_job_handler\.py|
             tests/pipeline/lib/jobs/test_job_handler\.py|

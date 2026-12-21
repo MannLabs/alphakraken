@@ -24,7 +24,7 @@ from shared.domain.status import KrakenStatusEntities
 from shared.keys import MetricsTypes
 from tests.shared.factories import metrics, raw_file
 
-NOW = datetime(2024, 1, 15, 12, 0, tzinfo=pytz.UTC)
+NOW = datetime(2024, 1, 15, 12, 0, tzinfo=pytz.utc)
 
 
 def _points(

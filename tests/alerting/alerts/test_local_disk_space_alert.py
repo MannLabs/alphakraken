@@ -9,7 +9,7 @@ from alerting.alerts import config
 from alerting.alerts.base_alert import Issue
 from alerting.alerts.local_disk_space_alert import LocalDiskSpaceAlert
 
-NOW = datetime(2024, 1, 15, 12, 0, tzinfo=pytz.UTC)
+NOW = datetime(2024, 1, 15, 12, 0, tzinfo=pytz.utc)
 
 
 class TestLocalDiskSpaceAlert:

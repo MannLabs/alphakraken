@@ -9,7 +9,7 @@ import pytz
 from alerting.active_instance import ACTIVE_INSTANCE_LEASE, ActiveInstanceElection
 from shared.domain.errors import DatabaseError
 
-NOW = datetime(2026, 1, 1, 12, 0, tzinfo=pytz.UTC)
+NOW = datetime(2026, 1, 1, 12, 0, tzinfo=pytz.utc)
 TIMEOUT = timedelta(minutes=3)
 
 

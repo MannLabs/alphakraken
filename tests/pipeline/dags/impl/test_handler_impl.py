@@ -794,7 +794,7 @@ def test_copy_raw_file_calls_update_with_correct_args(
     ]
 
     mock_raw_file = MagicMock(
-        instrument_id="test1", created_at=datetime(2025, 7, 1, tzinfo=pytz.UTC)
+        instrument_id="test1", created_at=datetime(2025, 7, 1, tzinfo=pytz.utc)
     )
     mock_get_raw_file_by_id.return_value = mock_raw_file
 
@@ -857,7 +857,7 @@ def test_copy_raw_file_verify_fails(
     ]
 
     mock_raw_file = MagicMock(
-        instrument_id="test1", created_at=datetime(2025, 7, 1, tzinfo=pytz.UTC)
+        instrument_id="test1", created_at=datetime(2025, 7, 1, tzinfo=pytz.utc)
     )
     mock_get_raw_file_by_id.return_value = mock_raw_file
 
@@ -912,7 +912,7 @@ def test_copy_raw_file_calls_update_with_correct_args_overwrite(  # noqa: PLR091
         {"/path/to/instrument/test_file.raw": (1000, "some_hash")},
     ]
 
-    mock_raw_file = MagicMock(created_at=datetime(2025, 7, 1, tzinfo=pytz.UTC))
+    mock_raw_file = MagicMock(created_at=datetime(2025, 7, 1, tzinfo=pytz.utc))
     mock_raw_file.id = "test_file.raw"
     mock_raw_file.instrument_id = "instrument1"
     mock_get_raw_file_by_id.return_value = mock_raw_file

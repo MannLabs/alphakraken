@@ -11,7 +11,7 @@ import requests.exceptions
 from alerting.alerts.base_alert import Issue
 from alerting.alerts.webapp_health_alert import WebAppHealthAlert
 
-NOW = datetime(2024, 1, 15, 12, 0, tzinfo=pytz.UTC)
+NOW = datetime(2024, 1, 15, 12, 0, tzinfo=pytz.utc)
 
 
 class TestWebAppHealthAlert:

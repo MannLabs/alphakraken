@@ -18,13 +18,13 @@ Below is only what differs from there; `.github/workflows/branch-checks.yaml` is
 ```bash
 # unit tests, as in CI. Needs `airflow db migrate` once
 # (otherwise test_dags.py fails with "sqlite3.OperationalError: no such table: dag")
-python -m pytest src/shared src/webapp src/pipeline src/rest_api src/mcp_server src/alerting --ignore=src/rest_api/tests/integration --ignore=src/mcp_server/tests/integration
+python -m pytest tests --ignore=tests/rest_api/integration --ignore=tests/mcp_server/integration
 
 # integration tests: need a MongoDB on localhost:37018 (INTEGRATION_MONGO_PORT); skipped without one, failing in CI
-python -m pytest src/rest_api/tests/integration src/mcp_server/tests/integration
+python -m pytest tests/rest_api/integration tests/mcp_server/integration
 
 # single test
-python -m pytest src/pipeline/tests/dags/impl/test_handler_impl.py::test_name
+python -m pytest tests/pipeline/dags/impl/test_handler_impl.py::test_name
 ```
 
 `pre-commit run --all-files` skips untracked files: `git add` new files first, or use `--files`.
@@ -86,6 +86,7 @@ with a matching `docs/upgrade_guides/upgrade_from_v<version>.md`.
 ## Import paths and test pitfalls
 
 Only `src/` is on `PYTHONPATH`: in the images (Dockerfiles) and for pytest (`pyproject.toml`).
+The tests live in `tests/<component>/`, outside the images; pytest also has the repo root on its path, for test helpers (`from tests.shared.factories ...`).
 Every import is fully qualified: `from pipeline.lib.common.keys ...`, `from pipeline.dags.impl.handler_impl ...`,
 `from webapp.service...`, `from alerting.alerts...`, `from shared...`. The same holds for patch targets in tests.
 

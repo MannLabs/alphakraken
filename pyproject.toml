@@ -45,9 +45,9 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 # the Mongo backend, its tests and the migration scripts
 "src/shared/db/_mongo/**" = ["TID251"]
-"src/shared/tests/db/**" = ["TID251"]
+"tests/shared/db/**" = ["TID251"]
 # connects to the test database without credentials and drops it
-"src/shared/tests/integration_database.py" = ["TID251"]
+"tests/shared/integration_database.py" = ["TID251"]
 "src/shared/_migrations/**" = ["TID251"]
 "src/pipeline/lib/_db_migrations/**" = ["TID251"]
 "src/pipeline/lib/celery_config.py" = ["TID251"]
@@ -64,9 +64,12 @@ ignore = [
 ]
 
 [tool.pytest.ini_options]
+testpaths = ["tests"]
 pythonpath = [
 # cf. docs/development.md: A note on importing
-    "./src"
+    "./src",
+# for importing test helpers as `tests.<component>...`
+    "."
 ]
 
 [tool.coverage.run]

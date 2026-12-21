@@ -34,11 +34,8 @@ python -m pytest
 ```
 If you encounter a `sqlite3.OperationalError: no such table: dag`, run `airflow db migrate` once.
 
-#### Update coverage badge
-```bash
-pytest --cov .
-coverage-badge > misc/coverage.svg
-```
+#### Coverage badge
+Updated on each push to `main` by `.github/workflows/coverage-badge.yml`, which publishes the unit test coverage to the `badges` branch.
 
 ### Local testing
 This allows testing most of the functionality on your local machine. A

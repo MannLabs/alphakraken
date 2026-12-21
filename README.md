@@ -1,6 +1,6 @@
 ![License](https://img.shields.io/badge/License-Apache-brightgreen)
 [![unit tests](https://github.com/MannLabs/alphakraken/actions/workflows/branch-checks.yaml/badge.svg)](https://github.com/MannLabs/alphakraken/actions/workflows/branch-checks.yaml)
-![Coverage](https://github.com/MannLabs/alphakraken/blob/main/misc/coverage.svg)
+![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FMannLabs%2Falphakraken%2Fbadges%2Fcoverage.json)
 ![GitHub Release](https://img.shields.io/github/v/release/mannlabs/alphakraken?logoColor=green&color=brightgreen)
 ![Versions](https://img.shields.io/badge/python-3.13-brightgreen)
 ![Versions](https://img.shields.io/badge/Apache_Airflow-3.4.1-brightgreen)

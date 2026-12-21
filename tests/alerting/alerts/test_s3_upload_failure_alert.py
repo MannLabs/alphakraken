@@ -11,7 +11,7 @@ from shared.db.raw_files import RawFileFilter
 from shared.domain.raw_files import BackupStatus
 from tests.shared.factories import raw_file
 
-NOW = datetime(2024, 1, 2, 12, 0, 0, tzinfo=pytz.UTC)
+NOW = datetime(2024, 1, 2, 12, 0, 0, tzinfo=pytz.utc)
 
 
 class TestS3UploadFailureAlert:

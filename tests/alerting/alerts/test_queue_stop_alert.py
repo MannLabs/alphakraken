@@ -20,7 +20,7 @@ from alerting.alerts.queue_stop_alert import (
 )
 from tests.shared.factories import raw_file
 
-NOW = datetime(2026, 1, 1, 12, 0, tzinfo=pytz.UTC)
+NOW = datetime(2026, 1, 1, 12, 0, tzinfo=pytz.utc)
 MAX_GRADIENT = timedelta(hours=2)
 MULTIPLIER = 3
 GRADIENT = timedelta(minutes=30)

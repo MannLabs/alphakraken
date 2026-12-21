@@ -37,9 +37,12 @@ repos:
     hooks:
       - id: ty
         name: ty
-        entry: uvx ty==0.0.1-alpha.25 check
-        args: ["--output-format", "concise"]
+        entry: uvx ty==1.5.0 check
+        # an ignore needed with the dependencies installed is unused without them (CI), and vice versa
+        args: ["--output-format", "concise", "--exit-zero-on-warning"]
         language: system
+        # ty parses every file it is given as Python
+        types: [python]
   #        # run only if python files changed
   #        files: |
   #          (?x)^(?!.*/test_.*py)(.*py)$

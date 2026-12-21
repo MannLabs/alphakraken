@@ -53,11 +53,11 @@ def main() -> None:
         "startup",
         Message("Alerting started.", type=AlertTypes.INFO),
         SPECIAL_ALERT_COOLDOWN_MINUTES,
-        datetime.now(pytz.UTC),
+        datetime.now(pytz.utc),
     )
 
     while True:
-        now = datetime.now(pytz.UTC)
+        now = datetime.now(pytz.utc)
         # separate from the DB part, so that a failing DB-free check cannot stop the DB checks
         try:
             alert_manager.check_db_free_alerts(now)

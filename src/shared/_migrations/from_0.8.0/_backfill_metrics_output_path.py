@@ -35,7 +35,7 @@ def _get_output_path(
     """Construct the output path for a metrics document."""
     optional_sub_folder = (
         # the helper only reads `created_at`, which the document has too
-        get_created_at_year_month(raw_file)  # type: ignore[invalid-argument-type]
+        get_created_at_year_month(raw_file)  # ty: ignore[invalid-argument-type]
         if raw_file.project_id == FALLBACK_PROJECT_ID
         else ""
     )

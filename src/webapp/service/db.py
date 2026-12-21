@@ -23,7 +23,7 @@ def get_raw_files_for_status_df(
     :param max_age_in_days: Only consider files younger than this
     :return: DataFrame with all non-terminal entries, sorted by creation date
     """
-    min_created_at = datetime.now(tz=pytz.UTC) - timedelta(days=max_age_in_days)
+    min_created_at = datetime.now(tz=pytz.utc) - timedelta(days=max_age_in_days)
 
     raw_files_db = raw_file_store.find(
         raw_file_store.RawFileFilter(created_after=min_created_at)
@@ -76,7 +76,7 @@ def get_raw_file_and_metrics_data(
     elif max_age_in_days is None:
         raise ValueError("Either max_age_in_days or raw_file_ids must be provided.")
     else:
-        min_created_at = datetime.now(tz=pytz.UTC) - timedelta(days=max_age_in_days)
+        min_created_at = datetime.now(tz=pytz.utc) - timedelta(days=max_age_in_days)
         found = raw_file_store.find(
             raw_file_store.RawFileFilter(
                 created_after=min_created_at, instrument_ids=instruments
@@ -164,7 +164,7 @@ def get_raw_files_for_throughput_per_day(days: int = 14) -> pd.DataFrame:
     :param days: Number of days to look back (default: 14)
     :return: DataFrame with columns: date, instrument_id, count, size_gb
     """
-    min_created_at = datetime.now(tz=pytz.UTC) - timedelta(days=days)
+    min_created_at = datetime.now(tz=pytz.utc) - timedelta(days=days)
 
     raw_files_db = raw_file_store.find(
         raw_file_store.RawFileFilter(

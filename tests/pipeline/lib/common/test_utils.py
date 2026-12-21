@@ -38,7 +38,7 @@ def test_xcom_push_with_none_value_raises_error() -> None:
     ti = Mock()
     with pytest.raises(ValueError):
         # when
-        put_xcom(ti, "key1", None)
+        put_xcom(ti, "key1", None)  # ty: ignore[invalid-argument-type]
 
 
 def test_xcom_pull_successful() -> None:
@@ -83,10 +83,14 @@ def test_xcom_pull_requires_task_ids() -> None:
     ti = Mock()
 
     with pytest.raises(TypeError):
-        get_xcom(ti, "key1")  # type: ignore[call-arg]
+        get_xcom(ti, "key1")  # ty: ignore[missing-argument]
 
     with pytest.raises(TypeError):
-        get_xcom(ti, "key1", "task1")  # type: ignore[misc]
+        get_xcom(  # ty: ignore[missing-argument]
+            ti,
+            "key1",
+            "task1",  # ty: ignore[too-many-positional-arguments]
+        )
 
 
 def test_xcom_pull_with_none_default() -> None:

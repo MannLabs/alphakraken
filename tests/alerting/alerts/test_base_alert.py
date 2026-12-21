@@ -7,7 +7,7 @@ import pytz
 
 from alerting.alerts.base_alert import BaseAlert, Issue, _shorten
 
-NOW = datetime(2024, 1, 15, 12, 0, tzinfo=pytz.UTC)
+NOW = datetime(2024, 1, 15, 12, 0, tzinfo=pytz.utc)
 
 
 class DefaultFormatAlert(BaseAlert):

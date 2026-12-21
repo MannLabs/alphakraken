@@ -120,7 +120,7 @@ def test_empty_message_matches_nothing() -> None:
 def test_details_match_the_rendered_issue() -> None:
     """Details are matched against the issue as rendered in the message, not its raw details."""
     # given
-    issue = Issue("inst1", datetime(2024, 1, 15, tzinfo=pytz.UTC))
+    issue = Issue("inst1", datetime(2024, 1, 15, tzinfo=pytz.utc))
 
     # when / then
     assert is_muted(StaleStatusAlert(), issue, [alert_suppression(details="stale")])

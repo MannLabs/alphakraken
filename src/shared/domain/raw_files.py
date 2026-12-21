@@ -154,7 +154,7 @@ def parse_file_info_item(
 
     """
     if not item:
-        return item  # type: ignore[invalid-return-type]
+        return item  # ty: ignore[invalid-explicit-return]
 
     if len(item) >= 2:  # noqa: PLR2004
         return item[0], item[1]

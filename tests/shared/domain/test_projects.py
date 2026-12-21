@@ -92,12 +92,12 @@ def test_new_assignment_normalizes_scopes(
     scopes: list[str], expected: list[str]
 ) -> None:
     """The default scope absorbs the scopes next to it."""
-    assert NewAssignment(**{**ASSIGNMENT, "scopes": scopes}).scopes == expected
+    assert NewAssignment(**{**ASSIGNMENT, "scopes": scopes}).scopes == expected  # type: ignore[ty:invalid-argument-type]
 
 
 def test_new_assignment_strips_entries() -> None:
     """Entries are stripped."""
-    new = NewAssignment(**{**ASSIGNMENT, "raw_file_id_filter": [" hela "]})
+    new = NewAssignment(**{**ASSIGNMENT, "raw_file_id_filter": [" hela "]})  # type: ignore[ty:invalid-argument-type]
 
     assert new.raw_file_id_filter == ["hela"]
 

@@ -24,7 +24,7 @@ def list_settings(
 ) -> Page[SettingsResponse]:
     """List non-deleted settings."""
     data, total = get_settings(name=name, limit=page.limit, offset=page.offset)
-    return Page(
+    return Page[SettingsResponse](
         total=total,
         offset=page.offset,
         limit=page.limit,

@@ -137,7 +137,10 @@ def _prepare_upload(
             f"Preparing file info for upload: {rel_file_path=} {size_and_hashes=}"
         )
 
-        local_etag = size_and_hashes[2].split(ETAG_SEPARATOR)[0]
+        etag = next(iter(size_and_hashes[2:]), None)
+        if etag is None:
+            raise ValueError(f"No etag in file_info of {rel_file_path}.")
+        local_etag = etag.split(ETAG_SEPARATOR)[0]
 
         s3_key = key_prefix + rel_file_path
         file_path_to_target_path_and_etag[target_folder_path / rel_file_path] = (

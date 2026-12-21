@@ -81,7 +81,9 @@ def _text(value: object) -> str:
 
 def _integer_text(value: object) -> str:
     """Return the integer as text, an empty one if the value is missing; pandas may hold it as float."""
-    return "" if pd.isna(value) else str(int(value))  # type: ignore[arg-type]
+    if pd.isna(value):
+        return ""
+    return str(int(value))  # ty: ignore[invalid-argument-type]
 
 
 @st.cache_data(ttl=DB_CACHE_TTL_SECONDS)

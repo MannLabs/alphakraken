@@ -200,7 +200,7 @@ def test_build_runners_windows_view_resolves_layout_paths() -> None:
         id="f.raw",
         instrument_id="test1",
         project_id="P1",
-        created_at=datetime.fromtimestamp(0, tz=pytz.UTC),
+        created_at=datetime.fromtimestamp(0, tz=pytz.utc),
     )
 
     # when

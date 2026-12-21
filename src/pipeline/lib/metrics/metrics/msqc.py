@@ -1,6 +1,7 @@
 """MSQC metrics calculation module."""
 
 from pathlib import Path
+from typing import ClassVar
 
 import pandas as pd
 
@@ -24,16 +25,16 @@ class BasicStats(Metrics):
     _file = OutputFiles.RESULTS
     _tolerate_missing = True
 
-    _columns = (
-        "ms1_median_injection_time",
-        "ms1_scans",
-        "ms1_median_tic",
-        "ms2_median_injection_time",
-        "ms2_scans",
-        "ms2_median_tic",
-        "evosep_pump_hp_pressure_max",
-        "gradient_length",
-    )
+    _columns: ClassVar[dict[str, str | None]] = {
+        "ms1_median_injection_time": None,
+        "ms1_scans": None,
+        "ms1_median_tic": None,
+        "ms2_median_injection_time": None,
+        "ms2_scans": None,
+        "ms2_median_tic": None,
+        "evosep_pump_hp_pressure_max": None,
+        "gradient_length": None,
+    }
 
     def _calc(self, df: pd.DataFrame, source_column: str, target_column: str) -> None:
         """Calculate metrics."""

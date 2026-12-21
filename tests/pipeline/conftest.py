@@ -37,6 +37,6 @@ def make_quanting_env() -> Callable[..., QuantingEnv]:
     """Return a factory for a fully populated QuantingEnv, overridable per field."""
 
     def factory(**overrides: object) -> QuantingEnv:
-        return QuantingEnv(**{**_QUANTING_ENV_DEFAULTS, **overrides})  # type: ignore[missing-argument]
+        return QuantingEnv(**{**_QUANTING_ENV_DEFAULTS, **overrides})  # type: ignore[ty:invalid-argument-type]
 
     return factory

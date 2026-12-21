@@ -172,7 +172,7 @@ def mock_raw_file() -> RawFile:
     return factories.raw_file(
         id="123-original_file.raw",
         original_name="original_file.raw",
-        created_at=datetime(2023, 1, 1, tzinfo=pytz.UTC),
+        created_at=datetime(2023, 1, 1, tzinfo=pytz.utc),
         instrument_id="instrument1",
     )
 
@@ -253,7 +253,7 @@ def test_raw_file_wrapper_factory_instantiation_copier(
 
 
 @pytest.fixture
-def mock_instrument_paths() -> Generator[Path, None, None]:
+def mock_instrument_paths() -> Generator[tuple[MagicMock, MagicMock], None, None]:
     """Mock the instrument data and backup paths."""
     with (
         patch(
@@ -443,7 +443,7 @@ def test_thermo_get_files_to_copy(
     mock_raw_file = factories.raw_file(
         instrument_id="instrument1",
         id="123-sample.raw",
-        created_at=datetime.fromtimestamp(0, tz=pytz.UTC),
+        created_at=datetime.fromtimestamp(0, tz=pytz.utc),
         original_name="sample.raw",
     )
 
@@ -475,7 +475,7 @@ def test_sciex_get_files_to_copy(
     mock_raw_file = factories.raw_file(
         instrument_id="instrument1",
         id="123-sample.wiff",
-        created_at=datetime.fromtimestamp(0, tz=pytz.UTC),
+        created_at=datetime.fromtimestamp(0, tz=pytz.utc),
         original_name="sample.wiff",
     )
 
@@ -511,7 +511,7 @@ def test_sciex_get_files_to_copy_stem_recurring_in_suffix(
     mock_raw_file = factories.raw_file(
         instrument_id="instrument1",
         id="1-a.wiff",
-        created_at=datetime.fromtimestamp(0, tz=pytz.UTC),
+        created_at=datetime.fromtimestamp(0, tz=pytz.utc),
         original_name="a.wiff",
     )
 
@@ -579,12 +579,12 @@ def test_bruker_get_files_to_copy() -> None:
     mock_raw_file = factories.raw_file(
         instrument_id="instrument1",
         id="123-sample.d",
-        created_at=datetime.fromtimestamp(0, tz=pytz.UTC),
+        created_at=datetime.fromtimestamp(0, tz=pytz.utc),
         original_name="sample.d",
     )
 
     # using a tempdir here as the path manipulations are nontrivial and mocking them would reduce test scope
-    with tempfile.TemporaryDirectory() as tempdir:  # ty: ignore[no-matching-overload]
+    with tempfile.TemporaryDirectory() as tempdir:
         instrument_path = Path(tempdir) / "instrument1"
         raw_file_path = instrument_path / "sample.d"
         raw_file_path.mkdir(parents=True)
@@ -638,7 +638,7 @@ def test_bruker_get_files_to_move(tmp_path: Path, *, folder_exists: bool) -> Non
     mock_raw_file = factories.raw_file(
         instrument_id="instrument1",
         id="123-sample.d",
-        created_at=datetime.fromtimestamp(0, tz=pytz.UTC),
+        created_at=datetime.fromtimestamp(0, tz=pytz.utc),
         original_name="sample.d",
     )
     instrument_path = tmp_path / "instrument1"

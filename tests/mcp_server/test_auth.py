@@ -128,7 +128,7 @@ def test_refusal_does_not_pass_the_message_on(
     )
 
     call_next.assert_not_awaited()
-    assert result.is_error  # ty: ignore[unresolved-attribute]
+    assert result.is_error  # ty: ignore[missing-attribute]
 
 
 @pytest.mark.parametrize("params", [None, ["keyed"], {"name": ["keyed"]}])

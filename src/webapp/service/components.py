@@ -265,7 +265,7 @@ def show_time_in_status_table(
 
     columns = list(reshaped.columns)
     green_ages_m = [1.5 * 60] * len(columns)
-    red_ages_m = [3 * 60] * len(
+    red_ages_m = [3.0 * 60] * len(
         columns
     )  # both quanting and waiting for new files timeout is 2h
     colormaps = ["RdYlGn_r"] * len(columns)
@@ -499,7 +499,9 @@ def get_display_time(
     :return:
     """
     display_time = humanize.precisedelta(
-        now - pd.Timestamp(past_time), minimum_unit="seconds", format="%.0f"
+        now - pd.Timestamp(past_time),  # ty: ignore[invalid-argument-type]
+        minimum_unit="seconds",
+        format="%.0f",
     )
     for full, abbrev in {
         " seconds": "s",

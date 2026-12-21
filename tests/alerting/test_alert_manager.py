@@ -13,7 +13,7 @@ from alerting.messenger import Message
 from shared.domain.alerts import AlertIssue
 from tests.shared.factories import alert_issue
 
-NOW = datetime(2024, 1, 15, 12, 0, tzinfo=pytz.UTC)
+NOW = datetime(2024, 1, 15, 12, 0, tzinfo=pytz.utc)
 
 
 @pytest.mark.parametrize(

@@ -25,7 +25,7 @@ def test_end_of_day_should_return_last_moment_of_day_in_display_timezone() -> No
 def test_get_suppressions_df_should_mark_expired_suppressions() -> None:
     """Expiry is evaluated against the current time; suppressions without expiry never expire."""
     # given
-    now = datetime.now(tz=pytz.UTC)
+    now = datetime.now(tz=pytz.utc)
     suppressions = [
         alert_suppression(comment="old", expires_at=now - timedelta(days=1)),
         alert_suppression(comment="future", expires_at=now + timedelta(days=1)),

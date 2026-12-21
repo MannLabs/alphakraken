@@ -22,6 +22,7 @@ import sys
 import tempfile
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 # non-standard library imports
 import psutil
@@ -243,7 +244,7 @@ def watch_directory(watch_dir: Path) -> None:
             job_file.rename(processed_file)
 
 
-def find_processes_matching(pattern: str) -> list[str]:
+def find_processes_matching(pattern: str) -> list[dict[str, Any]]:
     """Find processes matching a given pattern in their command line."""
     matching_processes = []
     for proc in psutil.process_iter(["pid", "name", "cmdline"]):

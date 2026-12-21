@@ -58,7 +58,7 @@ def test_to_display_timezone_shifts_naive_utc_timestamps() -> None:
 @pytest.mark.usefixtures("_berlin_timezone")
 def test_to_display_timezone_shifts_aware_utc_timestamps() -> None:
     """Test that timezone-aware UTC timestamps are shifted to the display timezone."""
-    df = pd.DataFrame({"created_at": [datetime(2024, 7, 1, 12, 0, 0, tzinfo=pytz.UTC)]})
+    df = pd.DataFrame({"created_at": [datetime(2024, 7, 1, 12, 0, 0, tzinfo=pytz.utc)]})
 
     # when
     result = to_display_timezone(df)
@@ -127,8 +127,8 @@ def test_to_display_timezone_keeps_durations_correct_across_dst() -> None:
     """Test that durations spanning a DST fall-back transition stay correct."""
     df = pd.DataFrame(
         {
-            "created_at_": [datetime(2026, 10, 25, 0, 30, tzinfo=pytz.UTC)],
-            "updated_at_": [datetime(2026, 10, 25, 2, 0, tzinfo=pytz.UTC)],
+            "created_at_": [datetime(2026, 10, 25, 0, 30, tzinfo=pytz.utc)],
+            "updated_at_": [datetime(2026, 10, 25, 2, 0, tzinfo=pytz.utc)],
         }
     )
 

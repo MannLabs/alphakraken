@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import pytz
-from airflow.sdk import BaseSensorOperator
+from airflow.sdk import BaseSensorOperator, Context
 
 from pipeline.lib.common.paths import (
     get_internal_backup_path_for_instrument,
@@ -137,7 +137,7 @@ class FileCreationSensor(BaseSensorOperator):
             self._raw_file_monitor_wrapper.get_raw_files_on_instrument()
         )
 
-    def poke(self, context: dict[str, Any]) -> bool:
+    def poke(self, context: Context) -> bool:
         """Check if file was created. If so, push the folder contents to xcom and return."""
         del context  # unused
 
@@ -149,7 +149,7 @@ class FileCreationSensor(BaseSensorOperator):
 
         if (
             new_dir_content
-            := self._raw_file_monitor_wrapper.get_raw_files_on_instrument()
+            := self._raw_file_monitor_wrapper.get_raw_files_on_instrument()  # type: ignore[ty:unsupported-operator]
             - self._initial_dir_contents
         ):
             logging.info(f"got new dir_content {new_dir_content}")

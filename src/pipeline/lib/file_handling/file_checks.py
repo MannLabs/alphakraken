@@ -82,7 +82,8 @@ class AbstractFileIdentifier(ABC):
             size_in_db, hash_in_db, etag_in_db = ret_val[0], ret_val[1], None
         elif len(ret_val) == 3:  # noqa: PLR2004
             size_in_db, hash_in_db, etag_in_db = ret_val
-            etag_in_db = etag_in_db.split(ETAG_SEPARATOR)[0]
+            if etag_in_db is not None:
+                etag_in_db = etag_in_db.split(ETAG_SEPARATOR)[0]
         else:
             raise ValueError(
                 f"Invalid file_info item length {len(ret_val)} for file {rel_file_path}."
@@ -148,7 +149,7 @@ class FileIdentifier(AbstractFileIdentifier):
         rel_file_path: Path,
         size_in_db: float,
         hash_in_db: str,
-        etag_in_db: str,
+        etag_in_db: str | None,
         *,
         hash_check: bool,
     ) -> bool:
@@ -228,7 +229,7 @@ class S3FileIdentifier(AbstractFileIdentifier):
         rel_file_path: Path,
         size_in_db: float,
         hash_in_db: str,
-        etag_in_db: str,
+        etag_in_db: str | None,
         *,
         hash_check: bool,  # noqa: ARG002
     ) -> bool:

@@ -17,7 +17,7 @@ def test_get_output_folder_rel_path_no_fallback() -> None:
     """Test that correct output folder is returned if project_id is given."""
     mock_raw_file = factories.raw_file(
         id="some_file.raw",
-        created_at=datetime.fromtimestamp(0, tz=pytz.UTC),
+        created_at=datetime.fromtimestamp(0, tz=pytz.utc),
         project_id="some_project_id",
     )
 
@@ -31,7 +31,7 @@ def test_get_output_folder_rel_path_fallback() -> None:
     """Test that correct output folder is returned if no project_id is given."""
     mock_raw_file = factories.raw_file(
         id="some_file.raw",
-        created_at=datetime.fromtimestamp(0, tz=pytz.UTC),
+        created_at=datetime.fromtimestamp(0, tz=pytz.utc),
         project_id="_FALLBACK",
     )
 
@@ -45,7 +45,7 @@ def test_get_output_folder_rel_path_with_settings() -> None:
     """Test that settings name and version are appended as subfolder."""
     mock_raw_file = factories.raw_file(
         id="some_file.raw",
-        created_at=datetime.fromtimestamp(0, tz=pytz.UTC),
+        created_at=datetime.fromtimestamp(0, tz=pytz.utc),
         project_id="some_project_id",
     )
     settings = factories.settings(id="fallback_v7")
@@ -60,7 +60,7 @@ def test_get_raw_file_folder_rel_path() -> None:
     mock_raw_file = factories.raw_file(
         id="some_file.raw",
         instrument_id="test1",
-        created_at=datetime.fromtimestamp(0, tz=pytz.UTC),
+        created_at=datetime.fromtimestamp(0, tz=pytz.utc),
     )
 
     # when
@@ -74,7 +74,7 @@ def test_get_raw_file_rel_path() -> None:
     mock_raw_file = factories.raw_file(
         id="some_file.raw",
         instrument_id="test1",
-        created_at=datetime.fromtimestamp(0, tz=pytz.UTC),
+        created_at=datetime.fromtimestamp(0, tz=pytz.utc),
     )
 
     # when

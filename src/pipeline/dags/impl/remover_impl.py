@@ -3,6 +3,7 @@
 import logging
 import traceback
 from collections import defaultdict
+from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -390,7 +391,7 @@ def _change_folder_permissions(base_raw_file_path_to_remove: Path) -> None:
             sub_path.chmod(0o775)
 
 
-def _remove_files(file_paths_to_remove: list[Path]) -> None:
+def _remove_files(file_paths_to_remove: Sequence[Path]) -> None:
     """Remove files.
 
     :param file_paths_to_remove: list of absolute file paths to remove

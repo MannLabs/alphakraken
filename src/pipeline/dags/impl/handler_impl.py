@@ -4,7 +4,7 @@ import dataclasses
 import functools
 import logging
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import datetime
 from pathlib import Path
 from typing import TypeVar
@@ -254,7 +254,7 @@ def compute_checksum(ti: TaskInstance, **kwargs) -> bool:
 
 def _compare_file_info(
     existing_file_info: dict[str, FileInfoItem],
-    file_info: dict[str, tuple[float, str]],
+    file_info: dict[str, FileInfoItem],
 ) -> list[str]:
     """Compare existing file info with new file info and return a list of errors."""
     errors = []
@@ -350,7 +350,7 @@ def copy_raw_file(ti: TaskInstance, **kwargs) -> None:
 
 
 def _handle_file_copying(
-    files_dst_paths: dict[Path, Path],
+    files_dst_paths: Mapping[Path, Path],
     files_size_and_hashsum: dict[Path, tuple[float, str]],
     *,
     overwrite: bool,  # TODO: rename to move_if_existing ?
@@ -396,9 +396,9 @@ def _handle_file_copying(
 
 
 def _verify_copied_files(
-    copied_files: dict[Path, tuple[float, str]],
+    copied_files: Mapping[Path, tuple[float, str]],
     files_dst_paths: dict[Path, Path],
-    files_size_and_hashsum: dict[Path, tuple[float, str]],
+    files_size_and_hashsum: Mapping[Path, tuple[float, str]],
 ) -> None:
     """Verify that the copied files match the original files in size and hash."""
     errors = []

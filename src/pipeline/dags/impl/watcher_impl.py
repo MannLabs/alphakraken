@@ -2,6 +2,7 @@
 
 import logging
 from collections import defaultdict
+from collections.abc import Sequence
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -115,7 +116,9 @@ def get_unknown_raw_files(ti: TaskInstance, **kwargs) -> None:
         f"{len(raw_file_names_on_instrument)} raw files to be checked against DB: {raw_file_names_on_instrument}"
     )
 
-    raw_files_names_lower_to_sizes_from_db: dict[str, list[int]] = defaultdict(list)
+    raw_files_names_lower_to_sizes_from_db: dict[str, list[float | None]] = defaultdict(
+        list
+    )
     known_raw_files = raw_file_store.find(
         raw_file_store.RawFileFilter(original_names=list(raw_file_names_on_instrument)),
         include_file_info=True,
@@ -180,7 +183,7 @@ def get_unknown_raw_files(ti: TaskInstance, **kwargs) -> None:
     put_xcom(ti, XComKeys.RAW_FILE_NAMES_TO_PROCESS, raw_files_to_process_sorted)
 
 
-def _is_collision(main_file_path: Path, sizes: list[int | None]) -> bool:
+def _is_collision(main_file_path: Path, sizes: Sequence[float | None]) -> bool:
     """Detect a collision between a raw file and a file in the database.
 
     Returns False if there's no collision or decision not possible, otherwise True.

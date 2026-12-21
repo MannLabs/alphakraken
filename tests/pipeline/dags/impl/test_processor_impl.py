@@ -71,7 +71,7 @@ def test_create_quanting_env(
     mock_raw_file = factories.raw_file(
         id="test_file.raw",
         project_id="some_project_id",
-        created_at=datetime.fromtimestamp(0, tz=pytz.UTC),
+        created_at=datetime.fromtimestamp(0, tz=pytz.utc),
         instrument_id="instrument1",
     )
     mock_settings = MagicMock()
@@ -145,7 +145,7 @@ def test_create_quanting_env_custom_software(
     mock_raw_file = factories.raw_file(
         id="test_file.raw",
         project_id="some_project_id",
-        created_at=datetime.fromtimestamp(0, tz=pytz.UTC),
+        created_at=datetime.fromtimestamp(0, tz=pytz.utc),
         instrument_id="instrument1",
     )
     mock_settings = MagicMock()
@@ -228,7 +228,7 @@ def test_resolve_settings(
     """Test that resolve_settings returns settings info dicts."""
     mock_raw_file = factories.raw_file(
         id="test_file.raw",
-        created_at=datetime.fromtimestamp(0, tz=pytz.UTC),
+        created_at=datetime.fromtimestamp(0, tz=pytz.utc),
         project_id="some_project_id",
         instrument_id="instrument1",
     )
@@ -268,7 +268,7 @@ def test_resolve_settings_no_settings_raise(
     """Test that resolve_settings raises an exception if no settings are found."""
     mock_raw_file = factories.raw_file(
         id="test_file.raw",
-        created_at=datetime.fromtimestamp(0, tz=pytz.UTC),
+        created_at=datetime.fromtimestamp(0, tz=pytz.utc),
         project_id="some_project_id",
     )
     mock_get_raw_file_by_id.return_value = mock_raw_file
@@ -295,7 +295,7 @@ def test_prepare_job(
     """Test that prepare_job orchestrates the expected calls for a single settings entry."""
     mock_raw_file = factories.raw_file(
         id="test_file.raw",
-        created_at=datetime.fromtimestamp(0, tz=pytz.UTC),
+        created_at=datetime.fromtimestamp(0, tz=pytz.utc),
         project_id="some_project_id",
         instrument_id="instrument1",
     )
@@ -347,7 +347,7 @@ def test_prepare_job_windows_runner_yields_windows_paths(
     """Test that the absolute paths follow the runner's OS while the relative ones stay posix."""
     mock_get_raw_file_by_id.return_value = factories.raw_file(
         id="test_file.raw",
-        created_at=datetime.fromtimestamp(0, tz=pytz.UTC),
+        created_at=datetime.fromtimestamp(0, tz=pytz.utc),
         project_id="some_project_id",
         instrument_id="instrument1",
     )
@@ -548,7 +548,7 @@ def test_prepare_job_validation_error_raises(
     """Test that prepare_job raises on validation errors in the quanting env."""
     mock_raw_file = factories.raw_file(
         id="test_file.raw",
-        created_at=datetime.fromtimestamp(0, tz=pytz.UTC),
+        created_at=datetime.fromtimestamp(0, tz=pytz.utc),
         project_id="some_project_id",
         instrument_id="instrument1",
     )
@@ -763,7 +763,7 @@ def test_prepare_job_add_mode(  # noqa: PLR0913
     """Test that prepare_job passes a suffix when output_exists_mode is 'add' and output exists."""
     mock_raw_file = factories.raw_file(
         id="test_file.raw",
-        created_at=datetime.fromtimestamp(0, tz=pytz.UTC),
+        created_at=datetime.fromtimestamp(0, tz=pytz.utc),
         project_id="some_project_id",
         instrument_id="instrument1",
     )
@@ -825,7 +825,7 @@ def test_create_quanting_env_with_suffix(
         raw_file=factories.raw_file(
             id="test_file.raw",
             project_id="some_project_id",
-            created_at=datetime.fromtimestamp(0, tz=pytz.UTC),
+            created_at=datetime.fromtimestamp(0, tz=pytz.utc),
             instrument_id="instrument1",
         ),
         view=_POSIX_VIEW,

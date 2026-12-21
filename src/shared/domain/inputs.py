@@ -34,7 +34,7 @@ class InputModel(pydantic.BaseModel):
     # validates a request body or a tool argument of this type. Those must fail with pydantic's
     # ValidationError: FastAPI collects it with the errors of the other parameters, and the MCP
     # SDK reports only that error to the client, any other counts as a crash.
-    __init__.__pydantic_base_init__ = True  # ty: ignore[unresolved-attribute]
+    __init__.__pydantic_base_init__ = True  # ty: ignore[missing-attribute]
 
 
 # prepended by pydantic to the message of a ValueError raised in a validator

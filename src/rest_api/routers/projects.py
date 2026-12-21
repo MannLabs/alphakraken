@@ -26,7 +26,7 @@ def list_projects(
     data, total = get_projects(
         project_id=project_id, limit=page.limit, offset=page.offset
     )
-    return Page(
+    return Page[ProjectResponse](
         total=total,
         offset=page.offset,
         limit=page.limit,

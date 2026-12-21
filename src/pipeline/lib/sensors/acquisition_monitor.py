@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import pytz
-from airflow.sdk import BaseSensorOperator
+from airflow.sdk import BaseSensorOperator, Context
 
 from pipeline.lib.common.keys import (
     AcquisitionMonitorErrors,
@@ -149,7 +149,7 @@ class AcquisitionMonitor(BaseSensorOperator):
         acquisition_monitor_errors = []
         if not self._main_file_exists:
             acquisition_monitor_errors += [
-                f"{AcquisitionMonitorErrors.MAIN_FILE_MISSING}: {self._main_file_path.name}"
+                f"{AcquisitionMonitorErrors.MAIN_FILE_MISSING}: {self._main_file_path.name}"  # type: ignore[ty:missing-union-attribute]
             ]
         if self._file_got_renamed:
             acquisition_monitor_errors += [
@@ -166,7 +166,7 @@ class AcquisitionMonitor(BaseSensorOperator):
             self._raw_file.id, new_status=RawFileStatus.MONITORING_DONE
         )
 
-    def poke(self, context: dict[str, Any]) -> bool:
+    def poke(self, context: Context) -> bool:
         """Return True if acquisition is done."""
         del context  # unused
 
@@ -205,7 +205,7 @@ class AcquisitionMonitor(BaseSensorOperator):
             return True
 
         zeno_special_criterion = (
-            get_file_size(self._main_file_path, -1, verbose=False)
+            get_file_size(self._main_file_path, -1, verbose=False)  # type: ignore[ty:invalid-argument-type]
             > ZENO_ZT_SCAN_FILE_THRESHOLD_BYTES
         )
         if not zeno_special_criterion:
@@ -260,7 +260,7 @@ class AcquisitionMonitor(BaseSensorOperator):
         new_dir_content = {
             file_name
             for file_name in new_dir_content
-            if not self._raw_file_monitor_wrapper.is_corrupted_file_name(file_name)
+            if not self._raw_file_monitor_wrapper.is_corrupted_file_name(file_name)  # type: ignore[ty:missing-union-attribute]
         }
 
         if not new_dir_content:
@@ -340,7 +340,7 @@ class AcquisitionMonitor(BaseSensorOperator):
 
     def _main_file_missing_for_too_long(self, now: float) -> bool:
         """Return true if the main file has not appeared for a certain amount of time."""
-        time_since_first_check_s = now - self._first_poke_timestamp
+        time_since_first_check_s = now - self._first_poke_timestamp  # type: ignore[ty:unsupported-operator]
 
         if time_since_first_check_s / 60 >= SOFT_TIMEOUT_ON_MISSING_MAIN_FILE_M:
             logging.info(
@@ -386,7 +386,7 @@ class AcquisitionMonitor(BaseSensorOperator):
             self._files_stat = files_stat
             self._files_unchanged_since = now
 
-        return now - self._files_unchanged_since
+        return now - self._files_unchanged_since  # ty: ignore[unsupported-operator]
 
     def _get_total_file_size(self) -> int:
         """Return the total size of all associated files in the current snapshot."""

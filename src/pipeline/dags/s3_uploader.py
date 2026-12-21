@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import timedelta
 
 from airflow.providers.standard.operators.python import PythonOperator
-from airflow.sdk import DAG, Param, ParamsDict
+from airflow.sdk import DAG, Param, ParamsDict  # ty: ignore[missing-module-member]
 
 from pipeline.dags.impl.s3_uploader_impl import upload_raw_file_to_s3
 from pipeline.lib.callbacks import on_failure_callback

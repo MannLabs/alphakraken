@@ -186,8 +186,8 @@ def test_date_input_happy_path(mock_date_input: MagicMock) -> None:
     df = pd.DataFrame(
         {
             "created_at": [
-                datetime(2021, 1, 1, tzinfo=pytz.UTC),
-                datetime(2021, 1, 10, tzinfo=pytz.UTC),
+                datetime(2021, 1, 1, tzinfo=pytz.utc),
+                datetime(2021, 1, 10, tzinfo=pytz.utc),
             ],
             "column2": ["file1", "file2"],
         }
@@ -255,9 +255,9 @@ def test_show_throughput_per_day_plot_grouping(
 @patch("streamlit.dataframe")
 def test_display_status_with_multiple_instruments(mock_st_dataframe: MagicMock) -> None:
     """Test that the display_status function works correctly."""
-    ts1 = datetime(2022, 1, 1, 11, 0, 0, tzinfo=pytz.UTC)
-    ts2 = datetime(2022, 1, 1, 10, 0, 0, tzinfo=pytz.UTC)
-    ts3 = datetime(2022, 1, 1, 9, 0, 0, tzinfo=pytz.UTC)
+    ts1 = datetime(2022, 1, 1, 11, 0, 0, tzinfo=pytz.utc)
+    ts2 = datetime(2022, 1, 1, 10, 0, 0, tzinfo=pytz.utc)
+    ts3 = datetime(2022, 1, 1, 9, 0, 0, tzinfo=pytz.utc)
     df = pd.DataFrame(
         {
             "instrument_id": ["inst1", "inst1", "inst2", "inst2"],

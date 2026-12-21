@@ -50,8 +50,15 @@
     # "_OBJECT_REFERENCE_NOT_SET": "Object reference not set to an instance of an object" # corrupt file? -> check if something went wrong with copying
     # deliberately not including "DivisionByZero" here as it is too generic
 
+- software: custom
+
 - software: msqc
 
 - software: skyline
 
-- software: custom
+- software: spectronaut
+  log_file: log.txt
+  error_mapping:
+    "NOT_VALID_DIA_RUN": "Exit code 11: not a valid DIA run",
+    "OUT_OF_MEMORY": "OutOfMemoryException",
+    "NO_BGMS_MS2_FILES": "No bgms MS2 files",

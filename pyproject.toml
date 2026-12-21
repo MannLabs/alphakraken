@@ -79,13 +79,5 @@ omit = [
 [tool.ty.rules]
 unresolved-import = "ignore"  #         # TODO: remove after https://github.com/astral-sh/ty/issues/265
 
-# ty expects the alias as constructor argument, not the field name (pydantic's `populate_by_name`)
-[[tool.ty.overrides]]
-include = ["src/pipeline/dags/impl/processor_impl.py"]
-
-[tool.ty.overrides.rules]
-unknown-argument = "ignore"
-missing-argument = "ignore"
-
 [tool.ty.src]
 exclude = ["**/*ipynb"]

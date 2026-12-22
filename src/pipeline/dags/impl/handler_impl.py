@@ -527,20 +527,26 @@ def _decide_processing(ti: TaskInstance, raw_file_id: str) -> bool:
 
 
 def start_acquisition_processor(ti: TaskInstance, **kwargs) -> None:
-    """Trigger an acquisition_processor DAG run for specific raw files.
+    """Trigger an acquisition_processor DAG run for a raw file, at most once per run of this DAG.
 
-    Each raw file is added to the database first.
-    Then, for each raw file, the project id is determined.
-    Only for raw files that carry a project id, the acquisition_handler DAG is triggered.
     Raw files not suitable for processing are skipped.
     """
     instrument_id = kwargs[OpArgs.INSTRUMENT_ID]
     raw_file_id = kwargs[DagContext.PARAMS][DagParams.RAW_FILE_ID]
 
-    if not _decide_processing(ti, raw_file_id):
+    dag_id_to_trigger = f"{Dags.ACQUISITION_PROCESSOR}{DAG_DELIMITER}{instrument_id}"
+
+    # The triggered run shares the run id of this run, which makes a restart of this task detectable.
+    # Checked before any status update to not overwrite the status set by the processor.
+    if ti.get_dr_count(dag_id=dag_id_to_trigger, run_ids=[ti.run_id]):
+        logging.warning(
+            f"Run {ti.run_id} of {dag_id_to_trigger} already exists, not triggering again. "
+            "To process the raw file again, clear that run."
+        )
         return
 
-    dag_id_to_trigger = f"{Dags.ACQUISITION_PROCESSOR}{DAG_DELIMITER}{instrument_id}"
+    if not _decide_processing(ti, raw_file_id):
+        return
 
     raw_file_store.update(raw_file_id, new_status=RawFileStatus.QUEUED_FOR_QUANTING)
 
@@ -549,4 +555,5 @@ def start_acquisition_processor(ti: TaskInstance, **kwargs) -> None:
         {
             DagParams.RAW_FILE_ID: raw_file_id,
         },
+        run_id=ti.run_id,
     )

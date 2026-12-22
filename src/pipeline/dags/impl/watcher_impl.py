@@ -317,6 +317,15 @@ def start_acquisition_handler(ti: TaskInstance, **kwargs) -> None:
     Then, for each raw file, the project id is determined.
     Only for raw files that carry a project id, the acquisition_handler DAG is triggered.
     """
+    # A further attempt would process collisions twice (see below). Airflow keeps the try number
+    # when a task is cleared, so this also refuses manual restarts.
+    # Alternatively, the collision flag would need to be checked a second time, which is a lot of extra work for a rare case.
+    if ti.try_number > 1:
+        raise AirflowFailException(
+            f"Refusing attempt {ti.try_number}: this task must not be restarted. "
+            "Remaining files are picked up in the next DAG run."
+        )
+
     instrument_id = kwargs[OpArgs.INSTRUMENT_ID]
     raw_file_names_with_decisions = get_xcom(
         ti, XComKeys.RAW_FILE_NAMES_WITH_DECISIONS, task_ids=Tasks.DECIDE_HANDLING

@@ -319,7 +319,9 @@ def start_acquisition_handler(ti: TaskInstance, **kwargs) -> None:
     """
     # A further attempt would process collisions twice (see below). Airflow keeps the try number
     # when a task is cleared, so this also refuses manual restarts.
-    # Alternatively, the collision flag would need to be checked a second time, which is a lot of extra work for a rare case.
+    # To make this really restart-safe instead: trigger each handler run with a run id derived from this run's id and
+    # the file name, and skip files whose run exists; derive the collision flag from this run's `run_after` (not "now");
+    # on AlreadyExistsError, continue with an entry that is still in its initial status.
     if ti.try_number > 1:
         raise AirflowFailException(
             f"Refusing attempt {ti.try_number}: this task must not be restarted. "

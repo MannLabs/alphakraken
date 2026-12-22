@@ -195,6 +195,7 @@ class TestStartJob:
 
         command = mock_ssh_execute.call_args.args[0]
         assert mock_ssh_execute.call_args.args[1] == SSH_PREFIX
+        assert mock_ssh_execute.call_args.kwargs == {"fail_fast": True}
         assert command == (
             'nohup sh "/runner/output/P1/out_raw_file_1.raw/custom/_alphakraken_job.sh" '
             "> /dev/null 2>&1 &\necho $!"

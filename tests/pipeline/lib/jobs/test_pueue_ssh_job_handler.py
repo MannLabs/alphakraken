@@ -81,6 +81,7 @@ class TestStartJob:
 
         assert job_id == JOB_ID
         assert mock_ssh_execute.call_args.args[1] == SSH_PREFIX
+        assert mock_ssh_execute.call_args.kwargs == {"fail_fast": True}
         lines = mock_ssh_execute.call_args.args[0].split("\n")
         assert (
             'export RAW_FILE_PATH="/pool/backup/instrument1/1970_01/test_file.raw"'

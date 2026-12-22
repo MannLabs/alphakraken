@@ -3,7 +3,11 @@
 from unittest.mock import MagicMock, call, patch
 
 import pytest
-from airflow.sdk.exceptions import AirflowFailException, AirflowNotFoundException
+from airflow.sdk.exceptions import (
+    AirflowException,
+    AirflowFailException,
+    AirflowNotFoundException,
+)
 from paramiko.ssh_exception import SSHException
 
 from pipeline.lib.sensors.ssh_utils import (
@@ -106,6 +110,29 @@ def test_ssh_execute_too_many_tries(
 
     assert mock_sleep.call_args_list == [call(0)] * 30
     assert ssh_hook.exec_ssh_client_command.call_count == 30
+
+
+@patch("pipeline.lib.sensors.ssh_utils.get_cluster_ssh_hook")
+@patch("pipeline.lib.sensors.ssh_utils.sleep")
+def test_ssh_execute_fail_fast(
+    mock_sleep: MagicMock, mock_get_cluster_ssh_hook: MagicMock
+) -> None:
+    """With fail_fast, ssh_execute gives up after a few tries with an exception that Airflow retries."""
+    # given
+    ssh_hook = MagicMock()
+    ssh_hook.exec_ssh_client_command.side_effect = SSHException(
+        "Authentication failed."
+    )
+    mock_get_cluster_ssh_hook.return_value = ssh_hook
+
+    # when
+    with pytest.raises(AirflowException) as exc_info:
+        ssh_execute("my_command", SSH_PREFIX, fail_fast=True)
+
+    # AirflowFailException is an AirflowException, but would not be retried
+    assert not isinstance(exc_info.value, AirflowFailException)
+    assert mock_sleep.call_args_list == [call(0), call(60), call(120)]
+    assert ssh_hook.exec_ssh_client_command.call_count == 3
 
 
 @patch("pipeline.lib.sensors.ssh_utils.get_cluster_ssh_hook")

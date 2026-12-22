@@ -100,7 +100,12 @@ def create_acquisition_processor_dag(instrument_id: str) -> None:
                     settings_id=settings_id,
                 )
 
-            @task(task_id=Tasks.SUBMIT_JOB)
+            @task(
+                task_id=Tasks.SUBMIT_JOB,
+                retries=Timings.SUBMIT_JOB_RETRIES,
+                retry_exponential_backoff=Timings.SUBMIT_JOB_RETRY_BACKOFF_MULTIPLIER,
+                max_retry_delay=timedelta(minutes=Timings.SUBMIT_JOB_MAX_RETRY_DELAY_M),
+            )
             def submit_job_task(
                 quanting_env: dict, ti: TaskInstance | None = None
             ) -> str:

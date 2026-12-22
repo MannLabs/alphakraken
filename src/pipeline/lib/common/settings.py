@@ -85,6 +85,11 @@ class Timings:
 
     FILE_MOVE_RETRY_DELAY_M: int = 30
 
+    # with the default retry delay of 1 minute, doubling up to the maximum: bridges a cluster outage of about 8 hours
+    SUBMIT_JOB_RETRIES: int = 20
+    SUBMIT_JOB_RETRY_BACKOFF_MULTIPLIER: int = 2
+    SUBMIT_JOB_MAX_RETRY_DELAY_M: int = 30
+
 
 class Concurrency:
     """Concurrency constants."""

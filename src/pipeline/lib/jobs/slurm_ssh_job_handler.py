@@ -42,7 +42,9 @@ class SlurmSSHJobHandler(JobHandler):
             ]
         )
         logging.info(f"Running command: >>>>\n{command}\n<<<< end of command")
-        ssh_return = ssh_execute(command, self._ssh_connection_id_prefix)
+        ssh_return = ssh_execute(
+            command, self._ssh_connection_id_prefix, fail_fast=True
+        )
 
         try:
             job_id = str(int(ssh_return.split("\n")[-1]))

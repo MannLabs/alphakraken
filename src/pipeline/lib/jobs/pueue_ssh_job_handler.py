@@ -143,7 +143,9 @@ class PueueSSHJobHandler(JobHandler):
             quanting_env.raw_file_id,
         )
         logging.info(f"Running command: >>>>\n{command}\n<<<< end of command")
-        ssh_return = ssh_execute(command, self._ssh_connection_id_prefix)
+        ssh_return = ssh_execute(
+            command, self._ssh_connection_id_prefix, fail_fast=True
+        )
 
         try:
             return str(int(ssh_return.split("\n")[-1]))

@@ -32,6 +32,7 @@ from airflow.sdk.exceptions import AirflowFailException
 from docker.errors import ImageNotFound, NotFound
 from docker.models.containers import Container
 
+from pipeline.lib.common.constants import LOG_FILE_NAME
 from pipeline.lib.common.keys import JobStates
 from pipeline.lib.common.quanting_env import QuantingEnv
 from pipeline.lib.jobs.job_handler import JobHandler
@@ -44,8 +45,6 @@ _FORBIDDEN_CONTAINER_NAME_CHARACTERS_PATTERN = r"[^a-zA-Z0-9_.-]"
 
 JOB_LABEL = "alphakraken.job"
 OUTPUT_PATH_LABEL = "alphakraken.internal_output_path"
-
-LOG_FILE_NAME = "log.txt"
 
 # docker reports this instead of a real timestamp for a container that has not finished yet
 UNSET_TIMESTAMP = "0001-01-01"

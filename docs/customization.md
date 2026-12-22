@@ -14,6 +14,7 @@ A new type behaves like `custom`: the settings hold an executable and its parame
 ```
 
 If a job fails, each line of the log file(s) is searched for the regular expressions (Python `re.search`), last line first.
+The stdout and stderr of the software are in `job_log.txt`.
 The first match gives the error code that is shown for the raw file. Without a match, the error is `__UNKNOWN_ERROR`
 (`__NO_LOG_FILE` if there is no log file) and the Airflow task fails, to make new errors visible.
 Without `log_file`, the error is just `FAILED`.

@@ -4,12 +4,14 @@
 # Per entry:
 #   software:      name of the software type. `alphadia`, `msqc` and `skyline` have built-in behaviour, any other behaves like `custom`.
 #   log_file:      (optional) log file to search if a job failed, relative to the output path. Wildcards like */log.txt or **/log*.txt are supported.
+#                  The stdout and stderr of the software are written to `job_log.txt`.
 #   error_mapping: (optional) error code -> regular expression (Python `re.search`) that is searched in each line of the log file, last line first.
 #                  The first matching line determines the error code, the mapping order decides within a line.
 #                  If no line matches, the error is `__UNKNOWN_ERROR` and the task fails.
 
 - software: alphadia
-  log_file: log.txt
+  # log.txt is written by alphaDIA, job_log.txt holds what precedes it (e.g. a missing conda environment)
+  log_file: "*log.txt"
   error_mapping:
     # TODO: these are all BusinessErrors, figure out why it is not handled
     "NO_PSM_FOUND": "NO_PSM_FOUND"
@@ -57,7 +59,7 @@
 - software: skyline
 
 - software: spectronaut
-  log_file: log.txt
+  log_file: job_log.txt
   error_mapping:
     "NOT_VALID_DIA_RUN": "Exit code 11: not a valid DIA run"
     "OUT_OF_MEMORY": "OutOfMemoryException"

@@ -16,12 +16,15 @@ SLURM_QUEUE_STATES_CMD = 'squeue --me --noheader --format="%i %T"'
 
 # relative to the `software` location of the runner's view
 SLURM_JOB_SCRIPT_NAME = "submit_slurm_job.sh"
+# the command of settings with the alphadia software type
+ALPHADIA_RUN_SCRIPT_NAME = "run_alphadia.sh"
 
 # returned as the elapsed time when it cannot be determined (e.g. sacct unavailable)
 DUMMY_TIME_ELAPSED = "00:00:00"
 
-# written by the simple_ssh and pueue engines into the job's output folder
-LOG_FILE_NAME = "log.txt"
+# written by all engines into the job's output folder: stdout and stderr of the software
+# not `log.txt`, which alphaDIA writes itself; for slurm, the name is given by submit_slurm_job.sh
+LOG_FILE_NAME = "job_log.txt"
 # written by the simple_ssh engine only
 LAUNCHER_SCRIPT_STEM = "_alphakraken_job"
 EXIT_CODE_FILE_NAME = ".alphakraken_exit_code"

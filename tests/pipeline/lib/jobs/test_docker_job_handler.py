@@ -371,7 +371,7 @@ class TestGetJobResult:
         # then
         assert job_status == JobStates.COMPLETED
         assert time_elapsed == 522
-        assert (tmp_path / "log.txt").read_bytes() == b"some log output"
+        assert (tmp_path / "job_log.txt").read_bytes() == b"some log output"
 
     def test_get_job_result_should_return_zero_time_for_running_container(
         self, handler: MagicMock, tmp_path: Path

@@ -112,7 +112,7 @@ def test_create_quanting_env(
         "SOFTWARE": "some_software",
         "SOFTWARE_TYPE": "alphadia",
         "METRICS_TYPE": "alphadia",
-        "CUSTOM_COMMAND": "",
+        "CUSTOM_COMMAND": "/some_software_base_path/run_alphadia.sh",
         "_SLURM_CPUS_PER_TASK": 8,
         "_SLURM_MEM": "62G",
         "_SLURM_TIME": "02:00:00",

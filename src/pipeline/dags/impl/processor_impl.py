@@ -10,7 +10,10 @@ from airflow.sdk.exceptions import AirflowFailException
 from airflow.sdk.execution_time.task_runner import RuntimeTaskInstance as TaskInstance
 from airflow.utils.state import TaskInstanceState
 
-from pipeline.lib.common.constants import AlphaDiaConstants
+from pipeline.lib.common.constants import (
+    ALPHADIA_RUN_SCRIPT_NAME,
+    AlphaDiaConstants,
+)
 from pipeline.lib.common.exceptions import (
     QuantingFailedException,
     QuantingFailedKnownErrorException,
@@ -179,9 +182,9 @@ def _create_quanting_env(
 
     custom_command = (
         _prepare_custom_command(settings, substituted_params, view)
-        # all non-alphadia softwares are treated as 'custom command'
-        if settings.software_type not in [SoftwareTypes.ALPHADIA]
-        else ""
+        if settings.software_type != SoftwareTypes.ALPHADIA
+        # takes its parameters from the environment, `software` being the conda environment
+        else str(view.resolve(Locations.SOFTWARE, ALPHADIA_RUN_SCRIPT_NAME))
     )
 
     return QuantingEnv(

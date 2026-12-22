@@ -371,12 +371,18 @@ def submit_job(*, quanting_env_dict: dict, ti: TaskInstance) -> str:
 
     output_path.mkdir(parents=True, exist_ok=True)
 
-    # Before starting the job: nothing that can fail may follow the submission, as a retry
-    # would then find the output folder still empty (job pending) and submit a second job.
-    # TODO: race condition here, e.g. for file in ERROR status
-    raw_file_store.update(quanting_env.raw_file_id, new_status=RawFileStatus.QUANTING)
-
     job_id = start_job(quanting_env, runner_name=quanting_env.runner_name)
+
+    # Nothing may fail the task after the submission: a retry would find the output folder
+    # still empty (job pending) and submit a second job. So a failed status update is only logged.
+    try:
+        raw_file_store.update(
+            quanting_env.raw_file_id, new_status=RawFileStatus.QUANTING
+        )
+    except Exception:
+        logging.exception(
+            f"Could not set status of {quanting_env.raw_file_id} to '{RawFileStatus.QUANTING}'."
+        )
 
     return str(job_id)
 

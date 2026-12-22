@@ -665,8 +665,8 @@ def test_submit_job_executes_ssh_command_and_stores_job_id(
 
     assert result == "12345"
     assert output_dir.exists()
-    # the status must be updated before the job is started
-    assert [c[0] for c in calls.mock_calls] == ["update", "start_job"]
+    # the status must be updated only once the job is submitted
+    assert [c[0] for c in calls.mock_calls] == ["start_job", "update"]
     mock_start_job.assert_called_once_with(
         quanting_env,
         runner_name="slurm",
@@ -674,6 +674,54 @@ def test_submit_job_executes_ssh_command_and_stores_job_id(
     mock_update.assert_called_once_with(
         "test_file.raw", new_status=RawFileStatus.QUANTING
     )
+
+
+@patch("pipeline.dags.impl.processor_impl.start_job")
+@patch("shared.db.raw_files.update")
+def test_submit_job_returns_job_id_if_status_update_fails(
+    mock_update: MagicMock,
+    mock_start_job: MagicMock,
+    tmp_path: Path,
+    make_quanting_env: Callable[..., QuantingEnv],
+) -> None:
+    """Test that a failed status update does not fail the task, as a retry would submit a second job."""
+    # given
+    quanting_env = make_quanting_env(
+        relative_output_path="PID123/out_test_file.raw/alphadia"
+    )
+    mock_start_job.return_value = "12345"
+    mock_update.side_effect = RuntimeError("db down")
+
+    # when
+    with container_locations(output=str(tmp_path)):
+        result = submit_job(quanting_env_dict=quanting_env.to_dict(), ti=_submit_ti())
+
+    assert result == "12345"
+
+
+@patch("pipeline.dags.impl.processor_impl.start_job")
+@patch("shared.db.raw_files.update")
+def test_submit_job_keeps_status_if_submission_fails(
+    mock_update: MagicMock,
+    mock_start_job: MagicMock,
+    tmp_path: Path,
+    make_quanting_env: Callable[..., QuantingEnv],
+) -> None:
+    """Test that the status is not set to quanting if no job was submitted."""
+    # given
+    quanting_env = make_quanting_env(
+        relative_output_path="PID123/out_test_file.raw/alphadia"
+    )
+    mock_start_job.side_effect = AirflowFailException("cluster down")
+
+    # when
+    with (
+        container_locations(output=str(tmp_path)),
+        pytest.raises(AirflowFailException),
+    ):
+        submit_job(quanting_env_dict=quanting_env.to_dict(), ti=_submit_ti())
+
+    mock_update.assert_not_called()
 
 
 @patch("pipeline.dags.impl.processor_impl.get_airflow_variable")

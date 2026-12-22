@@ -59,6 +59,6 @@
 - software: spectronaut
   log_file: log.txt
   error_mapping:
-    "NOT_VALID_DIA_RUN": "Exit code 11: not a valid DIA run",
-    "OUT_OF_MEMORY": "OutOfMemoryException",
-    "NO_BGMS_MS2_FILES": "No bgms MS2 files",
+    "NOT_VALID_DIA_RUN": "Exit code 11: not a valid DIA run"
+    "OUT_OF_MEMORY": "OutOfMemoryException"
+    "NO_BGMS_MS2_FILES": "No bgms MS2 files"

@@ -107,6 +107,13 @@ class Concurrency:
 
     MAXNO_MOVE_RAW_FILE_TASKS_PER_DAG: int = 1
 
+    # limit the worker slots that waiting submissions can occupy while the cluster is not reachable
+    MAXNO_SUBMIT_JOB_TASKS_PER_DAG: int = 4
+
+    # backup comes before processing: needs to be larger than the time-based weights of the
+    # acquisition_processor tasks (minute of the year, < 527041)
+    ACQUISITION_HANDLER_PRIORITY_WEIGHT: int = 5_000_000
+
 
 INSTRUMENT_SETTINGS_DEFAULTS = {
     InstrumentKeys.SKIP_PROCESSING: False,

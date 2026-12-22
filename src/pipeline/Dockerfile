@@ -37,5 +37,6 @@ RUN pip install --no-cache-dir "apache-airflow==${AIRFLOW_VERSION}" \
 COPY src/pipeline/__init__.py /opt/airflow/src/pipeline/__init__.py
 COPY src/pipeline/dags /opt/airflow/src/pipeline/dags
 COPY src/pipeline/lib /opt/airflow/src/pipeline/lib
+COPY src/pipeline/plugins /opt/airflow/src/pipeline/plugins
 # COPY src/pipeline/config /opt/airflow/config  # comment in once config folder is being used
 COPY src/shared /opt/airflow/src/shared

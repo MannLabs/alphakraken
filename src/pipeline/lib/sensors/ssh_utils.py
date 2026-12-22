@@ -36,7 +36,7 @@ def ssh_execute(
     Each retry uses the next connection. Exit status 254 retries right away, as the
     next connection usually works; other failures wait increasingly long.
 
-    :param fail_fast: If True, give up after a few tries with an exception that lets Airflow retry the task.
+    :param fail_fast: If True, give up after a few tries without waiting in between, with an exception that lets Airflow retry the task.
     :raises AirflowFailException: If the command failed too often.
     :raises AirflowException: If the command failed too often and `fail_fast` is True.
     """
@@ -55,7 +55,7 @@ def ssh_execute(
 
         sleep(retry_delay_s)
         call_count += 1
-        retry_delay_s = CLUSTER_SSH_RETRY_DELAY_S * call_count
+        retry_delay_s = 0 if fail_fast else CLUSTER_SSH_RETRY_DELAY_S * call_count
 
         ssh_hook = None
         try:

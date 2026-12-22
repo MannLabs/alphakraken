@@ -31,12 +31,12 @@ from pipeline.lib.common.keys import (
     TaskGroups,
     Tasks,
 )
+from pipeline.lib.common.priority_weight import NEWEST_FIRST_PRIORITY_WEIGHT_STRATEGY
 from pipeline.lib.common.settings import (
     Concurrency,
     Timings,
     get_instrument_ids_with_value,
 )
-from pipeline.lib.common.utils import get_minutes_since_fixed_time_point
 from pipeline.lib.sensors.ssh_sensor import (
     WaitForJobFinishSensor,
     WaitForJobStartSensor,
@@ -64,9 +64,10 @@ def create_acquisition_processor_dag(instrument_id: str) -> None:
             "queue": f"{AIRFLOW_QUEUE_PREFIX}{instrument_id}",
             # this callback is executed when tasks fail
             "on_failure_callback": on_failure_callback,
-            # make sure that downstream tasks are executed before any upstream tasks
-            # cf. https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/priority-weight.html
-            "weight_rule": "upstream",
+            # process the newest files first (last in, first out)
+            # reference rule by the import path, not an instance: the DAG definition would hold the memory address
+            # of the instance and thus change with every parse
+            "weight_rule": NEWEST_FIRST_PRIORITY_WEIGHT_STRATEGY,
         },
         description="Process acquired files and add metrics to DB.",
         catchup=False,
@@ -75,11 +76,7 @@ def create_acquisition_processor_dag(instrument_id: str) -> None:
     ) as dag:
         dag.doc_md = __doc__
 
-        @task(
-            task_id=Tasks.RESOLVE_SETTINGS,
-            # make the youngest created task the one with the highest prio (last in, first out)
-            priority_weight=get_minutes_since_fixed_time_point(),
-        )
+        @task(task_id=Tasks.RESOLVE_SETTINGS)
         def resolve_settings_task(params: dict | None = None) -> list[str]:
             """Resolve which settings apply and return list of settings IDs."""
             assert params is not None
@@ -105,6 +102,7 @@ def create_acquisition_processor_dag(instrument_id: str) -> None:
                 retries=Timings.SUBMIT_JOB_RETRIES,
                 retry_exponential_backoff=Timings.SUBMIT_JOB_RETRY_BACKOFF_MULTIPLIER,
                 max_retry_delay=timedelta(minutes=Timings.SUBMIT_JOB_MAX_RETRY_DELAY_M),
+                max_active_tis_per_dag=Concurrency.MAXNO_SUBMIT_JOB_TASKS_PER_DAG,
             )
             def submit_job_task(
                 quanting_env: dict, ti: TaskInstance | None = None

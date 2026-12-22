@@ -105,6 +105,7 @@ def create_acquisition_processor_dag(instrument_id: str) -> None:
                 retries=Timings.SUBMIT_JOB_RETRIES,
                 retry_exponential_backoff=Timings.SUBMIT_JOB_RETRY_BACKOFF_MULTIPLIER,
                 max_retry_delay=timedelta(minutes=Timings.SUBMIT_JOB_MAX_RETRY_DELAY_M),
+                max_active_tis_per_dag=Concurrency.MAXNO_SUBMIT_JOB_TASKS_PER_DAG,
             )
             def submit_job_task(
                 quanting_env: dict, ti: TaskInstance | None = None

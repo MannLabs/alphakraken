@@ -59,6 +59,7 @@ def create_acquisition_handler_dag(instrument_id: str) -> None:
             # finish tasks before tackling new ones, otherwise on catch up all hashsums would be calculated first before any copying
             # cf. https://airflow.apache.org/docs/apache-airflow/2.10.5/administration-and-deployment/priority-weight.html
             "weight_rule": "upstream",
+            "priority_weight": Concurrency.ACQUISITION_HANDLER_PRIORITY_WEIGHT,
         },
         description="Watch acquisition, handle raw files and trigger follow-up DAGs on demand.",
         catchup=False,

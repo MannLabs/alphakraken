@@ -2,13 +2,15 @@
 
 from datetime import timedelta
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
 from airflow.models import DagBag
 from airflow.sdk import Connection
+from airflow.task.priority_strategy import validate_and_load_priority_weight_strategy
 
-from pipeline.lib.common.settings import Timings
+from pipeline.lib.common.settings import Concurrency, Timings
 
 DAG_FOLDER = Path(__file__).parents[3] / "src/pipeline/dags"
 
@@ -98,6 +100,29 @@ def test_submit_job_waits_for_the_cluster_outside_of_a_worker_slot(
     assert task.max_retry_delay == timedelta(
         minutes=Timings.SUBMIT_JOB_MAX_RETRY_DELAY_M
     )
+    assert task.max_active_tis_per_dag == Concurrency.MAXNO_SUBMIT_JOB_TASKS_PER_DAG
+
+
+def test_backup_has_priority_over_processing(dagbag: DagBag) -> None:
+    """Test that every acquisition_handler task outranks every acquisition_processor task, but not the watcher."""
+    # when
+    handler_weights, processor_weights, watcher_weights = (
+        [
+            validate_and_load_priority_weight_strategy(task.weight_rule).get_weight(
+                SimpleNamespace(task=task)  # type: ignore[ty:invalid-argument-type]
+            )
+            for task in dagbag.get_dag(dag_id=dag_id).tasks
+        ]
+        for dag_id in [
+            "acquisition_handler._test1_",
+            "acquisition_processor._test1_",
+            "instrument_watcher._test1_",
+        ]
+    )
+
+    # then
+    assert min(handler_weights) > max(processor_weights)
+    assert max(watcher_weights) > max(handler_weights)
 
 
 def test_dag_load_file_mover(dagbag: DagBag) -> None:

@@ -1,5 +1,6 @@
 """Test thats DAGs are correctly loaded."""
 
+import json
 from datetime import timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -8,9 +9,10 @@ from unittest.mock import patch
 import pytest
 from airflow.models import DagBag
 from airflow.sdk import Connection
+from airflow.serialization.serialized_objects import DagSerialization
 from airflow.task.priority_strategy import validate_and_load_priority_weight_strategy
 
-from pipeline.lib.common.priority_weight import NewestFirstPriorityWeightStrategy
+from pipeline.lib.common.priority_weight import NEWEST_FIRST_PRIORITY_WEIGHT_STRATEGY
 from pipeline.lib.common.settings import Concurrency, Timings
 
 DAG_FOLDER = Path(__file__).parents[3] / "src/pipeline/dags"
@@ -127,15 +129,19 @@ def test_backup_has_priority_over_processing(dagbag: DagBag) -> None:
 
 
 def test_processor_dag_does_not_change_between_parses(dagbag: DagBag) -> None:
-    """Test that the weights of the acquisition_processor tasks are not part of the DAG definition."""
+    """Test that the acquisition_processor definition holds neither a weight nor a memory address.
+
+    Either would give a new DAG version with every parse.
+    """
+    dag = dagbag.get_dag(dag_id="acquisition_processor._test1_")
+
     # when
-    tasks = dagbag.get_dag(dag_id="acquisition_processor._test1_").tasks
+    serialized_dag = json.dumps(DagSerialization.to_dict(dag))
 
     # then
-    assert {task.priority_weight for task in tasks} == {1}
-    assert {type(task.weight_rule) for task in tasks} == {
-        NewestFirstPriorityWeightStrategy
-    }
+    assert {task.priority_weight for task in dag.tasks} == {1}
+    assert " object at 0x" not in serialized_dag
+    assert NEWEST_FIRST_PRIORITY_WEIGHT_STRATEGY in serialized_dag
 
 
 def test_dag_load_file_mover(dagbag: DagBag) -> None:

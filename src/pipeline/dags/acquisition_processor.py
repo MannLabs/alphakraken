@@ -31,7 +31,7 @@ from pipeline.lib.common.keys import (
     TaskGroups,
     Tasks,
 )
-from pipeline.lib.common.priority_weight import NewestFirstPriorityWeightStrategy
+from pipeline.lib.common.priority_weight import NEWEST_FIRST_PRIORITY_WEIGHT_STRATEGY
 from pipeline.lib.common.settings import (
     Concurrency,
     Timings,
@@ -65,7 +65,9 @@ def create_acquisition_processor_dag(instrument_id: str) -> None:
             # this callback is executed when tasks fail
             "on_failure_callback": on_failure_callback,
             # process the newest files first (last in, first out)
-            "weight_rule": NewestFirstPriorityWeightStrategy(),
+            # reference rule by the import path, not an instance: the DAG definition would hold the memory address
+            # of the instance and thus change with every parse
+            "weight_rule": NEWEST_FIRST_PRIORITY_WEIGHT_STRATEGY,
         },
         description="Process acquired files and add metrics to DB.",
         catchup=False,

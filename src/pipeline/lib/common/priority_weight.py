@@ -23,3 +23,6 @@ class NewestFirstPriorityWeightStrategy(PriorityWeightStrategy):
         now = datetime.now(tz=pytz.utc)
         start_of_year = datetime(now.year, 1, 1, tzinfo=pytz.utc)
         return int((now - start_of_year).total_seconds() // _SECONDS_PER_MINUTE)
+
+
+NEWEST_FIRST_PRIORITY_WEIGHT_STRATEGY = f"{NewestFirstPriorityWeightStrategy.__module__}.{NewestFirstPriorityWeightStrategy.__qualname__}"

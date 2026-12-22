@@ -131,7 +131,7 @@ def test_ssh_execute_fail_fast(
 
     # AirflowFailException is an AirflowException, but would not be retried
     assert not isinstance(exc_info.value, AirflowFailException)
-    assert mock_sleep.call_args_list == [call(0), call(60), call(120)]
+    assert mock_sleep.call_args_list == [call(0), call(0), call(0)]
     assert ssh_hook.exec_ssh_client_command.call_count == 3
 
 

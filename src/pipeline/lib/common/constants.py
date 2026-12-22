@@ -8,6 +8,9 @@ CLUSTER_SSH_COMMAND_TIMEOUT = 60
 # upper bound when probing for connections `<prefix>_1`, `<prefix>_2`, ...
 CLUSTER_SSH_MAX_CONNECTIONS = 50
 CLUSTER_SSH_RETRY_DELAY_S = 60
+CLUSTER_SSH_MAX_TRIES = 30
+# enough for the known flaky cases; a longer outage is bridged by the retries of the task
+CLUSTER_SSH_MAX_TRIES_FAIL_FAST = 3
 # returned with empty output right after a successful login; the next connection usually works
 CLUSTER_SSH_EXIT_STATUSES_RETRY_IMMEDIATELY = [254]
 

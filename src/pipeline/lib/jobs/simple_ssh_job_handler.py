@@ -217,7 +217,9 @@ class SimpleSSHJobHandler(JobHandler):
             remote_output_path / self._dialect.launcher_script_file_name
         )
         logging.info(f"Running command: >>>>\n{command}\n<<<< end of command")
-        ssh_return = ssh_execute(command, self._ssh_connection_id_prefix)
+        ssh_return = ssh_execute(
+            command, self._ssh_connection_id_prefix, fail_fast=True
+        )
 
         try:
             pid = int(ssh_return.split("\n")[-1])

@@ -1,5 +1,6 @@
 """Test thats DAGs are correctly loaded."""
 
+from datetime import timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -79,6 +80,24 @@ def test_dag_load_acquisition_processor(dagbag: DagBag) -> None:
         assert dagbag.import_errors == {}
         assert dag is not None
         assert len(dag.tasks) == 8
+
+
+def test_submit_job_waits_for_the_cluster_outside_of_a_worker_slot(
+    dagbag: DagBag,
+) -> None:
+    """Test that submit_job is retried with a growing, capped delay."""
+    # when
+    task = dagbag.get_dag(dag_id="acquisition_processor._test1_").get_task(
+        "processing.submit_job"
+    )
+
+    # then
+    assert task.retries == Timings.SUBMIT_JOB_RETRIES
+    assert task.retry_delay == timedelta(minutes=1)
+    assert task.retry_exponential_backoff == Timings.SUBMIT_JOB_RETRY_BACKOFF_MULTIPLIER
+    assert task.max_retry_delay == timedelta(
+        minutes=Timings.SUBMIT_JOB_MAX_RETRY_DELAY_M
+    )
 
 
 def test_dag_load_file_mover(dagbag: DagBag) -> None:

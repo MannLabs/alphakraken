@@ -56,7 +56,9 @@ def test_start_job_returns_valid_job_id(
         "JID=$(sbatch --cpus-per-task=8 --mem=62G --time=02:00:00 --export=ALL /path/to/slurm_base_path/submit_slurm_job.sh)\n"
         "echo ${JID##* }"
     )
-    mock_ssh_execute.assert_called_once_with(expected_command, SSH_PREFIX)
+    mock_ssh_execute.assert_called_once_with(
+        expected_command, SSH_PREFIX, fail_fast=True
+    )
 
 
 @patch("pipeline.lib.jobs.slurm_ssh_job_handler.ssh_execute")

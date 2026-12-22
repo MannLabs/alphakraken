@@ -53,7 +53,7 @@ def test_start_job_returns_valid_job_id(
         "mkdir -p /pool/output/PID1/out_test_file.raw/test_settings_v1\n"
         "cd /pool/output/PID1/out_test_file.raw/test_settings_v1\n"
         "cat /path/to/slurm_base_path/submit_slurm_job.sh\n"
-        "JID=$(sbatch --cpus-per-task=8 --mem=62G --time=02:00:00 /path/to/slurm_base_path/submit_slurm_job.sh)\n"
+        "JID=$(sbatch --cpus-per-task=8 --mem=62G --time=02:00:00 --export=ALL /path/to/slurm_base_path/submit_slurm_job.sh)\n"
         "echo ${JID##* }"
     )
     mock_ssh_execute.assert_called_once_with(expected_command, SSH_PREFIX)
@@ -76,7 +76,7 @@ def test_start_job_passes_partition_and_node_lists(
     SlurmSSHJobHandler(SLURM_BASE_DIR, SSH_PREFIX).start_job(quanting_env)
 
     assert (
-        "JID=$(sbatch --cpus-per-task=8 --mem=62G --time=02:00:00 --partition=p.a,p.b "
+        "JID=$(sbatch --cpus-per-task=8 --mem=62G --time=02:00:00 --export=ALL --partition=p.a,p.b "
         "--nodelist='n[01-03],n07' --exclude='n[04-05]' /path/to/slurm_base_path/submit_slurm_job.sh)\n"
     ) in mock_ssh_execute.call_args.args[0]
 

@@ -102,6 +102,7 @@ class SlurmSSHJobHandler(JobHandler):
             f"--cpus-per-task={quanting_env.slurm_cpus_per_task}",
             f"--mem={quanting_env.slurm_mem}",
             f"--time={quanting_env.slurm_time}",
+            "--export=ALL",  # required on some clusters to pass the environment variables to the job script
         ]
         # quoted: a node list may contain brackets, which the shell would expand
         if quanting_env.slurm_partition:

@@ -456,6 +456,7 @@ services:
     volumes:
       - *alphakraken-yaml
       - *alerts-yaml
+      - *software-yaml
     logging: *default-logging
     restart: always
 

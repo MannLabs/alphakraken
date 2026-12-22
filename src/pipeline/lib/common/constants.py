@@ -17,7 +17,7 @@ SLURM_QUEUE_STATES_CMD = 'squeue --me --noheader --format="%i %T"'
 # relative to the `software` location of the runner's view
 SLURM_JOB_SCRIPT_NAME = "submit_slurm_job.sh"
 # the command of settings with the alphadia software type
-ALPHADIA_RUN_SCRIPT_NAME = "run_alphadia.sh"
+ALPHADIA_RUN_SCRIPT_PATH = "alphadia/run_alphadia.sh"
 
 # returned as the elapsed time when it cannot be determined (e.g. sacct unavailable)
 DUMMY_TIME_ELAPSED = "00:00:00"

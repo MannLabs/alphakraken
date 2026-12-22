@@ -13,9 +13,10 @@ Changed behavior for failed alphaDIA jobs:
   Adapt alert suppressions or own queries using the old code.
 
 ## Cluster scripts (required)
-`submit_slurm_job.sh` no longer knows AlphaDIA: that part moved to `misc/software/run_alphadia.sh`.
+`submit_slurm_job.sh` no longer knows AlphaDIA: that part moved to `misc/software/alphadia/run_alphadia.sh`.
 Together with the new code, on the cluster:
-1. Copy `run_alphadia.sh` to the `software` location of the `slurm` runner, next to `submit_slurm_job.sh`,
+1. Copy `run_alphadia.sh` to the subfolder `alphadia` of the `software` location of the `slurm` runner
+   (`submit_slurm_job.sh` is in that location),
    executable and writable by administrators only. Without it, every AlphaDIA job fails.
 2. Update `submit_slurm_job.sh`, keeping the local `partition`/`nodelist` and `module` lines.
    If the `module` lines are needed for AlphaDIA only, they can move to `run_alphadia.sh`.

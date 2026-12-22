@@ -211,7 +211,7 @@ docker compose exec nginx nginx -s reload      # or: ./compose.sh restart nginx
 2. Copy the cluster run script `submit_slurm_job.sh` to the `software` location of the `slurm` runner
 (`view.software` in the `runners:` block of `config/alphakraken.${ENV}.yaml`)
 and adapt the `partition` (and optionally `nodelist`) directives.
-For AlphaDIA, copy also `run_alphadia.sh` there and make it executable.
+For AlphaDIA, copy also `alphadia/run_alphadia.sh` there, keeping the subfolder, and make it executable.
 These are the defaults: settings with a partition, node list or excluded nodes ("Resource parameters") override them per job.
 Make sure to update also this file when deploying a new version of the AlphaKraken.
 Keep it writable by operators only: anyone who can edit it can execute arbitrary code as the cluster user.
@@ -557,7 +557,7 @@ The following files need to be edited to customize your deployment:
 - `config/${ENV}.env` (copy of `config/env.template`): set the environment variables for the basic wiring of components
 - `config/alphakraken.${ENV}.yaml` (copy of `config/alphakraken.yaml.template`): set up the paths and add a configuration for each instrument
 - `docker-compose.yaml`: add a worker for each instrument
-- `misc/software/submit_slurm_job.sh` make a cluster-local copy and configure partition and nodelist; `misc/software/run_alphadia.sh` goes next to it
+- `misc/software/submit_slurm_job.sh` make a cluster-local copy and configure partition and nodelist; `misc/software/alphadia/run_alphadia.sh` goes to the subfolder `alphadia` next to it
 
 ### Deploying new code versions
 These steps need to be done on all pipeline nodes.

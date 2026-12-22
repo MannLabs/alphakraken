@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Runs alphaDIA on one raw file: the command of settings with software type `alphadia`.
-# Must be in the `software` location of the runner, next to submit_slurm_job.sh, and executable.
+# Must be in the subfolder `alphadia` of the `software` location of the runner, and executable.
 #
 # SECURITY: keep this file writable by administrators only. AlphaKraken runs it on the cluster
 # for every alphaDIA job, so anyone who can edit it can execute arbitrary code as the cluster user.

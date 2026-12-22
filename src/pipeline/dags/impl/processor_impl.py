@@ -11,7 +11,7 @@ from airflow.sdk.execution_time.task_runner import RuntimeTaskInstance as TaskIn
 from airflow.utils.state import TaskInstanceState
 
 from pipeline.lib.common.constants import (
-    ALPHADIA_RUN_SCRIPT_NAME,
+    ALPHADIA_RUN_SCRIPT_PATH,
     AlphaDiaConstants,
 )
 from pipeline.lib.common.exceptions import (
@@ -184,7 +184,7 @@ def _create_quanting_env(
         _prepare_custom_command(settings, substituted_params, view)
         if settings.software_type != SoftwareTypes.ALPHADIA
         # takes its parameters from the environment, `software` being the conda environment
-        else str(view.resolve(Locations.SOFTWARE, ALPHADIA_RUN_SCRIPT_NAME))
+        else str(view.resolve(Locations.SOFTWARE, ALPHADIA_RUN_SCRIPT_PATH))
     )
 
     return QuantingEnv(

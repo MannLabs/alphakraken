@@ -321,13 +321,18 @@ def _get_slurm_job_id_from_log(output_path: Path) -> str | None:
     return None
 
 
-def submit_job(
-    *,
-    quanting_env_dict: dict,
-) -> str:
+def _is_automatic_retry(ti: TaskInstance) -> bool:
+    """Return whether the current attempt is a retry by Airflow, i.e. not the first one since the task was created or cleared."""
+    # when a task is cleared, Airflow sets `max_tries` to the last try number plus the retries
+    first_try_number = ti.max_tries - (ti.task.retries or 0) + 1
+    return ti.try_number > first_try_number
+
+
+def submit_job(*, quanting_env_dict: dict, ti: TaskInstance) -> str:
     """Run a job on the cluster.
 
     :param quanting_env_dict: The quanting environment as a dict, as received via XCom.
+    :param ti: The Airflow TaskInstance, used to tell an automatic retry from a manual restart.
     :return: The Slurm job ID as a string.
     """
     quanting_env = QuantingEnv.from_dict(quanting_env_dict)
@@ -336,16 +341,16 @@ def submit_job(
 
     # upfront check 2
     output_path = get_internal_output_path() / quanting_env.relative_output_path
-    if output_path.exists():
+    # An empty folder on an automatic retry is the leftover of an attempt that failed before submitting the job.
+    # Not accepted after a manual restart: the job of the previous attempt could be pending, i.e. not have written anything yet.
+    if output_path.exists() and not (
+        _is_automatic_retry(ti) and not any(output_path.iterdir())
+    ):
         msg = f"Output path {output_path} already exists with different content."
         output_exists_mode = get_airflow_variable(
             AirflowVars.OUTPUT_EXISTS_MODE, "raise"
         )
-        if output_exists_mode == "overwrite":
-            logging.warning(
-                f"{msg} Overwriting it because Airflow variable output_exists_mode='overwrite' is set."
-            )
-        elif output_exists_mode == "associate":
+        if output_exists_mode == "associate":
             logging.warning(f"{msg} Trying to associate job.")
 
             if (extracted_job_id := _get_slurm_job_id_from_log(output_path)) is None:
@@ -354,23 +359,24 @@ def submit_job(
 
             logging.warning(f"Assuming job id {extracted_job_id}...")
             return str(extracted_job_id)
-        elif output_exists_mode == "add":
-            # Normally unreachable: prepare_job already suffixed the path to a non-existent name.
+        if output_exists_mode == "add":
+            # prepare_job suffixes the path to a non-existent name, so this task was restarted on its own
             raise AirflowFailException(
-                f"{msg} although Airflow variable output_exists_mode='add' should have created a unique name."
+                f"{msg} With Airflow variable output_exists_mode='add', restart the task '{Tasks.PREPARE_JOB}' instead of this one."
             )
-        else:
-            raise AirflowFailException(
-                f"{msg} Remove it before restarting the quanting or set Airflow variable 'output_exists_mode' "
-                f"to 'overwrite', 'associate', or 'add' (got '{output_exists_mode}')"
-            )
+        raise AirflowFailException(
+            f"{msg} Remove it and restart this task, or set Airflow variable 'output_exists_mode' to 'associate', "
+            f"or to 'add' and restart the task '{Tasks.PREPARE_JOB}' (got '{output_exists_mode}')"
+        )
 
     output_path.mkdir(parents=True, exist_ok=True)
 
-    job_id = start_job(quanting_env, runner_name=quanting_env.runner_name)
-
+    # Before starting the job: nothing that can fail may follow the submission, as a retry
+    # would then find the output folder still empty (job pending) and submit a second job.
     # TODO: race condition here, e.g. for file in ERROR status
     raw_file_store.update(quanting_env.raw_file_id, new_status=RawFileStatus.QUANTING)
+
+    job_id = start_job(quanting_env, runner_name=quanting_env.runner_name)
 
     return str(job_id)
 

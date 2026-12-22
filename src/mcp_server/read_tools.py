@@ -27,12 +27,13 @@ from shared.api.api_responses import (
     UserResponse,
 )
 from shared.config.runners import RUNNERS
+from shared.config.software import SOFTWARE
 from shared.db import raw_files as raw_file_store
 from shared.db import status as status_store
 from shared.domain.errors import InvalidInputError
 from shared.domain.metrics import GRADIENT_LENGTH_KEY
 from shared.domain.settings import selectable_metrics_types
-from shared.keys import SOFTWARE_TYPE_TO_DEFAULT_RESOURCE_PARAMS, SoftwareTypes
+from shared.keys import SOFTWARE_TYPE_TO_DEFAULT_RESOURCE_PARAMS
 from shared.paths.display_paths import get_display_backup_path
 from shared.settings.runner_checks import check_runner_supports_software_type
 from shared.settings.scope_resolver import known_scopes
@@ -393,7 +394,7 @@ def get_options() -> Options:
     `runners`: each runner with the software types it can run. `scopes`: the scopes of an
     assignment, i.e. `*` for all instruments, the instrument types and the instrument IDs.
     """
-    software_types = SoftwareTypes.get_values()
+    software_types = list(SOFTWARE)
     return Options(
         software_types=[
             SoftwareTypeOption(

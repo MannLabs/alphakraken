@@ -1,0 +1,66 @@
+# The software types that settings can have, the same for all environments.
+# Mounted read-only into the Airflow, webapp, REST API and MCP server containers: after a change, restart them (no rebuild needed).
+#
+# Per entry:
+#   software:      name of the software type. `alphadia`, `msqc` and `skyline` have built-in behaviour, any other behaves like `custom`.
+#   log_file:      (optional) log file to search if a job failed, relative to the output path. Wildcards like */log.txt or **/log*.txt are supported.
+#                  The stdout and stderr of the software are written to `job_log.txt`.
+#   error_mapping: (optional) error code -> regular expression (Python `re.search`) that is searched in each line of the log file, last line first.
+#                  The first matching line determines the error code, the mapping order decides within a line.
+#                  If no line matches, the error is `__UNKNOWN_ERROR` and the task fails.
+
+- software: alphadia
+  # log.txt is written by alphaDIA, job_log.txt holds what precedes it (e.g. a missing conda environment)
+  log_file: "*log.txt"
+  error_mapping:
+    # TODO: these are all BusinessErrors, figure out why it is not handled
+    "NO_PSM_FOUND": "NO_PSM_FOUND"
+    "TOO_FEW_PSM": "TOO_FEW_PSM"
+    "NO_PSM_FILES_FOUND": "NO_PSM_FILES_FOUND"
+    "TOO_FEW_PROTEINS": "TOO_FEW_PROTEINS"
+    "NO_OPTIMIZATION_LOCK_TARGET": "NO_OPTIMIZATION_LOCK_TARGET"
+    "NOT_VALID_DIA_DATA": "NOT_VALID_DIA_DATA"
+    "_CANNOT_FIND_ITEM": 'Cannot find item \[Idx\] within the current storage'
+    "_FAILED_TO_DETERMINE_DIA_CYCLE": "Failed to determine start of DIA cycle"
+    "_RUN_HEADER_EX": "RunHeaderEx"
+    "_ARRAY_ERROR": "array must not contain infs or NaNs"
+    "_FRAGMENT_MZ_TOLERANCE_MUST_BE_LESS_THAN": "fragment_mz_tolerance must be less than"
+    "_PRECURSOR_MZ_TOLERANCE_MUST_BE_LESS_THAN": "precursor_mz_tolerance must be less than"
+    "_NEED_AT_LEAST_ONE_ARRAY": "need at least one array to concatenate"
+    "_NO_OBJECTS_TO_CONCATENATE": "No objects to concatenate"
+    "_DATA_IN_LOW_DIM_SUBSPACE": "The data appears to lie in a lower-dimensional subspace of the space in which it is expressed"
+    "_NO_CONSISTENT_SUBCYCLE_LENGTH": "No consistent subcycle length"
+    "_TRAIN_SET_WILL_BE_EMPTY": "the resulting train set will be empty"
+    "_CYCLE_NOT_CONSISTENT": "but does not consistent"
+    "_NO_PSM_FILES": "No psm files accumulated" # will become a known error in alphadia >1.7.2
+    "_COMBINED_PSM_FILE_EMPTY": "combined psm file is empty, can't continue"
+    "_NOT_DIA_DATA": "'TimsTOFTranspose' object has no attribute '_cycle'" # will become a known error in alphadia >1.7.2
+    # these 3 should be fixed:
+    # "_KEY_MISSING_RT_CALIBRATED": "ERROR: 'rt_calibrated'"  # deliberately include "ERROR" here to be more specific
+    # "_KEY_MISSING_MZ_CALIBRATED": "ERROR: 'mz_calibrated'"  # deliberately include "ERROR" here to be more specific
+    # "_KEY_MISSING_MOBILITY_CALIBRATED": "ERROR: 'mobility_calibrated'"  # deliberately include "ERROR" here to be more specific
+    "_FIRST_ARRAY_ELEMENT_EMPTY": "first array argument cannot be empty"
+    "_ARGMAX_OF_EMPTY_SEQUENCE": "attempt to get argmax of an empty sequence"
+    "_INTERNAL_ERROR_CANDIDATE_CONFIG": "'CandidateConfig' object has no attribute 'reporter'"
+    "_SINGULAR_MATRIX": "Matrix is singular to machine precision"
+    "_READ_BEYOND_STREAM1": "ERROR: Attempt to read beyond end of scan stream" # sciex
+    "_READ_BEYOND_STREAM2": 'ERROR: Unable to read beyond the end of the stream\.' # sciex
+    "_OUT_OF_BOUNDS": "single positional indexer is out-of-bounds" # bruker
+    # the following are deliberately not included as they require a manual check:
+    # "_FILE_IS_NOT_A_DATABASE": "file is not a database" # corrupt file? -> check if something went wrong with copying
+    # "_COULD_NOT_OPEN_FILE": "could not be opened, is the file accessible" # hints at nonexisting file -> manual intervention?
+    # "_OBJECT_REFERENCE_NOT_SET": "Object reference not set to an instance of an object" # corrupt file? -> check if something went wrong with copying
+    # deliberately not including "DivisionByZero" here as it is too generic
+
+- software: custom
+
+- software: msqc
+
+- software: skyline
+
+- software: spectronaut
+  log_file: job_log.txt
+  error_mapping:
+    "NOT_VALID_DIA_RUN": "Exit code 11: not a valid DIA run"
+    "OUT_OF_MEMORY": "OutOfMemoryException"
+    "NO_BGMS_MS2_FILES": "No bgms MS2 files"

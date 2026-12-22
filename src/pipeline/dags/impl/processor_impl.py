@@ -2,6 +2,7 @@
 
 import json
 import logging
+import re
 from collections import defaultdict
 from pathlib import Path, PurePath
 
@@ -10,7 +11,7 @@ from airflow.sdk.execution_time.task_runner import RuntimeTaskInstance as TaskIn
 from airflow.utils.state import TaskInstanceState
 
 from pipeline.lib.common.constants import (
-    ERROR_CODE_TO_STRING,
+    ALPHADIA_RUN_SCRIPT_PATH,
     AlphaDiaConstants,
 )
 from pipeline.lib.common.exceptions import (
@@ -45,6 +46,7 @@ from pipeline.lib.jobs.job_handler import (
     start_job,
 )
 from shared.config.runners import get_runner
+from shared.config.software import SOFTWARE
 from shared.db import metrics as metrics_store
 from shared.db import project_settings as project_settings_store
 from shared.db import raw_files as raw_file_store
@@ -180,9 +182,9 @@ def _create_quanting_env(
 
     custom_command = (
         _prepare_custom_command(settings, substituted_params, view)
-        # all non-alphadia softwares are treated as 'custom command'
-        if settings.software_type not in [SoftwareTypes.ALPHADIA]
-        else ""
+        if settings.software_type != SoftwareTypes.ALPHADIA
+        # takes its parameters from the environment, `software` being the conda environment
+        else str(view.resolve(Locations.SOFTWARE, ALPHADIA_RUN_SCRIPT_PATH))
     )
 
     return QuantingEnv(
@@ -387,46 +389,56 @@ def _get_custom_error_codes(events_jsonl_file_path: Path) -> list[str]:
     return error_codes
 
 
-def _get_other_error_codes(output_path: Path) -> str:
-    """Extract non-custom errors from the alphaDIA logs."""
-    log_file_path = output_path / AlphaDiaConstants.LOG_FILE_NAME
-    if not log_file_path.exists():
-        logging.warning(f"Could not find {log_file_path=}")
+def _get_other_error_codes(
+    output_path: Path, log_file: str, error_mapping: dict[str, re.Pattern[str]]
+) -> str:
+    """Extract the error code from the log files of the software."""
+    log_file_paths = sorted(output_path.glob(log_file))
+    if not log_file_paths:
+        logging.warning(f"Could not find {log_file=} in {output_path=}")
         return CustomAlphaDiaStates.NO_LOG_FILE
 
-    with log_file_path.open() as file:
-        error_lines = [line for line in file if "ERROR" in line]
+    lines = []
+    for log_file_path in log_file_paths:
+        with log_file_path.open() as file:
+            lines.extend(file)
 
-    if not error_lines:
-        return CustomAlphaDiaStates.COULD_NOT_DETERMINE_ERROR
-
-    # alphaDIA logs the detail message as a separate ERROR line after the error code, so scan all
-    for line in reversed(error_lines):
-        logging.info(f"Found error line: {line.strip()}")
-        for error_code, error_string in ERROR_CODE_TO_STRING.items():
-            if error_string in line:
+    # the decisive line is not necessarily the last one (e.g. alphaDIA logs a detail message after the error code)
+    for line in reversed(lines):
+        for error_code, pattern in error_mapping.items():
+            if pattern.search(line):
+                logging.info(f"Found error line: {line.strip()}")
                 return error_code
     return CustomAlphaDiaStates.UNKNOWN_ERROR
 
 
-def get_business_errors(raw_file: RawFile, output_path: Path) -> list[str]:
-    """Extract business errors from the alphaDIA output."""
-    raw_file_progress_subfolder = Path(raw_file.id).stem
-    events_jsonl_path = (
-        output_path
-        / AlphaDiaConstants.PROGRESS_FOLDER_NAME
-        / raw_file_progress_subfolder
-        / AlphaDiaConstants.EVENTS_FILE_NAME
-    )
-
+def get_business_errors(
+    raw_file: RawFile, output_path: Path, software_type: str
+) -> list[str]:
+    """Extract business errors from the output of the software."""
     error_codes = []
-    try:
-        error_codes = _get_custom_error_codes(events_jsonl_path)
-    except FileNotFoundError:
-        logging.warning(f"Could not find {events_jsonl_path=}")
+    if software_type == SoftwareTypes.ALPHADIA:
+        raw_file_progress_subfolder = Path(raw_file.id).stem
+        events_jsonl_path = (
+            output_path
+            / AlphaDiaConstants.PROGRESS_FOLDER_NAME
+            / raw_file_progress_subfolder
+            / AlphaDiaConstants.EVENTS_FILE_NAME
+        )
+        try:
+            error_codes = _get_custom_error_codes(events_jsonl_path)
+        except FileNotFoundError:
+            logging.warning(f"Could not find {events_jsonl_path=}")
 
     if not error_codes:
-        error_codes.append(_get_other_error_codes(output_path))
+        software_config = SOFTWARE.get(software_type)
+        if software_config is None or software_config.log_file is None:
+            return ["FAILED"]
+        error_codes.append(
+            _get_other_error_codes(
+                output_path, software_config.log_file, software_config.error_mapping
+            )
+        )
 
     return error_codes
 
@@ -461,10 +473,9 @@ def check_job_result(*, quanting_env_dict: dict, job_id: str, ti: TaskInstance) 
         output_path = get_internal_output_path() / quanting_env.relative_output_path
 
         if job_status == JobStates.FAILED:
-            if quanting_env.software_type == SoftwareTypes.ALPHADIA:
-                errors = get_business_errors(raw_file, output_path)
-            else:
-                errors = ["FAILED"]
+            errors = get_business_errors(
+                raw_file, output_path, quanting_env.software_type
+            )
         elif job_status == JobStates.TIMEOUT:
             errors = ["TIMEOUT"]
         else:
@@ -485,7 +496,6 @@ def check_job_result(*, quanting_env_dict: dict, job_id: str, ti: TaskInstance) 
         states_to_fail_task = [
             CustomAlphaDiaStates.UNKNOWN_ERROR,
             CustomAlphaDiaStates.NO_LOG_FILE,
-            CustomAlphaDiaStates.COULD_NOT_DETERMINE_ERROR,
         ]
         if any(state in errors for state in states_to_fail_task):
             put_xcom(ti, key=XComKeys.BRANCH_ERRORS, value=";".join(errors))

@@ -30,7 +30,7 @@ Scope: `sandbox` and `production` only. A `local` setup is development, not depl
    instrument ids and profiles — no placeholders they have to resolve themselves.
 5. **You edit config; the operator runs commands.** You may create `config/${ENV}.env` and
    `config/alphakraken.${ENV}.yaml` from `config/env.template` and `config/alphakraken.yaml.template`,
-   and edit them, `config/alerts.yaml`, `config/timings.yaml`, `config/.env-airflow`, `config/.env-mongo`, `docker-compose.yaml`,
+   and edit them, `config/alerts.yaml`, `config/timings.yaml`, `config/software.yaml`, `config/.env-airflow`, `config/.env-mongo`, `docker-compose.yaml`,
    `config/nginx/nginx.conf`, `config/nginx/nginx_no_ssl.conf`. You never run `compose.sh`, `mount.sh`, `docker`,
    `sudo`, or touch `/etc/fstab`.
 6. **Passwords by environment.** `sandbox` holds no valuable data: set simple, obvious passwords
@@ -130,7 +130,7 @@ Map answers to steps. Always in the checklist:
 | Install Docker + `python3`, clone repo at the same commit | every | 0 | `#setting-up-a-new-pipeline-node-workers-andor-infrastructure` |
 | `echo -e "AIRFLOW_UID=$(id -u)" > config/.env-airflow` — per machine, never copied | every | 0 | same |
 | `export ENV=<env>` in every shell that runs `compose.sh`/`mount.sh` | every | 0 | `#deployment` |
-| `config/${ENV}.env` and `config/alphakraken.${ENV}.yaml` exist (copies of the templates, gitignored) with no `<placeholder>` left; `config/alerts.yaml` and `config/timings.yaml` present | every | 0 | `#additional-steps-required-for-initial-sandboxproduction-deployment` |
+| `config/${ENV}.env` and `config/alphakraken.${ENV}.yaml` exist (copies of the templates, gitignored) with no `<placeholder>` left; `config/alerts.yaml`, `config/timings.yaml` and `config/software.yaml` present | every | 0 | `#additional-steps-required-for-initial-sandboxproduction-deployment` |
 | `./misc/setup/bootstrap_airflow.sh --init` (once, ever — db init + Pools + Variables) | db host | 1 | `#one-time-initialization-of-airflow-infrastructure` |
 | Review the bootstrapped Pools and Variables | UI | 1 | `#setup-required-pools` |
 
@@ -142,7 +142,7 @@ Conditional:
 | ≥2 machines | per-host env wiring (see below); bring-up in dependency order (dbs → infrastructure → workers); NTP time sync (`#additional-steps-required-for-initial-sandboxproduction-deployment`) |
 | CIFS shares | `sudo apt install cifs-utils`; `MOUNTS_PATH` **absolute**; create the mount targets first (`mount.sh` will not mount into a missing folder); one `./misc/setup/mount.sh <entity> fstab` per entity, pasted into `/etc/fstab` with passwords (`#set-up-network-bind-mounts`). `airflow_logs` on every machine that runs an airflow container; `backup`, `output` and the skeleton instrument on worker machines. All of them in phase 1 — a missing bind mount target is silently created as an empty local folder, so never defer one. `mount.sh` guards each target with a sentinel file and `chattr +i` (asks for `sudo`), `#protect-against-lost-mounts` |
 | debugging / first try | offer `./misc/setup/mount.sh <entity> mount` instead (`#alternative-non-persistent-mounts`) |
-| Slurm | `submit_slurm_job.sh` copied to the runner's `software` view, with adapted `partition`/`nodelist` (defaults: a settings entry can set partition, node list and excluded nodes per job), writable by operators only; Airflow connection `cluster_ssh_connection_1` — `<ssh_connection_id_prefix>_1`, `_2`, … no gaps (`#setup-ssh-connection`); `runners[].view` paths = *runner view* (phase 1); `misc/software/run_msqc.sh` in the `software` view (phase 3, `#setup-a-custom-software-on-the-cluster`); optionally unpause `cluster_job_poller`, it reduces the polling load on the cluster (phase 6); AlphaDIA env named `alphadia-<version>` + `mono` (phase 4) (`#on-the-compute-nodes-slurm-cluster`, `#setup-alphadia-on-the-cluster`) |
+| Slurm | `submit_slurm_job.sh` (and `alphadia/run_alphadia.sh` for AlphaDIA, executable) copied to the runner's `software` view, with adapted `partition`/`nodelist` (defaults: a settings entry can set partition, node list and excluded nodes per job), writable by operators only; Airflow connection `cluster_ssh_connection_1` — `<ssh_connection_id_prefix>_1`, `_2`, … no gaps (`#setup-ssh-connection`); `runners[].view` paths = *runner view* (phase 1); `misc/software/run_msqc.sh` in the `software` view (phase 3, `#setup-a-custom-software-on-the-cluster`); optionally unpause `cluster_job_poller`, it reduces the polling load on the cluster (phase 6); AlphaDIA env named `alphadia-<version>` + `mono` (phase 4) (`#on-the-compute-nodes-slurm-cluster`, `#setup-alphadia-on-the-cluster`) |
 | `docker` engine | `INSTALL_DOCKER_ENGINE=true` + `DOCKER_GID`; `docker build -t alphakraken-msqc src/msqc-extractor`; no SSH connection needed; settings entry in the webapp with software type `custom` (`#single-machine-deployment-without-compute-nodes`) |
 | `simple_ssh` / `pueue_ssh` | SSH connections `<prefix>_1`, …; the `view` folders mounted on that machine; software type `custom`; for pueue the `pueued` daemon (`#compute-node-reachable-via-ssh`, `#compute-node-with-pueue-reachable-via-ssh`) |
 | no analysis yet | `skip_processing: true` per instrument in the yaml; stop after phase 2 |
@@ -178,7 +178,7 @@ Decide and state, per machine, in the checklist:
 - Ports — only meaningful on the machine that serves them.
 
 Identical on all machines, and copied by hand as git no longer carries them:
-`config/alphakraken.${ENV}.yaml`, `config/alerts.yaml`, `config/timings.yaml` (only if changed) and the edited
+`config/alphakraken.${ENV}.yaml`, `config/alerts.yaml`, `config/timings.yaml`, `config/software.yaml` (only if changed) and the edited
 `docker-compose.yaml`. The yaml files are bind-mounted read-only into the containers: a change
 needs a restart of the services, not a rebuild, and a missing file makes `compose.sh up` fail.
 
@@ -278,7 +278,7 @@ say in the checklist where they will be added.
 
 `config/${ENV}.env` and `config/alphakraken.${ENV}.yaml` are gitignored: they hold the secrets, and
 nothing but the operator carries them to the other machines. Flag what you edited that **is
-tracked by git** (`config/.env-mongo`, `config/alerts.yaml`, `config/timings.yaml`, `docker-compose.yaml`, `config/nginx/*.conf`)
+tracked by git** (`config/.env-mongo`, `config/alerts.yaml`, `config/timings.yaml`, `config/software.yaml`, `docker-compose.yaml`, `config/nginx/*.conf`)
 so a filled-in password is not committed and a conflict on the next `git pull` is no surprise.
 
 ## Step 5 — write `DEPLOYMENT_CHECKLIST.md`
@@ -408,7 +408,7 @@ Use these rather than inventing weaker ones:
 | filling `config/${ENV}.env` | `grep -n '<' config/${ENV}.env` finds no placeholder, no `#…_PASSWORD` line is left commented |
 | filling `config/${ENV}.env` on a non-db machine | from that machine, each db port answers: `nc -z <db-ip-or-fqdn> 27017`, then `5432`, then `6379` |
 | filling `config/${ENV}.env` on a worker machine | once the infrastructure is up: `nc -z <AIRFLOW_APISERVER_HOST> <AIRFLOW_APISERVER_PORT>` |
-| editing `config/alphakraken.${ENV}.yaml`, `config/alerts.yaml` or `config/timings.yaml` | the same file on every machine (`md5sum`), and the affected services restarted |
+| editing `config/alphakraken.${ENV}.yaml`, `config/alerts.yaml`, `config/timings.yaml` or `config/software.yaml` | the same file on every machine (`md5sum`), and the affected services restarted |
 | writing any cross-machine address | it is an IP or an FQDN, and it resolves **from inside a container**, not only in the shell: `docker run --rm busybox ping -c1 <address>` |
 | `compose.sh … up` | `./compose.sh ps` — every service `healthy`/`running`, none restarting; `./compose.sh logs <svc>` free of errors |
 | `dbs` profile | mongo logs show the six users created (`#mongodb-user-management`) |
@@ -418,7 +418,7 @@ Use these rather than inventing weaker ones:
 | the SSH connection | "Test" in the Airflow UI succeeds |
 | unpausing `instrument_watcher.<id>` | its task log lists the real file names from the instrument; rows appear in the webapp |
 | unpausing `acquisition_handler.<id>` | the file lands in the backup location, status reaches `done`, checksum matches |
-| the first MSQC job | the slurm log and `log.txt` exist in the job's output folder and the exit code is 0; `msqc__*` columns are filled in the webapp |
+| the first MSQC job | the slurm log and `job_log.txt` exist in the job's output folder and the exit code is 0; `msqc__*` columns are filled in the webapp |
 | unpausing `file_mover.<id>` (phase 5) | a file moves to the instrument's `Backup` folder, and only then |
 | unpausing `file_remover` (phase 5, one DAG for all instruments) | free space grows as expected on the instruments with a `min_free_space_gb`, the ones with `-1` are untouched |
 | nginx | every URL answers on the ports of the config in use (443 vs. 80), basic auth prompts if enabled, `/healthz` and `/health` answer without credentials; `./compose.sh logs nginx` clean |

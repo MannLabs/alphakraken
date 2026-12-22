@@ -172,7 +172,6 @@ class CustomAlphaDiaStates(metaclass=ConstantsClass):
 
     NO_LOG_FILE: str = "__NO_LOG_FILE"
     UNKNOWN_ERROR: str = "__UNKNOWN_ERROR"
-    COULD_NOT_DETERMINE_ERROR: str = "__COULD_NOT_DETERMINE_ERROR"
 
 
 class AcquisitionMonitorErrors(metaclass=ConstantsClass):

@@ -39,7 +39,7 @@ Not every pipeline node holds every folder: the data directories exist only on t
 ```
 /home/<user>/alphakraken/<env>/           # e.g. /home/kraken-user/alphakraken/production
 ├── alphakraken/                          # the git clone, all commands are run from here
-│   ├── config/                           # <env>.env, alphakraken.<env>.yaml, alerts.yaml, timings.yaml, .env-airflow
+│   ├── config/                           # <env>.env, alphakraken.<env>.yaml, alerts.yaml, timings.yaml, software.yaml, .env-airflow
 │   ├── config/nginx                      # nginx config
 │   ├── airflowdb_data_<env>/             # Airflow postgres data
 │   ├── mongodb_data_<env>/               # MongoDB data
@@ -116,7 +116,7 @@ Only the `local` configuration is part of the repository. For `sandbox`/`product
 cp config/env.template config/${ENV}.env
 cp config/alphakraken.yaml.template config/alphakraken.${ENV}.yaml
 ```
-`config/alphakraken.${ENV}.yaml`, `config/alerts.yaml` and `config/timings.yaml` are mounted read-only into the containers: after a change,
+`config/alphakraken.${ENV}.yaml`, `config/alerts.yaml`, `config/timings.yaml` and `config/software.yaml` are mounted read-only into the containers: after a change,
 restart the services (no rebuild needed).
 
 The pipeline components can be distributed over several pipeline nodes. The only important thing is that there
@@ -211,6 +211,7 @@ docker compose exec nginx nginx -s reload      # or: ./compose.sh restart nginx
 2. Copy the cluster run script `submit_slurm_job.sh` to the `software` location of the `slurm` runner
 (`view.software` in the `runners:` block of `config/alphakraken.${ENV}.yaml`)
 and adapt the `partition` (and optionally `nodelist`) directives.
+For AlphaDIA, copy also `alphadia/run_alphadia.sh` there, keeping the subfolder, and make it executable.
 These are the defaults: settings with a partition, node list or excluded nodes ("Resource parameters") override them per job.
 Make sure to update also this file when deploying a new version of the AlphaKraken.
 Keep it writable by operators only: anyone who can edit it can execute arbitrary code as the cluster user.
@@ -392,7 +393,7 @@ the AlphaDIA jobs.
 Also, don't forget to install `mono` (cf. AlphaDIA Readme).
 
 ### Setup a custom software on the cluster
-Any software with a CLI can be used as analysis software. `submit_slurm_job.sh` runs every software type except `alphadia` as
+Any software with a CLI can be used as analysis software. `submit_slurm_job.sh` runs every software type as
 ```
 <software location>/<software> <config_params>
 ```
@@ -473,7 +474,7 @@ occasionally with `docker container prune --filter label=alphakraken.job`.
 
 ### Compute node reachable via SSH
 For a compute node without Slurm, use a runner with the `simple_ssh` engine.
-The executable named in the `software` field is run directly on that compute node as a background process; its output goes to `log.txt` in the job's output folder,
+The executable named in the `software` field is run directly on that compute node as a background process; its output goes to `job_log.txt` in the job's output folder,
 its exit code to `.alphakraken_exit_code` next to it.
 
 Prerequisites:
@@ -556,14 +557,14 @@ The following files need to be edited to customize your deployment:
 - `config/${ENV}.env` (copy of `config/env.template`): set the environment variables for the basic wiring of components
 - `config/alphakraken.${ENV}.yaml` (copy of `config/alphakraken.yaml.template`): set up the paths and add a configuration for each instrument
 - `docker-compose.yaml`: add a worker for each instrument
-- `misc/software/submit_slurm_job.sh` make a cluster-local copy and configure partition and nodelist
+- `misc/software/submit_slurm_job.sh` make a cluster-local copy and configure partition and nodelist; `misc/software/alphadia/run_alphadia.sh` goes to the subfolder `alphadia` next to it
 
 ### Deploying new code versions
 These steps need to be done on all pipeline nodes.
 Make sure the code is always consistent across all pipeline nodes!
 0. If in doubt that something could break, create a backup copy of the `mongodb_data_${ENV}` and `airflowdb_data_${ENV}` folders (on the pipeline node that hosts the databases).
 1. On each pipeline node, pull the most recent version of the code from the repository using `git pull`.
-2. Check if there are any special changes to be done (e.g. updating `submit_slurm_job.sh` on the cluster,
+2. Check if there are any special changes to be done (e.g. updating `submit_slurm_job.sh` and `run_alphadia.sh` on the cluster,
 new mounts, new environment variables, manual database interventions, ..) and apply them.
 3. (when deploying workers) To avoid copying processes being interrupted, in the Airflow UI set the size of the `file_copy_pool` to 0 and wait until all `copy_raw_file` tasks are finished.
 4. Stop all docker compose services that need to be updated across all pipeline nodes using the `./compose.sh --profile $PROFILE stop` command, once with `$PROFILE` set to `workers`,

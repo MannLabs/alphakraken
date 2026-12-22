@@ -8,6 +8,7 @@ import streamlit as st
 import streamlit.delta_generator
 
 from shared.config.runners import RUNNERS, get_runner
+from shared.config.software import SOFTWARE
 from shared.db import project_settings as project_settings_store
 from shared.db import projects as project_store
 from shared.db import settings as settings_store
@@ -222,7 +223,7 @@ if selected_name_option != CREATE_NEW_OPTION:
 
 
 disable_software_type_selection = "software_type" in prefill_data
-software_type_options = SoftwareTypes.get_values()
+software_type_options = list(SOFTWARE)
 software_type_index = (
     software_type_options.index(prefill_data["software_type"])
     if prefill_data["software_type"] in software_type_options

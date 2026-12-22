@@ -207,7 +207,8 @@ def test_get_options_lists_what_new_settings_and_assignments_can_have() -> None:
         entry["runner_name"]: entry["software_types"] for entry in result["runners"]
     }
     assert runners["slurm"] == list(software_types)
-    assert runners["docker"] == ["custom"]
+    assert "custom" in runners["docker"]
+    assert not {"alphadia", "msqc", "skyline"} & set(runners["docker"])
     assert result["scopes"] == ["*", "thermo", "bruker", "sciex", "_test1_"]
 
 

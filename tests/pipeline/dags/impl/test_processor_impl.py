@@ -38,6 +38,7 @@ from pipeline.lib.common.keys import (
 from pipeline.lib.common.quanting_env import QuantingEnv
 from pipeline.lib.common.settings import _INSTRUMENTS
 from shared.config.runners import RUNNERS, OperatingSystems, Runner, get_runner
+from shared.config.software import load_software
 from shared.domain.raw_files import RawFileStatus
 from shared.keys import JobEngines
 from shared.paths.path_views import Locations, View
@@ -111,7 +112,7 @@ def test_create_quanting_env(
         "SOFTWARE": "some_software",
         "SOFTWARE_TYPE": "alphadia",
         "METRICS_TYPE": "alphadia",
-        "CUSTOM_COMMAND": "",
+        "CUSTOM_COMMAND": "/some_software_base_path/alphadia/run_alphadia.sh",
         "_SLURM_CPUS_PER_TASK": 8,
         "_SLURM_MEM": "62G",
         "_SLURM_TIME": "02:00:00",
@@ -969,6 +970,7 @@ def test_check_job_result_business_error(  # noqa: PLR0913
     mock_get_business_errors.assert_called_once_with(
         mock_raw_file,
         Path("/opt/airflow/mounts/output/PID1/out_test_file.raw/test_settings_v1"),
+        "alphadia",
     )
     mock_add_metrics.assert_called_once_with(
         "test_file.raw",
@@ -1017,6 +1019,7 @@ def test_check_job_result_business_error_raises(  # noqa: PLR0913
     mock_get_business_errors.assert_called_once_with(
         mock_raw_file,
         Path("/opt/airflow/mounts/output/PID1/out_test_file.raw/test_settings_v1"),
+        "alphadia",
     )
     mock_add_metrics.assert_called_once_with(
         "test_file.raw",
@@ -1128,7 +1131,7 @@ def test_get_business_errors_with_valid_errors(tmp_path: Path) -> None:
         '{"name": "other", "error_code": "ERROR3"}\n'
     )
 
-    result = get_business_errors(raw_file, tmp_path)
+    result = get_business_errors(raw_file, tmp_path, "alphadia")
 
     assert result == ["ERROR1", "ERROR2"]
 
@@ -1148,7 +1151,7 @@ def test_get_business_errors_with_no_errors(tmp_path: Path) -> None:
         '{"name": "exception"}\n'
     )
 
-    result = get_business_errors(raw_file, tmp_path)
+    result = get_business_errors(raw_file, tmp_path, "alphadia")
 
     assert result == ["__NO_LOG_FILE"]
 
@@ -1158,7 +1161,7 @@ def test_get_business_errors_file_not_found(tmp_path: Path) -> None:
     raw_file = MagicMock()
     raw_file.id = "test_file.raw"
 
-    result = get_business_errors(raw_file, tmp_path)
+    result = get_business_errors(raw_file, tmp_path, "alphadia")
 
     assert result == ["__NO_LOG_FILE"]
 
@@ -1176,7 +1179,7 @@ def test_get_business_errors_with_unknown_error(tmp_path: Path) -> None:
     log_file = tmp_path / "log.txt"
     log_file.write_text("ERROR: bla\n")
 
-    result = get_business_errors(raw_file, tmp_path)
+    result = get_business_errors(raw_file, tmp_path, "alphadia")
 
     assert result == ["__UNKNOWN_ERROR"]
 
@@ -1193,9 +1196,112 @@ def test_get_business_errors_known_error_before_last_error_line(tmp_path: Path) 
         "ERROR: No PSMs were found during search. Please check the input parameters.\n"
     )
 
-    result = get_business_errors(raw_file, tmp_path)
+    result = get_business_errors(raw_file, tmp_path, "alphadia")
 
     assert result == ["NO_PSM_FOUND"]
+
+
+def test_get_business_errors_matches_line_without_error_marker(tmp_path: Path) -> None:
+    """Test that get_business_errors matches lines regardless of their log level."""
+    raw_file = MagicMock()
+    raw_file.id = "test_file.raw"
+
+    (tmp_path / "log.txt").write_text("INFO: NO_PSM_FOUND\nINFO: done\n")
+
+    result = get_business_errors(raw_file, tmp_path, "alphadia")
+
+    assert result == ["NO_PSM_FOUND"]
+
+
+def test_get_business_errors_log_without_match(tmp_path: Path) -> None:
+    """Test that get_business_errors returns unknown error if no line of the log file matches."""
+    raw_file = MagicMock()
+    raw_file.id = "test_file.raw"
+
+    (tmp_path / "log.txt").write_text("INFO: something\n")
+
+    result = get_business_errors(raw_file, tmp_path, "alphadia")
+
+    assert result == ["__UNKNOWN_ERROR"]
+
+
+_OTHER_SOFTWARE = load_software(
+    [
+        {
+            "software": "other",
+            "log_file": "**/run*.log",
+            "error_mapping": {
+                "LICENSE": r"license (expired|missing)",
+                "EXIT_CODE": r"exit code \d+",
+            },
+        },
+        {"software": "no_log"},
+    ]
+)
+
+
+@patch.dict("pipeline.dags.impl.processor_impl.SOFTWARE", _OTHER_SOFTWARE)
+def test_get_business_errors_other_software_with_wildcard_and_regexp(
+    tmp_path: Path,
+) -> None:
+    """Test that get_business_errors finds a log file by wildcard and matches regular expressions."""
+    raw_file = MagicMock()
+    raw_file.id = "test_file.raw"
+
+    # would yield an alphaDIA error code, but is read for alphadia only
+    progress_dir = tmp_path / "quant" / "test_file"
+    progress_dir.mkdir(parents=True)
+    (progress_dir / "events.jsonl").write_text(
+        '{"name": "exception", "error_code": "ERROR1"}\n'
+    )
+    log_dir = tmp_path / "logs" / "sub"
+    log_dir.mkdir(parents=True)
+    (log_dir / "run_1.log").write_text("the license missing\nstopped\n")
+
+    result = get_business_errors(raw_file, tmp_path, "other")
+
+    assert result == ["LICENSE"]
+
+
+@patch.dict("pipeline.dags.impl.processor_impl.SOFTWARE", _OTHER_SOFTWARE)
+def test_get_business_errors_other_software_last_matching_line_wins(
+    tmp_path: Path,
+) -> None:
+    """Test that get_business_errors returns the error code of the last matching line."""
+    raw_file = MagicMock()
+    raw_file.id = "test_file.raw"
+
+    (tmp_path / "run.log").write_text("license expired\nexit code 12\nbye\n")
+
+    result = get_business_errors(raw_file, tmp_path, "other")
+
+    assert result == ["EXIT_CODE"]
+
+
+@patch.dict("pipeline.dags.impl.processor_impl.SOFTWARE", _OTHER_SOFTWARE)
+def test_get_business_errors_other_software_no_log_file(tmp_path: Path) -> None:
+    """Test that get_business_errors returns no-log-file error if the wildcard matches nothing."""
+    raw_file = MagicMock()
+    raw_file.id = "test_file.raw"
+
+    result = get_business_errors(raw_file, tmp_path, "other")
+
+    assert result == ["__NO_LOG_FILE"]
+
+
+@pytest.mark.parametrize("software_type", ["no_log", "not_in_yaml"])
+@patch.dict("pipeline.dags.impl.processor_impl.SOFTWARE", _OTHER_SOFTWARE)
+def test_get_business_errors_software_without_log_file_config(
+    software_type: str, tmp_path: Path
+) -> None:
+    """Test that get_business_errors returns a plain failure for software without a configured log file."""
+    raw_file = MagicMock()
+    raw_file.id = "test_file.raw"
+    (tmp_path / "log.txt").write_text("NO_PSM_FOUND\n")
+
+    result = get_business_errors(raw_file, tmp_path, software_type)
+
+    assert result == ["FAILED"]
 
 
 @patch("shared.db.metrics.add")

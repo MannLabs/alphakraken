@@ -49,6 +49,12 @@ x-timings-yaml: &timings-yaml
   target: /opt/airflow/alphakraken_config/timings.yaml
   read_only: true
 
+x-software-yaml: &software-yaml
+  type: bind
+  source: ./config/software.yaml
+  target: /opt/airflow/alphakraken_config/software.yaml
+  read_only: true
+
 x-airflow-common: &airflow-common
   build:
     context: .
@@ -108,6 +114,7 @@ x-airflow-common: &airflow-common
     - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
     - *alphakraken-yaml
     - *timings-yaml
+    - *software-yaml
     #    # Uncomment for local development so that changes to DAGs and Tasks are immediately active
     #    # Note that this part is defined another time for the airflow-worker-test1
     #- ./src/pipeline/dags:/opt/airflow/src/pipeline/dags
@@ -304,6 +311,7 @@ services:
       - ./src/pipeline:/sources
       - *alphakraken-yaml
       - *timings-yaml
+      - *software-yaml
     depends_on:
       postgres-service:
         condition: service_healthy
@@ -408,6 +416,7 @@ services:
     restart: always
     volumes:
       - *alphakraken-yaml
+      - *software-yaml
       # Uncomment for local development so that changes to webapp are immediately active
       # - ./src/webapp:/app/src/webapp
       # - ./src/shared:/app/src/shared
@@ -447,6 +456,7 @@ services:
     volumes:
       - *alphakraken-yaml
       - *alerts-yaml
+      - *software-yaml
     logging: *default-logging
     restart: always
 
@@ -472,6 +482,7 @@ services:
       MCP_PORT: 8089
     volumes:
       - *alphakraken-yaml
+      - *software-yaml
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://localhost:8089/health"]
       interval: 30s
@@ -505,6 +516,7 @@ services:
       REST_API_PORT: 8090
     volumes:
       - *alphakraken-yaml
+      - *software-yaml
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://localhost:8090/health"]
       interval: 30s
@@ -531,6 +543,7 @@ services:
       - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
       - *alphakraken-yaml
       - *timings-yaml
+      - *software-yaml
       # to read the output for metrics calculation, write access for creating folders:
       - ${MOUNTS_PATH:?error}/output:/opt/airflow/mounts/output:rw
       # to start quanting containers on this host with the `docker` job engine (cf. DockerJobHandler):
@@ -556,6 +569,7 @@ services:
       - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
       - *alphakraken-yaml
       - *timings-yaml
+      - *software-yaml
       # to write (move) from instrument to instrument Backup folder:
       - ${MOUNTS_PATH:?error}/instruments:/opt/airflow/mounts/instruments:rw
 
@@ -568,6 +582,7 @@ services:
       - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
       - *alphakraken-yaml
       - *timings-yaml
+      - *software-yaml
       # to read from pool backup (for file comparison):
       - ${MOUNTS_PATH:?error}/backup:/opt/airflow/mounts/backup:ro
       # to read from the pool backup before a cutover (for file comparison), cf. docs/deployment.md:
@@ -584,6 +599,7 @@ services:
       - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
       - *alphakraken-yaml
       - *timings-yaml
+      - *software-yaml
 
   # s3 uploader: uploads files to s3
   airflow-worker-s3-uploader:
@@ -594,6 +610,7 @@ services:
       - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
       - *alphakraken-yaml
       - *timings-yaml
+      - *software-yaml
       # to read files to upload
       - ${MOUNTS_PATH:?error}/backup:/opt/airflow/mounts/backup:ro
 
@@ -613,6 +630,7 @@ services:
       - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
       - *alphakraken-yaml
       - *timings-yaml
+      - *software-yaml
       - ${MOUNTS_PATH:?error}/output:/opt/airflow/mounts/output:rw
       # to start quanting containers on this host with the `docker` job engine (cf. DockerJobHandler):
       - /var/run/docker.sock:/var/run/docker.sock
@@ -632,6 +650,7 @@ services:
       - ${MOUNTS_PATH:?error}/airflow_logs:/opt/airflow/logs:rw
       - *alphakraken-yaml
       - *timings-yaml
+      - *software-yaml
       - ${MOUNTS_PATH:?error}/output:/opt/airflow/mounts/output:rw
       # to start quanting containers on this host with the `docker` job engine (cf. DockerJobHandler):
       - /var/run/docker.sock:/var/run/docker.sock

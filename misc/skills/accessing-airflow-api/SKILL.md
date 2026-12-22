@@ -1,12 +1,12 @@
 ---
 name: accessing-airflow-api
-description: Queries a running AlphaKraken Airflow instance (sandbox or production) through its REST API, read-only - component health, DAG runs, failed task instances, task logs, XComs, audit log. Use when troubleshooting a deployed Airflow ("why did task X fail", "is the scheduler healthy", "what happened to this raw file's DAG run", "check the Airflow instance"), or whenever the Airflow UI would be the place to look but only a terminal is available. Not for changing state (triggering, clearing, marking runs) and not for the local test stack's unit tests.
+description: Queries a running AlphaKraken Airflow instance (sandbox or production) through its REST API: component health, DAG runs, failed task instances, task logs, XComs, audit log (read-only), and restarting a failed task after the operator approved it. Use when troubleshooting a deployed Airflow ("why did task X fail", "is the scheduler healthy", "what happened to this raw file's DAG run", "check the Airflow instance", "restart the failed task"), or whenever the Airflow UI would be the place to look but only a terminal is available. Not for other state changes (triggering DAGs, marking runs or tasks, variables) and not for the local test stack's unit tests.
 ---
 
 # Accessing Airflow via its REST API
 
 `scripts/airflow_api.sh` wraps `curl`: it stores a token once, then does authenticated GETs.
-It cannot write. Requires `curl` and `jq`.
+Its only write is restarting a failed task, see *Restarting a failed task*. Requires `curl` and `jq`.
 
 ## Setup
 
@@ -62,6 +62,24 @@ $A "<log path>" | jq -r '.content[] | [(.timestamp // "")[11:23], (.level // "")
 ```
 
 The full traceback is in `.error_detail[].frames`.
+
+## Restarting a failed task
+
+`$A clear-dry-run <dag_id> <run_id> <task_id>` lists what would be restarted, `$A clear <dag_id> <run_id> <task_id>` does it.
+Here the run id is passed as is, **not** encoded. Both are verified against Airflow 3.3.2 code and a fake server only,
+not yet against a live instance: read the output of the first real use closely.
+
+What `clear` does: restarts the task if it is `failed`, together with its downstream tasks that are `failed` or
+`upstream_failed`, and sets the DAG run back to running. Tasks in any other state are left alone.
+
+1. **Find the cause first.** Read the log. Restart only if the error is gone or transient; a restart of a task that
+   fails for the same reason only hides the first log behind a new try.
+2. **Dry run, then ask.** Run `clear-dry-run`, show the operator its output and the exact `clear` command, and wait
+   for their go-ahead. An earlier approval does not cover the next task.
+3. **One task at a time.** Never loop `clear` over a list of failures. Many similar failures have one cause: report it.
+4. **Mind the side effects.** A restart repeats what the task does: `submit_job` submits another cluster job,
+   `move_raw_file` / `remove_raw_files` / `copy_raw_file` touch files on the instrument or the backup. Say so when asking.
+5. **Check afterwards**: list the task instances of the run again and report the new state.
 
 ## Reading the results
 

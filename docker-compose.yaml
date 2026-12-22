@@ -66,6 +66,7 @@ x-airflow-common: &airflow-common
   user: "${AIRFLOW_UID:?error}:0"
   environment: &airflow-common-env
     AIRFLOW__CORE__EXECUTOR: CeleryExecutor
+    AIRFLOW__CORE__PLUGINS_FOLDER: /opt/airflow/src/pipeline/plugins
     # the next three lines define the connection to postgres & redis
     # make sure the passwords don't contain weird characters like '/' or '#'
     AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg://${POSTGRES_USER:?error}:${POSTGRES_PASSWORD:?error}@${POSTGRES_HOST:?error}:${POSTGRES_PORT:?error}/${POSTGRES_DB:?error}
@@ -120,6 +121,7 @@ x-airflow-common: &airflow-common
     #- ./src/pipeline/dags:/opt/airflow/src/pipeline/dags
     #- ./src/pipeline/config:/opt/airflow/config
     #- ./src/pipeline/lib:/opt/airflow/src/pipeline/lib
+    #- ./src/pipeline/plugins:/opt/airflow/src/pipeline/plugins
     #- ./src/shared:/opt/airflow/src/shared
 
 x-airflow-worker:
@@ -556,6 +558,7 @@ services:
       - ./src/pipeline/dags:/opt/airflow/src/pipeline/dags
       - ./src/pipeline/config:/opt/airflow/config
       - ./src/pipeline/lib:/opt/airflow/src/pipeline/lib
+      - ./src/pipeline/plugins:/opt/airflow/src/pipeline/plugins
       - ./src/shared:/opt/airflow/src/shared
 
   ########################################## FILE MOVER/REMOVER WORKERS ##########################################

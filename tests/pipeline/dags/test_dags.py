@@ -10,6 +10,7 @@ from airflow.models import DagBag
 from airflow.sdk import Connection
 from airflow.task.priority_strategy import validate_and_load_priority_weight_strategy
 
+from pipeline.lib.common.priority_weight import NewestFirstPriorityWeightStrategy
 from pipeline.lib.common.settings import Concurrency, Timings
 
 DAG_FOLDER = Path(__file__).parents[3] / "src/pipeline/dags"
@@ -123,6 +124,18 @@ def test_backup_has_priority_over_processing(dagbag: DagBag) -> None:
     # then
     assert min(handler_weights) > max(processor_weights)
     assert max(watcher_weights) > max(handler_weights)
+
+
+def test_processor_dag_does_not_change_between_parses(dagbag: DagBag) -> None:
+    """Test that the weights of the acquisition_processor tasks are not part of the DAG definition."""
+    # when
+    tasks = dagbag.get_dag(dag_id="acquisition_processor._test1_").tasks
+
+    # then
+    assert {task.priority_weight for task in tasks} == {1}
+    assert {type(task.weight_rule) for task in tasks} == {
+        NewestFirstPriorityWeightStrategy
+    }
 
 
 def test_dag_load_file_mover(dagbag: DagBag) -> None:

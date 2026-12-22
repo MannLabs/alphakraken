@@ -111,7 +111,7 @@ class Concurrency:
     MAXNO_SUBMIT_JOB_TASKS_PER_DAG: int = 4
 
     # backup comes before processing: needs to be larger than the time-based weights of the
-    # acquisition_processor tasks (about 1.6e6 in 2026, growing by 0.5e6 per year)
+    # acquisition_processor tasks (minute of the year, < 527041)
     ACQUISITION_HANDLER_PRIORITY_WEIGHT: int = 5_000_000
 
 

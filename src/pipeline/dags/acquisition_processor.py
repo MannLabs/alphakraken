@@ -31,12 +31,12 @@ from pipeline.lib.common.keys import (
     TaskGroups,
     Tasks,
 )
+from pipeline.lib.common.priority_weight import NewestFirstPriorityWeightStrategy
 from pipeline.lib.common.settings import (
     Concurrency,
     Timings,
     get_instrument_ids_with_value,
 )
-from pipeline.lib.common.utils import get_minutes_since_fixed_time_point
 from pipeline.lib.sensors.ssh_sensor import (
     WaitForJobFinishSensor,
     WaitForJobStartSensor,
@@ -64,9 +64,8 @@ def create_acquisition_processor_dag(instrument_id: str) -> None:
             "queue": f"{AIRFLOW_QUEUE_PREFIX}{instrument_id}",
             # this callback is executed when tasks fail
             "on_failure_callback": on_failure_callback,
-            # make sure that downstream tasks are executed before any upstream tasks
-            # cf. https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/priority-weight.html
-            "weight_rule": "upstream",
+            # process the newest files first (last in, first out)
+            "weight_rule": NewestFirstPriorityWeightStrategy(),
         },
         description="Process acquired files and add metrics to DB.",
         catchup=False,
@@ -75,11 +74,7 @@ def create_acquisition_processor_dag(instrument_id: str) -> None:
     ) as dag:
         dag.doc_md = __doc__
 
-        @task(
-            task_id=Tasks.RESOLVE_SETTINGS,
-            # make the youngest created task the one with the highest prio (last in, first out)
-            priority_weight=get_minutes_since_fixed_time_point(),
-        )
+        @task(task_id=Tasks.RESOLVE_SETTINGS)
         def resolve_settings_task(params: dict | None = None) -> list[str]:
             """Resolve which settings apply and return list of settings IDs."""
             assert params is not None

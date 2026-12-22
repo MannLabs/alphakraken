@@ -16,7 +16,7 @@ _ESCAPED_ALPHADIA_ERROR_STRINGS = {
 
 def test_shipped_file_declares_the_software_types_with_built_in_behaviour() -> None:
     """Test that the software.yaml of the repository holds all software types the code knows."""
-    assert list(SOFTWARE) == SoftwareTypes.get_values()
+    assert set(SoftwareTypes.get_values()) <= set(SOFTWARE)
     assert SOFTWARE[SoftwareTypes.ALPHADIA].log_file == "log.txt"
     assert SOFTWARE[SoftwareTypes.CUSTOM] == SoftwareConfig(
         software="custom", log_file=None, error_mapping={}

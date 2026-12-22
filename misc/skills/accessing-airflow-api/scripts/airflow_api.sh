@@ -16,6 +16,10 @@ command="${1:?${USAGE}}"
 if [[ "${command}" == "login" ]]; then
   base_url="${2:?${USAGE}}"
   base_url="${base_url%/}"
+  if [[ ! -t 0 ]]; then
+    echo "login prompts for the password: run it in an interactive terminal." >&2
+    exit 1
+  fi
   read -r -p "Airflow user: " username
   read -r -s -p "Airflow password: " password
   echo
@@ -29,6 +33,10 @@ if [[ "${command}" == "login" ]]; then
   exit
 fi
 
+if [[ ! -f "${SESSION_FILE}" ]]; then
+  echo "No session: run 'airflow_api.sh login <base-url>' first." >&2
+  exit 1
+fi
 { read -r base_url && read -r token; } < "${SESSION_FILE}"
 
 if [[ "${command}" != "clear" && "${command}" != "clear-dry-run" ]]; then

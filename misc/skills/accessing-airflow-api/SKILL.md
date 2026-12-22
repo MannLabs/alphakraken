@@ -16,6 +16,10 @@ Its only write is restarting a failed task, see *Restarting a failed task*. Requ
 
    Base url: `AIRFLOW_BASE_URL`, user and password: `AIRFLOW_USER` / `AIRFLOW_PASSWORD` in `config/<ENV>.env`.
    Never read that file yourself; ask.
+
+   It has to be a real terminal window. Without one (Claude Code's `!` prefix, an agent's shell) the script stops with
+   `login prompts for the password: run it in an interactive terminal.` Success ends with `Session stored in ...`.
+   `No session: run 'airflow_api.sh login <base-url>' first.` on a later call means the login did not happen.
 2. The token is obtained from `POST /auth/token` (FAB auth manager) and stored with the base url in
    `~/.cache/alphakraken_airflow_session`. A `401` later means it expired: ask for a new login.
 3. Check: `airflow_api.sh /api/v2/version` prints the Airflow version.

@@ -766,7 +766,9 @@ def test_submit_job_empty_output_folder_exists_on_manual_restart(
     # when
     with (
         container_locations(output=str(tmp_path)),
-        pytest.raises(AirflowFailException, match="prepare_job"),
+        pytest.raises(
+            AirflowFailException, match="is empty: the job .* pending.*prepare_job"
+        ),
     ):
         submit_job(
             quanting_env_dict=quanting_env.to_dict(),

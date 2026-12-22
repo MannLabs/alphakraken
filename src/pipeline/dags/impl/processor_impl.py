@@ -343,10 +343,13 @@ def submit_job(*, quanting_env_dict: dict, ti: TaskInstance) -> str:
     output_path = get_internal_output_path() / quanting_env.relative_output_path
     # An empty folder on an automatic retry is the leftover of an attempt that failed before submitting the job.
     # Not accepted after a manual restart: the job of the previous attempt could be pending, i.e. not have written anything yet.
-    if output_path.exists() and not (
-        _is_automatic_retry(ti) and not any(output_path.iterdir())
-    ):
-        msg = f"Output path {output_path} already exists with different content."
+    is_empty = output_path.exists() and not any(output_path.iterdir())
+    if output_path.exists() and not (_is_automatic_retry(ti) and is_empty):
+        msg = (
+            f"Output path {output_path} already exists and is empty: the job of an earlier attempt could still be pending."
+            if is_empty
+            else f"Output path {output_path} already exists with different content."
+        )
         output_exists_mode = get_airflow_variable(
             AirflowVars.OUTPUT_EXISTS_MODE, "raise"
         )

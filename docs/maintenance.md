@@ -76,11 +76,12 @@ Convenience switch to avoid manual handling of output files
 in case something went wrong with the analysis job.
 
 If set to `raise`, processing of the file will stop in case the output folder exists.
-If set to `overwrite`, the system will start a new job, overwriting the existing output files.
+An empty output folder is ignored on automatic retries of the `submit_job` task, but not after a manual restart.
 If set to `associate`, the system will try to read off the Slurm job id from the existing AlphaDIA `log.txt`
 (from the first line containing "slurm_job_id: ", taking the first word after that)
 and associate the current task to the slurm job with that id.
 If set to `add`, the system creates a new output folder with a `.run2` suffix (or `.run3`, `.run4`, etc.) and starts a new job there.
+This happens in the `prepare_job` task: restart that one, not `submit_job`.
 
 Recommended setting in production: 'raise' (default)
 

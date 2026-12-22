@@ -22,6 +22,7 @@ from pipeline.dags.impl.processor_impl import (
     _find_next_free_run_suffix,
     _get_branch_states,
     _get_slurm_job_id_from_log,
+    _is_automatic_retry,
     check_job_result,
     compute_metrics,
     finalize_raw_file_status,
@@ -618,6 +619,27 @@ def test_get_slurm_job_id_from_log_returns_none_if_file_not_exists() -> None:
         assert _get_slurm_job_id_from_log(Path("/mock/path")) is None
 
 
+def _submit_ti(try_number: int = 1, max_tries: int = 4) -> MagicMock:
+    """Task instance of submit_job with 4 retries, by default in its very first attempt."""
+    ti = MagicMock(try_number=try_number, max_tries=max_tries)
+    ti.task.retries = 4
+    return ti
+
+
+@pytest.mark.parametrize(
+    ("try_number", "max_tries", "expected"),
+    [
+        (1, 4, False),  # very first attempt
+        (2, 4, True),  # automatic retry
+        (3, 6, False),  # first attempt after a clear following 2 attempts
+        (4, 6, True),  # automatic retry after a clear
+    ],
+)
+def test_is_automatic_retry(try_number: int, max_tries: int, expected: bool) -> None:  # noqa: FBT001
+    """Test that automatic retries are told apart from first attempts and manual restarts."""
+    assert _is_automatic_retry(_submit_ti(try_number, max_tries)) == expected
+
+
 @patch("pipeline.dags.impl.processor_impl.start_job")
 @patch("shared.db.raw_files.update")
 def test_submit_job_executes_ssh_command_and_stores_job_id(
@@ -633,13 +655,18 @@ def test_submit_job_executes_ssh_command_and_stores_job_id(
     quanting_env = make_quanting_env(relative_output_path=relative_output_path)
 
     mock_start_job.return_value = "12345"
+    calls = MagicMock()
+    calls.attach_mock(mock_update, "update")
+    calls.attach_mock(mock_start_job, "start_job")
 
     # when
     with container_locations(output=str(tmp_path)):
-        result = submit_job(quanting_env_dict=quanting_env.to_dict())
+        result = submit_job(quanting_env_dict=quanting_env.to_dict(), ti=_submit_ti())
 
     assert result == "12345"
     assert output_dir.exists()
+    # the status must be updated before the job is started
+    assert [c[0] for c in calls.mock_calls] == ["update", "start_job"]
     mock_start_job.assert_called_once_with(
         quanting_env,
         runner_name="slurm",
@@ -650,25 +677,80 @@ def test_submit_job_executes_ssh_command_and_stores_job_id(
 
 
 @patch("pipeline.dags.impl.processor_impl.get_airflow_variable")
-def test_submit_job_output_folder_exists(
+@patch("pipeline.dags.impl.processor_impl.start_job")
+@patch("shared.db.raw_files.update")
+def test_submit_job_empty_output_folder_exists_on_retry(
+    mock_update: MagicMock,  # noqa: ARG001
+    mock_start_job: MagicMock,
     mock_get_airflow_variable: MagicMock,
     tmp_path: Path,
     make_quanting_env: Callable[..., QuantingEnv],
 ) -> None:
-    """submit_job function raises an exception if the output path already exists."""
+    """submit_job starts the job on an automatic retry if the output path exists but is empty."""
+    # given
+    (tmp_path / "output").mkdir()
+    quanting_env = make_quanting_env(relative_output_path="output")
+    mock_start_job.return_value = "12345"
+
+    # when
+    with container_locations(output=str(tmp_path)):
+        result = submit_job(
+            quanting_env_dict=quanting_env.to_dict(), ti=_submit_ti(try_number=2)
+        )
+
+    assert result == "12345"
+    mock_get_airflow_variable.assert_not_called()
+
+
+@patch("pipeline.dags.impl.processor_impl.get_airflow_variable", return_value="raise")
+@patch("pipeline.dags.impl.processor_impl.start_job")
+def test_submit_job_empty_output_folder_exists_on_manual_restart(
+    mock_start_job: MagicMock,
+    mock_get_airflow_variable: MagicMock,  # noqa: ARG001
+    tmp_path: Path,
+    make_quanting_env: Callable[..., QuantingEnv],
+) -> None:
+    """submit_job does not start a job after a manual restart if the output path exists, even if empty."""
+    # given
+    (tmp_path / "output").mkdir()
+    quanting_env = make_quanting_env(relative_output_path="output")
+
+    # when
+    with (
+        container_locations(output=str(tmp_path)),
+        pytest.raises(AirflowFailException, match="prepare_job"),
+    ):
+        submit_job(
+            quanting_env_dict=quanting_env.to_dict(),
+            ti=_submit_ti(try_number=3, max_tries=6),
+        )
+
+    mock_start_job.assert_not_called()
+
+
+@pytest.mark.parametrize("output_exists_mode", ["raise", "overwrite"])
+@patch("pipeline.dags.impl.processor_impl.get_airflow_variable")
+def test_submit_job_output_folder_exists(
+    mock_get_airflow_variable: MagicMock,
+    tmp_path: Path,
+    make_quanting_env: Callable[..., QuantingEnv],
+    output_exists_mode: str,
+) -> None:
+    """submit_job function raises an exception if the output path already exists, also for the removed 'overwrite'."""
     # given
     output_dir = tmp_path / "output"
     output_dir.mkdir()
+    (output_dir / "some_file").touch()
     quanting_env = make_quanting_env(relative_output_path="output")
 
-    mock_get_airflow_variable.return_value = "raise"
+    mock_get_airflow_variable.return_value = output_exists_mode
 
     # when
     with (
         container_locations(output=str(tmp_path)),
         pytest.raises(AirflowFailException),
     ):
-        submit_job(quanting_env_dict=quanting_env.to_dict())
+        submit_job(quanting_env_dict=quanting_env.to_dict(), ti=_submit_ti())
 
     mock_get_airflow_variable.assert_called_once_with("output_exists_mode", "raise")
 
@@ -685,6 +767,7 @@ def test_submit_job_output_folder_exists_associate(
     # given
     output_dir = tmp_path / "output"
     output_dir.mkdir()
+    (output_dir / "some_file").touch()
     quanting_env = make_quanting_env(relative_output_path="output")
 
     mock_get_airflow_variable.return_value = "associate"
@@ -692,7 +775,7 @@ def test_submit_job_output_folder_exists_associate(
 
     # when
     with container_locations(output=str(tmp_path)):
-        result = submit_job(quanting_env_dict=quanting_env.to_dict())
+        result = submit_job(quanting_env_dict=quanting_env.to_dict(), ti=_submit_ti())
 
     assert result == "54321"
 
@@ -709,6 +792,7 @@ def test_submit_job_output_folder_exists_associate_raise(
     # given
     output_dir = tmp_path / "output"
     output_dir.mkdir()
+    (output_dir / "some_file").touch()
     quanting_env = make_quanting_env(relative_output_path="output")
 
     mock_get_airflow_variable.return_value = "associate"
@@ -719,7 +803,7 @@ def test_submit_job_output_folder_exists_associate_raise(
         container_locations(output=str(tmp_path)),
         pytest.raises(AirflowFailException),
     ):
-        submit_job(quanting_env_dict=quanting_env.to_dict())
+        submit_job(quanting_env_dict=quanting_env.to_dict(), ti=_submit_ti())
 
 
 def test_find_next_free_run_suffix(tmp_path: Path) -> None:
@@ -860,14 +944,17 @@ def test_submit_job_output_folder_exists_add(
     """submit_job raises when output_exists_mode is 'add' but the output path already exists."""
     output_dir = tmp_path / "output"
     output_dir.mkdir()
+    (output_dir / "some_file").touch()
     quanting_env = make_quanting_env(relative_output_path="output")
     mock_get_airflow_variable.return_value = "add"
 
     with (
         container_locations(output=str(tmp_path)),
-        pytest.raises(AirflowFailException, match="should have created a unique name"),
+        pytest.raises(
+            AirflowFailException, match="restart the task 'prepare_job' instead"
+        ),
     ):
-        submit_job(quanting_env_dict=quanting_env.to_dict())
+        submit_job(quanting_env_dict=quanting_env.to_dict(), ti=_submit_ti())
 
 
 @patch("pipeline.dags.impl.processor_impl.put_xcom")

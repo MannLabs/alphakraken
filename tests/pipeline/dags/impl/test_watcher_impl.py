@@ -417,7 +417,7 @@ def test_start_acquisition_handler_with_no_files(
     """Test start_acquisition_handler with no files."""
     # given
     mock_get_xcom.return_value = {}
-    ti = Mock()
+    ti = Mock(try_number=1)
 
     # when
     start_acquisition_handler(ti, **{OpArgs.INSTRUMENT_ID: "instrument1"})
@@ -444,7 +444,7 @@ def test_start_acquisition_handler_with_single_file(
     mock_get_xcom.return_value = raw_file_names
 
     mock_add_raw_file_to_db.return_value = "123-file1.raw"
-    ti = Mock()
+    ti = Mock(try_number=1)
 
     # when
     start_acquisition_handler(ti, **{OpArgs.INSTRUMENT_ID: "instrument1"})
@@ -489,7 +489,9 @@ def test_start_acquisition_handler_with_multiple_files(  # Too many arguments
     mock_add_raw_file_to_db.side_effect = raw_file_names
 
     # when
-    start_acquisition_handler(Mock(), **{OpArgs.INSTRUMENT_ID: "instrument1"})
+    start_acquisition_handler(
+        Mock(try_number=1), **{OpArgs.INSTRUMENT_ID: "instrument1"}
+    )
 
     # then
     assert mock_trigger_dag_run.call_count == 2
@@ -553,7 +555,9 @@ def test_start_acquisition_handler_continues_on_duplicate_and_fails_at_end(
 
     # when
     with pytest.raises(AirflowFailException, match="duplicate.raw"):
-        start_acquisition_handler(Mock(), **{OpArgs.INSTRUMENT_ID: "instrument1"})
+        start_acquisition_handler(
+            Mock(try_number=1), **{OpArgs.INSTRUMENT_ID: "instrument1"}
+        )
 
     # then
     assert mock_add_raw_file_to_db.call_count == 3
@@ -583,7 +587,7 @@ def test_start_acquisition_handler_dagnotfound(
 
     mock_add_raw_file_to_db.return_value = "123-file1.raw"
     mock_trigger_dag_run.side_effect = DagNotFound()
-    ti = Mock()
+    ti = Mock(try_number=1)
 
     # when
     with pytest.raises(AirflowFailException):
@@ -664,3 +668,25 @@ def test_get_unknown_raw_files_treats_gone_db_entry_as_collision(  # noqa: PLR09
         XComKeys.RAW_FILE_NAMES_TO_PROCESS,
         {"x.raw": True},
     )
+
+
+@patch("pipeline.dags.impl.watcher_impl.get_xcom")
+@patch("pipeline.dags.impl.watcher_impl._add_raw_file_to_db")
+@patch("pipeline.dags.impl.watcher_impl.trigger_dag_run")
+def test_start_acquisition_handler_refuses_restart(
+    mock_trigger_dag_run: MagicMock,
+    mock_add_raw_file_to_db: MagicMock,
+    mock_get_xcom: MagicMock,
+) -> None:
+    """Test start_acquisition_handler fails without side effects on a further attempt."""
+    # given
+    ti = Mock(try_number=2)
+
+    # when
+    with pytest.raises(AirflowFailException, match="must not be restarted"):
+        start_acquisition_handler(ti, **{OpArgs.INSTRUMENT_ID: "instrument1"})
+
+    # then
+    mock_get_xcom.assert_not_called()
+    mock_add_raw_file_to_db.assert_not_called()
+    mock_trigger_dag_run.assert_not_called()

@@ -1459,7 +1459,8 @@ def test_start_acquisition_processor_with_single_file(
     """Test start_acquisition_processor with a single file."""
     # given
     raw_file_names = {"file1.raw": ("PID1", True)}
-    ti = Mock()
+    ti = Mock(run_id="some_run_id")
+    ti.get_dr_count.return_value = 0
 
     # when
     start_acquisition_processor(
@@ -1477,9 +1478,40 @@ def test_start_acquisition_processor_with_single_file(
         assert call_.args[1] == {
             "raw_file_id": list(raw_file_names.keys())[n],
         }
+        assert call_.kwargs == {"run_id": "some_run_id"}
+    ti.get_dr_count.assert_called_once_with(
+        dag_id="acquisition_processor.instrument1", run_ids=["some_run_id"]
+    )
     mock_update_raw_file.assert_called_once_with(
         "file1.raw", new_status=RawFileStatus.QUEUED_FOR_QUANTING
     )
+
+
+@patch("pipeline.dags.impl.handler_impl._decide_processing")
+@patch("pipeline.dags.impl.handler_impl.trigger_dag_run")
+@patch("shared.db.raw_files.update")
+def test_start_acquisition_processor_skipped_if_already_triggered(
+    mock_update_raw_file: MagicMock,
+    mock_trigger_dag_run: MagicMock,
+    mock_decide_processing: MagicMock,
+) -> None:
+    """Test start_acquisition_processor neither triggers nor updates the status if the run exists."""
+    ti = Mock(run_id="some_run_id")
+    ti.get_dr_count.return_value = 1
+
+    # when
+    start_acquisition_processor(
+        ti,
+        **{
+            OpArgs.INSTRUMENT_ID: "instrument1",
+            DagContext.PARAMS: {DagParams.RAW_FILE_ID: "file1.raw"},
+        },
+    )
+
+    # then
+    mock_decide_processing.assert_not_called()
+    mock_trigger_dag_run.assert_not_called()
+    mock_update_raw_file.assert_not_called()
 
 
 @patch("pipeline.dags.impl.handler_impl._decide_processing", return_value=False)
@@ -1492,6 +1524,7 @@ def test_start_acquisition_processor_skipped_if_not_suitable(
 ) -> None:
     """Test start_acquisition_processor does not trigger if raw file is not suitable for processing."""
     ti = Mock()
+    ti.get_dr_count.return_value = 0
 
     # when
     start_acquisition_processor(

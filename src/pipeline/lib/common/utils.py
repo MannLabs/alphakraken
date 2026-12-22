@@ -111,12 +111,18 @@ def get_env_variable(
 
 
 def trigger_dag_run(
-    dag_id: str, conf: dict[str, str], time_delay_minutes: int | None = None
+    dag_id: str,
+    conf: dict[str, str],
+    time_delay_minutes: int | None = None,
+    *,
+    run_id: str | None = None,
 ) -> None:
     """Trigger a DAG run with the given configuration.
 
     :param time_delay_minutes: If given, the run does not start before now plus this delay.
+    :param run_id: If given, the id of the new run, otherwise one is generated.
     :raises DagNotFound: If no DAG with `dag_id` exists.
+    :raises AirflowFailException: If the run could not be triggered, e.g. a run with `run_id` exists.
     """
     from airflow.models import DagRun  # import only on demand to avoid loading overhead
 
@@ -126,9 +132,10 @@ def trigger_dag_run(
         if time_delay_minutes is None
         else now + timedelta(minutes=time_delay_minutes)
     )
-    run_id = DagRun.generate_run_id(
-        run_type=DagRunType.MANUAL, logical_date=None, run_after=run_after
-    )
+    if run_id is None:
+        run_id = DagRun.generate_run_id(
+            run_type=DagRunType.MANUAL, logical_date=None, run_after=run_after
+        )
 
     logging.info(f"Triggering DAG {dag_id} with {run_id=} {run_after=} {conf=}")
 

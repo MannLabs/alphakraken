@@ -27,3 +27,8 @@ All engines (Slurm, `simple_ssh`, `pueue_ssh`, `docker`) write the stdout and st
 and `log_file` in `config/software.yaml`.
 AlphaDIA keeps writing its own `log.txt`; what `run_alphadia.sh` prints (conda environment, checksums)
 moved from the Slurm log to `job_log.txt`.
+
+## `output_exists_mode`: `overwrite` removed (required if used)
+The value `overwrite` of the Airflow variable `output_exists_mode` is gone, as it allowed two jobs to write to the
+same output folder. With this value set, `submit_job` now fails if the output folder exists:
+set the variable to `raise` (default), `add` or `associate`.

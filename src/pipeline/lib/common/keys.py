@@ -138,7 +138,7 @@ class AirflowVars(metaclass=ConstantsClass):
     # whether to consider acquisition "done" if current file is "old" (> 5h) compared to youngest file
     CONSIDER_OLD_FILES_ACQUIRED = "consider_old_files_acquired"
 
-    # for special modes 'overwrite', 'associate', or 'add' (see docs)
+    # for special modes 'associate' or 'add' (see docs)
     OUTPUT_EXISTS_MODE: str = "output_exists_mode"
 
     # The minimum file age in days for files to be removed by the file_remover.

@@ -101,9 +101,12 @@ def create_acquisition_processor_dag(instrument_id: str) -> None:
                 )
 
             @task(task_id=Tasks.SUBMIT_JOB)
-            def submit_job_task(quanting_env: dict) -> str:
+            def submit_job_task(
+                quanting_env: dict, ti: TaskInstance | None = None
+            ) -> str:
                 """Run quanting and return the job ID."""
-                return submit_job(quanting_env_dict=quanting_env)
+                assert ti is not None
+                return submit_job(quanting_env_dict=quanting_env, ti=ti)
 
             wait_ = WaitForJobStartSensor(
                 task_id=Tasks.WAIT_FOR_JOB_START,

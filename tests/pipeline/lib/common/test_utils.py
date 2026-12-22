@@ -231,6 +231,17 @@ def test_trigger_dag_run(mock_task_runner: MagicMock, mock_datetime: MagicMock) 
     assert msg.run_after == datetime(1970, 1, 1, 0, 0, tzinfo=pytz.utc)
 
 
+@patch("pipeline.lib.common.utils.task_runner")
+def test_trigger_dag_run_with_run_id(mock_task_runner: MagicMock) -> None:
+    """Test that a given run id is used instead of a generated one."""
+    mock_task_runner.SUPERVISOR_COMMS.send.return_value = OKResponse(ok=True)
+
+    # when
+    trigger_dag_run("dag_id", {"key": "value"}, run_id="some_run_id")
+
+    assert _sent_trigger_message(mock_task_runner).run_id == "some_run_id"
+
+
 @patch("pipeline.lib.common.utils.datetime")
 @patch("pipeline.lib.common.utils.task_runner")
 def test_trigger_dag_run_with_delay(

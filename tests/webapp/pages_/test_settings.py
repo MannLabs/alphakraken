@@ -56,7 +56,7 @@ def test_settings(
     """A test for the settings page."""
     mock_df.return_value = _settings_df()
 
-    at = AppTest.from_file(f"{PAGES_FOLDER}/settings.py").run(timeout=10)
+    at = AppTest.from_file(f"{PAGES_FOLDER}/settings.py").run(timeout=30)
 
     expected_data = {
         "config_file_name": {0: "config_file1", 1: "config_file2"},

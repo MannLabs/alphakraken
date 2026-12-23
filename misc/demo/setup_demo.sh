@@ -57,7 +57,7 @@ case "$DEMO_SCHEME" in
 esac
 
 if [ ! -f config/.env-airflow ]; then
-  echo "AIRFLOW_UID=$(id -u)" > config/.env-airflow
+  echo "AIRFLOW_UID=${SUDO_UID:-$(id -u)}" > config/.env-airflow
   echo "Created config/.env-airflow."
 fi
 
@@ -108,6 +108,12 @@ mkdir -p "${MOUNTS_DIR}/instruments/${INSTRUMENT}" \
   "${MOUNTS_DIR}/settings/speclib" \
   "${MOUNTS_DIR}/airflow_logs" \
   "${DEMO_DIR}/raw_files"
+
+# with sudo, the folders belong to root, but the workers and the feeder write to them as normal user
+if [ "$(id -u)" -eq 0 ]; then
+  AIRFLOW_UID=$(sed -n 's/^AIRFLOW_UID=//p' config/.env-airflow)
+  chown -R "$AIRFLOW_UID" "$MOUNTS_DIR" "${DEMO_DIR}/raw_files" "$STATE_DIR"
+fi
 
 # ########################################### BUILD AND START
 

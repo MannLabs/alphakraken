@@ -1,5 +1,4 @@
 """Tests for the file_checks module."""
-# ruff: noqa:  PLR2004  # Magic value used in comparison
 
 from pathlib import Path
 from unittest.mock import MagicMock, call, patch

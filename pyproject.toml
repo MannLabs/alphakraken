@@ -48,7 +48,9 @@ ignore = [
 "tests/shared/db/**" = ["TID251"]
 # connects to the test database without credentials and drops it
 "tests/shared/integration_database.py" = ["TID251"]
-"src/shared/_migrations/**" = ["TID251"]
+"src/shared/_migrations/**" = ["TID251", "PGH004"]
+# imports only the handler of the configured job engine
+"src/pipeline/lib/jobs/job_handler.py" = ["PLC0415"]
 "src/pipeline/lib/celery_config.py" = ["TID251"]
 # manual DB interventions work on the documents, like the migration scripts
 "nbs/access_db.ipynb" = ["TID251", "T201"]
@@ -59,7 +61,8 @@ ignore = [
 ]
 "**/tests/**/test_*.py" = [
     "SLF001", # Private member accessed
-    "PLR2004" # magic number used
+    "PLR2004", # magic number used
+    "PLC0415" # import-outside-top-level: modules under test are imported after patching
 ]
 
 [tool.pytest.ini_options]
@@ -76,8 +79,21 @@ omit = [
     "**/test_*.py",
     ]
 
-[tool.ty.rules]
-import-not-found = "ignore"  #         # TODO: remove after https://github.com/astral-sh/ty/issues/265
+[tool.ty.analysis]
+# not in any requirements file installed for development, cf. docs/development.md
+allowed-unresolved-imports = [
+    # src/msqc-extractor has its own image and requirements
+    "alpharaw.**",
+    "alphatims.**",
+    # misc/demo/download_raw_files.py
+    "alphabase.**",
+    # part of the airflow image
+    "airflow.providers.celery.**",
+]
+
+[tool.ty.environment]
+# the platform of the containers and the CI, independent of the development machine
+python-platform = "linux"
 
 [tool.ty.src]
 exclude = ["**/*ipynb"]

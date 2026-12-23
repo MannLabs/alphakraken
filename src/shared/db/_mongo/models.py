@@ -84,7 +84,7 @@ class RawFile(Document):
     # longer ones are truncated, cf. `RawFileUpdate`
     status_details = StringField(max_length=1024)
 
-    size = IntField(min_value=-1, max_value=int(1000 * 1024**3))  # unit: bytes
+    size = IntField(min_value=-1, max_value=1000 * 1024**3)  # unit: bytes
 
     backup_status = StringField(max_length=32, default=None)
 

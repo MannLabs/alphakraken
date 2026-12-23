@@ -133,7 +133,7 @@ identical on all pipeline nodes.
 
 Make sure that the time is in sync between all pipeline nodes, e.g. by using the same NTP time server.
 
-For production: set strong passwords for `AIRFLOW_PASSWORD`, `MONGO_PASSWORD`, `POSTGRES_PASSWORD` and `AIRFLOW_JWT_SECRET`
+For production: set strong passwords for `AIRFLOW_PASSWORD`, `POSTGRES_PASSWORD`, `AIRFLOW_JWT_SECRET` and all `MONGO_PASSWORD_*` variables
 in `config/production.env` and `MONGO_INITDB_ROOT_PASSWORD` in `config/.env-mongo`.
 Make sure they don't contain special characters (e.g. '\', '#', '@', '$', ..) as they might interfere with name resolution in `docker-compose.yaml`.
 Optionally set `ADMIN_PASSWORD_WEBAPP` to enable the WebApp's admin login (sidebar), which unlocks admin-only actions (e.g. assigning the fallback project on the Projects page).
@@ -218,6 +218,10 @@ Keep it writable by operators only: anyone who can edit it can execute arbitrary
 
 3. Set up AlphaDIA (see [below](#setup-alphadia-on-the-cluster)).
 
+4. (optional) Once the [SSH connection](#setup-ssh-connection) is set up, unpause the `cluster_job_poller` DAG in the Airflow UI
+(like all DAGs, it is paused when first deployed). It continuously collects the states of all Slurm jobs, so that the tasks waiting
+for a job read its state from the DB instead of each querying the cluster.
+
 ### General note on how AlphaKraken gets to know the data
 
 Each worker needs two 'views' on the raw and output data.
@@ -238,8 +242,8 @@ The DB stores paths relative to these locations. The `display_paths` section of 
 holds the absolute paths users see, which the WebApp and the REST API prepend for display (and show as upload
 and software folders on the settings page).
 
-All paths are configured in the `locations` section of the `config/alphakraken.${ENV}.yaml` file (see comments in `alphakraken.yaml.template`
-for details).
+The paths of the two views are configured in the `mounts` and `runners` sections of the same file (see comments in
+`alphakraken.yaml.template` for details).
 
 ### Set up network bind mounts
 All airflow components (api-server, scheduler, dag-processor and workers) need a bind mount to a folder on the central file system to read and write `airflow_logs`.
@@ -450,8 +454,7 @@ stat -c '%g' /var/run/docker.sock
 On Docker Desktop (macOS/Windows) this is not needed: the socket appears as `root:root` inside the
 container, so the default `DOCKER_GID=0` already grants access.
 Note that the docker socket is mounted into the workers that start the analysis jobs, which is equivalent to root access on
-the pipeline node. This is acceptable for a single-machine deployment (`compose.sh` already runs
-`docker compose` with `sudo`), but it should not be enabled on a production setup with several pipeline nodes.
+the pipeline node. This is acceptable for a single-machine deployment, but it should not be enabled on a production setup with several pipeline nodes.
 3. Make sure `MOUNTS_PATH` in `config/${ENV}.env` is absolute: the docker daemon resolves the job containers'
 bind mounts on the host and rejects relative sources.
 4. In the WebApp, create a settings entry with
@@ -575,12 +578,17 @@ and once to `infrastructure`.
 could be in an `error` state though. Check after a few hours if some files are stuck and resolve the issues with the Airflow UI.
 
 ## Alerting
-The alerting server (`alerting` service) sends alerts to users and operators via [apprise](https://github.com/caronc/apprise) (e.g. to a Slack or MS Teams channel), among others in the following cases
-- MongoDB is not reachable
-- last heartbeat of a worker is older than 15 minutes
-- a pile up of non-terminal status (e.g. "quanting") is detected
-- the free disk space of an instrument is below 200 GB
+The alerting server (`alerting` service) sends alerts to users and operators via [apprise](https://github.com/caronc/apprise) (e.g. to a Slack or MS Teams channel) in the following cases
+- MongoDB or the WebApp is not reachable
+- the last health status of an instrument, file system or job is stale or reports an error
+- the free disk space of an instrument, a file system or the alerting host is low
+- raw files pile up in a non-terminal status (e.g. "quanting"), or on an instrument
+- no new raw file was acquired on an instrument for a while (only instruments in `instrument_stall_instrument_ids`)
+- a raw file changed to `error` status, or its S3 upload failed
 - the pump pressure of an instrument increases over a few raw files, or exceeds an absolute threshold
+- the measurement queue of a user ended
+
+Thresholds, destinations and cooldowns are configured in `config/alerts.yaml`, where alerts can also be disabled.
 
 The pump pressure alerts need metrics of type `msqc`: they read `evosep_pump_hp_pressure_max` and
 `gradient_length` from them. So the raw files must be processed with settings of that metrics type, e.g. the

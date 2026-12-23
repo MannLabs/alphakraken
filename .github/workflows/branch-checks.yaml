@@ -18,6 +18,19 @@ jobs:
           python-version: "3.13"
           cache: "pip"
       - run: pip install uv
+      - name: Install the requirements for the type check
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -r misc/requirements_development.txt
+          .venv/bin/pip install -r src/shared/requirements_shared.txt
+          .venv/bin/pip install -r src/pipeline/requirements_pipeline.txt
+          .venv/bin/pip install -r src/pipeline/requirements_docker_job_engine.txt
+          .venv/bin/pip install -r src/webapp/requirements_webapp.txt
+          .venv/bin/pip install -r src/rest_api/requirements_rest_api.txt
+          .venv/bin/pip install -r src/mcp_server/requirements_mcp_server.txt
+          .venv/bin/pip install -r src/alerting/requirements_alerting.txt
+          # `uvx ty` finds the packages through this variable, not through the PATH
+          echo "VIRTUAL_ENV=$PWD/.venv" >> "$GITHUB_ENV"
       - uses: pre-commit/action@v3.0.1
 
   unit-tests:

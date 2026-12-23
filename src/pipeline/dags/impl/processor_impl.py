@@ -535,7 +535,7 @@ def compute_metrics(
     :param time_elapsed: Elapsed time from the quanting job, added to metrics if provided.
     """
     # imported here as it pulls in pandas (~1s), which would otherwise slow down every task of this DAG
-    from pipeline.lib.metrics.metrics_calculator import calc_metrics
+    from pipeline.lib.metrics.metrics_calculator import calc_metrics  # noqa: PLC0415
 
     quanting_env = QuantingEnv.from_dict(quanting_env_dict)
 

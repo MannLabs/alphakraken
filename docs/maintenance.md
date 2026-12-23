@@ -161,10 +161,9 @@ respective worker's container logs to find out the root cause.
 ## Useful commands
 
 ### Some useful MongoDB commands
-Update the MongoDB on change of the `init-mongo.sh` script
-```bash
-./compose.sh exec mongodb-service bash /docker-entrypoint-initdb.d/init-mongo.sh
-```
+`init-mongo.sh` runs only when the database is created. Do not re-run it to apply a change: creating the existing users and
+roles again fails. Instead, log into the DB (see below), select the DB with `use krakendb` and run only the new or changed
+statements, e.g. `db.grantPrivilegesToRole(..)` for a changed role.
 
 Log into the DB as admin user:
 ```

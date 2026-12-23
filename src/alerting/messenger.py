@@ -59,12 +59,15 @@ def send(
 ) -> bool:
     """Send the message to the channels of the destinations and directly to the recipients.
 
-    Every send is attempted; return whether all succeeded. Recipients are dropped with a
-    warning when no user alerts URL is configured.
+    Every send is attempted; return whether all succeeded. Channel messages and recipients are
+    dropped with a warning when the respective alerts URL is empty.
     """
     all_sent = True
     # set: the business URL falls back to the ops one if not configured
     for url in {_CHANNEL_URLS[destination] for destination in destinations}:
+        if not url:
+            logging.warning(f"Empty alerts URL; dropping channel message: {message}")
+            continue
         all_sent &= _notify(url, message, "channel message")
 
     if recipients and not config.USER_ALERTS_URL:

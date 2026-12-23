@@ -2,8 +2,6 @@
 
 from pathlib import Path
 from stat import S_IFDIR, S_IFREG
-
-# ruff: noqa: SLF001
 from unittest.mock import MagicMock, PropertyMock, call, patch
 
 import pytest

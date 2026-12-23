@@ -124,7 +124,8 @@ def trigger_dag_run(
     :raises DagNotFound: If no DAG with `dag_id` exists.
     :raises AirflowFailException: If the run could not be triggered, e.g. a run with `run_id` exists.
     """
-    from airflow.models import DagRun  # import only on demand to avoid loading overhead
+    # import only on demand to avoid loading overhead
+    from airflow.models import DagRun  # noqa: PLC0415
 
     now = datetime.now(tz=pytz.utc)
     run_after = (

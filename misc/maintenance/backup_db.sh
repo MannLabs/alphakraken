@@ -20,7 +20,7 @@ else
 fi
 
 
-echo End backup (started $START_DATE) on $(date)
+echo "End backup (started $START_DATE) on $(date)"
 
 # cron configuration:
 # 0 0 * * * /path/to/backup_db.sh nightly

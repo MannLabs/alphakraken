@@ -10,6 +10,6 @@ if [ "${ENV}" == "" ]; then
   exit 1
 fi
 
-# KRAKEN_HOSTNAME passed inline because sudo resets the environment by default
+# passed inline because docker compose sees only exported variables, which HOSTNAME is not
 KRAKEN_HOSTNAME="${HOSTNAME:-$(hostname)}"
 KRAKEN_HOSTNAME=$KRAKEN_HOSTNAME docker compose --env-file=config/.env-airflow --env-file=config/${ENV}.env "$@"

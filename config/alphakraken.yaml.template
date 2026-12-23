@@ -39,6 +39,7 @@ general:
     # any apprise URL (https://github.com/caronc/apprise#supported-notifications), e.g. a MS Teams Power Automate
     # workflow URL. For Slack, "slacktext://<bot token>/<channel id>" posts full-width messages through the bot
     # (invite it to the channel); apprise's own Slack service (slack://, https://hooks.slack.com/...) posts attachments.
+    # ops_alerts_url is required; set it to "" to only log the alerts. business_alerts_url defaults to ops_alerts_url.
     ops_alerts_url: "slacktext://<slack_bot_token>/<channel id> or https://...api.powerplatform.com:443/powerautomate/automations/<something>"
     business_alerts_url: "slacktext://<slack_bot_token>/<channel id> or https://...api.powerplatform.com:443/powerautomate/automations/<something>"
     # optional, for direct messages to users: apprise URL with {{ALPHAKRAKEN_MESSENGER_ID}} replaced by the messenger id of the user, e.g.

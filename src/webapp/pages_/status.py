@@ -1,8 +1,6 @@
 """Simple status overview."""
 
 import pandas as pd
-
-# ruff: noqa: PD002 # `inplace=True` should be avoided; it has inconsistent behavior
 import streamlit as st
 
 from shared.db import status as status_store

@@ -696,7 +696,7 @@ def _protein_metrics(run: _Run) -> dict[str, Any]:
         n_pep = pp.groupby(ProteinColumns.PROTEIN_GROUP)[
             ProteinColumns.PEPTIDE
         ].nunique()
-        out["n_protein_groups_2pep"] = int((n_pep >= 2).sum())  # noqa: PLR2004
+        out["n_protein_groups_2pep"] = int((n_pep.to_numpy() >= 2).sum())  # noqa: PLR2004
     return out
 
 

@@ -110,7 +110,7 @@ def _log(item_to_log: str | Exception, extra_msg: str = "") -> None:
             st.write(extra_msg)
             st.write(item_to_log)
         msg = f"{extra_msg}{item_to_log}\n{traceback.format_exc()}"
-        logger.error(msg, exc_info=True)
+        logger.error(msg, exc_info=True)  # noqa: LOG014
     else:
         logger.info(item_to_log)
 

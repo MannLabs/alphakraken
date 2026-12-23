@@ -464,7 +464,7 @@ class ThermoRawFileWriteWrapper(RawFileWriteWrapper):
         assert len(src_paths) <= 1
         dst_path = self._target_folder_path / self._target_file_name
 
-        return {src_path: dst_path for src_path in src_paths}
+        return dict.fromkeys(src_paths, dst_path)
 
     def _get_files_to_move(self) -> dict[Path, Path]:
         """Get a dictionary mapping source file to destination paths for moving."""

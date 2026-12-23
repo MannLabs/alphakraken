@@ -1,8 +1,6 @@
 """Tests for the service components."""
 
 from datetime import datetime, timedelta
-
-# ruff: noqa: PD901 #  Avoid using the generic variable name `df` for DataFrames
 from unittest.mock import MagicMock, patch
 
 import pandas as pd
@@ -134,9 +132,9 @@ def test_input_filter_bad_regexp(mock_text_input: MagicMock) -> None:
     assert len(filtered_df) == 1
     assert "filter_text" in filtered_df["column1"].to_numpy()
     assert filter_value == "FILTER_text & (bad_regexp"
-    assert errors == [
-        "Could not parse filter (bad_regexp: ignoring it. <class 'pyarrow.lib.ArrowInvalid'>: 'Invalid regular expression: missing ): (bad_regexp'"
-    ]
+    # the rest of the message depends on the regex backend pandas uses
+    assert len(errors) == 1
+    assert errors[0].startswith("Could not parse filter (bad_regexp: ignoring it.")
 
 
 @patch("streamlit.text_input")

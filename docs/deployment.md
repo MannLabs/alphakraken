@@ -218,6 +218,10 @@ Keep it writable by operators only: anyone who can edit it can execute arbitrary
 
 3. Set up AlphaDIA (see [below](#setup-alphadia-on-the-cluster)).
 
+4. (optional) Once the [SSH connection](#setup-ssh-connection) is set up, unpause the `cluster_job_poller` DAG in the Airflow UI
+(like all DAGs, it is paused when first deployed). It continuously collects the states of all Slurm jobs, so that the tasks waiting
+for a job read its state from the DB instead of each querying the cluster.
+
 ### General note on how AlphaKraken gets to know the data
 
 Each worker needs two 'views' on the raw and output data.

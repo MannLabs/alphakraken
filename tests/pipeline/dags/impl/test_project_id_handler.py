@@ -65,3 +65,15 @@ def test_get_unique_project_case_insensitive_mixed_case() -> None:
     raw_file_name = "20240524_OA2_Evo01_ViAl_SA_FAIMS40_IO17_ProJ123_MOMI_APEM.raw"
     project_ids = ["TEST999", "PROJ123"]
     assert get_unique_project_id(raw_file_name, project_ids) == "PROJ123"
+
+
+@pytest.mark.parametrize("extension", [".raw", ".wiff", ".d"])
+def test_get_unique_project_id_last_token(extension: str) -> None:
+    """Test that a project ID directly before the file extension is found."""
+    raw_file_name = f"20240101_sample_PRJ1{extension}"
+    assert get_unique_project_id(raw_file_name, ["PRJ1", "PRJ2"]) == "PRJ1"
+
+
+def test_get_unique_project_id_last_token_ambiguous() -> None:
+    """Test that a project ID directly before the file extension counts for uniqueness."""
+    assert get_unique_project_id("20240101_PRJ1_PRJ2.raw", ["PRJ1", "PRJ2"]) is None

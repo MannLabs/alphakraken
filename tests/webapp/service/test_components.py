@@ -1,8 +1,6 @@
 """Tests for the service components."""
 
 from datetime import datetime, timedelta
-
-# ruff: noqa: PD901 #  Avoid using the generic variable name `df` for DataFrames
 from unittest.mock import MagicMock, patch
 
 import pandas as pd

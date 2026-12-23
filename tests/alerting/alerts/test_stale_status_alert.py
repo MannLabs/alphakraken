@@ -9,8 +9,6 @@ from alerting.alerts.base_alert import Issue
 from alerting.alerts.stale_status_alert import StaleStatusAlert
 from shared.domain.status import KrakenStatusEntities
 
-# ruff: noqa: DTZ001
-
 
 class TestStaleStatusAlert:
     """Test suite for StaleStatusAlert class."""

@@ -1,8 +1,6 @@
 """Unit tests for the file sensor."""
 
 from datetime import datetime
-
-# ruff: noqa: SLF001 # Private member accessed
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 

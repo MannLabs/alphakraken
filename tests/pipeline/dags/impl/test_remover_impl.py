@@ -1,5 +1,4 @@
 """Tests for the file_remover module."""
-# ruff: noqa:  PLR2004  # Magic value used in comparison
 
 from datetime import UTC, datetime
 from pathlib import Path

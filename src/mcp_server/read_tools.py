@@ -6,8 +6,6 @@ and the rules of `shared.db`.
 
 import logging
 from dataclasses import replace
-
-# ruff: noqa: ANN401  #  Dynamically typed expressions (typing.Any) are disallowed
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 

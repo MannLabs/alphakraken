@@ -1,6 +1,5 @@
 """Tests for DIA-NN metrics."""
 
-# ruff: noqa: PLR2004 # magic numbers are fine in tests
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 

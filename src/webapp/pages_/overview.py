@@ -4,8 +4,6 @@ from datetime import datetime
 from functools import partial
 
 import pandas as pd
-
-# ruff: noqa: PD002 # `inplace=True` should be avoided; it has inconsistent behavior
 import streamlit as st
 from matplotlib import pyplot as plt
 from streamlit.delta_generator import DeltaGenerator

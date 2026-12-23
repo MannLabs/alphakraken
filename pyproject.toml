@@ -76,8 +76,17 @@ omit = [
     "**/test_*.py",
     ]
 
-[tool.ty.rules]
-import-not-found = "ignore"  #         # TODO: remove after https://github.com/astral-sh/ty/issues/265
+[tool.ty.analysis]
+# not in any requirements file installed for development, cf. docs/development.md
+allowed-unresolved-imports = [
+    # src/msqc-extractor has its own image and requirements
+    "alpharaw.**",
+    "alphatims.**",
+    # misc/demo/download_raw_files.py
+    "alphabase.**",
+    # part of the airflow image
+    "airflow.providers.celery.**",
+]
 
 [tool.ty.src]
 exclude = ["**/*ipynb"]

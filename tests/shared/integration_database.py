@@ -42,8 +42,8 @@ def seeded_database() -> Generator[None]:
         _disconnect()
         message = f"No MongoDB at {MONGO_HOST}:{port}, cf. tests/rest_api/integration/README.md"
         if os.environ.get(CI_ENV_VAR):
-            pytest.fail(message, pytrace=False)  # type: ignore[ty:invalid-argument-type, ty:parameter-already-assigned]
-        pytest.skip(message)  # type: ignore[ty:invalid-argument-type, ty:too-many-positional-arguments]
+            pytest.fail(message, pytrace=False)
+        pytest.skip(message)
 
     try:
         # `shared.db` would connect with the credentials of a deployment

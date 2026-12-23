@@ -91,6 +91,9 @@ pre-commit run --all-files
 ```
 
 ### Type checking
+The type check (also as pre-commit hook) needs the activated environment with [all requirements](#development-setup) in
+the pinned versions. If it reports unresolved imports or unused ignores in code you did not touch, update the environment.
+
 The code can be type-checked by
 ```bash
 uvx ty==1.5.0 check

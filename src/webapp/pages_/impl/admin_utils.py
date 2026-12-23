@@ -36,7 +36,7 @@ def get_suppressions_df(suppressions: list[AlertSuppression]) -> pd.DataFrame:
     for column in ("expires at", "created at"):
         df[column] = pd.to_datetime(df[column], utc=True)
     df.insert(
-        df.columns.get_loc("expires at") + 1,
+        list(df.columns).index("expires at") + 1,
         "expired",
         df["expires at"] < display_now(),
     )

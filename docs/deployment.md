@@ -133,7 +133,7 @@ identical on all pipeline nodes.
 
 Make sure that the time is in sync between all pipeline nodes, e.g. by using the same NTP time server.
 
-For production: set strong passwords for `AIRFLOW_PASSWORD`, `MONGO_PASSWORD`, `POSTGRES_PASSWORD` and `AIRFLOW_JWT_SECRET`
+For production: set strong passwords for `AIRFLOW_PASSWORD`, `POSTGRES_PASSWORD`, `AIRFLOW_JWT_SECRET` and all `MONGO_PASSWORD_*` variables
 in `config/production.env` and `MONGO_INITDB_ROOT_PASSWORD` in `config/.env-mongo`.
 Make sure they don't contain special characters (e.g. '\', '#', '@', '$', ..) as they might interfere with name resolution in `docker-compose.yaml`.
 Optionally set `ADMIN_PASSWORD_WEBAPP` to enable the WebApp's admin login (sidebar), which unlocks admin-only actions (e.g. assigning the fallback project on the Projects page).

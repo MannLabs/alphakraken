@@ -17,10 +17,14 @@ pip install apache-airflow==${AIRFLOW_VERSION} --constraint "https://raw.githubu
 
 2. Install all requirements for running, developing and testing with
 ```bash
-pip install -r src/pipeline/requirements_pipeline.txt
-pip install -r src/shared/requirements_shared.txt
-pip install -r src/webapp/requirements_webapp.txt
 pip install -r misc/requirements_development.txt
+pip install -r src/shared/requirements_shared.txt
+pip install -r src/pipeline/requirements_pipeline.txt
+pip install -r src/pipeline/requirements_docker_job_engine.txt
+pip install -r src/webapp/requirements_webapp.txt
+pip install -r src/rest_api/requirements_rest_api.txt
+pip install -r src/mcp_server/requirements_mcp_server.txt
+pip install -r src/alerting/requirements_alerting.txt
 ```
 
 3. (optional) Mount the code directly into the containers. This way, changes are reflected immediately, without having to
@@ -30,9 +34,18 @@ Locate the corresponding mappings in `docker-compose.yaml` (look for "Uncomment 
 ### Unit Tests
 Run the tests with
 ```bash
-python -m pytest
+python -m pytest tests --ignore=tests/rest_api/integration --ignore=tests/mcp_server/integration
 ```
 If you encounter a `sqlite3.OperationalError: no such table: dag`, run `airflow db migrate` once.
+
+### Integration tests
+The integration tests of the REST API and the MCP server need a MongoDB without credentials on `localhost:37018`
+(other port: `INTEGRATION_MONGO_PORT`) and are skipped without one. They drop the database `krakendb` in it.
+```bash
+docker run --rm -d --name kraken-integration-mongo -p 127.0.0.1:37018:27017 mongo:8.0-noble
+python -m pytest tests/rest_api/integration tests/mcp_server/integration
+docker stop kraken-integration-mongo
+```
 
 #### Coverage badge
 Run the `coverage-badge` workflow manually on `main` (GitHub Actions) to update it: it publishes the unit test coverage to the `badges` branch.

@@ -574,12 +574,17 @@ and once to `infrastructure`.
 could be in an `error` state though. Check after a few hours if some files are stuck and resolve the issues with the Airflow UI.
 
 ## Alerting
-The alerting server (`alerting` service) sends alerts to users and operators via [apprise](https://github.com/caronc/apprise) (e.g. to a Slack or MS Teams channel), among others in the following cases
-- MongoDB is not reachable
-- last heartbeat of a worker is older than 15 minutes
-- a pile up of non-terminal status (e.g. "quanting") is detected
-- the free disk space of an instrument is below 200 GB
+The alerting server (`alerting` service) sends alerts to users and operators via [apprise](https://github.com/caronc/apprise) (e.g. to a Slack or MS Teams channel) in the following cases
+- MongoDB or the WebApp is not reachable
+- the last health status of an instrument, file system or job is stale or reports an error
+- the free disk space of an instrument, a file system or the alerting host is low
+- raw files pile up in a non-terminal status (e.g. "quanting"), or on an instrument
+- no new raw file was acquired on an instrument for a while (only instruments in `instrument_stall_instrument_ids`)
+- a raw file changed to `error` status, or its S3 upload failed
 - the pump pressure of an instrument increases over a few raw files, or exceeds an absolute threshold
+- the measurement queue of a user ended
+
+Thresholds, destinations and cooldowns are configured in `config/alerts.yaml`, where alerts can also be disabled.
 
 The pump pressure alerts need metrics of type `msqc`: they read `evosep_pump_hp_pressure_max` and
 `gradient_length` from them. So the raw files must be processed with settings of that metrics type, e.g. the

@@ -87,6 +87,16 @@ cf. [customization.md](docs/customization.md).
 
 ---
 
+## Citation
+
+**Please cite:**
+
+**AlphaKraken: a robust and scalable pipeline for fully automated proteomics raw data analysis**<br>
+Magnus Schwörer, Patricia Skowronek, Michael Baggio Lorenz, Tim Heymann, Igor Paron, Max T. Strauss, Johannes B. Müller-Reif, Matthias Mann<br>
+[bioRxiv (2026), doi: 10.64898/2026.12.21.775702](https://doi.org/10.64898/2026.12.21.775702)
+
+---
+
 ## About
 
 An open-source Python package of the AlphaX ecosystem from the [Mann Labs at the Max Planck Institute of Biochemistry](https://www.biochem.mpg.de/mann).

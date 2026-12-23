@@ -343,10 +343,13 @@ def submit_job(*, quanting_env_dict: dict, ti: TaskInstance) -> str:
     output_path = get_internal_output_path() / quanting_env.relative_output_path
     # An empty folder on an automatic retry is the leftover of an attempt that failed before submitting the job.
     # Not accepted after a manual restart: the job of the previous attempt could be pending, i.e. not have written anything yet.
-    if output_path.exists() and not (
-        _is_automatic_retry(ti) and not any(output_path.iterdir())
-    ):
-        msg = f"Output path {output_path} already exists with different content."
+    is_empty = output_path.exists() and not any(output_path.iterdir())
+    if output_path.exists() and not (_is_automatic_retry(ti) and is_empty):
+        msg = (
+            f"Output path {output_path} already exists and is empty: the job of an earlier attempt could still be pending."
+            if is_empty
+            else f"Output path {output_path} already exists with different content."
+        )
         output_exists_mode = get_airflow_variable(
             AirflowVars.OUTPUT_EXISTS_MODE, "raise"
         )
@@ -371,12 +374,18 @@ def submit_job(*, quanting_env_dict: dict, ti: TaskInstance) -> str:
 
     output_path.mkdir(parents=True, exist_ok=True)
 
-    # Before starting the job: nothing that can fail may follow the submission, as a retry
-    # would then find the output folder still empty (job pending) and submit a second job.
-    # TODO: race condition here, e.g. for file in ERROR status
-    raw_file_store.update(quanting_env.raw_file_id, new_status=RawFileStatus.QUANTING)
-
     job_id = start_job(quanting_env, runner_name=quanting_env.runner_name)
+
+    # Nothing may fail the task after the submission: a retry would find the output folder
+    # still empty (job pending) and submit a second job. So a failed status update is only logged.
+    try:
+        raw_file_store.update(
+            quanting_env.raw_file_id, new_status=RawFileStatus.QUANTING
+        )
+    except Exception:
+        logging.exception(
+            f"Could not set status of {quanting_env.raw_file_id} to '{RawFileStatus.QUANTING}'."
+        )
 
     return str(job_id)
 

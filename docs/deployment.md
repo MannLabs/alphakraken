@@ -238,8 +238,8 @@ The DB stores paths relative to these locations. The `display_paths` section of 
 holds the absolute paths users see, which the WebApp and the REST API prepend for display (and show as upload
 and software folders on the settings page).
 
-All paths are configured in the `locations` section of the `config/alphakraken.${ENV}.yaml` file (see comments in `alphakraken.yaml.template`
-for details).
+The paths of the two views are configured in the `mounts` and `runners` sections of the same file (see comments in
+`alphakraken.yaml.template` for details).
 
 ### Set up network bind mounts
 All airflow components (api-server, scheduler, dag-processor and workers) need a bind mount to a folder on the central file system to read and write `airflow_logs`.

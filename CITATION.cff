@@ -23,7 +23,7 @@ preferred-citation:
   title: "AlphaKraken: a robust and scalable pipeline for fully automated proteomics raw data analysis"
   authors:
     - given-names: Magnus
-      family-names: Schwoerer
+      family-names: Schwörer
     - given-names: Patricia
       family-names: Skowronek
     - given-names: Michael
@@ -35,7 +35,7 @@ preferred-citation:
     - given-names: Max T.
       family-names: Strauss
     - given-names: Johannes B.
-      family-names: Mueller-Reif
+      family-names: Müller-Reif
     - given-names: Matthias
       family-names: Mann
   journal: bioRxiv

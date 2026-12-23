@@ -450,8 +450,7 @@ stat -c '%g' /var/run/docker.sock
 On Docker Desktop (macOS/Windows) this is not needed: the socket appears as `root:root` inside the
 container, so the default `DOCKER_GID=0` already grants access.
 Note that the docker socket is mounted into the workers that start the analysis jobs, which is equivalent to root access on
-the pipeline node. This is acceptable for a single-machine deployment (`compose.sh` already runs
-`docker compose` with `sudo`), but it should not be enabled on a production setup with several pipeline nodes.
+the pipeline node. This is acceptable for a single-machine deployment, but it should not be enabled on a production setup with several pipeline nodes.
 3. Make sure `MOUNTS_PATH` in `config/${ENV}.env` is absolute: the docker daemon resolves the job containers'
 bind mounts on the host and rejects relative sources.
 4. In the WebApp, create a settings entry with

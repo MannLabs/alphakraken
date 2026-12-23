@@ -47,9 +47,7 @@ def _get_file_birth_timestamp(path: Path) -> float:
     """
     # TODO: replace by os.statx() once Python 3.15 is available.
     try:
-        xattr = os.getxattr(  # ty: ignore[missing-attribute]
-            path, CIFS_CREATION_TIME_XATTR
-        )
+        xattr = os.getxattr(path, CIFS_CREATION_TIME_XATTR)
         filetime = int.from_bytes(xattr, "little")
     except OSError as e:
         logging.warning(f"Could not get birth time of {path}, using ctime: {e}")

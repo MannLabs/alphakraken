@@ -91,5 +91,9 @@ allowed-unresolved-imports = [
     "airflow.providers.celery.**",
 ]
 
+[tool.ty.environment]
+# the platform of the containers and the CI, independent of the development machine
+python-platform = "linux"
+
 [tool.ty.src]
 exclude = ["**/*ipynb"]

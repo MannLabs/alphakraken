@@ -8,6 +8,7 @@ Could be simplified by a more strict naming convention, e.g. "2021-01-01_somethi
 
 import logging
 import re
+from pathlib import Path
 
 
 def _get_after_token(
@@ -61,5 +62,5 @@ def get_unique_project_id(
     initial_token: str = "",  # TODO: make configurable? or drop altogether?
 ) -> str | None:
     """Extract the project ID from the raw file name and return it if it is unique."""
-    tokens = _get_after_token(raw_file_name, initial_token)
+    tokens = _get_after_token(Path(raw_file_name).stem, initial_token)
     return _get_unique_overlap(project_ids, tokens)

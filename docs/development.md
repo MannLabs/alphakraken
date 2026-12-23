@@ -39,12 +39,9 @@ python -m pytest tests --ignore=tests/rest_api/integration --ignore=tests/mcp_se
 If you encounter a `sqlite3.OperationalError: no such table: dag`, run `airflow db migrate` once.
 
 ### Integration tests
-The integration tests of the REST API and the MCP server need a MongoDB without credentials on `localhost:37018`
-(other port: `INTEGRATION_MONGO_PORT`) and are skipped without one. They drop the database `krakendb` in it.
+The integration tests of the REST API and the MCP server need a MongoDB, cf. `tests/rest_api/integration/README.md`:
 ```bash
-docker run --rm -d --name kraken-integration-mongo -p 127.0.0.1:37018:27017 mongo:8.0-noble
 python -m pytest tests/rest_api/integration tests/mcp_server/integration
-docker stop kraken-integration-mongo
 ```
 
 #### Coverage badge

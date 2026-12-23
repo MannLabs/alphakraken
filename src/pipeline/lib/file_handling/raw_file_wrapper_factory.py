@@ -9,6 +9,7 @@ decisions that involve size comparisons. For Thermo, it is the ".raw" file itsel
 for Bruker, it is the "analysis.tdf_bin" file within the ".d" folder.
 """
 
+import glob
 import logging
 from abc import ABC, abstractmethod
 from pathlib import Path
@@ -212,13 +213,13 @@ class SciexRawFileMonitorWrapper(RawFileMonitorWrapper):
         some_file.timeseries.data.
         Entries belonging to another raw file whose stem extends this one (e.g. some_file.rep2.wiff.scan) are excluded.
         """
-        stem = Path(file_name).stem
+        escaped_stem = glob.escape(Path(file_name).stem)
         other_stems = [
-            p.stem for p in folder.glob(f"{stem}.*{cls._raw_file_extension}")
+            p.stem for p in folder.glob(f"{escaped_stem}.*{cls._raw_file_extension}")
         ]
         return [
             p
-            for p in folder.glob(f"{stem}.*")
+            for p in folder.glob(f"{escaped_stem}.*")
             if not any(p.name.startswith(f"{other}.") for other in other_stems)
         ]
 

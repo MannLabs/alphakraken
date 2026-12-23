@@ -574,6 +574,23 @@ def test_get_associated_files(tmp_path: Path) -> None:
     }
 
 
+def test_sciex_get_associated_files_special_characters(tmp_path: Path) -> None:
+    """Test that glob special characters in the raw file name are matched literally."""
+    for name in (
+        "run[1].wiff",
+        "run[1].wiff.scan",
+        "run[1].rep2.wiff",
+        "run[1].rep2.wiff.scan",
+        "run1.wiff",
+        "run1.wiff.scan",
+    ):
+        (tmp_path / name).touch()
+
+    assert set(
+        SciexRawFileMonitorWrapper.get_associated_files(tmp_path, "run[1].wiff")
+    ) == {tmp_path / "run[1].wiff", tmp_path / "run[1].wiff.scan"}
+
+
 def test_bruker_get_files_to_copy() -> None:
     """Test that get_files_to_copy returns the correct mapping for BrukerRawDataWrapper."""
     mock_raw_file = factories.raw_file(

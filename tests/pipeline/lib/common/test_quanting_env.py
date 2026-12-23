@@ -81,3 +81,16 @@ def test_to_dict_is_keyed_by_alias(
 ) -> None:
     """Test that the XCom payload uses the environment variable names as keys."""
     assert set(make_quanting_env().to_dict()) == set(EXPECTED_ALIASES.values())
+
+
+def test_to_exportable_dict_exports_none_as_empty_string(
+    make_quanting_env: Callable[..., QuantingEnv],
+) -> None:
+    """Test that unset file names are exported empty, not as "None" and not omitted."""
+    exported = make_quanting_env(
+        speclib_file_name=None, fasta_file_name=None, config_file_name=None
+    ).to_exportable_dict()
+
+    assert exported["SPECLIB_FILE_NAME"] == ""
+    assert exported["FASTA_FILE_NAME"] == ""
+    assert exported["CONFIG_FILE_NAME"] == ""

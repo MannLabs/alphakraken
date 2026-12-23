@@ -52,8 +52,16 @@ class QuantingEnv(BaseModel):
         return self.model_dump(by_alias=True)
 
     def to_exportable_dict(self) -> dict[str, str]:
-        """Get the variables to set for the job, ignoring keys with leading underscore."""
-        return {k: str(v) for k, v in self.to_dict().items() if not k.startswith("_")}
+        """Get the variables to set for the job, ignoring keys with leading underscore.
+
+        Unset values are exported as empty strings.
+        """
+        return {
+            # not omitted, as job scripts may use `set -u`
+            k: "" if v is None else str(v)
+            for k, v in self.to_dict().items()
+            if not k.startswith("_")
+        }
 
     @classmethod
     def from_dict(cls, data: dict) -> "QuantingEnv":

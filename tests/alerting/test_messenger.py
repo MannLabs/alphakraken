@@ -63,6 +63,21 @@ class TestSend:
         mock_notify.assert_not_called()
         assert any("U_1" in rec.message for rec in caplog.records)
 
+    @patch("alerting.messenger._notify")
+    @patch("alerting.messenger._CHANNEL_URLS", {"ops": "", "business": ""})
+    def test_empty_channel_url_drops_channel_messages(
+        self, mock_notify: Mock, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """Channel messages are dropped with a warning, which counts as sent."""
+        # when
+        with caplog.at_level("WARNING"):
+            result = send(Message("m"), {"ops", "business"})
+
+        # then
+        assert result is True
+        mock_notify.assert_not_called()
+        assert any("channel message" in rec.message for rec in caplog.records)
+
     @patch("alerting.messenger._notify", side_effect=[True, False])
     @patch("alerting.alerts.config.USER_ALERTS_URL", _USER_URL)
     @patch("alerting.alerts.config.DEBUG_MESSENGER_ID", "U_DEBUG")
